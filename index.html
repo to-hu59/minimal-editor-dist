@@ -960,6 +960,7 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
 #fx-ctx { position:fixed; z-index:90; min-width:200px; max-width:280px; background:#fbf7ef; border:1px solid #c9b88f; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.2); padding:6px; font-size:13px; color:#3b2f1e; }
 #fx-ctx button { display:block; width:100%; text-align:left; padding:7px 10px; border:0; background:none; border-radius:8px; cursor:pointer; color:inherit; }
 #fx-ctx button:hover { background:#efe5d2; }
+#fx-ctx button:disabled { opacity:.4; cursor:default; background:none; } #fx-ctx .fx-ctx-edit { display:grid; grid-template-columns:1fr 1fr; }
 #fx-ctx .fx-ctx-h { font-size:11px; color:#8a7a68; padding:4px 10px 2px; } #fx-ctx .fx-ctx-n { font-size:10.5px; color:#a09080; padding:4px 10px 2px; } #fx-ctx hr { border:0; border-top:1px solid #e3d7bd; margin:4px 2px; }
 #modal-frame-menu { position:fixed; inset:0; z-index:70; background:rgba(0,0,0,.35); display:flex; align-items:flex-end; justify-content:center; }
 #modal-frame-menu > div { width:100%; max-width:420px; background:#f3eae0; border-radius:22px 22px 0 0; padding:14px 14px 22px; max-height:85vh; overflow-y:auto; font-size:12px; }
@@ -2186,6 +2187,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 24.57（2026-11-28）</b><br>編集画面の右クリックのメニューに、「切り取り」「コピー」「貼り付け」「すべて選択」を足しました。最近使った演出は、今まで通り下に並びます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 24.56（2026-11-22）</b><br>Wiki のステータスの箱：値が変わった行の下に、その行だけの「過去（N）」を出しました（押すと「250 → 380（5話）→ 400（12話）」）。今までのように、箱の下にまとめては出しません。かぎかっこの行（[体力 - 11][…]）は、最初のかぎかっこの値だけで並べます。ステータスの箱は、空行ごとの区画（基本・ステータス・装備・特性など）に分けて、見出しを付けました。称号・スキル・特性は、いま読める行を新しい話から並べ、最新の3つだけ見せて、残りは「ほか N件」に入れます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 24.55（2026-11-18）</b><br>Wiki：「進行度別情報」が9件以上になったら、8件ずつの折りたたみに分けました（見出しは「27話〜48話（8件）」のように話数のはば）。いまの進捗に近い所だけ開き、「全部開く」のときは全部開きます。編集の画面では、追記を入れる欄を、これまでの追記の上に移しました（いちばん下まで行かなくて入れられます）。これまでの追記は、新しい話が上です。</div>
 <div class="mb-1.5"><b class="text-softText">Version 24.54（2026-11-18）</b><br>Wiki：ステータスの「[体力 - 11][体力 - 成長限界値：…]」のようにかぎかっこが並ぶ行も、同じ名前の行を書き足すと、いちばん新しい行だけが出て、古い行は「変遷を見る」に入ります（話数の印がなければ、あとに書いた方が新しい値）。「[職業 - 無職]→[職業 - 魔法使い] {{3話から}}」と1行に→でつないで書いても、同じように古い値が「変遷を見る」に入ります。</div>
@@ -8877,7 +8879,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             e.preventDefault(); const sel = editorSelection(), list = fxRecentList();
             let mn = document.getElementById('fx-ctx'); if (mn) mn.remove();
             mn = document.createElement('div'); mn.id = 'fx-ctx';
-            mn.innerHTML = (list.length ? '<div class="fx-ctx-h">最近使った演出</div>' + list.map((r, i) => '<button type="button" data-ci="' + i + '">' + escapeHtml(r.name) + '</button>').join('') : '<div class="fx-ctx-h">まだ使った演出がありません</div>') + '<hr><button type="button" data-ca="clear">演出を消す</button><button type="button" data-ca="open">特殊演出を開く…</button><div class="fx-ctx-n">Shift＋右クリックで、いつものメニュー</div>';
+            mn.innerHTML = '<div class="fx-ctx-edit">' + [['cut', '切り取り'], ['copy', 'コピー'], ['paste', '貼り付け'], ['all', 'すべて選択']].map(x => '<button type="button" data-ed="' + x[0] + '"' + (sel.end > sel.start || x[0] === 'paste' || x[0] === 'all' ? '' : ' disabled') + '>' + x[1] + '</button>').join('') + '</div><hr>' + (list.length ? '<div class="fx-ctx-h">最近使った演出</div>' + list.map((r, i) => '<button type="button" data-ci="' + i + '">' + escapeHtml(r.name) + '</button>').join('') : '<div class="fx-ctx-h">まだ使った演出がありません</div>') + '<hr><button type="button" data-ca="clear">演出を消す</button><button type="button" data-ca="open">特殊演出を開く…</button><div class="fx-ctx-n">Shift＋右クリックで、いつものメニュー</div>';
             document.body.appendChild(mn);
             const w = mn.offsetWidth, h = mn.offsetHeight; mn.style.left = Math.max(4, Math.min(e.clientX, innerWidth - w - 4)) + 'px'; mn.style.top = Math.max(4, Math.min(e.clientY, innerHeight - h - 4)) + 'px';
             const close = () => { mn.remove(); document.removeEventListener('mousedown', out, true); document.removeEventListener('keydown', esc, true); };
@@ -8886,6 +8888,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             mn.addEventListener('mousedown', ev => ev.preventDefault());
             mn.addEventListener('click', ev => {
                 const b = ev.target.closest('button'); if (!b) return; close();
+                if (b.dataset.ed) {
+                    const k = b.dataset.ed;
+                    if (k === 'cut' || k === 'copy') { if (!document.execCommand(k)) toast('Ctrl+' + (k === 'cut' ? 'X' : 'C') + ' を使ってください'); return; }
+                    if (k === 'all') { const r = document.createRange(); r.selectNodeContents(ed); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }
+                    const ng = () => toast('貼り付けは、Ctrl+V を使ってください');
+                    if (!navigator.clipboard || !navigator.clipboard.readText) { ng(); return; }
+                    navigator.clipboard.readText().then(t => { if (t) insertVisualText(t); }).catch(ng); return;
+                }
                 if (b.dataset.ci != null) { fxRecentUse(list[Number(b.dataset.ci)], sel); return; }
                 if (b.dataset.ca === 'clear') { fxClearEffects(); return; }
                 if (b.dataset.ca === 'open') openFramePicker();
@@ -11943,8 +11953,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '24.56';
-        const APP_BUILD = '20261122230901';
+        const APP_VERSION = '24.57';
+        const APP_BUILD = '20261128153033';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
