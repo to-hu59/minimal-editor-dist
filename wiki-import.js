@@ -92,7 +92,7 @@
   }
 
   function emptyParsed() {
-    return { items: [], relations: [], foreshadow: [], progress: [], memo: [], synopsis: { sub: '', story: [], points: [] }, timepoint: null };
+    return { items: [], relations: [], foreshadow: [], progress: [], memo: [], synopsis: { sub: '', story: [], points: [] }, timepoint: null, figures: [] };
   }
 
   // 文章（.txt・.md・貼り付け・HTML から作った行）を読む
@@ -189,6 +189,30 @@
   function htmlToLines(html) {
     const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
     const headText = (doc.title || '') + '\n' + ((doc.querySelector('header, .hero') || {}).textContent || '') + '\n' + doc.body.textContent.slice(0, 3000);
+    // 図（SVG）：名前（aria-label・図の説明・すぐ前の見出し）を付けて取り出す。文書の見た目の指定も図の中に入れて、図だけで同じ見た目にする
+    const figures = [];
+    try {
+      const styleText = [...doc.querySelectorAll('style')].map(s => s.textContent).join('\n');
+      const varsM = styleText.match(/(?:body|:root)\s*\{([^{}]*--[a-zA-Z][^{}]*)\}/);
+      const vars = varsM ? varsM[1].split(';').filter(x => /^\s*--/.test(x)).join(';') : '';
+      let lastHead = '';
+      for (const n of [...doc.body.querySelectorAll('h1, h2, h3, h4, summary, svg')]) {
+        if (n.tagName.toLowerCase() !== 'svg') { lastHead = String(n.textContent || '').replace(/\s+/g, ' ').trim(); continue; }
+        if (n.closest('button, nav, aside, .toolbar') || (n.parentElement && n.parentElement.closest('svg'))) continue;
+        const vb = (n.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+        if (vb.length === 4 && vb[2] < 60 && vb[3] < 60) continue;   // 小さい印（アイコン）は、図にしない
+        const fig = n.closest('figure'), cap = fig && fig.querySelector('figcaption');
+        let name = cleanHead(n.getAttribute('aria-label') || (cap && cap.textContent) || lastHead || '') || ('図' + (figures.length + 1));
+        if (figures.some(f => f.name === name)) { let k = 2; while (figures.some(f => f.name === name + '（' + k + '）')) k++; name = name + '（' + k + '）'; }
+        const c = n.cloneNode(true);
+        c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        if (!c.getAttribute('width') && vb.length === 4) { c.setAttribute('width', String(vb[2])); c.setAttribute('height', String(vb[3])); }
+        const st = doc.createElementNS('http://www.w3.org/2000/svg', 'style');
+        st.textContent = styleText + '\nsvg{' + vars + ';font-family:"Noto Sans JP","Yu Gothic",sans-serif;background:#fff}';
+        c.insertBefore(st, c.firstChild);
+        figures.push({ name, svg: new XMLSerializer().serializeToString(c) });
+      }
+    } catch (e) { /* 図が読めなくても、文字の取り込みは続ける */ }
     doc.querySelectorAll('script, style, svg, noscript, template, button, nav, aside, footer, .toolbar, .copyrow, progress').forEach(n => n.remove());
     const out = [];
     const tx = n => String(n.textContent || '').replace(/\s+/g, ' ').trim();
@@ -226,12 +250,13 @@
       for (const c of n.children) walk(c);
     };
     walk(doc.body);
-    return { text: out.join('\n'), headText };
+    return { text: out.join('\n'), headText, figures };
   }
   function parseHtml(html) {
-    const { text, headText } = htmlToLines(html);
-    const p = parseText(text, { html: true, headText });
-    if (!p.items.length && !p.relations.length && !p.synopsis.story.length) return parseText(text, { headText });
+    const { text, headText, figures } = htmlToLines(html);
+    let p = parseText(text, { html: true, headText });
+    if (!p.items.length && !p.relations.length && !p.synopsis.story.length) p = parseText(text, { headText });
+    p.figures = figures;
     return p;
   }
 
@@ -404,6 +429,9 @@
     }
     // 作品名の項目：伏線・進み具合・そのほか
     const sections = [];
+    // 画像の棚に入れた図：作品名の項目の「図」に「![[名前]]」で並べる（画像は、画面の側が棚に入れる）
+    const figs = (opts.figureNames || []).filter(Boolean);
+    if (figs.length) sections.push(['図', figs.map(n => '![[' + n + ']]')]);
     if ((parsed.foreshadow || []).length) sections.push(['伏線', parsed.foreshadow]);
     if ((parsed.progress || []).length) sections.push(['ストーリーの進み具合', parsed.progress]);
     for (const m of parsed.memo || []) sections.push([m.title || 'メモ', m.lines]);

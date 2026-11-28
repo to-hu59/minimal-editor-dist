@@ -889,6 +889,9 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
 @media (prefers-reduced-motion: reduce) { .drive-cloud-btn[data-state="sync"] .drive-dot { animation:none; } }
 #ocr-dialog h2, #append-dialog h2 { font-size:16px; font-weight:bold; margin:0 0 8px; }
 #append-dialog p { font-size:12px; margin:0 0 8px; }
+.wk-img { display:block; margin:8px 0; text-align:center; font-size:12px; color:#8a7a62; }
+.wk-img img { max-width:100%; max-height:70vh; border-radius:8px; border:1px solid #e3d6bd; background:#fff; cursor:zoom-in; }
+.wk-img-missing { color:#b03a2e; }
 #append-text { width:100%; min-height:40vh; padding:8px; background:white; border:1px solid #b8aa96; border-radius:8px; font:14px/1.7 sans-serif; }
 #ocr-status { font-size:12px; margin:0 0 8px; }
 #ocr-text { width:100%; min-height:40vh; padding:8px; background:white; border:1px solid #b8aa96; border-radius:8px; font:14px/1.7 sans-serif; }
@@ -2190,6 +2193,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 26（2026-11-28）</b><br>Wikiに「画像の棚」を足しました。作品ごとに画像（PNG・JPEG・SVG・WebP）を置き、Wikiの本文やあらすじに「![[名前]]」と書くと、その画像が出ます（押すと大きく見られます）。外で作ったHTMLを取り込むときは、中の図（相関図・家系図など）も選んで棚に入れられ、作品名の項目の「図」に並びます。画像はこの端末だけに置き、Driveの同期には入れません。バックアップを書き出すときに、画像も入れるか選べます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 25.2（2026-11-28）</b><br>「外で作ったWikiを取り込む」を広げました。「【名前】」のあとに説明を書く形と、HTML（見出し・表・人物のカード・Wiki用テキスト）を読みます。確認の画面で、時点（巻・章）と、項目ごとの種類を選べます。あとの時点で取り込むと、変わった説明や関係だけを時点の印つきで足し、Wikiでは読んだ所までの新しいものを出します（前のものは「前の説明」や履歴で見られます）。「詳しめあらすじ」は、その巻・章のあらすじに入れられます。Wikiの「カテゴリを整える」で、足した種類を消せるようにしました。巻の名前が数字だけのときは「1巻 1章」と出します。</div>
 <div class="mb-1.5"><b class="text-softText">Version 25.1（2026-11-28）</b><br>編集画面に「続きに足す」と「足したところへ」を足しました。「続きに足す」は、貼り付けた文章を、前回足したところのすぐ後ろ（まだなら本文の最後）に入れます。「前の文につなげる」で、改行を入れずに続けられます。編集画面を開くと、前回足した文の始まりへ移ります。上の方を直したあとは、「足したところへ」で戻れます。あわせて、iPad で編集の道具の列を横にずらすと、すぐ元に戻ってしまうのを直しました。作品の画面の数は、ebook の作品では「1 巻」のように巻で数えます（単話とまざる作品は「3 話・2 巻」）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 25（2026-11-28）</b><br>Wikiの一覧に「外で作ったWikiを取り込む」を足しました。テキスト（.txt・.md）・Word（.docx）・JSON・貼り付けた文章から、人物・組織・関係・伏線などを項目に入れます。読み取った中身を確かめてから取り込みます。今の項目は消えず、同じ名前の項目には、まだ無い行だけを足します。作品を登録する画面の分類は、ジャンルが先、タグがあとに、よく使う順で並び、押すだけで付くようにしました。作品の画面の分類も、同じ順に並びます。</div>
@@ -2671,6 +2675,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
     })();
     </script>
     <script src="wiki-import.js"></script>
+    <script src="image-shelf.js"></script>
     <script type="text/x-app" id="app-src">
 /* BEGIN EMBEDDED BOARD EDITOR */
 /* Azunovel board editor. Isolated integration candidate; no network or app storage writes. */
@@ -6861,10 +6866,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             let lockL = 0;
             const fns = [], fnBase = 'wkfn' + Math.random().toString(36).slice(2, 7);
             const inline = t => {
-                let out = '', last = 0, m; const re = /\{\{\s*第?\s*(\d{1,4})\s*話?\s*\}\}|\*\*([^*\n]+)\*\*|\[\*\s?([^\]\n]+)\]|［＊\s?([^］\n]+)］/g;
+                let out = '', last = 0, m; const re = /\{\{\s*第?\s*(\d{1,4})\s*話?\s*\}\}|\*\*([^*\n]+)\*\*|\[\*\s?([^\]\n]+)\]|［＊\s?([^］\n]+)］|!\[\[([^\]\n]+)\]\]/g;
                 while ((m = re.exec(t))) {
                     out += wikiLinkify(bookId, t.slice(last, m.index), selfId);
-                    if (m[1]) { const n = Number(m[1]), c = book ? epFind(book, n) : null; out += c ? '<span class="wkch" data-ch="' + wEsc(c.chap.id) + '" style="cursor:pointer;color:#23594e;border-bottom:1px dotted #23594e">' + n + '話</span>' : wEsc(m[0]); }
+                    // ![[名前]]：画像の棚の画像（描いたあとに、棚から読み込んで出す）
+                    if (m[5]) { const nm = m[5].trim(); out += '<span class="wk-img" data-book="' + wEsc(bookId) + '" data-img="' + wEsc(nm) + '">［図：' + wEsc(nm) + '］</span>'; }
+                    else if (m[1]) { const n = Number(m[1]), c = book ? epFind(book, n) : null; out += c ? '<span class="wkch" data-ch="' + wEsc(c.chap.id) + '" style="cursor:pointer;color:#23594e;border-bottom:1px dotted #23594e">' + n + '話</span>' : wEsc(m[0]); }
                     else if (m[3] || m[4]) { fns.push({ t: m[3] || m[4], locked: !!lockL }); const n = fns.length; out += '<sup class="wk-fn"><a id="' + fnBase + 'r' + n + '" data-fnto="' + fnBase + 'n' + n + '">[' + n + ']</a></sup>'; }
                     else out += '<b>' + wikiLinkify(bookId, m[2], selfId) + '</b>';
                     last = m.index + m[0].length;
@@ -10350,6 +10357,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function purgeBookData(ids) {
             const list = [...ids]; if (!list.length) return 0; let n = 0;
             for (const key of [WIKI_KEY, TERMS_KEY]) { const all = wJson(key, {}); let ch = false; for (const id of list) if (id in all) { delete all[id]; ch = true; n++; } if (ch) wSave(key, all); }
+            if (window.ImgShelf) for (const id of list) ImgShelf.removeBook(id).catch(() => {});   // 画像の棚の、その作品の画像も消す
             return n;
         }
         function purgeOrphanBookData() {   // 持ち主の作品がもうない Wiki・言葉を片づける（作品が1冊もないときは、何もしない）
@@ -10745,7 +10753,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 { const desc = book ? ((book.parts || []).map(p => p.summary).find(Boolean) || book.description || '') : '';
                   h += '<div class="wk-portal"><div class="wk-pt"><b>' + wEsc(book && book.title || '') + '</b><span>Wiki</span><small class="wk-muted">項目 ' + entries.length + '</small></div>' + (desc ? '<div class="wk-pd">' + wEsc(String(desc).replace(/\[\[|\]\]|\{\{[^}]*\}\}|\*\*/g, '').replace(/\s+/g, ' ').slice(0, 140)) + (String(desc).length > 140 ? '…' : '') + '</div>' : '') + '</div>';
                   h += '<input type="text" id="wk-q" placeholder="項目をさがす（名前・別の呼び方・本文）" value="' + wEsc(wikiState.q || '') + '">';
-                  h += '<div class="wk-plinks">' + (entries.some(x => (x.rels || []).length) ? '<button type="button" data-w="graph">相関図</button>' : '') + (entries.some(x => x.year || (x.events || []).some(ev => ev.year)) ? '<button type="button" data-w="timeline">年表</button>' : '') + '<button type="button" data-w="groups">カテゴリを整える</button><button type="button" data-w="import">外で作ったWikiを取り込む</button><button type="button" data-w="new">＋ 項目を追加</button></div>';
+                  h += '<div class="wk-plinks">' + (entries.some(x => (x.rels || []).length) ? '<button type="button" data-w="graph">相関図</button>' : '') + (entries.some(x => x.year || (x.events || []).some(ev => ev.year)) ? '<button type="button" data-w="timeline">年表</button>' : '') + '<button type="button" data-w="groups">カテゴリを整える</button><button type="button" data-w="images">画像の棚</button><button type="button" data-w="import">外で作ったWikiを取り込む</button><button type="button" data-w="new">＋ 項目を追加</button></div>';
                   if (entries.some(x => x.orig || x.loc)) { const mm = (book && book.wikiNameMode) || ''; h += '<div class="wk-row" style="margin-top:6px;gap:6px;align-items:center"><span class="wk-muted" style="font-size:12px">名前の出し方</span><select id="wk-namemode" style="margin-top:0;width:auto;padding:4px 8px;font-size:13px"><option value=""' + (mm === '' ? ' selected' : '') + '>登録した名前</option><option value="orig"' + (mm === 'orig' ? ' selected' : '') + '>原作の名前</option><option value="loc"' + (mm === 'loc' ? ' selected' : '') + '>日本語版の名前</option></select></div>'; }
                   if (book && (book.parts || []).some(p => p.formatType === 'ebook')) { const en = book.ebookNames || {}; h += '<div class="wk-row" style="margin-top:6px;gap:6px;align-items:center;flex-wrap:wrap"><span class="wk-muted" style="font-size:12px">ebook の呼び方</span><input id="wk-ebvol" type="text" value="' + wEsc(en.vol || '') + '" placeholder="巻" style="margin-top:0;width:5em;padding:4px 8px;font-size:13px"><input id="wk-ebchap" type="text" value="' + wEsc(en.chap || '') + '" placeholder="章（例：CHAPTER）" style="margin-top:0;width:9em;padding:4px 8px;font-size:13px"><span class="wk-muted" style="font-size:12px">例：' + wEsc(ebookNameFmt(en.vol || '巻', 1) + ' ' + ebookNameFmt(en.chap || '章', 3)) + '</span></div>'; }
                   h += wikiPortalHtml(bookId, entries);
@@ -11470,6 +11478,67 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             ta.value = v.slice(0, a) + ins + v.slice(b);
             ta.focus(); ta.setSelectionRange(s0, s1); ta.dispatchEvent(new Event('input', { bubbles: true }));
         }
+        // 画像の棚の画像（![[名前]]）を、描いたあとに棚から読み込んで出す。押すと大きく見る
+        function imgHydrate() {
+            if (!window.ImgShelf) return;
+            document.querySelectorAll('.wk-img[data-img]:not([data-done])').forEach(el => {
+                el.dataset.done = '1';
+                ImgShelf.urlOf(el.dataset.book, el.dataset.img).then(u => {
+                    if (!u) { el.classList.add('wk-img-missing'); el.title = '画像の棚に「' + el.dataset.img + '」がありません（画像は、この端末だけに置かれます）'; return; }
+                    const im = document.createElement('img'); im.src = u; im.alt = el.dataset.img; im.loading = 'lazy';
+                    el.textContent = ''; el.appendChild(im);
+                }).catch(() => {});
+            });
+        }
+        try { let pend = false; new MutationObserver(() => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; imgHydrate(); }); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+        document.addEventListener('click', e => {
+            const im = e.target.closest && e.target.closest('.wk-img img'); if (!im) return;
+            e.preventDefault(); e.stopPropagation();
+            const ov = document.createElement('div'); ov.className = 'wk-img-zoom'; ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(20,15,10,.82);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out';
+            const big = document.createElement('img'); big.src = im.src; big.alt = im.alt; big.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:8px';
+            ov.appendChild(big); ov.onclick = () => ov.remove(); document.body.appendChild(ov);
+        }, true);
+        // 画像の棚（作品ごと）：足す・名前を変える・消す・「![[名前]]」の書き方をコピー
+        function wikiOpenImages() {
+            const bookId = state.currentBookId; if (!bookId || !window.ImgShelf) return;
+            document.getElementById('wk-images-ov')?.remove();
+            const ov = document.createElement('div'); ov.id = 'wk-images-ov';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(40,30,20,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box';
+            ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:16px;font-size:14px;color:#3b332b;box-sizing:border-box">'
+                + '<div style="display:flex;align-items:center;gap:8px"><div style="font-weight:700;font-size:16px;flex:1">画像の棚</div><button type="button" id="wk-imgs-close" style="padding:6px 12px;border-radius:10px;border:1px solid #c9b88f;background:#fff">閉じる</button></div>'
+                + '<div style="font-size:12px;opacity:.75;line-height:1.7;margin-top:4px">この作品の画像（PNG・JPEG・SVG・WebP）を置きます。Wikiの本文やあらすじに「![[名前]]」と書くと、その画像が出ます（押すと大きく見られます）。画像は、この端末だけに置かれます（Driveの同期には入りません）。</div>'
+                + '<label style="display:inline-block;margin-top:10px;padding:9px 14px;border-radius:10px;border:1px solid #23594e;background:#23594e;color:#fff;font-weight:700;cursor:pointer">＋ 画像を足す<input type="file" id="wk-imgs-add" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" multiple hidden></label>'
+                + '<div id="wk-imgs-list" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px"></div></div>';
+            document.body.appendChild(ov);
+            const close = () => ov.remove();
+            ov.querySelector('#wk-imgs-close').onclick = close;
+            ov.addEventListener('click', e => { if (e.target === ov) close(); });
+            const listEl = ov.querySelector('#wk-imgs-list');
+            const paint = async () => {
+                const items = await ImgShelf.list(bookId);
+                listEl.innerHTML = items.length ? '' : '<div style="font-size:13px;opacity:.7">まだ画像はありません。</div>';
+                for (const it of items) {
+                    const u = await ImgShelf.urlOf(bookId, it.name);
+                    const card = document.createElement('div'); card.className = 'wk-imgs-card'; card.style.cssText = 'border:1px solid #e3d6bd;border-radius:10px;background:#fff;padding:8px;display:flex;flex-direction:column;gap:6px';
+                    card.innerHTML = '<div style="height:110px;display:flex;align-items:center;justify-content:center;background:#faf6ee;border-radius:6px;overflow:hidden"><img alt="" style="max-width:100%;max-height:110px"></div>'
+                        + '<input type="text" class="wk-imgs-name" aria-label="画像の名前" style="width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid #c9b88f;border-radius:8px;font:inherit;font-size:13px">'
+                        + '<div style="font-size:11px;opacity:.65">' + wEsc(String(it.type || '').replace('image/', '').replace('+xml', '').toUpperCase()) + '・' + Math.max(1, Math.round((it.size || 0) / 1024)) + 'KB</div>'
+                        + '<div style="display:flex;gap:6px"><button type="button" class="wk-imgs-copy" style="flex:1;padding:5px;border-radius:8px;border:1px solid #c9b88f;background:#fff;font-size:12px">書き方をコピー</button><button type="button" class="wk-imgs-del" style="padding:5px 8px;border-radius:8px;border:1px solid #d8a9a0;background:#fff;color:#b03a2e;font-size:12px">消す</button></div>';
+                    if (u) card.querySelector('img').src = u;
+                    const nameIn = card.querySelector('.wk-imgs-name'); nameIn.value = it.name;
+                    nameIn.onchange = async () => { try { await ImgShelf.rename(it.id, nameIn.value); toast('名前を変えました。本文の「![[' + it.name + ']]」は、新しい名前に書きかえてください'); } catch (e) { toast(e.message || '名前を変えられませんでした'); } paint(); };
+                    card.querySelector('.wk-imgs-copy').onclick = () => { const t = '![[' + it.name + ']]', ok = () => toast('「' + t + '」をコピーしました'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => window.prompt('コピーしてください', t)); else window.prompt('コピーしてください', t); };
+                    card.querySelector('.wk-imgs-del').onclick = async () => { if (!confirm('「' + it.name + '」を、画像の棚から消しますか？（元に戻せません）')) return; await ImgShelf.remove(it.id); toast('消しました'); paint(); };
+                    listEl.appendChild(card);
+                }
+            };
+            ov.querySelector('#wk-imgs-add').onchange = async e => {
+                const files = [...e.target.files]; e.target.value = ''; let n = 0;
+                for (const f of files) { const svg = /\.svg$/i.test(f.name); if (!/^image\//.test(f.type) && !svg) continue; const blob = f.type ? f : new Blob([await f.text()], { type: 'image/svg+xml' }); await ImgShelf.add(bookId, f.name.replace(/\.[^.]+$/, ''), blob); n++; }
+                toast(n + '枚を足しました'); paint();
+            };
+            paint();
+        }
         // 外で作ったWikiを取り込む（文章・Markdown・JSON・Word・HTML）。今の項目は消さず、時点ごとに足す・更新する
         function wikiOpenImport() {
             const bookId = state.currentBookId; if (!bookId || !window.WikiImport) return;
@@ -11505,13 +11574,24 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 return null;
             };
             let parsed = null;
-            const apply = () => {
+            const apply = async () => {
                 if (!parsed) return;
                 const atId = out.querySelector('#wk-imp-at').value, ep = atId ? epNo(bk, atId) : 0;
+                // 図：画像の棚に入れる（時点があれば「人物相関図（1巻 1章）」のように、時点ごとに分けて置く）
+                const figSel = [...out.querySelectorAll('.wk-imp-fig')].filter(cb => cb.checked).map(cb => (parsed.figures || [])[Number(cb.dataset.i)]).filter(Boolean), figNames = [];
+                if (figSel.length && window.ImgShelf) {
+                    const lb = ep ? epLabel(bk, ep) : '', shelf = await ImgShelf.list(bookId);
+                    for (const f of figSel) {
+                        // 前の時点の同じ図と中身が同じなら、新しく置かずに、前の図をそのまま使う
+                        const prev = shelf.filter(x => x.name === f.name || x.name.startsWith(f.name + '（')).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+                        if (prev) { try { if ((await prev.blob.text()) === f.svg) { figNames.push(prev.name); continue; } } catch (e) {} }
+                        try { const rec = await ImgShelf.add(bookId, lb ? f.name + '（' + lb + '）' : f.name, new Blob([f.svg], { type: 'image/svg+xml' }), { replace: true }); figNames.push(rec.name); } catch (e) {}
+                    }
+                }
                 const pv = WikiImport.previewItems(parsed, wikiEntries(bookId)), overrides = {};
                 out.querySelectorAll('.wk-imp-on').forEach(cb => { const x = pv[Number(cb.dataset.i)]; if (!x) return; const s = out.querySelector('.wk-imp-cat[data-i="' + cb.dataset.i + '"]'); overrides[x.name] = { skip: !cb.checked, category: s ? s.value : x.category }; });
                 const memoSkip = new Set([...out.querySelectorAll('.wk-imp-memo')].filter(cb => !cb.checked).map(cb => cb.dataset.t));
-                const res = WikiImport.applyPlan(parsed, { existing: wikiEntries(bookId), bookTitle: bk.title || '作品', newId: () => 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), ep, overrides, memoSkip });
+                const res = WikiImport.applyPlan(parsed, { existing: wikiEntries(bookId), bookTitle: bk.title || '作品', newId: () => 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), ep, overrides, memoSkip, figureNames: figNames });
                 for (const c of res.cats) if (c && !wikiCats().includes(c)) wikiAddCat(c);
                 wikiSetEntries(bookId, res.entries);
                 try { wikiSyncTextRels(bookId); } catch (x) {}   // 本文の「人間関係」の行から、関係を作り直す
@@ -11528,7 +11608,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     }
                 }
                 close();
-                toast('取り込みました（新しい項目 ' + res.created.length + '件・更新 ' + res.updated.length + '件' + (synDone ? '・あらすじ' : '') + '）');
+                toast('取り込みました（新しい項目 ' + res.created.length + '件・更新 ' + res.updated.length + '件' + (figNames.length ? '・図 ' + figNames.length + '枚' : '') + (synDone ? '・あらすじ' : '') + '）');
                 wikiRender();
             };
             const show = (p) => {
@@ -11549,6 +11629,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '<div style="margin-top:8px;font-size:13px">関係：' + p.relations.length + '件<span style="font-size:12px;opacity:.75">（両方の項目に入れます。変わった関係は、時点の印つきで足します）</span></div>';
                 if (synParts.length) h += '<div style="font-weight:700;margin-top:12px">あらすじ</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-syn" checked> 時点の話・章のあらすじに入れる（' + synParts.join('・') + '）</label><label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-synover"> すでに書いてある欄も、上書きする</label>';
                 if (memo.length) h += '<div style="font-weight:700;margin-top:12px">作品名の項目に入れるもの<span style="font-weight:400;font-size:12px;opacity:.75">　（' + wEsc(bk.title || '作品') + '）</span></div>' + memo.map(m => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-memo" data-t="' + wEsc(m[0]) + '" checked> ' + wEsc(m[0]) + '（' + m[1] + '行）</label>').join('');
+                if ((p.figures || []).length) h += '<div style="font-weight:700;margin-top:12px">図（' + p.figures.length + '）<span style="font-weight:400;font-size:12px;opacity:.75">　画像の棚に入れて、作品名の項目の「図」に並べます（画像は、この端末だけに置かれます）</span></div>' + p.figures.map((f, i) => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-fig" data-i="' + i + '" checked> ' + wEsc(f.name) + '</label>').join('');
                 h += '<button type="button" id="wk-imp-go" style="margin-top:14px;' + BTN('#b8923f', '#b8923f', '#fff') + ';padding:10px 16px">この内容で取り込む</button>';
                 out.innerHTML = h;
                 if (sel) out.querySelector('#wk-imp-at').value = sel;
@@ -11627,6 +11708,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 termsSave(bookId, t); toast('仮登録に戻しました'); wikiRender(); return;
             }
             if (act === 'import') { wikiOpenImport(); return; }
+            if (act === 'images') { wikiOpenImages(); return; }
             if (act === 'new') { if (!wikiBook() || wikiState.view === 'detail') return; wikiState.newReturn = wikiState.view === 'page' ? { pageId: wikiState.pageId, pageFrom: wikiState.pageFrom, scrollTop: document.getElementById('wiki-body').scrollTop } : null; wikiState.view = 'detail'; wikiState.editId = null; wikiState.pendingName = null; wikiState.confirmDel = false; wikiState.draft = wikiNewDraft('', '未分類'); wikiRender(); document.getElementById('wiki-body').scrollTop = 0; document.getElementById('wk-name')?.focus({ preventScroll: true }); return; }
             if (act === 'from-pending') {
                 const g = wikiPending(bookId).find(x => x.name === el.dataset.name); if (!g) return;
@@ -12102,8 +12184,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '25.2';
-        const APP_BUILD = '20261128212632';
+        const APP_VERSION = '26';
+        const APP_BUILD = '20261128230306';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -15266,8 +15348,19 @@ function setupPaging(){
                     ov.remove(); done(out);
                 };
             }
-            document.getElementById('btn-export-json').addEventListener('click', () => {
-                backupDownload(backupBuild(), 'yomimono_backup_' + new Date().toISOString().slice(0, 10) + '.json').then(w => toast(w === 'folder' ? 'バックアップを、選んだフォルダに保存しました（作品・Wiki・設定）' : 'バックアップを保存しました（作品・Wiki・設定）'));
+            // 画像の棚：書き出す作品に画像があれば、入れるかを聞く（入れると、ファイルが大きくなる）
+            async function backupWithImages(obj, ids) {
+                if (!window.ImgShelf) return obj;
+                try {
+                    const n = await ImgShelf.countBooks(ids); if (!n) return obj;
+                    if (!confirm('画像の棚の画像（' + n + '枚）も、バックアップに入れますか？\n入れると、ほかの端末に読み込んだときにも画像が出ます。ファイルは大きくなります。')) return obj;
+                    obj.images = await ImgShelf.exportBooks(ids);
+                } catch (e) {}
+                return obj;
+            }
+            document.getElementById('btn-export-json').addEventListener('click', async () => {
+                const obj = await backupWithImages(backupBuild(), state.books.map(b => b.id));
+                backupDownload(obj, 'yomimono_backup_' + new Date().toISOString().slice(0, 10) + '.json').then(w => toast((w === 'folder' ? 'バックアップを、選んだフォルダに保存しました（作品・Wiki・設定' : 'バックアップを保存しました（作品・Wiki・設定') + (obj.images ? '・画像' : '') + '）'));
             });
             // 選んだ作品だけ書き出す
             document.getElementById('btn-export-pick').addEventListener('click', () => {
@@ -15283,15 +15376,18 @@ function setupPaging(){
                 ov.querySelector('#bp-none').onclick = () => { boxes().forEach(x => x.checked = false); upd(); };
                 ov.querySelector('#bp-close').onclick = () => ov.remove();
                 ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
-                ov.querySelector('#bp-go').onclick = () => { const ids = boxes().filter(x => x.checked).map(x => x.value); if (!ids.length) return; ov.remove(); backupDownload(backupBuild(ids), 'yomimono_backup_' + backupNameOf(ids.map(id => state.books.find(b => b.id === id)).filter(Boolean)) + '_' + new Date().toISOString().slice(0, 10) + '.json').then(w => toast(ids.length + '冊を' + (w === 'folder' ? '、選んだフォルダに' : '') + '書き出しました（Wiki・言葉を含む。設定は入りません）')); };
+                ov.querySelector('#bp-go').onclick = async () => { const ids = boxes().filter(x => x.checked).map(x => x.value); if (!ids.length) return; ov.remove(); backupDownload(await backupWithImages(backupBuild(ids), ids), 'yomimono_backup_' + backupNameOf(ids.map(id => state.books.find(b => b.id === id)).filter(Boolean)) + '_' + new Date().toISOString().slice(0, 10) + '.json').then(w => toast(ids.length + '冊を' + (w === 'folder' ? '、選んだフォルダに' : '') + '書き出しました（Wiki・言葉を含む。設定は入りません）')); };
             });
             function importParsed(parsed) {   // 読み込む作品を選んで、今の作品に足す
                 const plan = backupPlan(parsed);
                 if (!plan) { toast('このファイルは、バックアップではないようです'); return; }
-                restorePicker(parsed, plan, (picked) => {
+                restorePicker(parsed, plan, async (picked) => {
                     const restored = backupRestore(picked);
                     document.getElementById('modal-global-settings').classList.add('hidden');
-                    toast(restored > 0 ? 'データを足しました（Wiki・設定も戻します）' : 'データを足しました');
+                    // 画像の棚：バックアップに画像が入っていれば、選んだ作品の分を戻す（読み込み直しの前に）
+                    let nImg = 0;
+                    if (Array.isArray(picked.images) && picked.images.length && window.ImgShelf) { try { nImg = await ImgShelf.importItems(picked.images, (picked.books || []).map(b => b.id)); } catch (e) {} }
+                    toast((restored > 0 ? 'データを足しました（Wiki・設定も戻します）' : 'データを足しました') + (nImg ? '（画像 ' + nImg + '枚）' : ''));
                     if (restored > 0) setTimeout(() => location.reload(), 900); else { renderYearOptions(); renderShelf(); }   // Wiki・設定は、読み込み直しで、全部の画面に反映する
                 });
             }
