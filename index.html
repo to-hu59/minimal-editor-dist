@@ -852,8 +852,8 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
 #ruby-apply { background:#23594e; color:white; } #ruby-apply:disabled { opacity:.45; }
 #btn-insert-ruby { min-height:44px; white-space:nowrap; }
 /* 画像から文字（OCR）：ルビの窓と同じ見た目 */
-#ocr-dialog, #partial-dialog, #img-split-dialog { width:min(560px,calc(100vw - 24px)); max-height:calc(100dvh - 32px); margin:auto; padding:18px; border:1px solid #d9cfbf; border-radius:16px; background:#faf6ee; color:#453d34; overflow:auto; font:14px/1.6 sans-serif; }
-#ocr-dialog::backdrop, #partial-dialog::backdrop, #img-split-dialog::backdrop { background:#0006; }
+#ocr-dialog, #append-dialog, #partial-dialog, #img-split-dialog { width:min(560px,calc(100vw - 24px)); max-height:calc(100dvh - 32px); margin:auto; padding:18px; border:1px solid #d9cfbf; border-radius:16px; background:#faf6ee; color:#453d34; overflow:auto; font:14px/1.6 sans-serif; }
+#ocr-dialog::backdrop, #append-dialog::backdrop, #partial-dialog::backdrop, #img-split-dialog::backdrop { background:#0006; }
 #img-split-dialog h2 { font-size:16px; font-weight:bold; margin:0 0 8px; }
 #img-split-dialog .isd-count label { display:block; font-size:12px; margin-bottom:4px; }
 #img-split-dialog .isd-count > div { display:flex; gap:6px; }
@@ -887,7 +887,9 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
   #shelf-normal-header > div:last-child > * { margin:0 !important; width:30px; }
 }
 @media (prefers-reduced-motion: reduce) { .drive-cloud-btn[data-state="sync"] .drive-dot { animation:none; } }
-#ocr-dialog h2 { font-size:16px; font-weight:bold; margin:0 0 8px; }
+#ocr-dialog h2, #append-dialog h2 { font-size:16px; font-weight:bold; margin:0 0 8px; }
+#append-dialog p { font-size:12px; margin:0 0 8px; }
+#append-text { width:100%; min-height:40vh; padding:8px; background:white; border:1px solid #b8aa96; border-radius:8px; font:14px/1.7 sans-serif; }
 #ocr-status { font-size:12px; margin:0 0 8px; }
 #ocr-text { width:100%; min-height:40vh; padding:8px; background:white; border:1px solid #b8aa96; border-radius:8px; font:14px/1.7 sans-serif; }
 #ocr-apply { background:#23594e; color:white; } #ocr-apply:disabled { opacity:.45; }
@@ -1437,7 +1439,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                         <textarea hidden id="reader-editor-textarea" aria-describedby="ruby-selection-hint" class="w-full h-full bg-transparent text-xs text-softText outline-none resize-none font-sans leading-relaxed" style="min-height: 52vh;" placeholder="本文を入力... (例: ｜林檎《りんご》)"></textarea>
                     </div>
 
-                    <div class="editor-tools"><div class="tfix"><button type="button" id="editor-undo" aria-label="元に戻す" title="元に戻す"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" id="editor-redo" aria-label="やり直す" title="やり直す"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div><span class="tsep"></span><div class="tscroll"><button type="button" id="editor-selectall" aria-label="全選択" title="全選択"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.5"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></button><button type="button" id="editor-copy" aria-label="コピー" title="コピー"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button type="button" id="editor-cut" aria-label="切り取り" title="切り取り"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8 16.2 18.5 4M16 16.2 5.5 4"/></svg></button><button type="button" id="editor-paste" aria-label="貼り付け" title="貼り付け"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/></svg></button><button type="button" id="editor-deselect" aria-label="選択解除" title="選択解除"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.5"/><path d="m9 9 6 6M15 9l-6 6"/></svg></button><span class="tsep"></span><button type="button" id="editor-bold" aria-label="太字" title="太字" style="font-weight:900">B</button><button type="button" id="editor-italic" aria-label="斜体" title="斜体" style="font-style:italic">I</button><button type="button" id="editor-underline" aria-label="下線" title="下線"><u>U</u></button><button type="button" id="editor-strike" aria-label="取消線" title="取消線"><s>S</s></button><span class="tsep"></span><button type="button" id="editor-color" aria-label="文字色" title="文字色"><span>A</span></button><dialog id="color-dialog" style="border:0;border-radius:14px;padding:16px;background:#fffdf8;color:#2b2622;max-width:90vw"><p style="margin:0 0 10px;font-weight:700">色の選択</p><div id="color-grid" style="display:grid;grid-template-columns:repeat(4,44px);gap:10px;margin-bottom:12px"></div><label style="display:flex;align-items:center;gap:8px;font-size:13px">カスタム <input type="color" id="color-custom" value="#d32f2f"></label><button type="button" id="color-custom-ok" style="margin-top:10px;width:100%;padding:8px;border-radius:10px;background:#6f5a47;color:#fff;font-weight:700">この色にする</button><div style="display:flex;justify-content:flex-end;gap:12px;margin-top:12px"><button type="button" id="color-cancel">キャンセル</button></div></dialog><button type="button" id="editor-marker" aria-label="マーカー" title="マーカー"><svg viewBox="0 0 24 24"><path d="m13.5 4.5 6 6-8 8H5.5v-6z"/><path d="M4 21.5h16" stroke="#e6c200" stroke-width="3"/></svg></button><button type="button" id="editor-bigger" aria-label="大きく" title="大きく">A<sup>+</sup></button><button type="button" id="editor-smaller" aria-label="小さく" title="小さく">A<sup>−</sup></button><span class="tsep"></span><button type="button" id="editor-ruby" aria-label="ルビ" title="ルビ"><span style="font-size:15px;font-weight:700;font-family:Georgia,serif">R</span></button><span class="tsep"></span><button type="button" id="editor-align-left" aria-label="左揃え" title="左揃え"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button><button type="button" id="editor-align-center" aria-label="中央揃え" title="中央揃え"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button><button type="button" id="editor-align-right" aria-label="右揃え" title="右揃え"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button><span class="tsep"></span><button type="button" id="editor-link" aria-label="選んだ文字にリンク" title="選んだ文字にリンクをはる"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button><button type="button" id="editor-url" aria-label="アドレスをそのまま入れる" title="アドレスをそのまま入れる"><span style="font-size:11px;font-weight:700;letter-spacing:-.02em">URL</span></button><button type="button" id="editor-clear" aria-label="装飾を全部消す" title="装飾を全部消す（選んだ範囲。選んでいなければ本文ぜんぶ）"><svg viewBox="0 0 24 24"><path d="M4 6V4.5h11V6M9.5 4.5v11"/><path d="m14.5 14.5 6 6m0-6-6 6"/></svg></button><button type="button" id="editor-fxclear" aria-label="演出を消す" title="演出を消す（選んだ範囲。選んでいなければ、カーソルのところの演出）"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 3.4L17 8l-3.4 1.6L12 13l-1.6-3.4L7 8l3.4-1.6z"/><path d="m14.5 14.5 6 6m0-6-6 6"/></svg></button><span class="tsep"></span><button type="button" id="editor-orient" aria-label="縦書きにする" title="縦書きにする"><svg id="editor-orient-label" viewBox="0 0 24 24"><path d="M7 5v14M12 5v10M17 5v14"/></svg></button><span class="tsep"></span><button type="button" id="editor-partial" aria-label="ここだけ編集（選んだ文字だけ直す）" title="ここだけ編集（選んだ文字だけ直す）"><svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5-4-4L4 16z"/><path d="m13 7 4 4"/></svg></button><button type="button" id="editor-ocr" aria-label="画像から文字" title="画像から文字"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><text x="12" y="15" text-anchor="middle" font-size="7" font-weight="700" font-family="sans-serif" fill="currentColor" stroke="none">OCR</text></svg></button><button type="button" id="editor-tidy" aria-label="本文を整える" title="本文を整える（行のつなぎ・システムの声を枠に・記号をそろえる）"><span style="font-size:16px">✨</span></button></div><span class="tsep"></span><div class="tfix"><button type="button" id="editor-frame" aria-label="特殊演出（枠・音・振動・システム画面・掲示板など）" title="特殊演出（枠・音・振動・システム画面・掲示板など）"><svg viewBox="0 0 24 24" class="sp-man"><circle cx="12" cy="5.2" r="2.4"/><path d="M12 8.6v6.2M12 14.8l-3.2 5.4M12 14.8l3.2 5.4"/><path class="sp-arm sp-arm-l" d="M12 10.6 6.6 8"/><path class="sp-arm sp-arm-r" d="M12 10.6 17.4 8"/></svg></button><button type="button" id="editor-special" aria-label="特殊な文字（縦書き・ななめ・反転・回転）" title="特殊な文字（縦書き・ななめ・反転・回転）"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v4.6h-4.6"/><path d="M12 8l1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2z" fill="currentColor" stroke="none"/></svg></button><button type="button" id="editor-mode-toggle" aria-pressed="false" hidden>原文</button></div></div>
+                    <div class="editor-tools"><div class="tfix"><button type="button" id="editor-undo" aria-label="元に戻す" title="元に戻す"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" id="editor-redo" aria-label="やり直す" title="やり直す"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div><span class="tsep"></span><div class="tscroll"><button type="button" id="editor-selectall" aria-label="全選択" title="全選択"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.5"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></button><button type="button" id="editor-copy" aria-label="コピー" title="コピー"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button type="button" id="editor-cut" aria-label="切り取り" title="切り取り"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8 16.2 18.5 4M16 16.2 5.5 4"/></svg></button><button type="button" id="editor-paste" aria-label="貼り付け" title="貼り付け"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/></svg></button><button type="button" id="editor-deselect" aria-label="選択解除" title="選択解除"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.5"/><path d="m9 9 6 6M15 9l-6 6"/></svg></button><span class="tsep"></span><button type="button" id="editor-bold" aria-label="太字" title="太字" style="font-weight:900">B</button><button type="button" id="editor-italic" aria-label="斜体" title="斜体" style="font-style:italic">I</button><button type="button" id="editor-underline" aria-label="下線" title="下線"><u>U</u></button><button type="button" id="editor-strike" aria-label="取消線" title="取消線"><s>S</s></button><span class="tsep"></span><button type="button" id="editor-color" aria-label="文字色" title="文字色"><span>A</span></button><dialog id="color-dialog" style="border:0;border-radius:14px;padding:16px;background:#fffdf8;color:#2b2622;max-width:90vw"><p style="margin:0 0 10px;font-weight:700">色の選択</p><div id="color-grid" style="display:grid;grid-template-columns:repeat(4,44px);gap:10px;margin-bottom:12px"></div><label style="display:flex;align-items:center;gap:8px;font-size:13px">カスタム <input type="color" id="color-custom" value="#d32f2f"></label><button type="button" id="color-custom-ok" style="margin-top:10px;width:100%;padding:8px;border-radius:10px;background:#6f5a47;color:#fff;font-weight:700">この色にする</button><div style="display:flex;justify-content:flex-end;gap:12px;margin-top:12px"><button type="button" id="color-cancel">キャンセル</button></div></dialog><button type="button" id="editor-marker" aria-label="マーカー" title="マーカー"><svg viewBox="0 0 24 24"><path d="m13.5 4.5 6 6-8 8H5.5v-6z"/><path d="M4 21.5h16" stroke="#e6c200" stroke-width="3"/></svg></button><button type="button" id="editor-bigger" aria-label="大きく" title="大きく">A<sup>+</sup></button><button type="button" id="editor-smaller" aria-label="小さく" title="小さく">A<sup>−</sup></button><span class="tsep"></span><button type="button" id="editor-ruby" aria-label="ルビ" title="ルビ"><span style="font-size:15px;font-weight:700;font-family:Georgia,serif">R</span></button><span class="tsep"></span><button type="button" id="editor-align-left" aria-label="左揃え" title="左揃え"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button><button type="button" id="editor-align-center" aria-label="中央揃え" title="中央揃え"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button><button type="button" id="editor-align-right" aria-label="右揃え" title="右揃え"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button><span class="tsep"></span><button type="button" id="editor-link" aria-label="選んだ文字にリンク" title="選んだ文字にリンクをはる"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button><button type="button" id="editor-url" aria-label="アドレスをそのまま入れる" title="アドレスをそのまま入れる"><span style="font-size:11px;font-weight:700;letter-spacing:-.02em">URL</span></button><button type="button" id="editor-clear" aria-label="装飾を全部消す" title="装飾を全部消す（選んだ範囲。選んでいなければ本文ぜんぶ）"><svg viewBox="0 0 24 24"><path d="M4 6V4.5h11V6M9.5 4.5v11"/><path d="m14.5 14.5 6 6m0-6-6 6"/></svg></button><button type="button" id="editor-fxclear" aria-label="演出を消す" title="演出を消す（選んだ範囲。選んでいなければ、カーソルのところの演出）"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 3.4L17 8l-3.4 1.6L12 13l-1.6-3.4L7 8l3.4-1.6z"/><path d="m14.5 14.5 6 6m0-6-6 6"/></svg></button><span class="tsep"></span><button type="button" id="editor-orient" aria-label="縦書きにする" title="縦書きにする"><svg id="editor-orient-label" viewBox="0 0 24 24"><path d="M7 5v14M12 5v10M17 5v14"/></svg></button><span class="tsep"></span><button type="button" id="editor-partial" aria-label="ここだけ編集（選んだ文字だけ直す）" title="ここだけ編集（選んだ文字だけ直す）"><svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5-4-4L4 16z"/><path d="m13 7 4 4"/></svg></button><button type="button" id="editor-ocr" aria-label="画像から文字" title="画像から文字"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><text x="12" y="15" text-anchor="middle" font-size="7" font-weight="700" font-family="sans-serif" fill="currentColor" stroke="none">OCR</text></svg></button><button type="button" id="editor-append" aria-label="続きに足す" title="続きに足す（前回足したところの後ろに、貼り付けた文章を入れる）"><svg viewBox="0 0 24 24"><path d="M4 6h11M4 10h11M4 14h7"/><path d="M17 13v8M13 17h8"/></svg></button><button type="button" id="editor-append-jump" aria-label="足したところへ" title="足したところへ（前回「続きに足す」で足した文の始まりへ移る）"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></button><button type="button" id="editor-tidy" aria-label="本文を整える" title="本文を整える（行のつなぎ・システムの声を枠に・記号をそろえる）"><span style="font-size:16px">✨</span></button></div><span class="tsep"></span><div class="tfix"><button type="button" id="editor-frame" aria-label="特殊演出（枠・音・振動・システム画面・掲示板など）" title="特殊演出（枠・音・振動・システム画面・掲示板など）"><svg viewBox="0 0 24 24" class="sp-man"><circle cx="12" cy="5.2" r="2.4"/><path d="M12 8.6v6.2M12 14.8l-3.2 5.4M12 14.8l3.2 5.4"/><path class="sp-arm sp-arm-l" d="M12 10.6 6.6 8"/><path class="sp-arm sp-arm-r" d="M12 10.6 17.4 8"/></svg></button><button type="button" id="editor-special" aria-label="特殊な文字（縦書き・ななめ・反転・回転）" title="特殊な文字（縦書き・ななめ・反転・回転）"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v4.6h-4.6"/><path d="M12 8l1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2z" fill="currentColor" stroke="none"/></svg></button><button type="button" id="editor-mode-toggle" aria-pressed="false" hidden>原文</button></div></div>
                     <div class="flex justify-between items-center pt-1">
                         <span id="editor-char-counter" class="text-[10px] text-softMuted">文字数: 0 字</span>
                         <div class="flex space-x-2">
@@ -2188,6 +2190,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 25.1（2026-11-28）</b><br>編集画面に「続きに足す」と「足したところへ」を足しました。「続きに足す」は、貼り付けた文章を、前回足したところのすぐ後ろ（まだなら本文の最後）に入れます。「前の文につなげる」で、改行を入れずに続けられます。編集画面を開くと、前回足した文の始まりへ移ります。上の方を直したあとは、「足したところへ」で戻れます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 25（2026-11-28）</b><br>Wikiの一覧に「外で作ったWikiを取り込む」を足しました。テキスト（.txt・.md）・Word（.docx）・JSON・貼り付けた文章から、人物・組織・関係・伏線などを項目に入れます。読み取った中身を確かめてから取り込みます。今の項目は消えず、同じ名前の項目には、まだ無い行だけを足します。作品を登録する画面の分類は、ジャンルが先、タグがあとに、よく使う順で並び、押すだけで付くようにしました。作品の画面の分類も、同じ順に並びます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 24.57（2026-11-28）</b><br>編集画面の右クリックのメニューに、「切り取り」「コピー」「貼り付け」「すべて選択」を足しました。最近使った演出は、今まで通り下に並びます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 24.56（2026-11-22）</b><br>Wiki のステータスの箱：値が変わった行の下に、その行だけの「過去（N）」を出しました（押すと「250 → 380（5話）→ 400（12話）」）。今までのように、箱の下にまとめては出しません。かぎかっこの行（[体力 - 11][…]）は、最初のかぎかっこの値だけで並べます。ステータスの箱は、空行ごとの区画（基本・ステータス・装備・特性など）に分けて、見出しを付けました。称号・スキル・特性は、いま読める行を新しい話から並べ、最新の3つだけ見せて、残りは「ほか N件」に入れます。</div>
@@ -2572,6 +2575,13 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
         <label class="flex items-center gap-1 text-xs mt-1"><input type="checkbox" id="ocr-join" checked>画面の折り返しで切れた行をつなげる</label>
         <div class="ruby-actions"><button id="ocr-cancel" type="button">取消</button><button id="ocr-apply" type="button" disabled>本文に足す</button></div>
         <input type="file" id="ocr-input" accept="image/*" multiple hidden>
+    </dialog>
+    <dialog id="append-dialog" aria-labelledby="append-dialog-title">
+        <h2 id="append-dialog-title">続きに足す</h2>
+        <p id="append-where">前回足したところのすぐ後ろに入ります。まだ足していない話では、本文の最後に入ります。</p>
+        <textarea id="append-text" aria-label="足す文章" placeholder="続きの文章を、ここに貼り付けてください"></textarea>
+        <label class="flex items-center gap-1 text-xs mt-1"><input type="checkbox" id="append-join">前の文につなげる（あいだに改行を入れない）</label>
+        <div class="ruby-actions"><button id="append-cancel" type="button">取消</button><button id="append-apply" type="button">足す</button></div>
     </dialog>
     <dialog id="ruby-dialog" aria-labelledby="ruby-dialog-title">
         <form id="ruby-form">
@@ -12031,8 +12041,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '25';
-        const APP_BUILD = '20261128182518';
+        const APP_VERSION = '25.1';
+        const APP_BUILD = '20261128191809';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -12994,8 +13004,80 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const src = draftSource(), at = src === session.source ? session.at : src.length, before = src.slice(0, at), after = src.slice(at);
             const add = (before && !/\n$/.test(before) ? '\n' : '') + text + (after && !/^\n/.test(after) ? '\n' : '');
             rememberDraftPosition(); storeDraftSource(before + add + after);
+            { const s0 = before.length + (add[0] === '\n' ? 1 : 0); appendDraft = { chapterId: state.currentChapterId, mark: appendMarkOf(before + add + after, s0, s0 + text.length) }; }
             if (visualDraft.mode === 'visual') { renderVisualSource(visualDraft.source); setVisualSelection(before.length + add.length); }
             syncVisualDraft(); updateEditorCharCounter(); toast('読んだ文字を足しました。「保存する」で本文に残ります');
+        }
+        // 続きに足す：話ごとに「足したところ」（始まり・終わりの位置と、そこの数文字）を覚える。前を直して位置がずれても、数文字で探し直す
+        let appendDraft = null;   // 編集中に足したところ。「保存する」で、話に残る
+        function appendCurMark() {
+            if (appendDraft && appendDraft.chapterId === state.currentChapterId) return appendDraft.mark;
+            const ref = commentFindChap(state.currentBookId, state.currentChapterId);
+            return (ref && ref.chap && ref.chap.appendMark) || null;
+        }
+        function appendMarkOf(src, start, end) { return { at: start, head: src.slice(start, start + 24), endAt: end, tail: src.slice(Math.max(start, end - 24), end) }; }
+        function appendFind(src, mark, which) {
+            const isEnd = which === 'end', full = String((isEnd ? mark.tail : mark.head) || ''), want = Math.max(0, Math.min(src.length, Number(isEnd ? mark.endAt : mark.at) || 0));
+            for (const n of [24, 12, 6]) {
+                const key = isEnd ? full.slice(-n) : full.slice(0, n); if (!key) continue;
+                let best = -1, bestD = Infinity, i = src.indexOf(key);
+                while (i >= 0) { const pos = isEnd ? i + key.length : i, d = Math.abs(pos - want); if (d < bestD) { best = pos; bestD = d; } i = src.indexOf(key, i + 1); }
+                if (best >= 0) return best;
+            }
+            return want;
+        }
+        // カーソルのところが、画面のまん中に来るようにする
+        // カーソルの位置（行の頭などで測れないときは、すぐ後ろの1文字の位置）
+        function appendCaretRect() {
+            const sel = getSelection(); if (!sel || !sel.rangeCount) return null;
+            const range = sel.getRangeAt(0); let rect = range.getClientRects()[0];
+            if (rect && rect.height) return rect;
+            let n = range.startContainer, off = range.startOffset;
+            if (n.nodeType === 1) { const c = n.childNodes[off] || n.childNodes[off - 1]; if (c) { n = c; off = 0; } }
+            if (n.nodeType === 3) {
+                if (n.length) { const r2 = document.createRange(), a = Math.min(off, n.length - 1); r2.setStart(n, a); r2.setEnd(n, a + 1); rect = r2.getClientRects()[0] || r2.getBoundingClientRect(); }
+                else rect = n.parentElement.getBoundingClientRect();
+            } else if (n.getBoundingClientRect) rect = n.getBoundingClientRect();
+            return rect && (rect.height || rect.width) ? rect : null;
+        }
+        function appendScrollToCaret() {
+            const rect = appendCaretRect(); if (!rect) return;
+            for (let el = visualRoot(); el; el = el.parentElement) {
+                const oy = getComputedStyle(el).overflowY;
+                if (el.scrollHeight > el.clientHeight + 4 && /(auto|scroll)/.test(oy)) { const box = el.getBoundingClientRect(); el.scrollTop += rect.top - box.top - el.clientHeight / 2; return; }
+            }
+            const se = document.scrollingElement || document.documentElement; se.scrollTop += rect.top - innerHeight / 2;
+        }
+        function appendJump(which, quiet) {
+            if (editPartial) return;
+            const mark = appendCurMark(); if (!mark) { if (!quiet) toast('まだ「続きに足す」で足したところがありません'); return; }
+            const src = draftSource(), pos = appendFind(src, mark, which || 'start');
+            if (visualDraft.mode === 'visual') { setVisualSelection(pos); appendScrollToCaret(); }
+            else { const ta = document.getElementById('reader-editor-textarea'); ta.focus({ preventScroll: true }); ta.setSelectionRange(pos, pos); ta.scrollTop = Math.max(0, pos / Math.max(1, ta.value.length) * ta.scrollHeight - ta.clientHeight / 2); }
+        }
+        function appendOpen() {
+            if (visualDraft.composing) return;
+            if (editPartial) { toast('「ここだけ編集」の中では、続きに足せません'); return; }
+            syncVisualDraft();
+            document.getElementById('append-where').textContent = appendCurMark() ? '前回足したところのすぐ後ろに入ります。' : 'この話では、まだ足していないので、本文の最後に入ります。';
+            document.getElementById('append-text').value = '';
+            document.getElementById('append-dialog').showModal();
+        }
+        function appendApply() {
+            const text = document.getElementById('append-text').value.replace(/\r\n?/g, '\n').replace(/^\n+/, '').replace(/\s+$/, '');
+            if (!text) return;
+            document.getElementById('append-dialog').close();
+            const join = document.getElementById('append-join').checked;
+            const src = draftSource(), mark = appendCurMark(), at = mark ? appendFind(src, mark, 'end') : src.length;
+            const before = src.slice(0, at), after = src.slice(at);
+            const lead = before && !/\n$/.test(before) && !join ? '\n' : '', trail = after && !/^\n/.test(after) ? '\n' : '';
+            const start = before.length + lead.length, next = before + lead + text + trail + after;
+            rememberDraftPosition(); storeDraftSource(next);
+            if (visualDraft.mode === 'visual') renderVisualSource(visualDraft.source);
+            appendDraft = { chapterId: state.currentChapterId, mark: appendMarkOf(next, start, start + text.length) };
+            syncVisualDraft(); updateEditorCharCounter();
+            appendJump('start', true);
+            toast('続きに足しました。「保存する」で本文に残ります');
         }
         // ここだけ編集：選んだ文字だけを、窓で直す（ルビや書式の印も、そのまま書き換えられる）
         let partialCtx = null;
@@ -13347,6 +13429,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             partialChipPaint();
         });
         document.getElementById('editor-ocr').onclick = ocrStart;
+        document.getElementById('editor-append').onclick = appendOpen;
+        document.getElementById('editor-append-jump').onclick = () => appendJump('start');
+        document.getElementById('append-apply').onclick = appendApply;
+        document.getElementById('append-cancel').onclick = () => document.getElementById('append-dialog').close();
         document.getElementById('ocr-input').onchange = e => ocrRun(e.target.files);
         document.getElementById('ocr-join').onchange = ocrShow;
         document.getElementById('ocr-apply').onclick = ocrApply;
@@ -15505,9 +15591,12 @@ function setupPaging(){
                     updateEditorCharCounter();
                     openVisualDraft(initText);
                     rememberRubySelection();
+                    // 「続きに足す」で足したところがあれば、その始まりへ移る（前の部分は、足したときに直してあるので）
+                    appendDraft = null;
+                    if (!editPartial && chapter && chapter.appendMark) setTimeout(() => appendJump('start', true), 80);
                 } else {
                     if(!canLeaveReader())return;
-                    editPartial = null; partialEnterOnce = null;
+                    editPartial = null; partialEnterOnce = null; appendDraft = null;
                     document.getElementById('view-reader').classList.remove('editing');
                     editWrap.classList.add('hidden');
                     textWrap.classList.remove('hidden');
@@ -15531,7 +15620,7 @@ function setupPaging(){
             textarea.addEventListener('input', updateEditorCharCounter);
 
             document.getElementById('btn-editor-cancel').addEventListener('click', () => {
-                editPartial = null;
+                editPartial = null; appendDraft = null;
                 document.getElementById('view-reader').classList.remove('editing');
                 editWrap.classList.add('hidden');
                 textWrap.classList.remove('hidden');
@@ -15563,6 +15652,12 @@ function setupPaging(){
                         });
                     }
                 });
+                // 「続きに足す」の足したところを、話に残す（直したあとの本文で、位置と数文字を取り直す）
+                if (updatedChap && !wasPartial) {
+                    const m = (appendDraft && appendDraft.chapterId === updatedChap.id) ? appendDraft.mark : updatedChap.appendMark;
+                    if (m) { const s = appendFind(newText, m, 'start'), e = Math.max(s, appendFind(newText, m, 'end')); updatedChap.appendMark = appendMarkOf(newText, s, e); }
+                }
+                appendDraft = null;
 
                 save();
                 renderReaderContent(book, updatedChap);
