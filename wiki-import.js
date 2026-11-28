@@ -15,7 +15,10 @@
   const ARROW = /^(.+?)\s*(↔|⇔|<->|<=>|→|->|⇒)\s*(.+?)\s*(?:[：:]\s*(.*))?$/;
   const KIND_CAT = { people: '人物', groups: '組織', world: '場所', items: 'アイテム' };
   // 見出しの種類から決める項目の種類。世界観・家門の中は、名前でも見当をつける（「〜戦争」は用語など）
-  const catFor = (kind, name) => kind === 'world' ? guessCategory(name, '場所') : kind === 'groups' ? guessCategory(name, '組織') : (KIND_CAT[kind] || null);
+  // 世界観の中は、見出しの言葉で「用語」か「場所」かの見当を変える（「社会・法律・文化」の下は用語、「国家・地理」の下は場所）
+  let worldFallback = '場所';
+  const worldFallbackOf = t => /社会|法律|文化|制度|用語|設定|慣習|習慣/.test(t) ? '用語' : /国家|地理|地名|場所|地図/.test(t) ? '場所' : null;
+  const catFor = (kind, name) => kind === 'world' ? guessCategory(name, worldFallback) : kind === 'groups' ? guessCategory(name, '組織') : (KIND_CAT[kind] || null);
   const BLOCK_KINDS = ['people', 'groups', 'world', 'items', 'wikitext', 'none'];
   const PRI = { wikitext: 3, card: 2, block: 2, line: 1, table: 1 };
 
@@ -52,12 +55,28 @@
     return String(s || '')
       .replace(/^\s*(#{1,6}\s*|[■◆◇▼▲★☆]\s*|【|\[)/, '')
       .replace(/^[\p{Extended_Pictographic}\u{FE0F}\u{200D}\s]+/u, '')
+      .replace(/^(\d{1,2}|[①-⑳])\s*[.．、)）]?\s+/, '')   // 見出しの頭の番号（「10 事業」「① …」）
       .replace(/(】|\])\s*$/, '')
       .replace(/\*\*/g, '')
       .replace(/\s*[：:]\s*$/, '')
       .trim();
   }
   function stripLinks(s) { return String(s || '').replace(/\[\[|\]\]/g, '').trim(); }
+  // 「マリエンヌ・ドレイク｜마리엔느 드레이크」→ 名前と、別の呼び方
+  function splitName(raw) {
+    const ps = stripLinks(raw).split(/\s*[｜|]\s*/).map(x => x.trim()).filter(Boolean);
+    return { name: ps[0] || '', aliases: ps.slice(1) };
+  }
+  // 項目の名前らしいか（まとめの見出し・文・「第2章｜…」・「A × B」などは、項目にしない）
+  const GENERIC = /その他|追記|一覧|概略|概要|関係|相関|知っている|知らない|総括|構造|分析|まとめ|メモ|考察|推移|変化|心理|状況|経緯|背景|詳細|功績|疑問|判明|記録|観察|主要|区間|目標|情報差|問題|凡例/;
+  const GENERIC_JOIN = /^(社会|法律|文化|制度|政治|経済|宗教|歴史|地理|戦争|国家|事業|施設|重要|家門|勢力|能力|技能)(・(社会|法律|文化|制度|政治|経済|宗教|歴史|地理|戦争|国家|事業|施設|重要|家門|勢力|能力|技能))+$/;
+  function looksLikeEntity(name) {
+    const n = String(name || '').trim();
+    if (!n || n.length > 24) return false;
+    if (/[。、？！?!：:×⇔↔→]/.test(n)) return false;
+    if (/^第\s*[0-9０-９]+\s*[章話巻部]/.test(n)) return false;
+    return !GENERIC.test(n) && !GENERIC_JOIN.test(n);
+  }
   function bulletOff(s) { return String(s || '').replace(/^\s*([*\-・●•]|\d+[.)、])\s*/, '').trim(); }
 
   // 「夫婦。表向きは…」→ 関係の名前「夫婦」、補足「表向きは…」。名前が長すぎるときは、全部を補足にする
@@ -82,10 +101,11 @@
   // 時点：「1-1-1 ～ 1-1-4」（最後の巻・章）、「第1巻 第1章」、「第12話」
   function detectTimepoint(text) {
     const t = String(text || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
-    let m = t.match(/(\d{1,3})-(\d{1,3})-\d{1,3}\s*[～〜~\-－]\s*(\d{1,3})-(\d{1,3})-\d{1,3}/);
-    if (m) return { vol: Number(m[3]), chap: Number(m[4]), text: m[0] };
-    m = t.match(/第\s*(\d{1,3})\s*巻\s*[・ 　]?\s*第?\s*(\d{1,3})\s*章/);
+    // 「第1巻 第2章」と書いてあれば、それを先に使う（「2-1-1」のような番号の書き方より、はっきりしているので）
+    let m = t.match(/第\s*(\d{1,3})\s*巻\s*[・ 　]?\s*第?\s*(\d{1,3})\s*章/);
     if (m) return { vol: Number(m[1]), chap: Number(m[2]), text: m[0] };
+    m = t.match(/(\d{1,3})-(\d{1,3})-\d{1,3}\s*[～〜~\-－]\s*(\d{1,3})-(\d{1,3})-\d{1,3}/);
+    if (m) return { vol: Number(m[3]), chap: Number(m[4]), text: m[0] };
     m = t.match(/第\s*(\d{1,4})\s*話/);
     if (m) return { ep: Number(m[1]), text: m[0] };
     return null;
@@ -99,6 +119,7 @@
   function parseText(text, opt) {
     opt = opt || {};
     const out = emptyParsed();
+    worldFallback = '場所';
     const src = String(text || '').replace(/^﻿/, '').replace(/\r/g, '');
     out.timepoint = detectTimepoint(opt.headText || src.slice(0, 2000));
     const byName = new Map();
@@ -133,9 +154,16 @@
       if (mh || (bare && BARE_HEAD.test(bare))) {
         const t = mh ? cleanHead(mh[2]) : bare, lv = mh ? mh[1].length : 2, k = kindOf(t);
         if (kind === 'pre' && !k) continue;   // HTML の表紙の部分は、読まない
-        if (k) { setKind(k, t); memoTop = null; continue; }
+        if (k) { setKind(k, t); memoTop = null; if (k === 'world') worldFallback = worldFallbackOf(t) || '場所'; continue; }
+        if (kind === 'world') { const wf = worldFallbackOf(t); if (wf) worldFallback = wf; }
         // 決まった言葉でない見出し
-        if (lv >= 3 && BLOCK_KINDS.includes(kind)) { block = itemOf(t, catFor(kind, t)); blockPri = opt.html ? PRI.card : PRI.block; if (blockPri > block.pri) { block.lines = []; block.pri = blockPri; } continue; }
+        if (lv >= 3 && BLOCK_KINDS.includes(kind)) {
+          // HTML のカードの外の見出し（人物の欄の「その他の新規人物」など）や、項目の名前らしくない見出しは、まとまりの見出しとして扱う
+          const sp = splitName(t);
+          if ((opt.html && kind === 'people') || !looksLikeEntity(sp.name)) { block = null; if (kind === 'none') title = t; continue; }
+          block = itemOf(sp.name, catFor(kind, sp.name)); for (const a of sp.aliases) if (!block.aliases.includes(a)) block.aliases.push(a);
+          blockPri = opt.html ? PRI.card : PRI.block; if (blockPri > block.pri) { block.lines = []; block.pri = blockPri; } continue;
+        }
         if (lv >= 3 && kind === 'story') { out.synopsis.story.push('#### ' + t); continue; }
         if (lv >= 3 && kind === 'progress') { out.progress.push('**' + t + '**'); continue; }
         if (lv >= 3 && (kind === 'foreshadow' || kind === 'highlights' || kind === 'skip')) continue;
@@ -145,8 +173,12 @@
       if (kind === 'pre' || kind === 'skip') continue;
       const bm = line.match(/^【([^】]{1,40})】\s*(.*)$/);
       if (bm && !bm[2] && kind !== 'story' && kind !== 'foreshadow' && kind !== 'progress' && kind !== 'highlights') {
-        const pri = kind === 'wikitext' ? PRI.wikitext : (opt.html ? PRI.card : PRI.block), bn = stripLinks(bm[1]);
-        block = itemOf(bn, catFor(kind, bn)); blockPri = pri;
+        const sp = splitName(bm[1]);
+        // まとめの欄のカード（「第1章｜喪失」など）や、項目の名前らしくないものは、メモの小見出しにする
+        if (kind === 'memo' || !looksLikeEntity(sp.name)) { block = null; if (kind === 'memo' || kind === 'none') title = (memoTop ? memoTop + '・' : '') + cleanHead(bm[1]); continue; }
+        const pri = kind === 'wikitext' ? PRI.wikitext : (opt.html ? PRI.card : PRI.block);
+        block = itemOf(sp.name, catFor(kind, sp.name)); blockPri = pri;
+        for (const a of sp.aliases) if (!block.aliases.includes(a)) block.aliases.push(a);
         if (pri > block.pri) { block.lines = []; block.pri = pri; }
         continue;
       }
@@ -160,8 +192,13 @@
       if (block && BLOCK_KINDS.includes(kind)) { addLine(block, item, blockPri); continue; }
       if (kind === 'people' || kind === 'groups' || kind === 'world' || kind === 'items') {
         const m = item.match(/^(.{1,30}?)\s*[：:]\s*(.*)$/);
-        if (m) { const nm = stripLinks(m[1].replace(/[（(].*$/, '')), it = itemOf(nm, catFor(kind, nm)); if (m[2]) addLine(it, m[2], PRI.line); continue; }
-        if (kind === 'people' || kind === 'groups') { const nm = stripLinks(item.replace(/[（(].*$/, '')); itemOf(nm, catFor(kind, nm)); continue; }
+        if (m && /[／\/]\s*[^／\/：:\s]{1,8}\s*[：:]/.test(m[2])) { memoPush(title || '凡例', item); continue; }   // 「緑：好意／赤：敵対」のような凡例は、項目にしない
+        if (m) {
+          const sp = splitName(m[1].replace(/[（(].*$/, ''));
+          if (looksLikeEntity(sp.name)) { const it = itemOf(sp.name, catFor(kind, sp.name)); for (const a of sp.aliases) if (!it.aliases.includes(a)) it.aliases.push(a); if (m[2]) addLine(it, m[2], PRI.line); continue; }
+          memoPush(title || '', item); continue;
+        }
+        if (kind === 'people' || kind === 'groups') { const sp = splitName(item.replace(/[（(].*$/, '')); if (looksLikeEntity(sp.name)) { itemOf(sp.name, catFor(kind, sp.name)); continue; } }
         memoPush(title || '世界観', item); continue;
       }
       if (kind === 'foreshadow') { out.foreshadow.push(item); continue; }
@@ -202,7 +239,9 @@
         const vb = (n.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
         if (vb.length === 4 && vb[2] < 60 && vb[3] < 60) continue;   // 小さい印（アイコン）は、図にしない
         const fig = n.closest('figure'), cap = fig && fig.querySelector('figcaption');
-        let name = cleanHead(n.getAttribute('aria-label') || (cap && cap.textContent) || lastHead || '') || ('図' + (figures.length + 1));
+        // 名前：短い aria-label → 短い図の説明 → すぐ前の見出し（長い説明文は、名前にしない）
+        const aria = cleanHead(n.getAttribute('aria-label') || ''), capT = cleanHead(cap ? cap.textContent : ''), short = s => s && s.length <= 24 && !/[。、]/.test(s);
+        let name = (short(aria) && aria) || (short(capT) && capT) || cleanHead(lastHead) || aria || capT || ('図' + (figures.length + 1));
         if (figures.some(f => f.name === name)) { let k = 2; while (figures.some(f => f.name === name + '（' + k + '）')) k++; name = name + '（' + k + '）'; }
         const c = n.cloneNode(true);
         c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
@@ -421,8 +460,8 @@
     for (const r of parsed.relations || []) {
       if (skipped.has(r.a) || skipped.has(r.b)) continue;
       let A = resolve(r.a), B = resolve(r.b);
-      if (!A) { A = newEntry(r.a, '人物'); resolve = makeResolver(entries); warnings.push('「' + r.a + '」は項目がないので、人物の項目を作りました（関係の相手）'); }
-      if (!B) { B = newEntry(r.b, '人物'); resolve = makeResolver(entries); warnings.push('「' + r.b + '」は項目がないので、人物の項目を作りました（関係の相手）'); }
+      if (!A) { A = newEntry(r.a, (ov[r.a] && ov[r.a].category) || '人物'); resolve = makeResolver(entries); warnings.push('「' + r.a + '」は項目がないので、人物の項目を作りました（関係の相手）'); }
+      if (!B) { B = newEntry(r.b, (ov[r.b] && ov[r.b].category) || '人物'); resolve = makeResolver(entries); warnings.push('「' + r.b + '」は項目がないので、人物の項目を作りました（関係の相手）'); }
       if (A === B) continue;
       if (addRelLine(A, r.label, B.name, r.note, ep) && !created.includes(A)) updated.add(A);
       if (addRelLine(B, r.bLabel || r.label, A.name, r.note, ep) && !created.includes(B)) updated.add(B);
@@ -447,10 +486,16 @@
   // 取り込む前の一覧（新規か更新か）
   function previewItems(parsed, existing) {
     const resolve = makeResolver(existing || []);
-    return parsed.items.map(it => {
+    const rows = parsed.items.map(it => {
       const e = resolve(it.name), hit = e && (e.name === it.name || (e.aliases || []).includes(it.name) || String(e.name).split(/[・･\s]/)[0] === it.name);
       return { name: it.name, category: (hit ? e.category : null) || it.category || guessCategory(it.name), isNew: !hit, lines: it.lines.length };
     });
+    // 関係の相手で、項目がまだないもの（「両親」「皇帝」など）も、一覧に出して外せるようにする
+    const kn = new Map(); for (const e of (existing || []).concat(parsed.items.map(i => ({ name: i.name, aliases: i.aliases || [] })))) if (e && e.name && !kn.has(e.name)) kn.set(e.name, e);   // 同じ名前は1つに（名だけの呼び方を、1人に決められるように）
+    const known = makeResolver([...kn.values()]);
+    const seen = new Set(rows.map(r => r.name));
+    for (const r of parsed.relations || []) for (const n of [r.a, r.b]) { if (!n || seen.has(n) || known(n)) continue; seen.add(n); rows.push({ name: n, category: '人物', isNew: true, rel: true, lines: 0 }); }
+    return rows;
   }
   function memoTitles(parsed) {
     const t = [];

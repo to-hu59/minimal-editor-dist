@@ -2193,7 +2193,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
-<div class="mb-1.5"><b class="text-softText">Version 26（2026-11-28）</b><br>Wikiに「画像の棚」を足しました。作品ごとに画像（PNG・JPEG・SVG・WebP）を置き、Wikiの本文やあらすじに「![[名前]]」と書くと、その画像が出ます（押すと大きく見られます）。外で作ったHTMLを取り込むときは、中の図（相関図・家系図など）も選んで棚に入れられ、作品名の項目の「図」に並びます。画像はこの端末だけに置き、Driveの同期には入れません。バックアップを書き出すときに、画像も入れるか選べます。</div>
+<div class="mb-1.5"><b class="text-softText">Version 26（2026-11-28）</b><br>Wikiに「画像の棚」を足しました。作品ごとに画像（PNG・JPEG・SVG・WebP）を置き、Wikiの本文やあらすじに「![[名前]]」と書くと、その画像が出ます（押すと大きく見られます）。外で作ったHTMLを取り込むときは、中の図（相関図・家系図など）も選んで棚に入れられ、作品名の項目の「図」に並びます。画像はこの端末だけに置き、Driveの同期には入れません。バックアップを書き出すときに、画像も入れるか選べます。あわせて、取り込みの読み方を直しました。「第1巻 第2章」の書き方を先に読み、名前の「｜」の後ろ（原語の名前）は別の呼び方に入れます。まとめの見出しや凡例は項目にせず、項目のない関係の相手は確認画面で外せます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 25.2（2026-11-28）</b><br>「外で作ったWikiを取り込む」を広げました。「【名前】」のあとに説明を書く形と、HTML（見出し・表・人物のカード・Wiki用テキスト）を読みます。確認の画面で、時点（巻・章）と、項目ごとの種類を選べます。あとの時点で取り込むと、変わった説明や関係だけを時点の印つきで足し、Wikiでは読んだ所までの新しいものを出します（前のものは「前の説明」や履歴で見られます）。「詳しめあらすじ」は、その巻・章のあらすじに入れられます。Wikiの「カテゴリを整える」で、足した種類を消せるようにしました。巻の名前が数字だけのときは「1巻 1章」と出します。</div>
 <div class="mb-1.5"><b class="text-softText">Version 25.1（2026-11-28）</b><br>編集画面に「続きに足す」と「足したところへ」を足しました。「続きに足す」は、貼り付けた文章を、前回足したところのすぐ後ろ（まだなら本文の最後）に入れます。「前の文につなげる」で、改行を入れずに続けられます。編集画面を開くと、前回足した文の始まりへ移ります。上の方を直したあとは、「足したところへ」で戻れます。あわせて、iPad で編集の道具の列を横にずらすと、すぐ元に戻ってしまうのを直しました。作品の画面の数は、ebook の作品では「1 巻」のように巻で数えます（単話とまざる作品は「3 話・2 巻」）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 25（2026-11-28）</b><br>Wikiの一覧に「外で作ったWikiを取り込む」を足しました。テキスト（.txt・.md）・Word（.docx）・JSON・貼り付けた文章から、人物・組織・関係・伏線などを項目に入れます。読み取った中身を確かめてから取り込みます。今の項目は消えず、同じ名前の項目には、まだ無い行だけを足します。作品を登録する画面の分類は、ジャンルが先、タグがあとに、よく使う順で並び、押すだけで付くようにしました。作品の画面の分類も、同じ順に並びます。</div>
@@ -11624,7 +11624,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     + '<div style="max-height:38vh;overflow:auto;border:1px solid #e3d6bd;border-radius:10px;margin-top:4px;background:#fff">'
                     + pv.map((x, i) => {
                         const opts = (cats.includes(x.category) ? cats : cats.concat([x.category])).map(c => '<option' + (c === x.category ? ' selected' : '') + '>' + wEsc(c) + '</option>').join('');
-                        return '<label style="display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #f0e6d2"><input type="checkbox" class="wk-imp-on" data-i="' + i + '" checked><span style="flex:1;min-width:0">' + wEsc(x.name) + ' <small style="opacity:.65">' + (x.isNew ? '新しく作る' : '更新') + '</small></span><select class="wk-imp-cat" data-i="' + i + '" style="width:auto;margin:0;padding:3px 6px;font-size:12px"' + (x.isNew ? '' : ' disabled') + '>' + opts + '</select></label>';
+                        return '<label style="display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #f0e6d2"><input type="checkbox" class="wk-imp-on" data-i="' + i + '" checked><span style="flex:1;min-width:0">' + wEsc(x.name) + ' <small style="opacity:.65">' + (x.rel ? '関係の相手・新しく作る' : x.isNew ? '新しく作る' : '更新') + '</small></span><select class="wk-imp-cat" data-i="' + i + '" style="width:auto;margin:0;padding:3px 6px;font-size:12px"' + (x.isNew ? '' : ' disabled') + '>' + opts + '</select></label>';
                     }).join('') + '</div>';
                 h += '<div style="margin-top:8px;font-size:13px">関係：' + p.relations.length + '件<span style="font-size:12px;opacity:.75">（両方の項目に入れます。変わった関係は、時点の印つきで足します）</span></div>';
                 if (synParts.length) h += '<div style="font-weight:700;margin-top:12px">あらすじ</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-syn" checked> 時点の話・章のあらすじに入れる（' + synParts.join('・') + '）</label><label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-synover"> すでに書いてある欄も、上書きする</label>';
@@ -12185,7 +12185,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
         const APP_VERSION = '26';
-        const APP_BUILD = '20261128230306';
+        const APP_BUILD = '20261129002448';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
