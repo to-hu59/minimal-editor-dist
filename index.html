@@ -2190,7 +2190,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
-<div class="mb-1.5"><b class="text-softText">Version 25.1（2026-11-28）</b><br>編集画面に「続きに足す」と「足したところへ」を足しました。「続きに足す」は、貼り付けた文章を、前回足したところのすぐ後ろ（まだなら本文の最後）に入れます。「前の文につなげる」で、改行を入れずに続けられます。編集画面を開くと、前回足した文の始まりへ移ります。上の方を直したあとは、「足したところへ」で戻れます。</div>
+<div class="mb-1.5"><b class="text-softText">Version 25.1（2026-11-28）</b><br>編集画面に「続きに足す」と「足したところへ」を足しました。「続きに足す」は、貼り付けた文章を、前回足したところのすぐ後ろ（まだなら本文の最後）に入れます。「前の文につなげる」で、改行を入れずに続けられます。編集画面を開くと、前回足した文の始まりへ移ります。上の方を直したあとは、「足したところへ」で戻れます。あわせて、iPad で編集の道具の列を横にずらすと、すぐ元に戻ってしまうのを直しました。作品の画面の数は、ebook の作品では「1 巻」のように巻で数えます（単話とまざる作品は「3 話・2 巻」）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 25（2026-11-28）</b><br>Wikiの一覧に「外で作ったWikiを取り込む」を足しました。テキスト（.txt・.md）・Word（.docx）・JSON・貼り付けた文章から、人物・組織・関係・伏線などを項目に入れます。読み取った中身を確かめてから取り込みます。今の項目は消えず、同じ名前の項目には、まだ無い行だけを足します。作品を登録する画面の分類は、ジャンルが先、タグがあとに、よく使う順で並び、押すだけで付くようにしました。作品の画面の分類も、同じ順に並びます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 24.57（2026-11-28）</b><br>編集画面の右クリックのメニューに、「切り取り」「コピー」「貼り付け」「すべて選択」を足しました。最近使った演出は、今まで通り下に並びます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 24.56（2026-11-22）</b><br>Wiki のステータスの箱：値が変わった行の下に、その行だけの「過去（N）」を出しました（押すと「250 → 380（5話）→ 400（12話）」）。今までのように、箱の下にまとめては出しません。かぎかっこの行（[体力 - 11][…]）は、最初のかぎかっこの値だけで並べます。ステータスの箱は、空行ごとの区画（基本・ステータス・装備・特性など）に分けて、見出しを付けました。称号・スキル・特性は、いま読める行を新しい話から並べ、最新の3つだけ見せて、残りは「ほか N件」に入れます。</div>
@@ -4829,21 +4829,21 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (!book || !book.parts) return;
 
             let totalParts = book.parts.filter(p => !p.hidden).length; // 部なし（隠れた部）は数えない
-            let totalChapters = 0;
+            let totalChapters = 0, totalVolumes = 0, hasSimple = false, hasEbook = false;   // 単話の部は「話」、ebook の部は「巻」で数える
             let totalChars = 0;
 
             book.parts.forEach(p => {
                 const format = p.formatType || (book.structureType === 'ebook' ? 'ebook' : 'simple');
                 if (format === 'ebook') {
+                    hasEbook = true;
                     if (p.volumes) {
+                        totalVolumes += p.volumes.length;
                         p.volumes.forEach(v => {
-                            if (v.chapters) {
-                                totalChapters += v.chapters.length;
-                                v.chapters.forEach(c => totalChars += chapVisibleLen(c));
-                            }
+                            if (v.chapters) v.chapters.forEach(c => totalChars += chapVisibleLen(c));
                         });
                     }
                 } else {
+                    hasSimple = true;
                     if (p.chapters) {
                         totalChapters += p.chapters.length;
                         p.chapters.forEach(c => totalChars += chapVisibleLen(c));
@@ -4852,7 +4852,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             });
 
             document.getElementById('detail-summary-line').textContent = totalParts ? `全${totalParts}部` : '部なし';
-            document.getElementById('detail-count-badge').textContent = `${totalChapters} 話`;
+            document.getElementById('detail-count-badge').textContent = hasEbook && !hasSimple ? `${totalVolumes} 巻` : hasEbook ? `${totalChapters} 話・${totalVolumes} 巻` : `${totalChapters} 話`;
             document.getElementById('detail-char-badge').textContent = `${totalChars.toLocaleString()} 文字`;
         }
 
@@ -12042,7 +12042,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
         const APP_VERSION = '25.1';
-        const APP_BUILD = '20261128191809';
+        const APP_BUILD = '20261128202357';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -12797,11 +12797,17 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const showEditHeader=on=>{hdrCancel.hidden=!on;hdrSave.hidden=!on;hdrBack.hidden=on;hdrTools.style.display=on?'none':''};
             // mk2と同じく、編集中はいつも、見えている画面の一番下（キーボードがあればその真上）に固定する。
             // キーボードで画面の高さが縮む端末でも、重なる端末でも、見えている範囲（visualViewport）の下端に合わせる
+            // iPad の Safari は、指で道具の列を横にずらしている途中に、外の箱の指定を書き直すと、ずらした位置が戻ってしまう。
+            // そのため、道具の列の指定は、変わったときだけ書き直す。横の位置も、置き直しの前後で同じに保つ
+            let lastToolsCss='';
+            const setIf=(el,prop,val)=>{if(el.style[prop]!==val)el.style[prop]=val;};
             const placeTools=()=>{
-                if(window.wikiEdOn){const slot=document.getElementById('wk-ed-tools');if(slot&&tools.parentNode!==slot)slot.appendChild(tools);tools.style.cssText='';showEditHeader(false);root.style.paddingBottom='';root.style.minHeight='';editorBox.style.paddingBottom='';return;}
+                const ts=tools.querySelector('.tscroll'),sx=ts?ts.scrollLeft:0;
+                if(window.wikiEdOn){lastToolsCss='';const slot=document.getElementById('wk-ed-tools');if(slot&&tools.parentNode!==slot)slot.appendChild(tools);tools.style.cssText='';showEditHeader(false);root.style.paddingBottom='';root.style.minHeight='';editorBox.style.paddingBottom='';return;}
                 // 色の一覧を開いているあいだも、編集中として道具を動かさない
                 const editing=root.offsetParent!==null||colorDialog.open;
                 if(!editing){
+                    lastToolsCss='';
                     if(tools.parentNode!==toolsHome.parent) toolsHome.parent.insertBefore(tools,toolsHome.next);
                     tools.style.cssText='';root.style.paddingBottom='';editorBox.style.paddingBottom='';
                     showEditHeader(false);root.style.minHeight='';
@@ -12813,20 +12819,22 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 showEditHeader(true);
                 // 変形のかかった場所の中では固定できないので、画面の直下に移す
                 if(tools.parentNode!==document.body) document.body.appendChild(tools);
-                tools.style.cssText='position:fixed;left:0;right:0;top:0;bottom:auto;height:auto;z-index:50;background:#f5efe3;border-top:1px solid #d9cdb8;padding:4px 8px;box-shadow:0 -2px 8px rgba(0,0,0,.08);flex-wrap:nowrap;overflow:hidden;gap:2px;';
+                let css='position:fixed;left:0;right:0;top:0;bottom:auto;height:auto;z-index:50;background:#f5efe3;border-top:1px solid #d9cdb8;padding:4px 8px;box-shadow:0 -2px 8px rgba(0,0,0,.08);flex-wrap:nowrap;overflow:hidden;gap:2px;';
                 // PCでは、本文の列を中心にして、横幅を広げる（道具が1〜2段に収まるように）
-                if(innerWidth>640){const pr=toolsHome.parent.getBoundingClientRect(),w=Math.min(innerWidth-16,Math.max(pr.width,960)),l=Math.min(Math.max(8,pr.left+pr.width/2-w/2),innerWidth-w-8);tools.style.left=Math.round(l)+'px';tools.style.right='auto';tools.style.width=Math.round(w)+'px';tools.style.borderRadius='12px 12px 0 0';}
+                if(innerWidth>640){const pr=toolsHome.parent.getBoundingClientRect(),w=Math.min(innerWidth-16,Math.max(pr.width,960)),l=Math.min(Math.max(8,pr.left+pr.width/2-w/2),innerWidth-w-8);css+='left:'+Math.round(l)+'px;right:auto;width:'+Math.round(w)+'px;border-radius:12px 12px 0 0;';}
+                if(css!==lastToolsCss){tools.style.cssText=css;lastToolsCss=css;}
                 const vv=window.visualViewport, visibleTop=vv?vv.offsetTop:0, visibleHeight=vv?vv.height:innerHeight, barTop=visibleTop+visibleHeight-tools.offsetHeight;
-                tools.style.top=barTop+'px';
+                setIf(tools,'top',barTop+'px');
                 // 本文の枠は、見出しのすぐ下から、下の道具のすぐ上まで
                 // 下の「文字数」の行が、道具のすぐ上に来るように（キャンセル・保存は、上の×と✓があるので隠す）
                 const foot=document.getElementById('editor-char-counter').parentElement, footBtns=foot.querySelector('div');
-                if(footBtns)footBtns.style.display='none';
-                root.style.minHeight=Math.max(200,Math.round(barTop-hb-44-foot.offsetHeight-8))+'px';
+                if(footBtns)setIf(footBtns,'display','none');
+                setIf(root,'minHeight',Math.max(200,Math.round(barTop-hb-44-foot.offsetHeight-8))+'px');
                 // 本文の最後の行が道具の下に隠れないように、下に余白を足す。打っている位置が隠れたら、上に送る
-                root.style.paddingBottom=(tools.offsetHeight+12)+'px';
+                setIf(root,'paddingBottom',(tools.offsetHeight+12)+'px');
                 // 下の「文字数・保存する」も、道具の下に隠れないように
-                editorBox.style.paddingBottom=(tools.offsetHeight+8)+'px';
+                setIf(editorBox,'paddingBottom',(tools.offsetHeight+8)+'px');
+                if(ts&&ts.scrollLeft!==sx)ts.scrollLeft=sx;
                 const sel=getSelection();
                 if(sel.rangeCount&&root.contains(sel.anchorNode)){
                     const r=sel.getRangeAt(0).getBoundingClientRect(), over=r.bottom-(barTop-8);
@@ -12836,7 +12844,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const placeSoon=()=>requestAnimationFrame(placeTools);window.placeEditorTools=placeTools;
             // 編集画面が開いた・閉じたとき（大きさが変わったとき）にも、置き直す
             if(window.ResizeObserver)new ResizeObserver(placeSoon).observe(editorBox);
-            window.addEventListener('scroll',placeSoon,true);
+            // 道具の列そのものを横にずらしたときは、置き直さない
+            window.addEventListener('scroll',e=>{const t=e.target;if(t&&t.nodeType===1&&tools.contains(t))return;placeSoon();},true);
             root.addEventListener('focusin',()=>setTimeout(placeTools,50));
             root.addEventListener('focusout',()=>setTimeout(placeTools,50));
             root.addEventListener('input',placeSoon);
