@@ -1057,6 +1057,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .classification-choice[aria-pressed=true], #new-class-selected .classification-choice { background:#23594e15; color:#23594e; border-color:#23594e66; }
 .classification-choice.is-genre { background:#b8923f22; color:#7a5a14; border-color:#b8923f88; }
 .classification-choice.is-genre[aria-pressed=true] { background:#b8923f40; border-color:#b8923f; }
+#new-class-selected .classification-choice.is-genre { background:#b8923f22; color:#7a5a14; border-color:#b8923f88; }
 .classification-choice:focus-visible { outline:2px solid #23594e; outline-offset:1px; }
 .classification-entry { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; }
 .classification-entry input { flex:1; min-width:100px; width:100px; border:1px solid #d9cfbf; border-radius:8px; padding:6px; }
@@ -4655,18 +4656,38 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             area.replaceChildren();
             classificationChoices().forEach(label=>{const button=document.createElement('button');button.type='button';button.className='classification-choice'+(classificationIsGenre(label)?' is-genre':'');const cur=state.books.find(b=>b.id===state.currentBookId),on=metadataOriginal===null&&!!cur&&(classificationIsGenre(label)?classificationKey(cur.genre)===label:classificationLabels(cur).includes(label));button.textContent=(on?'✓ ':'')+label;button.setAttribute('aria-pressed',String(label===value));if(on)button.style.opacity='.6';button.onclick=()=>{if(metadataOriginal===null)addExistingClass(label);else{document.getElementById('input-new-tag-val').value=label;renderMetadataChoices();}};area.append(button);});
         }
+        // 分類の並び：使っている作品の数が多い順（同じ数なら先に出てきた順）
+        function classificationUsage(label) { return state.books.filter(b => classificationLabels(b).includes(label)).length; }
+        function classificationByUsage(a, b) { return classificationUsage(b) - classificationUsage(a); }
+        // 作品の分類の並び：ジャンルを先頭、そのあとタグをよく使う順
+        function classificationOrdered(book) {
+            const g = classificationKey(book?.genre);
+            const tags = [...new Set((Array.isArray(book?.tags) ? book.tags : []).map(classificationKey).filter(t => t && t !== g))];
+            const sorted = tags.sort(classificationByUsage);
+            return g ? [g, ...sorted] : sorted;
+        }
         let registrationClassification={genre:'',tags:[]};
         function renderRegistrationClassifications() {
-            const draft=registrationClassification,selected=classificationLabels(draft);
+            const draft=registrationClassification,selected=classificationOrdered(draft);
             document.getElementById('new-book-genre').value=draft.genre;
             const area=document.getElementById('new-class-selected');area.replaceChildren();
             selected.forEach(label=>{const button=document.createElement('button');button.type='button';button.className='classification-choice'+(classificationIsGenre(label,draft)?' is-genre':'');button.textContent=label+' ×';button.setAttribute('aria-label',label+' を削除');button.onclick=()=>{if(classificationKey(draft.genre)===label)draft.genre='';draft.tags=draft.tags.filter(t=>classificationKey(t)!==label);renderRegistrationClassifications();};area.append(button);});
             const candidates=document.getElementById('new-class-candidates');candidates.replaceChildren();
-            [...new Set([...classificationChoices(),...selected])].forEach(label=>{const button=document.createElement('button');button.type='button';button.className='classification-choice'+(classificationIsGenre(label,draft)?' is-genre':'');button.textContent=label;button.setAttribute('aria-pressed',String(selected.includes(label)));button.onclick=()=>{
-                if(selected.includes(label)){if(classificationKey(draft.genre)===label)draft.genre='';draft.tags=draft.tags.filter(t=>classificationKey(t)!==label);}
-                else addRegistrationClassification(label);
-                renderRegistrationClassifications();
-            };candidates.append(button);});
+            // 既存の候補：ジャンルの段（押すと1つだけ入れ替え）→タグの段（押すと増える）。種類は押した段で決まる
+            const genreLabels=[...new Set([...state.books.map(b=>classificationKey(b.genre)),draft.genre].filter(Boolean))].sort(classificationByUsage);
+            const tagLabels=[...new Set([...state.books.flatMap(b=>(Array.isArray(b.tags)?b.tags:[]).map(classificationKey)),...draft.tags].filter(Boolean))].sort(classificationByUsage);
+            const addCandidate=(label,isGenre)=>{const button=document.createElement('button');button.type='button';button.className='classification-choice'+(isGenre?' is-genre':'');button.textContent=label;
+                const on=isGenre?classificationKey(draft.genre)===label:draft.tags.some(t=>classificationKey(t)===label);
+                button.setAttribute('aria-pressed',String(on));
+                button.onclick=()=>{
+                    if(isGenre){draft.genre=on?'':label;}
+                    else if(on){draft.tags=draft.tags.filter(t=>classificationKey(t)!==label);}
+                    else{addRegistrationClassification(label);}
+                    renderRegistrationClassifications();
+                };
+                candidates.append(button);};
+            genreLabels.forEach(label=>addCandidate(label,true));
+            tagLabels.forEach(label=>addCandidate(label,false));
         }
         function addRegistrationClassification(value) {
             const label=classificationKey(value);if(!label)return;
@@ -4690,7 +4711,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         });
         function renderDetailTagChips(tags) {
             const book = state.books.find(b => b.id === state.currentBookId);
-            const tokens = classificationLabels(book);
+            const tokens = classificationOrdered(book);
             document.getElementById('detail-tags-chips-list').innerHTML = tokens.map((t,i) =>
                 `<button type="button" class="metadata-chip${classificationKey(book.genre) === t ? ' is-genre' : ''}" data-token="${i}" title="${classificationKey(book.genre) === t ? 'ジャンル' : 'タグ'}"><span>${escapeHtml(t)}<b data-xi="${i}" role="button" aria-label="${escapeHtml(t)}を、この作品から外す" style="margin-left:7px;padding:0 3px;opacity:.65;font-weight:700">×</b></span></button>`).join('');
             updateDetailClassFold(book, tokens);
@@ -11954,7 +11975,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
         const APP_VERSION = '24.57';
-        const APP_BUILD = '20261128153033';
+        const APP_BUILD = '20261128171343';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
