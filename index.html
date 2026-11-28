@@ -2190,6 +2190,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 25.2（2026-11-28）</b><br>「外で作ったWikiを取り込む」を広げました。「【名前】」のあとに説明を書く形と、HTML（見出し・表・人物のカード・Wiki用テキスト）を読みます。確認の画面で、時点（巻・章）と、項目ごとの種類を選べます。あとの時点で取り込むと、変わった説明や関係だけを時点の印つきで足し、Wikiでは読んだ所までの新しいものを出します（前のものは「前の説明」や履歴で見られます）。「詳しめあらすじ」は、その巻・章のあらすじに入れられます。Wikiの「カテゴリを整える」で、足した種類を消せるようにしました。巻の名前が数字だけのときは「1巻 1章」と出します。</div>
 <div class="mb-1.5"><b class="text-softText">Version 25.1（2026-11-28）</b><br>編集画面に「続きに足す」と「足したところへ」を足しました。「続きに足す」は、貼り付けた文章を、前回足したところのすぐ後ろ（まだなら本文の最後）に入れます。「前の文につなげる」で、改行を入れずに続けられます。編集画面を開くと、前回足した文の始まりへ移ります。上の方を直したあとは、「足したところへ」で戻れます。あわせて、iPad で編集の道具の列を横にずらすと、すぐ元に戻ってしまうのを直しました。作品の画面の数は、ebook の作品では「1 巻」のように巻で数えます（単話とまざる作品は「3 話・2 巻」）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 25（2026-11-28）</b><br>Wikiの一覧に「外で作ったWikiを取り込む」を足しました。テキスト（.txt・.md）・Word（.docx）・JSON・貼り付けた文章から、人物・組織・関係・伏線などを項目に入れます。読み取った中身を確かめてから取り込みます。今の項目は消えず、同じ名前の項目には、まだ無い行だけを足します。作品を登録する画面の分類は、ジャンルが先、タグがあとに、よく使う順で並び、押すだけで付くようにしました。作品の画面の分類も、同じ順に並びます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 24.57（2026-11-28）</b><br>編集画面の右クリックのメニューに、「切り取り」「コピー」「貼り付け」「すべて選択」を足しました。最近使った演出は、今まで通り下に並びます。</div>
@@ -6582,7 +6583,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const okEp = x => !x || !nowC || x <= nowC || showAll;
             // 同じ相手への、話数のちがう関係（ラベルもちがう）は、ひとつの移り変わりにまとめる
             const mergeRels = list => { const by = new Map(), outL = []; for (const r of list) { if (r.stages || r.fam) { outL.push(r); continue; } const k = r.to; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
-                for (const [, g] of by) { const eps = new Set(g.map(r => r.ep || 0)), labs = new Set(g.map(r => String(r.label || '関連').trim())); if (g.length < 2 || eps.size < g.length || labs.size < g.length) { outL.push(...g); continue; }
+                for (const [, g] of by) { const eps = new Set(g.map(r => r.ep || 0)), labs = new Set(g.map(r => String(r.label || '関連').trim())); if (g.length < 2 || eps.size < g.length) { outL.push(...g); continue; }   // 話数がちがえば、関係の名前が同じでも、移り変わりにまとめる
                     const so = g.slice().sort((a, b) => (a.ep || 0) - (b.ep || 0)); outL.push(Object.assign({}, so[so.length - 1], { stages: so.map(r => ({ label: r.label || '関連', note: r.note || '', ep: r.ep || null })), story: [].concat(...so.map(r => r.story || [])), endEp: so[so.length - 1].endEp, ep: so[0].ep })); }
                 return outL; };
             // いまの段階（まだの段階は出さない）。back のときは、相手から見たことば
@@ -10818,6 +10819,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '<div class="wk-label" style="margin-top:18px">項目の「種類」のひな形</div><div class="wk-muted">項目を作るときの「カテゴリ」（人物・場所・組織…）の候補に、足します。足した種類は、どの作品でも使えます。</div>';
                 h += '<button class="wk-btn" data-w="preset" data-p="enc"><span>百科事典セット</span><span class="wk-muted">国家・都市／宗教・神／システム・職業・称号／契約・支配・信仰／作品／世界線</span></button>';
                 h += '<button class="wk-btn" data-w="preset" data-p="track"><span>追跡・分析セット</span><span class="wk-muted">伏線／功績・業績／考察</span></button>';
+                // あとから足した種類は、消せる（もとからある人物・場所などは消せない）
+                { const extraK = wJson(WIKI_CATS_KEY, []).filter(c => !WIKI_BASE_CATS.includes(c));
+                  if (extraK.length) {
+                      const allW = wJson(WIKI_KEY, {}), cnt = c => Object.values(allW).reduce((n, b) => n + ((b && b.entries) || []).filter(e => e.category === c).length, 0);
+                      h += '<div class="wk-label" style="margin-top:18px">足した種類</div><div class="wk-muted">まちがえて足した種類は、消せます。その種類の項目は「未分類」になります（どの作品でも）。人物・場所などの、もとからある種類は消せません。</div>';
+                      extraK.forEach(c => { h += '<div class="wk-row" style="align-items:center;gap:6px"><span style="flex:1;min-width:0">' + wEsc(c) + ' <span class="wk-muted">（' + cnt(c) + '件）</span></span><button type="button" class="wk-mini wk-danger" data-w="kdel" data-k="' + wEsc(c) + '">' + (wikiState.confirmK === c ? '本当に？' : '消す') + '</button></div>'; });
+                  } }
             } else if (wikiState.view === 'pending') {
                 title.textContent = '仮登録';
                 const pend = wikiPending(bookId);
@@ -11462,54 +11470,97 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             ta.value = v.slice(0, a) + ins + v.slice(b);
             ta.focus(); ta.setSelectionRange(s0, s1); ta.dispatchEvent(new Event('input', { bubbles: true }));
         }
-        // 外で作ったWikiを取り込む（文章・JSON・Word）。今の項目は消さず、足すだけ
+        // 外で作ったWikiを取り込む（文章・Markdown・JSON・Word・HTML）。今の項目は消さず、時点ごとに足す・更新する
         function wikiOpenImport() {
             const bookId = state.currentBookId; if (!bookId || !window.WikiImport) return;
-            const bk = state.books.find(b => b.id === bookId);
+            const bk = state.books.find(b => b.id === bookId); if (!bk) return;
             document.getElementById('wk-import-ov')?.remove();
             const ov = document.createElement('div'); ov.id = 'wk-import-ov';
             ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(40,30,20,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box';
-            ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:16px;font-size:14px;color:#3b332b;box-sizing:border-box">'
+            const BTN = (bg, bd, col) => 'padding:9px 14px;border-radius:10px;border:1px solid ' + bd + ';background:' + bg + ';color:' + col + ';font-weight:700';
+            ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:600px;width:100%;max-height:90vh;overflow:auto;padding:16px;font-size:14px;color:#3b332b;box-sizing:border-box">'
                 + '<div style="font-weight:700;font-size:16px;margin-bottom:6px">外で作ったWikiを取り込む</div>'
-                + '<div style="font-size:12px;opacity:.75;line-height:1.7">今の項目は消えません。同じ名前の項目には、まだ無い行だけ足します。<br>形式は、テキスト（.txt・.md）、Word（.docx）、JSON（.json）のどれでもかまいません。見出しは「#」か、「登場人物」「家門・勢力」「関係性」「伏線」「ジャンル別の進み具合」の言葉で区切ります。関係は「A ↔ B：関係名。補足」の形で書きます。</div>'
-                + '<input type="file" id="wk-imp-file" accept=".txt,.md,.json,.docx" style="margin-top:10px;width:100%">'
-                + '<textarea id="wk-imp-text" rows="6" placeholder="または、ここに文章を貼り付け（JSONも可）" style="margin-top:8px;width:100%;box-sizing:border-box;padding:8px;border:1px solid #c9b88f;border-radius:10px;font:inherit;background:#fff"></textarea>'
-                + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" id="wk-imp-read" style="padding:9px 14px;border-radius:10px;border:1px solid #23594e;background:#23594e;color:#fff;font-weight:700">読んで確かめる</button><button type="button" id="wk-imp-cancel" style="padding:9px 14px;border-radius:10px;border:1px solid #c9b88f;background:#fff;color:inherit">やめる</button></div>'
+                + '<div style="font-size:12px;opacity:.75;line-height:1.7">今の項目は消えません。形式は、テキスト（.txt・.md）、Word（.docx）、HTML（.html）、JSON（.json）、貼り付けた文章のどれでもかまいません。「【名前】」のあとに説明を書く形、「登場人物」「家門・勢力」「関係性」「伏線」などの見出し、「A ↔ B：関係」の行を読みます。<br>時点（第1巻 第1章 など）を決めて取り込むと、あとの時点で変わった説明や関係は、その時点の印つきで足します。まだ読んでいない時点のものは、Wikiで隠れます。</div>'
+                + '<input type="file" id="wk-imp-file" accept=".txt,.md,.json,.docx,.html,.htm" style="margin-top:10px;width:100%">'
+                + '<textarea id="wk-imp-text" rows="5" placeholder="または、ここに文章を貼り付け（HTML・JSONも可）" style="margin-top:8px;width:100%;box-sizing:border-box;padding:8px;border:1px solid #c9b88f;border-radius:10px;font:inherit;background:#fff"></textarea>'
+                + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" id="wk-imp-read" style="' + BTN('#23594e', '#23594e', '#fff') + '">読んで確かめる</button><button type="button" id="wk-imp-cancel" style="' + BTN('#fff', '#c9b88f', 'inherit') + ';font-weight:400">やめる</button></div>'
                 + '<div id="wk-imp-out" style="margin-top:12px"></div></div>';
             document.body.appendChild(ov);
-            let planned = null;
             const out = ov.querySelector('#wk-imp-out');
             const close = () => ov.remove();
+            const fl = getFlatChapters(bk), nums = epNumbers(bk, fl);
+            // 時点（巻・章か、話）→ その話・章
+            const chapOf = tp => {
+                if (!tp) return null;
+                if (tp.vol) {
+                    for (const x of fl) {
+                        if (!x.volId) continue;
+                        const vols = ((bk.parts || [])[x.partIdx] || {}).volumes || [], vi = vols.findIndex(v => v.id === x.volId);
+                        if (vi + 1 !== tp.vol) continue;
+                        if ((vols[vi].chapters || []).findIndex(c => c.id === x.chap.id) + 1 === tp.chap) return x.chap.id;
+                    }
+                    return null;
+                }
+                if (tp.ep) { const f = epFind(bk, tp.ep); return f ? f.chap.id : null; }
+                return null;
+            };
+            let parsed = null;
             const apply = () => {
-                const plan = planned; if (!plan) return;
-                const all = wikiEntries(bookId);
-                for (const m of plan.merges) { const e = all.find(x => x.id === m.id); if (e) e.basic = String(e.basic || '').replace(/\s*$/, '') + '\n\n' + m.text + '\n'; }
-                for (const c of plan.creates) if (!all.some(x => x.id === c.id)) all.push(c);
-                for (const cat of plan.catsNeeded) if (cat && !wikiCats().includes(cat)) wikiAddCat(cat);
-                wikiSetEntries(bookId, all);
+                if (!parsed) return;
+                const atId = out.querySelector('#wk-imp-at').value, ep = atId ? epNo(bk, atId) : 0;
+                const pv = WikiImport.previewItems(parsed, wikiEntries(bookId)), overrides = {};
+                out.querySelectorAll('.wk-imp-on').forEach(cb => { const x = pv[Number(cb.dataset.i)]; if (!x) return; const s = out.querySelector('.wk-imp-cat[data-i="' + cb.dataset.i + '"]'); overrides[x.name] = { skip: !cb.checked, category: s ? s.value : x.category }; });
+                const memoSkip = new Set([...out.querySelectorAll('.wk-imp-memo')].filter(cb => !cb.checked).map(cb => cb.dataset.t));
+                const res = WikiImport.applyPlan(parsed, { existing: wikiEntries(bookId), bookTitle: bk.title || '作品', newId: () => 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), ep, overrides, memoSkip });
+                for (const c of res.cats) if (c && !wikiCats().includes(c)) wikiAddCat(c);
+                wikiSetEntries(bookId, res.entries);
+                try { wikiSyncTextRels(bookId); } catch (x) {}   // 本文の「人間関係」の行から、関係を作り直す
+                // あらすじ：時点の話・章の「一行」「あらすじ」「ポイント」へ
+                let synDone = false;
+                const synCb = out.querySelector('#wk-imp-syn');
+                if (synCb && synCb.checked && atId) {
+                    const hit = getFlatChapters(bk).find(x => x.chap.id === atId);
+                    if (hit) {
+                        const over = !!out.querySelector('#wk-imp-synover')?.checked, syn = parsed.synopsis, s = Object.assign({}, hit.chap.summary || {});
+                        const put = (k, v) => { if (v && (over || !s[k])) { s[k] = v; synDone = true; } };
+                        put('sub', syn.sub); put('story', syn.story.join('\n\n')); put('points', syn.points.join('\n'));
+                        if (synDone) { hit.chap.summary = s; save(); }
+                    }
+                }
                 close();
-                toast('取り込みました（新しい項目 ' + plan.creates.length + '件、足した項目 ' + plan.merges.length + '件）');
+                toast('取り込みました（新しい項目 ' + res.created.length + '件・更新 ' + res.updated.length + '件' + (synDone ? '・あらすじ' : '') + '）');
                 wikiRender();
             };
-            const show = (parsed) => {
-                const plan = WikiImport.buildPlan(parsed, { existing: wikiEntries(bookId), bookTitle: bk ? bk.title : '作品', newId: () => 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), cats: wikiCats() });
-                planned = plan;
-                const c = plan.counts, names = plan.creates.slice(0, 12).map(x => x.name).join('、') + (plan.creates.length > 12 ? '…' : '');
-                out.innerHTML = '<div style="font-weight:700;margin-bottom:4px">読めた中身</div>'
-                    + '<div style="font-size:13px">人物 ' + c.people + '・組織 ' + c.groups + '・ほかの項目 ' + c.others + '・関係 ' + c.relations + '・伏線 ' + c.foreshadow + '・メモ ' + c.memo + '</div>'
-                    + '<div style="font-size:13px;margin-top:6px">新しく作る項目：' + plan.creates.length + '件' + (names ? '（' + wEsc(names) + '）' : '') + '</div>'
-                    + '<div style="font-size:13px">すでにある項目に足す：' + plan.merges.length + '件</div>'
-                    + (plan.warnings.length ? '<ul style="font-size:12px;margin:8px 0 0;padding-left:18px;line-height:1.6">' + plan.warnings.map(w => '<li>' + wEsc(w) + '</li>').join('') + '</ul>' : '')
-                    + '<button type="button" id="wk-imp-go" style="margin-top:12px;padding:10px 16px;border-radius:10px;border:1px solid #b8923f;background:#b8923f;color:#fff;font-weight:700">この内容で取り込む</button>';
+            const show = (p) => {
+                parsed = p;
+                const pv = WikiImport.previewItems(p, wikiEntries(bookId)), memo = WikiImport.memoTitles(p), cats = wikiCats();
+                const sel = chapOf(p.timepoint), syn = p.synopsis || { story: [], points: [] };
+                const synParts = [syn.sub ? '一行' : '', syn.story.length ? 'あらすじ' : '', syn.points.length ? 'ポイント' : ''].filter(Boolean);
+                let h = '<div style="font-weight:700">時点</div>'
+                    + '<select id="wk-imp-at" style="margin-top:4px;width:100%;padding:6px 8px;border-radius:8px;border:1px solid #c9b88f;background:#fff;font-size:14px"><option value="">（時点なし）</option>'
+                    + fl.map((x, i) => '<option value="' + wEsc(x.chap.id) + '">' + wEsc(epLabel(bk, nums[i]) + (x.chap.title ? '　' + String(x.chap.title).slice(0, 24) : '')) + '</option>').join('') + '</select>'
+                    + '<div style="font-size:12px;opacity:.75;margin-top:4px">' + (p.timepoint ? '読み取った時点：' + wEsc(p.timepoint.text) + (sel ? '' : '（この作品の中に見つからないので、選んでください）') : '時点が読み取れませんでした。選んでください（選ばないと、変わった説明も印なしで足します）') + '</div>';
+                h += '<div style="font-weight:700;margin-top:12px">項目（' + pv.length + '）<span style="font-weight:400;font-size:12px;opacity:.75">　チェックを外すと入れません。新しく作る項目は、種類を選べます</span></div>'
+                    + '<div style="max-height:38vh;overflow:auto;border:1px solid #e3d6bd;border-radius:10px;margin-top:4px;background:#fff">'
+                    + pv.map((x, i) => {
+                        const opts = (cats.includes(x.category) ? cats : cats.concat([x.category])).map(c => '<option' + (c === x.category ? ' selected' : '') + '>' + wEsc(c) + '</option>').join('');
+                        return '<label style="display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #f0e6d2"><input type="checkbox" class="wk-imp-on" data-i="' + i + '" checked><span style="flex:1;min-width:0">' + wEsc(x.name) + ' <small style="opacity:.65">' + (x.isNew ? '新しく作る' : '更新') + '</small></span><select class="wk-imp-cat" data-i="' + i + '" style="width:auto;margin:0;padding:3px 6px;font-size:12px"' + (x.isNew ? '' : ' disabled') + '>' + opts + '</select></label>';
+                    }).join('') + '</div>';
+                h += '<div style="margin-top:8px;font-size:13px">関係：' + p.relations.length + '件<span style="font-size:12px;opacity:.75">（両方の項目に入れます。変わった関係は、時点の印つきで足します）</span></div>';
+                if (synParts.length) h += '<div style="font-weight:700;margin-top:12px">あらすじ</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-syn" checked> 時点の話・章のあらすじに入れる（' + synParts.join('・') + '）</label><label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-synover"> すでに書いてある欄も、上書きする</label>';
+                if (memo.length) h += '<div style="font-weight:700;margin-top:12px">作品名の項目に入れるもの<span style="font-weight:400;font-size:12px;opacity:.75">　（' + wEsc(bk.title || '作品') + '）</span></div>' + memo.map(m => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-memo" data-t="' + wEsc(m[0]) + '" checked> ' + wEsc(m[0]) + '（' + m[1] + '行）</label>').join('');
+                h += '<button type="button" id="wk-imp-go" style="margin-top:14px;' + BTN('#b8923f', '#b8923f', '#fff') + ';padding:10px 16px">この内容で取り込む</button>';
+                out.innerHTML = h;
+                if (sel) out.querySelector('#wk-imp-at').value = sel;
                 out.querySelector('#wk-imp-go').onclick = apply;
             };
             const read = async () => {
-                const f = ov.querySelector('#wk-imp-file').files[0];
-                const txt = ov.querySelector('#wk-imp-text').value;
+                const f = ov.querySelector('#wk-imp-file').files[0], txt = ov.querySelector('#wk-imp-text').value;
                 try {
-                    const parsed = f ? await WikiImport.readFile(f) : (txt.trim() ? WikiImport.readText(txt) : null);
-                    if (!parsed) { out.innerHTML = '<div style="font-size:13px">ファイルを選ぶか、文章を貼ってから押してください。</div>'; return; }
-                    show(parsed);
+                    const p = f ? await WikiImport.readFile(f) : (txt.trim() ? WikiImport.readText(txt) : null);
+                    if (!p) { out.innerHTML = '<div style="font-size:13px">ファイルを選ぶか、文章を貼ってから押してください。</div>'; return; }
+                    if (!p.items.length && !p.relations.length && !(p.synopsis.story || []).length && !WikiImport.memoTitles(p).length) { out.innerHTML = '<div style="font-size:13px">読める中身がありませんでした。</div>'; return; }
+                    show(p);
                 } catch (e) { out.innerHTML = '<div style="font-size:13px;color:#b03a2e">読めませんでした：' + wEsc(e.message || String(e)) + '</div>'; }
             };
             ov.querySelector('#wk-imp-read').onclick = read;
@@ -11594,6 +11645,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const sets = { enc: ['国家・都市', '宗教・神', 'システム・職業・称号', '契約・支配・信仰', '作品', '世界線'], track: ['伏線', '功績・業績', '考察'] };
                 const before = wikiCats().length; for (const c of (sets[el.dataset.p] || [])) wikiAddCat(c);
                 const n = wikiCats().length - before; toast(n ? n + '個の種類を、足しました（項目の編集の「カテゴリ」に出ます）' : 'すべて、もう、入っています'); wikiRender(); return;
+            }
+            if (act === 'kdel') {   // 足した種類を消す：その種類の項目は（どの作品でも）未分類にする
+                const c = el.dataset.k; if (!c || WIKI_BASE_CATS.includes(c)) return;
+                if (wikiState.confirmK !== c) { wikiState.confirmK = c; wikiRender(); return; }
+                wikiState.confirmK = null;
+                const allW = wJson(WIKI_KEY, {}); let moved = 0;
+                for (const bid of Object.keys(allW)) { const bw = allW[bid]; if (!bw || !Array.isArray(bw.entries)) continue; for (const e of bw.entries) if (e.category === c) { e.category = '未分類'; moved++; } }
+                if (moved) { wSave(WIKI_KEY, allW); driveDirty(); }
+                wSave(WIKI_CATS_KEY, wJson(WIKI_CATS_KEY, []).filter(x => x !== c));
+                toast('種類「' + c + '」を消しました' + (moved ? '（' + moved + '件の項目は「未分類」に）' : '')); wikiRender(); return;
             }
             if (act === 'asof-reset') { wikiState.asOf = null; wikiRender(); return; }
             if (act === 'ins') { wikiInsert(el.dataset.k); return; }
@@ -12041,8 +12102,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '25.1';
-        const APP_BUILD = '20261128202357';
+        const APP_VERSION = '25.2';
+        const APP_BUILD = '20261128212632';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -13668,7 +13729,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function epName(book, x, n) {
             if (x && x.volId) { const p = book.parts[x.partIdx] || {}, vs = p.volumes || [], vi = vs.findIndex(v => v.id === x.volId), v = vs[vi] || {}, ci = (v.chapters || []).findIndex(c => c.id === x.chap.id), nm = book.ebookNames;
                 if (nm && (nm.vol || nm.chap)) return ebookNameFmt(nm.vol || '巻', vi + 1) + ' ' + ebookNameFmt(nm.chap || '章', ci + 1);
-                return (v.title || (vi + 1) + '巻') + ' ' + (ci + 1) + '章'; }
+                const vt = String(v.title || '').trim(), vl = !vt ? (vi + 1) + '巻' : /^[0-9０-９]+$/.test(vt) ? vt + '巻' : vt;   // 巻の名前が数字だけなら「1巻」（「1 1章」が「11章」に見えないように）
+                return vl + ' ' + (ci + 1) + '章'; }
             return n + '話';
         }
         // 通し番号 n を、見せる名前に（単話は「12話」、単話の番号に合わせていない ebook の章は「1巻 CHAPTER 3」）
