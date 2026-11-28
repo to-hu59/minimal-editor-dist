@@ -2194,6 +2194,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 26.2（2026-11-29）</b><br>Wikiで、家門・領地・爵位・家族をつなぎやすくしました。領地を家門の小項目に入れると「治める家門」「領地」と出ます。人物に「爵位：[[〇伯爵家]]（伯爵）」と書くと、家門のページに「当主」と出ます（爵位はいくつでも）。だれか1人のページに父・母・きょうだいを書くと、ほかの家族のページにも、その人から見た続き柄（妻・娘・息子・姉など）が「（自動）」で出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.1（2026-11-29）</b><br>Wikiに「小項目」を足しました。項目の編集の「大項目」で入れる先を選ぶと、その中の小項目になり、一覧には大項目だけが並びます（「小項目も表示」で全部出ます）。大項目のページには小項目の一覧と「＋ 小項目を足す」が出て、小項目のページの上には、上の項目へ戻る道しるべが出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26（2026-11-28）</b><br>Wikiに「画像の棚」を足しました。作品ごとに画像（PNG・JPEG・SVG・WebP）を置き、Wikiの本文やあらすじに「![[名前]]」と書くと、その画像が出ます（押すと大きく見られます）。外で作ったHTMLを取り込むときは、中の図（相関図・家系図など）も選んで棚に入れられ、作品名の項目の「図」に並びます。画像はこの端末だけに置き、Driveの同期には入れません。バックアップを書き出すときに、画像も入れるか選べます。あわせて、取り込みの読み方を直しました。「第1巻 第2章」の書き方を先に読み、名前の「｜」の後ろ（原語の名前）は別の呼び方に入れます。まとめの見出しや凡例は項目にせず、項目のない関係の相手は確認画面で外せます。Wikiの項目は、ページの上の🗑や、一覧での長押しで消せるようにしました。カテゴリも、編集画面で長押しすると消せます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 25.2（2026-11-28）</b><br>「外で作ったWikiを取り込む」を広げました。「【名前】」のあとに説明を書く形と、HTML（見出し・表・人物のカード・Wiki用テキスト）を読みます。確認の画面で、時点（巻・章）と、項目ごとの種類を選べます。あとの時点で取り込むと、変わった説明や関係だけを時点の印つきで足し、Wikiでは読んだ所までの新しいものを出します（前のものは「前の説明」や履歴で見られます）。「詳しめあらすじ」は、その巻・章のあらすじに入れられます。Wikiの「カテゴリを整える」で、足した種類を消せるようにしました。巻の名前が数字だけのときは「1巻 1章」と出します。</div>
@@ -6480,7 +6481,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // 項目 id から見た、関連（行く向き・来る向き）を、関係の名前ごとにまとめる。cur を渡すと、「○話から見える」が、先のものは、隠す
         // 逆の呼び方（相手が「息子」と付けたら、自分のページでは「親」）。わからないものは「○○（相手から見て）」
-        const WIKI_REL_REVERSE = { 関連: '関連', 共演: '共演', 共演者: '共演者', 親友: '親友', 友人: '友人', 幼なじみ: '幼なじみ', 同僚: '同僚', 俳優仲間: '俳優仲間', ライバル: 'ライバル', 知り合い: '知り合い', 父: '子', 母: '子', 父親: '子', 母親: '子', 親: '子', 両親: '子', 息子: '親', 娘: '親', 子: '親', 子ども: '親', 子供: '親', 夫: '妻', 妻: '夫', 配偶者: '配偶者', 兄: 'きょうだい', 姉: 'きょうだい', 弟: 'きょうだい', 妹: 'きょうだい', 兄弟: 'きょうだい', 姉妹: 'きょうだい', きょうだい: 'きょうだい', 祖父: '孫', 祖母: '孫', 孫: '祖父母', 叔父: 'おい・めい', 叔母: 'おい・めい', 伯父: 'おい・めい', 伯母: 'おい・めい', 恋人: '恋人', 婚約者: '婚約者', 彼女: '彼氏', 彼氏: '彼女', 敵対: '敵対', 敵: '敵', 元恋人: '元恋人', 元妻: '元夫', 元夫: '元妻', 友人: '友人', 友達: '友達', 親友: '親友', 幼なじみ: '幼なじみ', 師匠: '弟子', 弟子: '師匠', 上司: '部下', 部下: '上司', 先輩: '後輩', 後輩: '先輩', 主人: '従者', 従者: '主人', ライバル: 'ライバル', 相棒: '相棒', 同僚: '同僚', 同期: '同期', 所属: '所属している人', 出演: '出演者', 出演者: '出演', マネージャー: '担当している人' };
+        const WIKI_REL_REVERSE = { 関連: '関連', 共演: '共演', 共演者: '共演者', 親友: '親友', 友人: '友人', 幼なじみ: '幼なじみ', 同僚: '同僚', 俳優仲間: '俳優仲間', ライバル: 'ライバル', 知り合い: '知り合い', 父: '子', 母: '子', 父親: '子', 母親: '子', 親: '子', 両親: '子', 息子: '親', 娘: '親', 子: '親', 子ども: '親', 子供: '親', 夫: '妻', 妻: '夫', 配偶者: '配偶者', 兄: 'きょうだい', 姉: 'きょうだい', 弟: 'きょうだい', 妹: 'きょうだい', 兄弟: 'きょうだい', 姉妹: 'きょうだい', きょうだい: 'きょうだい', 祖父: '孫', 祖母: '孫', 孫: '祖父母', 叔父: 'おい・めい', 叔母: 'おい・めい', 伯父: 'おい・めい', 伯母: 'おい・めい', 恋人: '恋人', 婚約者: '婚約者', 彼女: '彼氏', 彼氏: '彼女', 敵対: '敵対', 敵: '敵', 元恋人: '元恋人', 元妻: '元夫', 元夫: '元妻', 友人: '友人', 友達: '友達', 親友: '親友', 幼なじみ: '幼なじみ', 師匠: '弟子', 弟子: '師匠', 上司: '部下', 部下: '上司', 先輩: '後輩', 後輩: '先輩', 主人: '従者', 従者: '主人', ライバル: 'ライバル', 相棒: '相棒', 同僚: '同僚', 同期: '同期', 所属: '所属している人', 出演: '出演者', 出演者: '出演', マネージャー: '担当している人', 領地: '治める家門', 治める家門: '領地', 領主: '領地', 爵位: '当主', 当主: '爵位', 主君: '家臣', 家臣: '主君' };
         // 本文の「## 関係」（見出しに「関係」が入っていればよい）の行：「- 父：[[ユ・テホ]]（ひとこと）{{12話から}}」→ つながり。src:'text' の印を付け、保存のたびに作り直す
         function wikiTextRels(bookId, e, ents) {
             const out = [], lines = wikiSrcNorm(state.books.find(b => b.id === bookId), String(e.basic || '')).split('\n'), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
@@ -6493,7 +6494,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const g = byName.has(gm0[1].trim()) ? null : wikiGroupLink(gm0[1]); if (!g) continue; const lk = raw.match(LK), ep = lk ? Number(lk[1]) : null;
                     for (const n of g.names) { const to = byName.get(n); if (to && to !== e.id && !out.some(r => r.to === to && r.grp)) out.push({ id: 'tr_' + to + '_' + out.length, to, label: (e.category || '') === '人物' ? '関連' : '出演者', back: '', note: g.label, ep, src: 'text', grp: true }); }
                 }
-                const hm = raw.match(/^\s{0,3}#{1,4}\s+(.*)$/); if (hm) { lastRel = null; prevItem = ''; prevInd = -1; tgItem = null; inFam = /家族/.test(hm[1]); inRel = inFam || /関係/.test(hm[1]); inWork = !inRel && /お仕事|出演|フィルモ|作品/.test(hm[1]); prevItem = ''; continue; }
+                const hm = raw.match(/^\s{0,3}#{1,4}\s+(.*)$/); if (hm) { lastRel = null; prevItem = ''; prevInd = -1; tgItem = null; inFam = /家族/.test(hm[1]); inRel = inFam || /関係|領地|爵位|当主|所属/.test(hm[1]); inWork = !inRel && /お仕事|出演|フィルモ|作品/.test(hm[1]); prevItem = ''; continue; }
                 if (inWork && /^\s*[-*・●]\s+/.test(raw) && !/^\s*[-*・●]\s+(共演者?|ゲスト|出演者)\s*[：:]/.test(raw)) {
                     const lk = raw.match(LK), ep = lk ? Number(lk[1]) : null, body = wikiPlainMarks(raw.replace(/^\s*[-*・●]\s+/, '')).replace(LK, '');
                     const cands = [...body.matchAll(/\[\[([^\]]+)\]\]/g)].map(x => x[1].trim()).concat([...body.matchAll(/[『「]([^』」\[\]]+)[』」]/g)].map(x => x[1].trim()));
@@ -6553,6 +6554,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 for (const n of names) { const to = byName.get(n); if (to && to !== e.id) { const r = { id: 'tr_' + to + '_' + out.length, to, label: label || (inFam ? '家族' : '関連'), back: '', note: note2, ep, src: 'text', fam: inFam || undefined, struck: struck || undefined, endEp: em ? Number(em[1]) : undefined, endLabel: em ? (em[2] || '終わり') : undefined }; if (stages) r.stages = stages; out.push(r); made0.push(r); } }
                 if (made0.length) lastRel = { ind: ind0, rels: made0 };
             }
+            // 家門の小項目にした場所（領地）は、書かなくても「治める家門」につなぐ（家門のページには「領地」と出る）
+            if (e.parent && (e.category || '') === '場所') {
+                const P = (ents || wikiEntries(bookId)).find(x => x.id === e.parent);
+                if (P && ((P.category || '') === '組織' || /家門?$/.test(String(P.name || ''))) && !out.some(r => r.to === P.id)) out.push({ id: 'tr_' + P.id + '_par', to: P.id, label: '治める家門', back: '', note: '', ep: null, src: 'text', par: true });
+            }
             return out;
         }
         // 全部の項目の「本文から作ったつながり」を作り直す（自分で入れたつながりは、そのまま。同じ相手・同じ関係なら、自分で入れたほうを使う）
@@ -6569,6 +6575,44 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return changed;
         }
         function wikiRelBack(label) { const k = String(label || '').trim(); return WIKI_REL_REVERSE[k] || (k ? k + '（相手から見て）' : '関連'); }
+        // 家族を自動でつなぐ：だれかのページに「父・母・妻・弟…」と書けば、家族全員の続き柄を見当をつけて出す
+        // 男女は、続き柄の言葉（父・兄・息子…／母・姉・娘…）、名前や説明の「令嬢・夫人・王子…」、「性別：女」から
+        const WIKI_FAM_LB = { 父: ['parent', 'm'], 父親: ['parent', 'm'], 母: ['parent', 'f'], 母親: ['parent', 'f'], 親: ['parent', ''], 両親: ['parent', ''],
+            息子: ['child', 'm'], 娘: ['child', 'f'], 子: ['child', ''], 子ども: ['child', ''], 子供: ['child', ''], 長男: ['child', 'm'], 次男: ['child', 'm'], 長女: ['child', 'f'], 次女: ['child', 'f'],
+            夫: ['spouse', 'm'], 妻: ['spouse', 'f'], 配偶者: ['spouse', ''], 兄: ['sib', 'm', 'older'], 姉: ['sib', 'f', 'older'], 弟: ['sib', 'm', 'younger'], 妹: ['sib', 'f', 'younger'], 兄弟: ['sib', ''], 姉妹: ['sib', 'f'], きょうだい: ['sib', ''] };
+        function wikiFamilyInfer(all, id, cur) {
+            const byId = new Map(all.map(e => [e.id, e])), gender = new Map(), parents = new Map(), spouses = new Map(), sibs = new Map(), older = new Set();
+            const addSet = (m, k, v) => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(v); };
+            for (const a of all) for (const r of (a.rels || [])) {
+                if (!byId.has(r.to) || r.to === a.id || (cur && r.ep && r.ep > cur)) continue;
+                const f = WIKI_FAM_LB[String(r.label || '').trim()]; if (!f) continue;
+                const [kind, g, ord] = f, b = r.to; if (g) gender.set(b, g);
+                if (kind === 'parent') addSet(parents, a.id, b);
+                else if (kind === 'child') addSet(parents, b, a.id);
+                else if (kind === 'spouse') { addSet(spouses, a.id, b); addSet(spouses, b, a.id); if (g) gender.set(a.id, g === 'm' ? 'f' : 'm'); }
+                else { addSet(sibs, a.id, b); addSet(sibs, b, a.id); if (ord === 'older') older.add(b + '>' + a.id); if (ord === 'younger') older.add(a.id + '>' + b); }
+            }
+            const gOf = x => { if (gender.has(x)) return gender.get(x); const e = byId.get(x) || {}, t = [e.name].concat(e.aliases || []).join(' ') + '\n' + String(e.basic || '').split('\n').slice(0, 3).join(' ');
+                const sx = String(e.basic || '').match(/性別\s*[：:]\s*(女|男)/); if (sx) return sx[1] === '女' ? 'f' : 'm';
+                if (/令嬢|夫人|王女|皇女|女王|皇后|王妃|公女|姫|侍女|女性/.test(t)) return 'f'; if (/令息|王子|皇子|公子|国王|皇帝|男性/.test(t)) return 'm'; return ''; };
+            // きょうだいのまとまり（同じ親を持つ人・きょうだいと書いた人）
+            const grp = new Map(), find = x => { while (grp.has(x) && grp.get(x) !== x) x = grp.get(x); return x; }, uni = (x, y) => { const a = find(x), b = find(y); if (a !== b) grp.set(a, b); };
+            for (const [x, ys] of sibs) for (const y of ys) uni(x, y);
+            const kids = new Map(); for (const [c, ps] of parents) for (const p of ps) addSet(kids, p, c);
+            for (const [, cs] of kids) { const a = [...cs]; for (let i = 1; i < a.length; i++) uni(a[0], a[i]); }
+            const members = x => all.map(e => e.id).filter(y => y !== x && find(y) === find(x) && (sibs.has(y) || parents.has(y) || y === x));
+            const sibOf = new Set(members(id));
+            const parOf = new Set(parents.get(id) || []); for (const s of sibOf) for (const p of (parents.get(s) || [])) parOf.add(p);
+            const kidOf = new Set(); for (const [c, ps] of parents) if (ps.has(id)) { kidOf.add(c); for (const s of members(c)) kidOf.add(s); }
+            const spOf = new Set(spouses.get(id) || []); for (const k of kidOf) for (const p of (parents.get(k) || [])) if (p !== id) spOf.add(p);
+            for (const [, ps] of parents) if (ps.has(id) && ps.size === 2) for (const p of ps) if (p !== id) spOf.add(p);
+            const out = [], put = (to, label) => { if (to !== id && byId.has(to) && !out.some(o => o.to === to)) out.push({ to, label }); };
+            for (const p of parOf) put(p, gOf(p) === 'm' ? '父' : gOf(p) === 'f' ? '母' : '親');
+            for (const s of spOf) put(s, gOf(s) === 'm' ? '夫' : gOf(s) === 'f' ? '妻' : '配偶者');
+            for (const k of kidOf) put(k, gOf(k) === 'm' ? '息子' : gOf(k) === 'f' ? '娘' : '子');
+            for (const s of sibOf) { const g = gOf(s), o = older.has(s + '>' + id), y = older.has(id + '>' + s); put(s, o ? (g === 'f' ? '姉' : g === 'm' ? '兄' : '年上のきょうだい') : y ? (g === 'f' ? '妹' : g === 'm' ? '弟' : '年下のきょうだい') : 'きょうだい'); }
+            return out;
+        }
         function wikiRelView(bookId, id, cur, skipText) {
             const all = wikiEntries(bookId), byId = new Map(all.map(e => [e.id, e])), groups = new Map(), seen = new Set();
             const periodText = r => { const a = r.fy ? r.fy + '年' + (r.fm ? r.fm + '月' : '') : '', b2 = r.ty ? r.ty + '年' + (r.tm ? r.tm + '月' : '') : ''; return (a || b2) ? a + '〜' + b2 : ''; };
@@ -6605,6 +6649,15 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             // 相手の側からの関係：自分のページでその人との関係を付けていれば、重ねない（自分で付けたほうを使う）
             const mineTo = new Set(((me && me.rels) || []).map(r => r.to));
             for (const e of all) if (e.id !== id && !mineTo.has(e.id)) for (const r of mergeRels((e.rels || []).filter(r => r.to === id && !famHide(r, e.id)))) { const s0 = stageOf(r, true); if (s0) add(s0.label, e.id, s0.ep, s0.note, s0.rel, false); }
+            // 家族を自動でつなぐ：書いていない家族を「（自動）」で足す。相手から見た「子」「（相手から見て）」だけのときは、「娘」「息子」などに置きかえる
+            if (!skipText) try {
+                for (const f of wikiFamilyInfer(all, id, nowC)) {
+                    if (famTo.has(f.to)) continue;
+                    let hit = null; for (const [lb, list] of groups) { const x = list.find(y => y.id === f.to); if (x) { hit = { lb, list, x }; break; } }
+                    if (hit) { if (hit.x.mine || !/^(子|親|きょうだい|配偶者|家族|関連)$|（相手から見て）$/.test(hit.lb) || hit.lb === f.label) continue; hit.list.splice(hit.list.indexOf(hit.x), 1); if (!hit.list.length) groups.delete(hit.lb); seen.delete(hit.lb + '|' + f.to); add(f.label, f.to, hit.x.ep, hit.x.note, null, false); continue; }
+                    add(f.label, f.to, null, '自動', null, false);
+                }
+            } catch (x) {}
             return [...groups.entries()].map(([label, items]) => ({ label, items: items.sort((a, b) => a.key - b.key) }));
         }
         function wikiRelAttrsView(attrs, cur) {
@@ -11157,6 +11210,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // ひな形（本文に入れる）。[名前, 入れる文, はじめに選ぶ文字, 補助のボタンか]
         const WIKI_INS = [
             ['家族構成', '## ▸ 家族構成\n- 父：\n- 母：\n', '父：'],
+            ['爵位', '## ▸ 爵位\n- 爵位：[[家門の名前]]（伯爵）\n', '家門の名前'],
+            ['領地', '## ▸ 領地\n- 領地：[[領地の名前]]\n', '領地の名前'],
             ['復讐相手', '## ▸ 復讐相手\n- [[名前]]（されたこと）\n', '名前'],
             ['プロフィール', '## ▸ プロフィール\n- 年齢：\n- 職業：\n', '年齢：'],
             ['お仕事', '## ▸ お仕事\n- 2026　ドラマ『作品名』　役名\n  - 共演：[[名前]]、[[名前]]\n', '2026　ドラマ『作品名』　役名'],
@@ -12242,8 +12297,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '26.1';
-        const APP_BUILD = '20261129082103';
+        const APP_VERSION = '26.2';
+        const APP_BUILD = '20261129083043';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
