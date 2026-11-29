@@ -2194,7 +2194,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
-<div class="mb-1.5"><b class="text-softText">Version 26.3（2026-11-30）</b><br>Wikiの一覧の上に「まとめて選ぶ」を足しました。カテゴリごとに「全部選ぶ」ができ、選んだ項目を、ほかの項目の「関連」にまとめたり（新しい名前の項目も作れます）、まとめて消したりできます。「小項目」は「関連」という呼び方にして、ページの下に木の形で出ます。編集の「まとめる先」の下で、ひとことと時点も書けます。本文に「## ▸ 関連」と書いて、その下に「- [[栄誉賞]]（戦争の功績で受けた）」や「- 国家 > C王国 > 首都a」と書いても、つながります。外で作ったWikiを取り込んだ説明は、自分で書いた説明と分けて「取り込んだ説明」の箱に入れるようにしました（能力の行は「能力」の欄へ）。もうまざっているページには「取り込んだ文を分ける」が出ます。相関図は、名前と線の言葉が重ならないようにし、長い言葉は押すと全部見られます。編集に「＋ 画像」を足し、画像の棚の画像は押すと大きく見られます。見出しの多いページの目次は、取り込んだ時点ごとにたたみます。</div>
+<div class="mb-1.5"><b class="text-softText">Version 26.3（2026-11-30）</b><br>Wikiの一覧の上に「まとめて選ぶ」を足しました。カテゴリごとに「全部選ぶ」ができ、選んだ項目を、ほかの項目の「関連」にまとめたり（新しい名前の項目も作れます）、まとめて消したりできます。「小項目」は「関連」という呼び方にして、ページの下に木の形で出ます。編集の「まとめる先」の下で、ひとことと時点も書けます。本文に「## ▸ 関連」と書いて、その下に「- [[栄誉賞]]（戦争の功績で受けた）」や「- 国家 > C王国 > 首都a」と書いても、つながります。外で作ったWikiを取り込んだ説明は、自分で書いた説明と分けて「取り込んだ説明」の箱に入れるようにしました（能力の行は「能力」の欄へ）。もうまざっているページには「取り込んだ文を分ける」が出ます。相関図は、名前と線の言葉が重ならないようにし、長い言葉は押すと全部見られます。編集に「＋ 画像」を足し、画像の棚の画像は押すと大きく見られます。見出しの多いページの目次は、取り込んだ時点ごとにたたみます。「＋ 更新（何話から）」と「＋ 何話から」は、ひとつの「＋ 何話から」にまとめました。字のある行で押すと行の終わりに、空いた行で押すと区切りの行として入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.2（2026-11-29）</b><br>Wikiで、家門・領地・爵位・家族をつなぎやすくしました。領地を家門の小項目に入れると「治める家門」「領地」と出ます。人物に「爵位：[[〇伯爵家]]（伯爵）」と書くと、家門のページに「当主」と出ます（爵位はいくつでも）。だれか1人のページに父・母・きょうだいを書くと、ほかの家族のページにも、その人から見た続き柄（妻・娘・息子・姉など）が「（自動）」で出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.1（2026-11-29）</b><br>Wikiに「小項目」を足しました。項目の編集の「大項目」で入れる先を選ぶと、その中の小項目になり、一覧には大項目だけが並びます（「小項目も表示」で全部出ます）。大項目のページには小項目の一覧と「＋ 小項目を足す」が出て、小項目のページの上には、上の項目へ戻る道しるべが出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26（2026-11-28）</b><br>Wikiに「画像の棚」を足しました。作品ごとに画像（PNG・JPEG・SVG・WebP）を置き、Wikiの本文やあらすじに「![[名前]]」と書くと、その画像が出ます（押すと大きく見られます）。外で作ったHTMLを取り込むときは、中の図（相関図・家系図など）も選んで棚に入れられ、作品名の項目の「図」に並びます。画像はこの端末だけに置き、Driveの同期には入れません。バックアップを書き出すときに、画像も入れるか選べます。あわせて、取り込みの読み方を直しました。「第1巻 第2章」の書き方を先に読み、名前の「｜」の後ろ（原語の名前）は別の呼び方に入れます。まとめの見出しや凡例は項目にせず、項目のない関係の相手は確認画面で外せます。Wikiの項目は、ページの上の🗑や、一覧での長押しで消せるようにしました。カテゴリも、編集画面で長押しすると消せます。</div>
@@ -11340,7 +11340,6 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             ['関係', '## ▸ 関係\n- 親友：[[名前]]（ひとこと）\n', '親友'],
             ['見出し', '## 見出し\n', '見出し', 1],
             ['たためる見出し', '## ▸ 見出し\n', '見出し', 1],
-            ['更新（何話から）', '', '', 1],
             ['何話から', '', '', 1],
             ['何話で線', '', '', 1],
             ['リンク', '', '', 1],
@@ -11637,7 +11636,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (!wikiEdOn) return wikiInsertTa(k);
             // エディタの中身と、選んでいる所を、隠した欄に写してから入れる。入れたあと、エディタに戻す
             // ボタンを押した時点（または最後に）カーソルがあった場所。押したあとに、エディタが頭にカーソルを置いてしまうことがあるため、こちらを先に使う
-            syncVisualDraft(); const len = draftSource().length, lo = window.__wkLastOff, sel = lo ? { start: Math.min(lo.start, len), end: Math.min(lo.end, len) } : (visualOffsets() || { start: len, end: len });
+            syncVisualDraft(); const len = draftSource().length, lo = window.__wkLastOff, vo = lo ? null : visualOffsets();
+            // 話数の印は、入れる行がわからないときは入れない（本文の最後に入ってしまうので）
+            if (!lo && !vo && (k === '何話から' || k === '何話で線') && draftSource().trim()) { toast('印を入れたい行を押してから、もう一度押してください'); return; }
+            const sel = lo ? { start: Math.min(lo.start, len), end: Math.min(lo.end, len) } : (vo || { start: len, end: len });
             ta0.value = draftSource(); ta0.setSelectionRange(sel.start, sel.end);
             wikiInsertTa(k);
             const v = ta0.value, a = ta0.selectionStart, b = ta0.selectionEnd;
@@ -11688,7 +11690,18 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 toast(epLabel(wikiBook(), n) + 'からの値を、この下に書いてください（ステータス画面をそのまま貼ってもOK）'); return;
             }
             if (k === '何話で線') { const n = wikiEpisode(state.currentBookId) || 1; let e2 = v.indexOf('\n', b); if (e2 < 0) e2 = v.length; const mt = epMarkText(wikiBook(), n); ta.value = v.slice(0, e2).replace(/\s+$/, '') + ' {{' + mt + 'で 完了}}' + v.slice(e2); const p0 = v.slice(0, e2).replace(/\s+$/, '').length + 3 + mt.length + 2; ta.focus(); ta.setSelectionRange(p0, p0 + 2); ta.dispatchEvent(new Event('input', { bubbles: true })); toast('話数と「完了」を書きかえてください（例：婚約解消）'); return; }
-            if (k === '何話から') { const n = wikiEpisode(state.currentBookId) || 1, mt = epMarkText(wikiBook(), n); ins = ' {{' + mt + 'から}}'; s0 = a + 3; s1 = s0 + (/^\d+話$/.test(mt) ? mt.length - 1 : mt.length); }
+            if (k === '何話から') {
+                // 字のある行なら、その行の終わりに付ける（前の印は書きかえる）。空いた行なら「{{30話から}}」だけの区切りの行にする（その下が、その話から）
+                const n = wikiEpisode(state.currentBookId) || 1, mt = epMarkText(wikiBook(), n), mark = '{{' + mt + 'から}}', numLen = /^\d+話$/.test(mt) ? mt.length - 1 : mt.length;
+                const ls = v.lastIndexOf('\n', a - 1) + 1; let le = v.indexOf('\n', a); if (le < 0) le = v.length;
+                const line = v.slice(ls, le);
+                if (line.trim()) {
+                    const body = line.replace(/\s*\{\{[^{}]*から\}\}\s*$/, '').replace(/\s+$/, ''), nl = body + ' ' + mark;
+                    ta.value = v.slice(0, ls) + nl + v.slice(le); const p0 = ls + body.length + 3; ta.focus(); ta.setSelectionRange(p0, p0 + numLen); ta.dispatchEvent(new Event('input', { bubbles: true })); return;
+                }
+                ta.value = v.slice(0, ls) + mark + '\n' + v.slice(le).replace(/^\n/, '\n'); const c = ls + mark.length + 1; ta.focus(); ta.setSelectionRange(c, c); ta.dispatchEvent(new Event('input', { bubbles: true }));
+                toast(epLabel(wikiBook(), n) + 'からの内容を、この下に書いてください（ステータス画面をそのまま貼ってもOK）。話数は、印を書きかえて直せます'); return;
+            }
             else if (k === 'リンク') { const sel = v.slice(a, b) || '名前'; ins = '[[' + sel + ']]'; s0 = a + 2; s1 = s0 + sel.length; }
             else {
                 const before = v.slice(0, a), lead = !before ? '' : before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
@@ -12589,7 +12602,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
         const APP_VERSION = '26.3';
-        const APP_BUILD = '20261130003800';
+        const APP_BUILD = '20261130004235';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
