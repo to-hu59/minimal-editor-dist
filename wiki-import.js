@@ -46,8 +46,8 @@
   function guessCategory(name, fallback) {
     const n = String(name || '').trim();
     if (/(家|家門|一族|商会|商団|騎士団|ギルド|教団|神殿|魔塔|学院|学園|組織|派閥|軍|団)$/.test(n)) return '組織';
-    if (/(戦争|戦役|事件|条約|革命|法|制度|文化|祭|儀式|作戦|計画)$/.test(n)) return '用語';
-    if (/(国|王国|帝国|公国|大陸|海|川|山|湖|都|首都|町|村|城|邸|領|島|森|地方)$/.test(n)) return '場所';
+    if (/(戦争|戦役|事件|条約|革命|法|制度|文化|祭|儀式|作戦|計画|賞|勲章|事業)$/.test(n)) return '用語';
+    if (/(国|王国|帝国|公国|大陸|海|川|山|湖|都|首都|町|村|城|邸|領|島|森|地方)$/.test(n) || /^(首都|王都|帝都)/.test(n)) return '場所';
     return fallback || '人物';
   }
 
@@ -389,6 +389,64 @@
     return { basic: io.join('\n') + (rest.length ? '\n\n' + rest.join('\n').replace(/^\n+/, '') : '') + (rest.length ? '' : '\n'), changed: true };
   }
 
+  // ---- 取り込んだ説明は、自分で書いた説明と分けて「## ▸ 取り込んだ説明」に、時点ごとに入れる
+  const IMP_HEAD = '## ▸ 取り込んだ説明';
+  const IMP_RE = /^\s{0,3}#{1,4}\s+[▸▶►]?\s*取り込んだ説明\s*$/;
+  const ABIL_W = /管理|交渉|社交|能力|スキル|技|術|魔法|剣|知識|経営|会計|財務|財政|戦闘|才能|特技|得意|分析|運営|礼法|武芸|医/;
+  // 能力の行か（「財務管理：…」「財務・会計、事業計画、社交…」のような行）。人の名前で始まる行は、ちがう
+  function isAbilityLine(line, isName) {
+    const t = stripMarks(line).replace(/^[-*・●]\s*/, '');
+    const m = t.match(/^([^：:。、\s]{2,10})[：:]\s*\S/);
+    if (m) return ABIL_W.test(m[1]) && !(isName && isName(m[1]));
+    if (/。/.test(t)) return false;
+    const ps = t.split(/[、・,，／/]/).map(x => x.trim()).filter(Boolean);
+    return ps.length >= 3 && ps.every(x => x.length <= 12) && ABIL_W.test(t);
+  }
+  // 「## ▸ 取り込んだ説明」を読む：[{ep, lines}]（印の無いはじめの分は ep 0）
+  function importedSec(basic) {
+    const L = String(basic || '').split('\n'), h = L.findIndex(l => IMP_RE.test(l));
+    if (h < 0) return { L, h: -1, e: -1, blocks: [] };
+    let e = h + 1; while (e < L.length && !isHead(L[e])) e++;
+    const blocks = [];
+    for (const l of L.slice(h + 1, e)) {
+      const m = l.match(MK);
+      if (m) { blocks.push({ ep: Number(m[1]), lines: m[2].trim() ? [m[2].trim()] : [] }); continue; }
+      if (!l.trim()) continue;
+      if (!blocks.length) blocks.push({ ep: 0, lines: [] });
+      blocks[blocks.length - 1].lines.push(l.trim());
+    }
+    return { L, h, e, blocks };
+  }
+  // 「## ▸ 取り込んだ説明」を書く（古い時点が上。自分で書いた説明のすぐ下＝はじめの見出しの前に置く）
+  function writeImported(basic, blocks) {
+    const s = importedSec(basic), L = s.L.slice();
+    const bs = blocks.filter(b => b.lines.length).sort((a, b) => a.ep - b.ep);
+    const body = bs.flatMap((b, i) => (b.ep ? ['{{' + b.ep + '話から}}'] : []).concat(b.lines, i < bs.length - 1 ? [''] : []));
+    if (s.h >= 0) {
+      if (!bs.length) { let a = s.h; while (a > 0 && !L[a - 1].trim()) a--; L.splice(a, s.e - a, ...(s.e < L.length ? [''] : [])); return L.join('\n'); }
+      let e = s.e; while (e > s.h + 1 && !L[e - 1].trim()) e--;
+      L.splice(s.h + 1, e - s.h - 1, ...body); return L.join('\n');
+    }
+    if (!bs.length) return String(basic || '');
+    let end = L.findIndex(isHead); if (end < 0) end = L.length;
+    let a = end; while (a > 0 && !L[a - 1].trim()) a--;
+    const ins = (a > 0 ? [''] : []).concat([IMP_HEAD], body, end < L.length ? [''] : []);
+    L.splice(a, end - a, ...ins);
+    return L.join('\n').replace(/\n*$/, '\n');
+  }
+  // 取り込んだ説明を足す。同じ時点のものは書きかえる。同じ文が前の時点にあれば、足さない。能力の行は abil で返す（呼ぶ側が「能力」の欄へ）
+  function addImported(basic, lines, ep, isName) {
+    const all = lines.map(x => String(x).trim()).filter(x => x && !(x.length <= 2 && !/[。、]/.test(x)));
+    const abil = all.filter(x => isAbilityLine(x, isName)), add = all.filter(x => !abil.includes(x));
+    if (!add.length) return { basic, changed: false, abil };
+    const s = importedSec(basic), blocks = s.blocks.map(b => ({ ep: b.ep, lines: b.lines.slice() }));
+    const newN = normText(add.join(''));
+    if (blocks.some(b => normText(b.lines.join('')) === newN)) return { basic, changed: false, abil };
+    const same = blocks.find(b => b.ep === ep);
+    if (same) same.lines = add; else blocks.push({ ep, lines: add });
+    return { basic: writeImported(basic, blocks), changed: true, abil };
+  }
+
   // 関係の行：同じ相手の行が無ければ、そのまま入れる。同じ相手で中身が変わったときは「{{N話から}}」つきで足す
   function addRelLine(entry, label, other, note, ep) {
     const basic = String(entry.basic || ''), L = basic.split('\n');
@@ -411,7 +469,8 @@
     const items = lines.map(x => String(x).trim()).filter(Boolean).map(x => /^(- |#### |\*\*)/.test(x) ? x : '- ' + x);
     if (!items.length) return false;
     const h = L.findIndex(l => l.trim() === heading);
-    if (h < 0) { entry.basic = basic.replace(/\s*$/, '') + (basic.trim() ? '\n\n' : '') + heading + '\n' + items.join('\n') + '\n'; return true; }
+    // 新しい見出しにも、取り込んだ時点の印を付ける（目次を、取り込んだ時点ごとにまとめるため）
+    if (h < 0) { entry.basic = basic.replace(/\s*$/, '') + (basic.trim() ? '\n\n' : '') + heading + '\n' + (ep > 0 ? '{{' + ep + '話から}}\n' : '') + items.join('\n') + '\n'; return true; }
     let e = h + 1; while (e < L.length && !isHead(L[e])) e++;
     const have = new Set(L.slice(h + 1, e).map(stripMarks));
     const fresh = items.filter(x => !have.has(stripMarks(x)));
@@ -451,8 +510,10 @@
       if (!e) { e = newEntry(it.name, o.category || it.category || guessCategory(it.name)); resolve = makeResolver(entries); }
       for (const a of it.aliases || []) if (a && a !== e.name && !(e.aliases || []).includes(a)) { (e.aliases = e.aliases || []).push(a); if (!created.includes(e)) updated.add(e); }
       if (it.lines.length) {
-        const r = updateIntro(e.basic, it.lines, created.includes(e) ? 0 : ep);
+        // 説明は「取り込んだ説明」へ（自分で書いた説明には、さわらない）。能力の行は「能力」の欄へ
+        const ep1 = created.includes(e) ? 0 : ep, r = addImported(e.basic, it.lines, ep1, k => !!resolve(k));
         if (r.changed) { e.basic = r.basic; if (!created.includes(e)) updated.add(e); }
+        if (r.abil.length && addSectionLines(e, '能力', r.abil, ep1) && !created.includes(e)) updated.add(e);
       }
     }
     // 関係（両方の項目に入れる）
@@ -518,5 +579,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);
