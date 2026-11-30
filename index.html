@@ -2196,6 +2196,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 26.5（2026-12-01）</b><br>取り込んだ図（SVG）を、Driveの同期でほかの端末にも届けるようにしました。PCで取り込んだ図が、iPadでも見られます。前に取り込んだ図も、PCで同期すると届きます（写真などの画像は、今までどおりその端末だけです）。相関図の「全体」がちらばらないようにしました。つながっている人の集まりごとに描き、いちばん大きい集まりを上に、小さい集まりや2人だけのつながりはその下に詰めて並べます。長い名前どうしは間をあけ、スマホでは名前が読める大きさで出します（はみ出た分は指で動かして見ます）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.4（2026-11-30）</b><br>巻の中の章を、別の巻へ動かせるようにしました。並べ替えで巻をまたいでドラッグするか、章の長押しメニューの「別の巻へ移す…」から選びます（その巻のいちばん後ろに入ります）。Wikiの関連の出し方を、Wikipedia に近づけました。ページの下には、すぐ下の段の項目だけを「B国にあるもの：a・b」の1行で並べます。上の段は、基本情報の欄に「所属：大陸 › B国」と出し、押すとそのページへ移ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.3（2026-11-30）</b><br>Wikiの一覧の上に「まとめて選ぶ」を足しました。カテゴリごとに「全部選ぶ」ができ、選んだ項目を、ほかの項目の「関連」にまとめたり（新しい名前の項目も作れます）、まとめて消したりできます。「小項目」は「関連」という呼び方にして、ページの下に木の形で出ます。編集の「まとめる先」の下で、ひとことと時点も書けます。本文に「## ▸ 関連」と書いて、その下に「- [[栄誉賞]]（戦争の功績で受けた）」や「- 国家 > C王国 > 首都a」と書いても、つながります。外で作ったWikiを取り込んだ説明は、自分で書いた説明と分けて「取り込んだ説明」の箱に入れるようにしました（能力の行は「能力」の欄へ）。もうまざっているページには「取り込んだ文を分ける」が出ます。相関図は、名前と線の言葉が重ならないようにし、長い言葉は押すと全部見られます。編集に「＋ 画像」を足し、画像の棚の画像は押すと大きく見られます。見出しの多いページの目次は、取り込んだ時点ごとにたたみます。「＋ 更新（何話から）」と「＋ 何話から」は、ひとつの「＋ 何話から」にまとめました。字のある行で押すと行の終わりに、空いた行で押すと区切りの行として入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.2（2026-11-29）</b><br>Wikiで、家門・領地・爵位・家族をつなぎやすくしました。領地を家門の小項目に入れると「治める家門」「領地」と出ます。人物に「爵位：[[〇伯爵家]]（伯爵）」と書くと、家門のページに「当主」と出ます（爵位はいくつでも）。だれか1人のページに父・母・きょうだいを書くと、ほかの家族のページにも、その人から見た続き柄（妻・娘・息子・姉など）が「（自動）」で出ます。</div>
@@ -3752,7 +3753,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function driveSaveMeta() { try { KV.setItem(DRIVE_META_KEY, JSON.stringify(driveMeta)); } catch (e) {} }
         function driveHash(text) { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + ':' + text.length; }
         function driveWikiAll() { return wJson(WIKI_KEY, {}); }
-        function drivePack(book) { const wiki = (driveWikiAll()[book.id] || {}).entries || []; return JSON.stringify({ v: 1, book, wiki, wikiGroups: (driveWikiAll()[book.id] || {}).groups || [] }); }
+        function drivePack(book) { const rec = driveWikiAll()[book.id] || {}, o = { v: 1, book, wiki: rec.entries || [], wikiGroups: rec.groups || [] }; if (Array.isArray(rec.figs)) o.figs = rec.figs; return JSON.stringify(o); }   // 図（SVG）は Wiki の入れ物に写してあるので、一緒に届く
         function driveFileName(book) { return (String(book.title || '無題').split(String.fromCharCode(10)).join(' ').split(String.fromCharCode(13)).join('').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60) || '無題') + '.json'; }
 
         function driveSetState(st, text) {
@@ -3945,11 +3946,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const data = JSON.parse(packed), i = state.books.findIndex(b => b.id === data.book.id);
             if (i >= 0) state.books[i] = data.book; else state.books.push(data.book);
             const wiki = driveWikiAll();
-            if (data.wiki?.length) wiki[data.book.id] = { entries: data.wiki, groups: data.wikiGroups || [] }; else delete wiki[data.book.id];
+            const id = data.book.id, prev = wiki[id] || {}, hasF = Array.isArray(data.figs), figs = hasF ? data.figs : prev.figs;   // 図の無い中身（前の版の端末から）は、この端末の図をそのまま残す
+            if (data.wiki?.length || (figs && figs.length)) { wiki[id] = { entries: data.wiki || [], groups: data.wikiGroups || [] }; if (figs) wiki[id].figs = figs; } else delete wiki[id];
             wSave(WIKI_KEY, wiki);
+            if (hasF) wikiFigsToShelf(id, prev.figs || [], data.figs);
         }
 
         async function driveSyncOnce(manual) {
+            try { await wikiFigBackfill(); } catch (e) {}
             const folderId = await driveFolder();
             const remote = await driveList(folderId), seen = new Set();
             const local = new Map(state.books.map(b => [b.id, b]));
@@ -7756,22 +7760,24 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             return { nodes, edges };
         }
-        function wikiGraphLayout(nodes, edges, W, H, wid) {
+        function wikiGraphLayout(nodes, edges, W, H, wid, grav) {
             const n = nodes.length, pos = new Map(), cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.35;
             nodes.forEach((nd, i) => { const a = (i / Math.max(n, 1)) * Math.PI * 2; pos.set(nd.id, { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), vx: 0, vy: 0 }); });
             const k = Math.sqrt((W * H) / Math.max(n, 1)) * 0.62;
+            const bw = id => ((wid && wid.get(id)) || 60) * 0.4, gap = (a, b, d) => Math.max(4, d - bw(a) - bw(b));   // 箱のすきまで測る（長い名前どうしが、近づきすぎないように）
             for (let it = 0; it < 260; it++) {
                 const t = 1 - it / 260;
                 for (const a of nodes) { const pa = pos.get(a.id); pa.vx = 0; pa.vy = 0; }
                 for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
                     const pa = pos.get(nodes[i].id), pb = pos.get(nodes[j].id); let dx = pa.x - pb.x, dy = pa.y - pb.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
-                    const f = (k * k) / d; dx /= d; dy /= d; pa.vx += dx * f; pa.vy += dy * f; pb.vx -= dx * f; pb.vy -= dy * f;
+                    const f = (k * k) / gap(nodes[i].id, nodes[j].id, d); dx /= d; dy /= d; pa.vx += dx * f; pa.vy += dy * f; pb.vx -= dx * f; pb.vy -= dy * f;
                 }
                 for (const ed of edges) {
                     const pa = pos.get(ed.a), pb = pos.get(ed.b); let dx = pa.x - pb.x, dy = pa.y - pb.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
-                    const f = (d * d) / k; dx /= d; dy /= d; pa.vx -= dx * f; pa.vy -= dy * f; pb.vx += dx * f; pb.vy += dy * f;
+                    const g = gap(ed.a, ed.b, d), f = (g * g) / k; dx /= d; dy /= d; pa.vx -= dx * f; pa.vy -= dy * f; pb.vx += dx * f; pb.vy += dy * f;
                 }
-                for (const nd of nodes) { const p = pos.get(nd.id), d = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 0.01, m = Math.min(d, 40 * t + 2); p.x += (p.vx / d) * m; p.y += (p.vy / d) * m; p.x = Math.min(W - 70, Math.max(70, p.x)); p.y = Math.min(H - 30, Math.max(30, p.y)); }
+                if (grav) for (const nd of nodes) { const p = pos.get(nd.id); p.vx += (cx - p.x) * grav * k / 40; p.vy += (cy - p.y) * grav * k / 40; }   // 真ん中へ寄せる（かたまりが、のびすぎないように）
+                for (const nd of nodes) { const p = pos.get(nd.id), d = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 0.01, m = Math.min(d, 40 * t + 2); p.x += (p.vx / d) * m; p.y += (p.vy / d) * m; if (!grav) { p.x = Math.min(W - 70, Math.max(70, p.x)); p.y = Math.min(H - 30, Math.max(30, p.y)); } }   // 寄せる力のあるときは、ふちで止めない（あとで余白を切る）
             }
             // 名前の箱が重ならないように、箱の幅と高さを見て押し離す
             const hw = id => ((wid && wid.get(id)) || 60) / 2;
@@ -7782,10 +7788,36 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const ox = hw(a) + hw(b) + 18 - Math.abs(pa.x - pb.x), oy = 30 + 26 - Math.abs(pa.y - pb.y);
                     if (ox > 0 && oy > 0) { moved = true; if (oy < ox) { const s = (pa.y <= pb.y ? -1 : 1) * (oy / 2 + 1); pa.y += s; pb.y -= s; } else { const s = (pa.x <= pb.x ? -1 : 1) * (ox / 2 + 1); pa.x += s; pb.x -= s; } }
                 }
-                for (const nd of nodes) { const p = pos.get(nd.id), h = hw(nd.id); p.x = Math.min(W - h - 8, Math.max(h + 8, p.x)); p.y = Math.min(H - 22, Math.max(22, p.y)); }
+                if (!grav) for (const nd of nodes) { const p = pos.get(nd.id), h = hw(nd.id); p.x = Math.min(W - h - 8, Math.max(h + 8, p.x)); p.y = Math.min(H - 22, Math.max(22, p.y)); }
                 if (!moved) break;
             }
             return pos;
+        }
+        // かたまり（つながっている人の集まり）ごとに描いて、大きい順に左上から詰めて並べる（つながっていないかたまりが、図のふちへ飛ばないように）
+        function wikiGraphPack(nodes, edges, wid, maxRow) {
+            const adj = new Map(nodes.map(nd => [nd.id, []])); for (const ed of edges) { if (adj.has(ed.a) && adj.has(ed.b)) { adj.get(ed.a).push(ed.b); adj.get(ed.b).push(ed.a); } }
+            const seen = new Set(), comps = [];
+            for (const nd of nodes) { if (seen.has(nd.id)) continue; const ids = [nd.id]; seen.add(nd.id); for (let i = 0; i < ids.length; i++) for (const m of adj.get(ids[i])) if (!seen.has(m)) { seen.add(m); ids.push(m); } comps.push(ids); }
+            comps.sort((a, b) => b.length - a.length);
+            const hw = id => ((wid && wid.get(id)) || 60) / 2, boxes = [];
+            for (const ids of comps) {
+                const set = new Set(ids), cn = nodes.filter(nd => set.has(nd.id)), ce = edges.filter(ed => set.has(ed.a) && set.has(ed.b));
+                const m = cn.length, maxW = Math.max(60, ...cn.map(nd => hw(nd.id) * 2)), side = Math.ceil(Math.sqrt(m));
+                const cw = Math.max(240, side * (maxW + 60) + 90), ch = Math.max(160, side * 140 + 70);
+                const p = m === 1 ? new Map([[cn[0].id, { x: cw / 2, y: ch / 2 }]]) : wikiGraphLayout(cn, ce, cw, ch, wid, 0.2);
+                let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+                for (const nd of cn) { const q = p.get(nd.id); x1 = Math.min(x1, q.x - hw(nd.id)); x2 = Math.max(x2, q.x + hw(nd.id)); y1 = Math.min(y1, q.y - 15); y2 = Math.max(y2, q.y + 15); }
+                boxes.push({ cn, p, x1, y1, w: x2 - x1, h: y2 - y1 });
+            }
+            // 左から右へ並べて、はみ出たら次の行（いちばん大きいかたまりが、いちばん上）
+            const GAP = 52, M = 28, rowMax = Math.max(maxRow, boxes.length ? boxes[0].w + M * 2 : 0), pos = new Map();
+            let x = M, y = M, rowH = 0, W = 0;
+            for (const b of boxes) {
+                if (x > M && x + b.w + M > rowMax) { x = M; y += rowH + GAP; rowH = 0; }
+                for (const nd of b.cn) { const q = b.p.get(nd.id); pos.set(nd.id, { x: q.x - b.x1 + x, y: q.y - b.y1 + y }); }
+                x += b.w + GAP; rowH = Math.max(rowH, b.h); W = Math.max(W, x - GAP + M);
+            }
+            return { pos, W: Math.max(360, Math.ceil(W)), H: Math.max(200, Math.ceil(y + rowH + M)) };
         }
         function wikiGraphMermaid(data) {
             const idx = new Map(data.nodes.map((nd, i) => [nd.id, 'n' + (i + 1)])), q = s => String(s).replace(/"/g, "'");
@@ -7797,14 +7829,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiGraphSvg(data, zoom) {
             // 図の広さは、人数と、名前の長さで決める（長い名前の箱が重ならないように）
             const n = data.nodes.length, wOf = nd => Math.max(54, String(nd.name).length * 13 + 22), wid = new Map(data.nodes.map(nd => [nd.id, wOf(nd)]));
-            const maxW = Math.max(60, ...data.nodes.map(wOf)), side = Math.ceil(Math.sqrt(Math.max(n, 1)));
-            const W = Math.max(360, Math.min(2400, side * (maxW + 80) + 160)), H = Math.max(360, Math.min(2400, side * 120 + 180));
             // 同じ2人の間の関係は、1本の線にまとめる（言葉は「／」でつなぐ）
             const pairs = new Map(); for (const ed of data.edges) { const k = [ed.a, ed.b].sort().join('|'); if (!pairs.has(k)) pairs.set(k, { a: ed.a, b: ed.b, texts: [] }); const t = String(ed.text || '').trim(); if (t && !pairs.get(k).texts.includes(t)) pairs.get(k).texts.push(t); }
             const edges = [...pairs.values()];
-            const pos = wikiGraphLayout(data.nodes, edges, W, H, wid), cats = [...new Set(data.nodes.map(x => x.cat))], pal = ['#23594e', '#b8923f', '#6a5a9a', '#a35a5a', '#3a6f96', '#7a7a3a', '#8a5a8a'];
+            const narrow = typeof innerWidth === 'number' && innerWidth < 640, L = wikiGraphPack(data.nodes, edges, wid, narrow ? 640 : 1200), pos = L.pos, W = L.W, H = L.H, cats = [...new Set(data.nodes.map(x => x.cat))], pal = ['#23594e', '#b8923f', '#6a5a9a', '#a35a5a', '#3a6f96', '#7a7a3a', '#8a5a8a'];
             const col = c => pal[cats.indexOf(c) % pal.length];
-            let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + (zoom * 100).toFixed(0) + '%" style="display:block;background:#fbf7ee;border:1px solid #d8c9a6;border-radius:10px;max-width:none;height:auto">';
+            let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + (zoom * 100).toFixed(0) + '%" style="display:block;background:#fbf7ee;border:1px solid #d8c9a6;border-radius:10px;max-width:none;height:auto;width:calc(' + (narrow ? 'max(100%, ' + Math.round(W * 0.85) + 'px)' : 'min(100%, ' + Math.round(W * 1.1) + 'px)') + ' * ' + zoom + ')">';
             // 線を先に全部描く（言葉の箱の上を、線が通らないように）
             for (const ed of edges) { const a = pos.get(ed.a), b = pos.get(ed.b); s += '<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) + '" stroke="#b9a77b" stroke-width="1.6"/>'; }
             // 線の上の言葉：8文字をこえたら「…」（押すと全部）。名前の箱やほかの言葉と重なるときは、線にそってずらす
@@ -7814,7 +7844,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (!ed.texts.length) continue;
                 const full = ed.texts.join('／'), short = full.length > 8 ? full.slice(0, 8) + '…' : full, w = short.length * 11 + 12, a = pos.get(ed.a), b = pos.get(ed.b);
                 let best = null;
-                for (const off of [0, -22, 22]) { for (const t of [0.5, 0.4, 0.6, 0.32, 0.68, 0.25, 0.75, 0.18, 0.82]) { const mx = a.x + (b.x - a.x) * t, my = a.y + (b.y - a.y) * t + off, bx = { x1: mx - w / 2, x2: mx + w / 2, y1: my - 9, y2: my + 9 }; if (!hit(bx)) { best = { mx, my, bx, ok: 1 }; break; } if (!best) best = { mx, my, bx }; } if (best && best.ok) break; }
+                for (const off of [0, -22, 22, -42, 42]) { for (const t of [0.5, 0.4, 0.6, 0.32, 0.68, 0.25, 0.75, 0.18, 0.82]) { const mx = a.x + (b.x - a.x) * t, my = a.y + (b.y - a.y) * t + off, bx = { x1: mx - w / 2, x2: mx + w / 2, y1: my - 9, y2: my + 9 }; if (!hit(bx)) { best = { mx, my, bx, ok: 1 }; break; } if (!best) best = { mx, my, bx }; } if (best && best.ok) break; }
                 boxes.push(best.bx);
                 s += '<g class="wk-gl" data-full="' + wEsc(full) + '" style="cursor:pointer"><title>' + wEsc(full) + '</title><rect x="' + best.bx.x1.toFixed(1) + '" y="' + best.bx.y1.toFixed(1) + '" width="' + w + '" height="18" rx="9" fill="#fbf7ee" stroke="#d8c9a6"/><text x="' + best.mx.toFixed(1) + '" y="' + (best.my + 4).toFixed(1) + '" font-size="11" text-anchor="middle" fill="#6a5a3a">' + wEsc(short) + '</text></g>';
             }
@@ -10682,6 +10712,36 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return g;
         }
         function wikiSetGroups(bookId, groups) { const all = wJson(WIKI_KEY, {}); all[bookId] = Object.assign({ entries: [] }, all[bookId], { groups }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
+        // 図（SVG）は文字で小さいので、Wiki の入れ物にも写して、Drive の同期で別の端末へ届ける（写真などの画像は、この端末だけ）
+        const WIKI_FIG_MAX = 400000;
+        const isSvgRec = r => /svg/i.test((r && r.type) || '');
+        function wikiFigs(bookId) { return ((wJson(WIKI_KEY, {})[bookId]) || {}).figs || []; }
+        function wikiSetFigs(bookId, figs) { const all = wJson(WIKI_KEY, {}); all[bookId] = Object.assign({ entries: [] }, all[bookId], { figs }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
+        function wikiFigPut(bookId, name, svg) { if (!svg || svg.length > WIKI_FIG_MAX) return; const f = wikiFigs(bookId), o = f.find(x => x.name === name); if (o && o.svg === svg) return; wikiSetFigs(bookId, f.filter(x => x.name !== name).concat([{ name, svg }])); }
+        function wikiFigDrop(bookId, name) { const f = wikiFigs(bookId); if (f.some(x => x.name === name)) wikiSetFigs(bookId, f.filter(x => x.name !== name)); }
+        function wikiFigRename(bookId, from, to) { const f = wikiFigs(bookId); if (from !== to && f.some(x => x.name === from)) wikiSetFigs(bookId, f.filter(x => x.name !== to).map(x => x.name === from ? { name: to, svg: x.svg } : x)); }
+        // 棚の図で、まだ写していないものを写す（前に取り込んだ図も、別の端末へ届くように）
+        async function wikiFigBackfill() {
+            if (!window.ImgShelf) return;
+            for (const b of state.books.slice()) {
+                let items; try { items = (await ImgShelf.list(b.id)).filter(isSvgRec); } catch (e) { continue; }
+                if (!items.length) continue;
+                const have = new Set(wikiFigs(b.id).map(x => x.name)), add = [];
+                for (const it of items) if (!have.has(it.name) && (it.size || 0) <= WIKI_FIG_MAX) { try { add.push({ name: it.name, svg: await it.blob.text() }); } catch (e) {} }
+                if (add.length) { const f = wikiFigs(b.id); wikiSetFigs(b.id, f.concat(add.filter(a => !f.some(x => x.name === a.name)))); }
+            }
+        }
+        // Drive から届いた図を、この端末の棚へ（中身がちがえば入れかえる。届かなくなった図は、棚からも外す）
+        async function wikiFigsToShelf(bookId, before, after) {
+            if (!window.ImgShelf) return;
+            let changed = false;
+            try {
+                const items = await ImgShelf.list(bookId);
+                for (const f of after) { const it = items.find(x => x.name === f.name); let same = false; if (it) { try { same = (await it.blob.text()) === f.svg; } catch (e) {} } if (same) continue; await ImgShelf.add(bookId, f.name, new Blob([f.svg], { type: 'image/svg+xml' }), { replace: true }); changed = true; }
+                for (const f of before) if (!after.some(x => x.name === f.name)) { const it = items.find(x => x.name === f.name && isSvgRec(x)); if (it) { await ImgShelf.remove(it.id); changed = true; } }
+            } catch (e) {}
+            if (changed) { document.querySelectorAll('.wk-img.wk-img-missing').forEach(el => { el.classList.remove('wk-img-missing'); el.removeAttribute('data-done'); el.removeAttribute('title'); }); try { imgHydrate(); } catch (e) {} }
+        }
         // 表紙：カテゴリ（人物・作品・用語…）ごとの表。左の列はタグ（主要人物など）。名前を「・」でつなぐ
         function wikiPortalHtml(bookId, entries) {
             { const allP = entries, ss = wikiShowSub(); entries = entries.filter(e => !wikiHiddenNow(bookId, e) && (ss || !wikiIsSub(allP, e))); }   // まだ登場していない項目と、小項目（「小項目も表示」のとき以外）は、TOP に出さない
@@ -11884,7 +11944,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             document.querySelectorAll('.wk-img[data-img]:not([data-done])').forEach(el => {
                 el.dataset.done = '1';
                 ImgShelf.urlOf(el.dataset.book, el.dataset.img).then(u => {
-                    if (!u) { el.classList.add('wk-img-missing'); el.title = '画像の棚に「' + el.dataset.img + '」がありません（画像は、この端末だけに置かれます）'; return; }
+                    if (!u) { el.classList.add('wk-img-missing'); el.title = '画像の棚に「' + el.dataset.img + '」がありません（写真などの画像は、入れた端末だけにあります。図は、Driveの同期のあとで出ます）'; return; }
                     const im = document.createElement('img'); im.src = u; im.alt = el.dataset.img; im.loading = 'lazy';
                     el.textContent = ''; el.appendChild(im);
                 }).catch(() => {});
@@ -11908,7 +11968,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(40,30,20,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box';
             ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:16px;font-size:14px;color:#3b332b;box-sizing:border-box">'
                 + '<div style="display:flex;align-items:center;gap:8px"><div style="font-weight:700;font-size:16px;flex:1">画像の棚</div><button type="button" id="wk-imgs-close" style="padding:6px 12px;border-radius:10px;border:1px solid #c9b88f;background:#fff">閉じる</button></div>'
-                + '<div style="font-size:12px;opacity:.75;line-height:1.7;margin-top:4px">この作品の画像（PNG・JPEG・SVG・WebP）を置きます。Wikiの本文やあらすじに「![[名前]]」と書くと、その画像が出ます（押すと大きく見られます）。画像は、この端末だけに置かれます（Driveの同期には入りません）。</div>'
+                + '<div style="font-size:12px;opacity:.75;line-height:1.7;margin-top:4px">この作品の画像（PNG・JPEG・SVG・WebP）を置きます。Wikiの本文やあらすじに「![[名前]]」と書くと、その画像が出ます（押すと大きく見られます）。図（SVG）は、Driveの同期でほかの端末にも届きます。写真など、ほかの画像はこの端末だけに置かれます（Driveの同期には入りません）。</div>'
                 + '<label style="display:inline-block;margin-top:10px;padding:9px 14px;border-radius:10px;border:1px solid #23594e;background:#23594e;color:#fff;font-weight:700;cursor:pointer">＋ 画像を足す<input type="file" id="wk-imgs-add" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" multiple hidden></label>'
                 + '<div id="wk-imgs-list" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px"></div></div>';
             document.body.appendChild(ov);
@@ -11928,15 +11988,15 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         + '<div style="display:flex;gap:6px"><button type="button" class="wk-imgs-copy" style="flex:1;padding:5px;border-radius:8px;border:1px solid #c9b88f;background:#fff;font-size:12px">書き方をコピー</button><button type="button" class="wk-imgs-del" style="padding:5px 8px;border-radius:8px;border:1px solid #d8a9a0;background:#fff;color:#b03a2e;font-size:12px">消す</button></div>';
                     if (u) card.querySelector('img').src = u;
                     const nameIn = card.querySelector('.wk-imgs-name'); nameIn.value = it.name;
-                    nameIn.onchange = async () => { try { await ImgShelf.rename(it.id, nameIn.value); toast('名前を変えました。本文の「![[' + it.name + ']]」は、新しい名前に書きかえてください'); } catch (e) { toast(e.message || '名前を変えられませんでした'); } paint(); };
+                    nameIn.onchange = async () => { try { const r = await ImgShelf.rename(it.id, nameIn.value); if (r && isSvgRec(it)) wikiFigRename(bookId, it.name, r.name); toast('名前を変えました。本文の「![[' + it.name + ']]」は、新しい名前に書きかえてください'); } catch (e) { toast(e.message || '名前を変えられませんでした'); } paint(); };
                     card.querySelector('.wk-imgs-copy').onclick = () => { const t = '![[' + it.name + ']]', ok = () => toast('「' + t + '」をコピーしました'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => window.prompt('コピーしてください', t)); else window.prompt('コピーしてください', t); };
-                    card.querySelector('.wk-imgs-del').onclick = async () => { if (!confirm('「' + it.name + '」を、画像の棚から消しますか？（元に戻せません）')) return; await ImgShelf.remove(it.id); toast('消しました'); paint(); };
+                    card.querySelector('.wk-imgs-del').onclick = async () => { if (!confirm('「' + it.name + '」を、画像の棚から消しますか？（元に戻せません）')) return; await ImgShelf.remove(it.id); wikiFigDrop(bookId, it.name); toast('消しました'); paint(); };
                     listEl.appendChild(card);
                 }
             };
             ov.querySelector('#wk-imgs-add').onchange = async e => {
                 const files = [...e.target.files]; e.target.value = ''; let n = 0;
-                for (const f of files) { const svg = /\.svg$/i.test(f.name); if (!/^image\//.test(f.type) && !svg) continue; const blob = f.type ? f : new Blob([await f.text()], { type: 'image/svg+xml' }); await ImgShelf.add(bookId, f.name.replace(/\.[^.]+$/, ''), blob); n++; }
+                for (const f of files) { const svg = /\.svg$/i.test(f.name); if (!/^image\//.test(f.type) && !svg) continue; const blob = f.type ? f : new Blob([await f.text()], { type: 'image/svg+xml' }); const rec = await ImgShelf.add(bookId, f.name.replace(/\.[^.]+$/, ''), blob); if (isSvgRec(rec)) { try { wikiFigPut(bookId, rec.name, await blob.text()); } catch (x) {} } n++; }
                 toast(n + '枚を足しました'); paint();
             };
             paint();
@@ -11986,8 +12046,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     for (const f of figSel) {
                         // 前の時点の同じ図と中身が同じなら、新しく置かずに、前の図をそのまま使う
                         const prev = shelf.filter(x => x.name === f.name || x.name.startsWith(f.name + '（')).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
-                        if (prev) { try { if ((await prev.blob.text()) === f.svg) { figNames.push(prev.name); continue; } } catch (e) {} }
-                        try { const rec = await ImgShelf.add(bookId, lb ? f.name + '（' + lb + '）' : f.name, new Blob([f.svg], { type: 'image/svg+xml' }), { replace: true }); figNames.push(rec.name); } catch (e) {}
+                        if (prev) { try { if ((await prev.blob.text()) === f.svg) { figNames.push(prev.name); wikiFigPut(bookId, prev.name, f.svg); continue; } } catch (e) {} }
+                        try { const rec = await ImgShelf.add(bookId, lb ? f.name + '（' + lb + '）' : f.name, new Blob([f.svg], { type: 'image/svg+xml' }), { replace: true }); figNames.push(rec.name); wikiFigPut(bookId, rec.name, f.svg); } catch (e) {}
                     }
                 }
                 const pv = WikiImport.previewItems(parsed, wikiEntries(bookId)), overrides = {};
@@ -12031,7 +12091,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '<div style="margin-top:8px;font-size:13px">関係：' + p.relations.length + '件<span style="font-size:12px;opacity:.75">（両方の項目に入れます。変わった関係は、時点の印つきで足します）</span></div>';
                 if (synParts.length) h += '<div style="font-weight:700;margin-top:12px">あらすじ</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-syn" checked> 時点の話・章のあらすじに入れる（' + synParts.join('・') + '）</label><label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-synover"> すでに書いてある欄も、上書きする</label>';
                 if (memo.length) h += '<div style="font-weight:700;margin-top:12px">作品名の項目に入れるもの<span style="font-weight:400;font-size:12px;opacity:.75">　（' + wEsc(bk.title || '作品') + '）</span></div>' + memo.map(m => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-memo" data-t="' + wEsc(m[0]) + '" checked> ' + wEsc(m[0]) + '（' + m[1] + '行）</label>').join('');
-                if ((p.figures || []).length) h += '<div style="font-weight:700;margin-top:12px">図（' + p.figures.length + '）<span style="font-weight:400;font-size:12px;opacity:.75">　画像の棚に入れて、作品名の項目の「図」に並べます（画像は、この端末だけに置かれます）</span></div>' + p.figures.map((f, i) => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-fig" data-i="' + i + '" checked> ' + wEsc(f.name) + '</label>').join('');
+                if ((p.figures || []).length) h += '<div style="font-weight:700;margin-top:12px">図（' + p.figures.length + '）<span style="font-weight:400;font-size:12px;opacity:.75">　画像の棚に入れて、作品名の項目の「図」に並べます（図は、Driveの同期でほかの端末にも届きます）</span></div>' + p.figures.map((f, i) => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-fig" data-i="' + i + '" checked> ' + wEsc(f.name) + '</label>').join('');
                 h += '<button type="button" id="wk-imp-go" style="margin-top:14px;' + BTN('#b8923f', '#b8923f', '#fff') + ';padding:10px 16px">この内容で取り込む</button>';
                 out.innerHTML = h;
                 if (sel) out.querySelector('#wk-imp-at').value = sel;
@@ -12649,8 +12709,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '26.4';
-        const APP_BUILD = '20261130184406';
+        const APP_VERSION = '26.5';
+        const APP_BUILD = '20261201002020';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;

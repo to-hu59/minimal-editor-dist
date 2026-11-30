@@ -19,13 +19,23 @@
   function cleanName(name) { return String(name || '').replace(/\[\[|\]\]|!\[/g, '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 60) || '画像'; }
   function uniqueName(items, nm) { let n = 2, t = nm; while (items.some(x => x.name === t)) t = nm + '（' + (n++) + '）'; return t; }
 
+  // 画像（Blob）をそのまま入れられないブラウザもあるので、そのときは中身のバイト列（buf）で入れる。読むときは、どちらも Blob にそろえる
+  const norm = r => { if (r && !r.blob && r.buf) r.blob = new Blob([r.buf], { type: r.type || '' }); if (r) delete r.buf; return r; };
   async function list(bookId) {
     const d = await db();
     const all = await reqP(d.transaction(ST, 'readonly').objectStore(ST).index('book').getAll(String(bookId)));
-    return all.sort((a, b) => (a.at || 0) - (b.at || 0));
+    return all.map(norm).sort((a, b) => (a.at || 0) - (b.at || 0));
   }
-  async function get(id) { const d = await db(); return reqP(d.transaction(ST, 'readonly').objectStore(ST).get(id)); }
-  async function putRec(rec) { const d = await db(), t = d.transaction(ST, 'readwrite'); t.objectStore(ST).put(rec); await done(t); return rec; }
+  async function get(id) { const d = await db(); return norm(await reqP(d.transaction(ST, 'readonly').objectStore(ST).get(id))); }
+  async function putRec(rec) {
+    const d = await db(), copy = Object.assign({}, rec); delete copy.buf;
+    try { const t = d.transaction(ST, 'readwrite'); t.objectStore(ST).put(copy); await done(t); return rec; }
+    catch (e) {
+      if (!rec.blob) throw e;
+      const alt = Object.assign({}, copy, { buf: await rec.blob.arrayBuffer() }); delete alt.blob;
+      const t = d.transaction(ST, 'readwrite'); t.objectStore(ST).put(alt); await done(t); return rec;
+    }
+  }
 
   // 足す。opt.replace：同じ名前があれば、中身を入れかえる（なければ「名前（2）」のように別の名前にする）
   async function add(bookId, name, blob, opt) {
