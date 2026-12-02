@@ -2200,6 +2200,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 26.7（2026-12-02）</b><br>読んだ記録の数え方を直しました。章の名前が「8．〜」のように番号だけのとき、巻に分けた作品は「章」で数えます（「8章〜10章（3章）」）。巻に分けていない作品は、今までどおり「話」です。名前が「1巻 8章」なら、「章」を先に読みます。話と章がまざるときは、月の見出しや前の月との比べも「4 章・2 話」のように分けて出します。グラフとパワポ・エクセルの書き出しの「読んだ話」は、「読んだ数」にしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.6（2026-12-01）</b><br>話・章を1つずつ追加するとき、前の名前の番号だけを1つ上げて入れるようにしました（「1．始まり」の次は「2．」）。前が「再会①」のときは「「2話 再会②」にする」のボタンも出ます。「まとめて作る（箱だけ）」は、番号の形を「1話」「第1話」のように例のとおりに書く形にしました。「タイトルも入れる」にすると番号ごとに題名を入れられ、「↓続き」で上の行の続き（再会① → 再会②）が入ります。ebook は、どの巻に章を作るかを選べます。追加の窓の「まとめて作る…」と、巻の「⋮」からも開けます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.5（2026-12-01）</b><br>取り込んだ図（SVG）を、Driveの同期でほかの端末にも届けるようにしました。PCで取り込んだ図が、iPadでも見られます。前に取り込んだ図も、PCで同期すると届きます（写真などの画像は、今までどおりその端末だけです）。相関図の「全体」がちらばらないようにしました。つながっている人の集まりごとに描き、いちばん大きい集まりを上に、小さい集まりや2人だけのつながりはその下に詰めて並べます。長い名前どうしは間をあけ、スマホでは名前が読める大きさで出します（はみ出た分は指で動かして見ます）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.4（2026-11-30）</b><br>巻の中の章を、別の巻へ動かせるようにしました。並べ替えで巻をまたいでドラッグするか、章の長押しメニューの「別の巻へ移す…」から選びます（その巻のいちばん後ろに入ります）。Wikiの関連の出し方を、Wikipedia に近づけました。ページの下には、すぐ下の段の項目だけを「B国にあるもの：a・b」の1行で並べます。上の段は、基本情報の欄に「所属：大陸 › B国」と出し、押すとそのページへ移ります。</div>
@@ -12726,8 +12727,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '26.6';
-        const APP_BUILD = '20261201113248';
+        const APP_VERSION = '26.7';
+        const APP_BUILD = '20261202150139';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -15049,8 +15050,14 @@ function setupPaging(){
         document.addEventListener('scroll', e => { if (e.target && e.target.id === 'reader-body-wrap') readLogSoon(); }, true);
         // ===== 読んだ記録の画面（統計の「読んだ記録」）：月・年・全期間 =====
         function readLogAll() {
-            const out = []; state.books.forEach(b => (b.readLog || []).forEach(x => out.push({ d: x.d, bid: b.id, bt: b.title || '', c: x.c, t: x.t || '', n: x.n || 0, tags: b.tags || [], author: b.author || '' })));
+            const out = []; state.books.forEach(b => { const du = actDefUnit(b); (b.readLog || []).forEach(x => out.push({ d: x.d, bid: b.id, bt: b.title || '', c: x.c, t: x.t || '', n: x.n || 0, tags: b.tags || [], author: b.author || '', du: du(x.c) })); });
             return out;
+        }
+        // 番号のうしろに字がないときの数え方：巻の中の章は「章」、ほかは「話」
+        function actDefUnit(b) {
+            const inVol = new Set(), flat = new Set(); (b.parts || []).forEach(p => { (p.volumes || []).forEach(v => (v.chapters || []).forEach(c => inVol.add(c.id))); (p.chapters || []).forEach(c => flat.add(c.id)); });
+            const eb = b.structureType === 'ebook' || (b.parts || []).some(p => p.formatType === 'ebook');
+            return id => inVol.has(id) ? '章' : flat.has(id) ? '話' : (eb ? '章' : '話');   // 消した話は、作品の形で
         }
         function actState() { if (!state.act) { const n = new Date(); state.act = { mode: 'month', y: n.getFullYear(), m: n.getMonth() + 1, day: '' }; } return state.act; }
         function actFilter(all, A) { const p2 = n => String(n).padStart(2, '0'); const pre = A.mode === 'month' ? A.y + '-' + p2(A.m) : A.mode === 'year' ? String(A.y) : ''; return all.filter(x => x.d.startsWith(pre)); }
@@ -15058,8 +15065,8 @@ function setupPaging(){
         const actLvl = ch => ch >= 50000 ? 6 : ch >= 10000 ? 3 : ch > 0 ? 1 : 0;   // 色の段階（文字数から）
         let actRankAll = false;   // 「よく読んだ」を、ぜんぶ見るか（false＝上位5つ）
         function actParse(items) {
-            let unit = '話';
-            const nums = items.map((x, i) => { const m = String((x && x.t) || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).match(/(\d+)\s*([話巻章冊部幕])?/); if (m && m[2] && i === 0) unit = m[2]; return m ? Number(m[1]) : null; });
+            let unit = (items[0] && items[0].du) || '話';
+            const nums = items.map((x, i) => { const t = String((x && x.t) || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)), m = t.match(/(\d+)\s*([話章])/) || t.match(/(\d+)\s*([話巻章冊部幕])?/); if (m && m[2] && i === 0) unit = m[2]; return m ? Number(m[1]) : null; });
             return { unit, nums, ok: items.length > 0 && !nums.some(n => n === null) };
         }
         function actRangeLabel(items, numericOnly) {
@@ -15071,7 +15078,7 @@ function setupPaging(){
         }
         // 数：巻は「冊」で数える（1巻＝1冊）。話などは、そのまま
         function actCountLabel(items) {
-            const P = actParse(items); if (!P.ok) return items.length + '話';
+            const P = actParse(items); if (!P.ok) return items.length + ((items[0] && items[0].du) || '話');
             return new Set(P.nums).size + (P.unit === '巻' || P.unit === '冊' ? '冊' : P.unit);
         }
         // 1日・1作品を1つにまとめる（日付の古い順）
@@ -15083,6 +15090,9 @@ function setupPaging(){
         function actDayTotal(groups) { const m = {}; groups.forEach(arr => { const x = /^([0-9]+)(.+)$/.exec(actCountLabel(arr)); if (x) m[x[2]] = (m[x[2]] || 0) + Number(x[1]); }); return Object.entries(m).map(([u, n]) => n + ' ' + u).join('・'); }
         // 単位つきの数：作品ごとに数えて、話は話・巻は冊で足す（例：27話・1冊）
         function actUnitTotal(rows) { const g = {}; rows.forEach(x => { (g[x.bid] = g[x.bid] || []).push(x); }); return actDayTotal(Object.values(g)).split(' ').join(''); }
+        // 作品ごと（perDay なら日・作品ごと）に数えて、単位ごとに足す（前の月との比べ・月の見出し）
+        function actUnitMap(rows, perDay) { const m = {}, g = {}; rows.forEach(x => { const k = (perDay ? x.d + '\u0001' : '') + x.bid; (g[k] = g[k] || []).push(x); }); Object.values(g).forEach(a => { const r = /^([0-9]+)(.+)$/.exec(actCountLabel(a)); if (r) m[r[2]] = (m[r[2]] || 0) + Number(r[1]); }); return m; }
+        const actMapText = m => Object.entries(m).map(([u, n]) => n + ' ' + u).join('・') || '0';
         function actDayGroups(rows) {
             const m = new Map(); rows.forEach(x => { const k = x.d + '\u0001' + x.bid; if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
             return [...m.values()].map(a => ({ d: a[0].d, bt: a[0].bt, range: actRangeLabel(a), count: actCountLabel(a), chars: a.reduce((n, x) => n + x.n, 0) })).sort((p, q) => p.d < q.d ? -1 : p.d > q.d ? 1 : (p.bt < q.bt ? -1 : 1));
@@ -15101,8 +15111,12 @@ function setupPaging(){
             document.getElementById('act-summary').innerHTML = card('読んだ数', actUnitTotal(rows) || '0') + card('作品', books + ' 冊') + card('読んだ日', days + ' 日') + card('文字数', chars.toLocaleString() + ' 字');
             const prev = actPrevRange(A); let msg = '';
             if (!all.length) msg = 'まだ記録がありません。話を、最後まで読むと、その日の記録が、ここに残ります（この機能を入れた日から）。';
-            else if (prev) { const pc = actFilter(all, prev).length, diff = chaps - pc; msg = (A.mode === 'month' ? '前の月' : '前の年') + 'より、' + (diff === 0 ? '同じ数です。' : Math.abs(diff) + ' 話、' + (diff > 0 ? '多いです。' : '少ないです。')) + '（前は ' + pc + ' 話）'; }
-            else msg = 'これまでに、' + chaps.toLocaleString() + ' 話、' + days + ' 日、読みました。';
+            else if (prev) {
+                const cm = actUnitMap(rows), pm = actUnitMap(actFilter(all, prev)), us = [...new Set(Object.keys(cm).concat(Object.keys(pm)))], pw = A.mode === 'month' ? '前の月' : '前の年';
+                if (us.length <= 1) { const u = us[0] || '話', c = cm[u] || 0, p = pm[u] || 0, diff = c - p; msg = pw + 'より、' + (diff === 0 ? '同じ数です。' : Math.abs(diff) + ' ' + u + '、' + (diff > 0 ? '多いです。' : '少ないです。')) + '（前は ' + p + ' ' + u + '）'; }
+                else msg = 'いまは ' + actMapText(cm) + '。' + (Object.keys(pm).length ? pw + 'は ' + actMapText(pm) + ' でした。' : pw + 'の記録は、ありません。');
+            }
+            else msg = 'これまでに、' + actMapText(actUnitMap(rows)) + '、' + days + ' 日、読みました。';
             document.getElementById('act-msg').textContent = msg;
             const cal = document.getElementById('act-cal'), bars = document.getElementById('act-bars');
             if (state.actChart) { state.actChart.destroy(); state.actChart = null; }
@@ -15123,7 +15137,7 @@ function setupPaging(){
                 let labels = [], data = [];
                 if (A.mode === 'year') { labels = Array.from({ length: 12 }, (_, i) => (i + 1) + '月'); data = labels.map((_, i) => rows.filter(x => Number(x.d.slice(5, 7)) === i + 1).length); }
                 else { const ys = [...new Set(all.map(x => x.d.slice(0, 4)))].sort(); labels = ys.length ? ys.map(y => y + '年') : [now.getFullYear() + '年']; data = (ys.length ? ys : [String(now.getFullYear())]).map(y => all.filter(x => x.d.startsWith(y)).length); }
-                state.actChart = new Chart(document.getElementById('actBarChart').getContext('2d'), { type: 'bar', data: { labels, datasets: [{ label: '読んだ話', data, backgroundColor: '#5b9279', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Hiragino Sans', size: 10 } } }, x: { ticks: { font: { family: 'Hiragino Sans', size: 10 } } } } } });
+                state.actChart = new Chart(document.getElementById('actBarChart').getContext('2d'), { type: 'bar', data: { labels, datasets: [{ label: '読んだ数', data, backgroundColor: '#5b9279', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Hiragino Sans', size: 10 } } }, x: { ticks: { font: { family: 'Hiragino Sans', size: 10 } } } } } });
             }
             // ランキング：作品・ジャンル・作家（読んだ話の数）
             // 数：ちがう話だけ（巻は冊）。別の日にもう一度読んだ分も入れた数は「のべ」
@@ -15140,7 +15154,7 @@ function setupPaging(){
             let list = rows; if (A.mode === 'month' && A.day) list = rows.filter(x => x.d === A.day);
             const byDay = {}; list.forEach(x => { (byDay[x.d] = byDay[x.d] || []).push(x); });
             const days2 = Object.keys(byDay).sort().reverse(), wd = d => ['日', '月', '火', '水', '木', '金', '土'][new Date(d.slice(0, 4), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10))).getDay()];
-            const monthFold = (ds, fn) => { const ms = []; ds.forEach(d => { const k = d.slice(0, 7); if (!ms.length || ms[ms.length - 1].k !== k) ms.push({ k, ds: [] }); ms[ms.length - 1].ds.push(d); }); return ms.map((m, i) => '<details' + (i === 0 ? ' open' : '') + ' class="rounded-xl"><summary class="cursor-pointer text-[11px] font-bold text-softText py-1.5">' + actMonthJa(m.k + '-01') + '<span class="font-normal text-softMuted">　' + m.ds.length + '日・' + m.ds.reduce((n, d) => n + byDay[d].length, 0) + ' 話</span></summary><div class="space-y-2">' + m.ds.map(fn).join('') + '</div></details>').join(''); };
+            const monthFold = (ds, fn) => { const ms = []; ds.forEach(d => { const k = d.slice(0, 7); if (!ms.length || ms[ms.length - 1].k !== k) ms.push({ k, ds: [] }); ms[ms.length - 1].ds.push(d); }); return ms.map((m, i) => '<details' + (i === 0 ? ' open' : '') + ' class="rounded-xl"><summary class="cursor-pointer text-[11px] font-bold text-softText py-1.5">' + actMonthJa(m.k + '-01') + '<span class="font-normal text-softMuted">　' + m.ds.length + '日・' + actMapText(actUnitMap(m.ds.flatMap(d => byDay[d]), true)) + '</span></summary><div class="space-y-2">' + m.ds.map(fn).join('') + '</div></details>').join(''); };
             const dayHtml = d => { const g = {}; byDay[d].forEach(x => { (g[x.bid + '\u0001' + x.bt] = g[x.bid + '\u0001' + x.bt] || []).push(x); }); return '<div class="bg-white border border-woodBorder rounded-xl p-2.5 shadow-xs text-xs"><div class="font-bold text-softText mb-1">' + Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) + '（' + wd(d) + '）<span class="font-normal text-softMuted">　' + actDayTotal(Object.values(g)) + '</span></div>' + Object.values(g).map(arr => '<button type="button" data-act-open="' + escapeHtml(arr[0].bid) + '|' + escapeHtml(arr[arr.length - 1].c) + '" class="block w-full text-left py-1"><span class="font-bold text-woodAccentDark">' + escapeHtml(arr[0].bt) + '</span><span class="text-softMuted">　' + escapeHtml(actRangeLabel(arr)) + '（' + escapeHtml(actCountLabel(arr)) + '）</span></button>').join('') + '</div>'; };
             document.getElementById('act-list').innerHTML = rows.length ? (A.mode === 'month' && A.day ? '<div class="text-[11px] text-softMuted">' + Number(A.day.slice(5, 7)) + '月' + Number(A.day.slice(8, 10)) + '日の記録　<button type="button" data-act-day="" class="underline">月ぜんぶを見る</button></div>' : '<div class="text-[11px] font-bold text-softText">日ごとの記録</div>') + (days2.length ? (A.mode === 'month' ? days2.map(dayHtml).join('') : monthFold(days2, dayHtml)) : '<div class="text-[10px] text-softMuted py-2 text-center">この日の記録は、ありません</div>') : '';
         }
@@ -15183,18 +15197,18 @@ function setupPaging(){
                     sl.addText(val, { x: 0.8 + i * 3.0, y: 4.6, w: 2.8, h: 0.8, fontFace: FONT, fontSize: String(val).length > 9 ? 17 : 24, bold: true, color: INK, align: 'center' });
                 });
                 sl.addText('読書リーダー(仮)で書き出し　' + new Date().toLocaleDateString('ja-JP'), { x: 0.8, y: 6.7, w: 11.5, h: 0.4, fontFace: FONT, fontSize: 12, color: SOFT });
-                sl = pptx.addSlide(); head(sl, '読んだ話の数と、文字数（' + D.axis + '）');
+                sl = pptx.addSlide(); head(sl, '読んだ数（話・章）と、文字数（' + D.axis + '）');
                 sl.addChart([
-                    { type: pptx.charts.BAR, data: [{ name: '読んだ話（左の目盛り）', labels: D.labels, values: D.chapters }], options: { chartColors: ['5B9279'], barGapWidthPct: 60, showValue: true, dataLabelFontSize: 14, dataLabelColor: 'FFFFFF', dataLabelFontBold: true, dataLabelPosition: 'inBase', dataLabelFormatCode: '0;;;' } },
+                    { type: pptx.charts.BAR, data: [{ name: '読んだ数（左の目盛り）', labels: D.labels, values: D.chapters }], options: { chartColors: ['5B9279'], barGapWidthPct: 60, showValue: true, dataLabelFontSize: 14, dataLabelColor: 'FFFFFF', dataLabelFontBold: true, dataLabelPosition: 'inBase', dataLabelFormatCode: '0;;;' } },
                     { type: pptx.charts.LINE, data: [{ name: '文字数（右の目盛り）', labels: D.labels, values: D.chars }], options: { chartColors: ['C97064'], secondaryValAxis: true, secondaryCatAxis: true, lineSize: 3, lineDataSymbolSize: 9 } }
-                ], { x: 0.6, y: 1.3, w: 12.1, h: 5.6, valAxes: [{ valAxisMinVal: 0, valAxisLabelFontSize: 12, valGridLine: { color: 'E5DDCE', size: 0.75 }, showValAxisTitle: true, valAxisTitle: '読んだ話', valAxisTitleFontSize: 12 }, { valAxisMinVal: 0, valAxisLabelFontSize: 12, valAxisLabelFormatCode: '#,##0', valGridLine: { style: 'none' }, showValAxisTitle: true, valAxisTitle: '文字数', valAxisTitleFontSize: 12 }], catAxes: [{ catAxisLabelFontFace: FONT, catAxisLabelFontSize: 14 }, { catAxisHidden: true }], showLegend: true, legendPos: 'b', legendFontFace: FONT, legendFontSize: 12 });
+                ], { x: 0.6, y: 1.3, w: 12.1, h: 5.6, valAxes: [{ valAxisMinVal: 0, valAxisLabelFontSize: 12, valGridLine: { color: 'E5DDCE', size: 0.75 }, showValAxisTitle: true, valAxisTitle: '読んだ数', valAxisTitleFontSize: 12 }, { valAxisMinVal: 0, valAxisLabelFontSize: 12, valAxisLabelFormatCode: '#,##0', valGridLine: { style: 'none' }, showValAxisTitle: true, valAxisTitle: '文字数', valAxisTitleFontSize: 12 }], catAxes: [{ catAxisLabelFontFace: FONT, catAxisLabelFontSize: 14 }, { catAxisHidden: true }], showLegend: true, legendPos: 'b', legendFontFace: FONT, legendFontSize: 12 });
                 if (D.cal) {   // 月：日ごとは、カレンダーの表（読んだ話の数で、色の濃さが変わる）
                     sl = pptx.addSlide(); head(sl, D.title + 'のカレンダー（日ごとの、読んだ数）');
                     const fillOf = n => n >= 6 ? '23594E' : n >= 3 ? '5B9279' : n >= 1 ? 'BCD8C6' : 'F3EEE3', fgOf = n => n >= 3 ? 'FFFFFF' : INK;
                     const wk = ['日', '月', '火', '水', '木', '金', '土'].map(w => ({ text: w, options: { bold: true, color: 'FFFFFF', fill: { color: GREEN }, align: 'center' } }));
                     const body = D.cal.map(line => line.map(c => c ? { text: c.d + '日' + (c.n ? '\n' + c.t : ''), options: { fontSize: 12, fill: { color: fillOf(actLvl(c.c)) }, color: fgOf(actLvl(c.c)), align: 'center', valign: 'middle', bold: c.n > 0 } } : { text: '', options: { fill: { color: 'FFFFFF' } } }));
                     sl.addTable([wk].concat(body), { x: 0.6, y: 1.4, w: 12.1, colW: Array(7).fill(12.1 / 7), rowH: [0.45].concat(Array(D.cal.length).fill(0.85)), fontFace: FONT, fontSize: 14, border: { type: 'solid', color: 'FFFFFF', pt: 2 } });
-                    sl.addText('色が濃いほど、たくさん読んだ日です（読んだ文字数：1万字未満・1〜5万字・5万字以上）。話は話、巻は冊で数えています。', { x: 0.6, y: 6.85, w: 12.1, h: 0.4, fontFace: FONT, fontSize: 12, color: SOFT });
+                    sl.addText('色が濃いほど、たくさん読んだ日です（読んだ文字数：1万字未満・1〜5万字・5万字以上）。話は話、章は章、巻は冊で数えています。', { x: 0.6, y: 6.85, w: 12.1, h: 0.4, fontFace: FONT, fontSize: 12, color: SOFT });
                 }
                 sl = pptx.addSlide(); head(sl, '読んだ冊数と、文字数（' + D.axis + '）');
                 sl.addChart([
@@ -15273,8 +15287,8 @@ function setupPaging(){
             try {
                 await loadScriptOnce('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', () => !!window.JSZip);
                 const z = new JSZip(), NS = 'http://schemas.openxmlformats.org/', RELS = NS + 'package/2006/relationships', OD = NS + 'officeDocument/2006/relationships';
-                const recs = [['日付', '作品', '作者', 'ジャンル（タグ）', '話', '文字数']].concat(D.rows.map(x => [x.d, x.bt, x.author, (x.tags || []).join('、'), x.t || '話', x.n]));
-                const sum = [[D.axis.replace('ごと', ''), '読んだ話', '文字数', '読んだ冊数']].concat(D.labels.map((l, i) => [l, D.chapters[i], D.chars[i], D.bookCnt[i]]));
+                const recs = [['日付', '作品', '作者', 'ジャンル（タグ）', '話・章', '文字数']].concat(D.rows.map(x => [x.d, x.bt, x.author, (x.tags || []).join('、'), x.t || '話', x.n]));
+                const sum = [[D.axis.replace('ごと', ''), '読んだ数', '文字数', '読んだ冊数']].concat(D.labels.map((l, i) => [l, D.chapters[i], D.chars[i], D.bookCnt[i]]));
                 const rk = [['作品', '読んだ数', '', 'ジャンル', '読んだ数', '', '作家', '読んだ数', '', '作品の単位つき', '', 'ジャンルの単位つき', '', '作家の単位つき']];
                 for (let i = 0, nmax = Math.max(D.rankBook.length, D.rankGenre.length, D.rankAuthor.length); i < nmax; i++) { const a = D.rankBook[i] || [], g = D.rankGenre[i] || [], w = D.rankAuthor[i] || []; if (a.length || g.length || w.length) rk.push([a[0], a[1], '', g[0], g[1], '', w[0], w[1], '', a[2], '', g[2], '', w[2]]); }
                 // 日ごとの記録：日・作品ごとに1行。月ごとに見出しの行をつくり、その下の行は折りたためる（年・全期間）
@@ -15283,7 +15297,7 @@ function setupPaging(){
                 else { let last = ''; dgx.forEach(g => { const k = g.d.slice(0, 7); if (k !== last) { last = k; const tot = dgx.filter(x => x.d.slice(0, 7) === k); dlines.push([{ v: actMonthJa(k + '-01'), s: 1 }, '', '', tot.length + '件', tot.reduce((n, x) => n + x.chars, 0)]); dout.push(false); } dlines.push([g.d, g.bt, g.range, g.count, g.chars]); dout.push(true); }); }
                 const sheets = [{ name: '記録', xml: sheetXml(recs, { header: true, widths: [12, 30, 14, 22, 14, 10] }) }, { name: '集計', xml: sheetXml(sum, { header: true, widths: [14, 12, 12, 12], drawing: true }), drawing: true }];
                 if (D.dayRows) {
-                    sheets.push({ name: '日ごと', xml: sheetXml([['日', '読んだ話', '文字数']].concat(D.dayRows), { header: true, widths: [10, 12, 12] }) });
+                    sheets.push({ name: '日ごと', xml: sheetXml([['日', '読んだ数', '文字数']].concat(D.dayRows), { header: true, widths: [10, 12, 12] }) });
                     const lv = n => n >= 6 ? 4 : n >= 3 ? 3 : n >= 1 ? 2 : 5, calRows = [[{ v: D.title + '　読んだ数のカレンダー（色は、読んだ文字数：1万字未満・1〜5万字・5万字以上）', s: 15 }], [], ['日', '月', '火', '水', '木', '金', '土'].map(w => ({ v: w, s: 14 }))];   // s=6〜9：上段（枠は上・左・右）／10〜13：下段（枠は下・左・右）／14：曜日／15：タイトル
                     const sty = (n, low) => (low ? 10 : 6) + (n >= 6 ? 2 : n >= 3 ? 1 : n >= 1 ? 0 : 3);
                     D.cal.forEach(line => { calRows.push(line.map(c => c ? { v: c.d, s: sty(actLvl(c.c), false) } : { v: '', s: 0 })); calRows.push(line.map(c => c ? { v: c.n ? c.t : '', s: sty(actLvl(c.c), true) } : { v: '', s: 0 })); });   // 1週＝2行：上は日、下は読んだ話の数
@@ -15316,7 +15330,7 @@ function setupPaging(){
                     const q = "'集計'!", pt = a => a.map((v, i) => '<c:pt idx="' + i + '"><c:v>' + xmlEsc(v) + '</c:v></c:pt>').join('');
                     const line = '<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:strRef><c:f>' + q + '$C$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>文字数（右の目盛り）</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="38100"><a:solidFill><a:srgbClr val="C97064"/></a:solidFill></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="8"/><c:spPr><a:solidFill><a:srgbClr val="C97064"/></a:solidFill></c:spPr></c:marker><c:cat><c:strRef><c:f>' + q + '$A$2:$A$' + (n + 1) + '</c:f><c:strCache><c:ptCount val="' + n + '"/>' + pt(D.labels) + '</c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>' + q + '$C$2:$C$' + (n + 1) + '</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="' + n + '"/>' + pt(D.chars) + '</c:numCache></c:numRef></c:val><c:smooth val="0"/></c:ser><c:marker val="1"/><c:axId val="50010003"/><c:axId val="50010004"/></c:lineChart>';
                     const axes2 = '<c:catAx><c:axId val="50010003"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="1"/><c:axPos val="b"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="50010004"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx><c:valAx><c:axId val="50010004"/><c:scaling><c:orientation val="minMax"/><c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="r"/><c:numFmt formatCode="#,##0" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="50010003"/><c:crosses val="max"/><c:crossBetween val="between"/></c:valAx>';
-                    let cx = chartXml('読んだ話の数と、文字数（' + D.axis + '）　' + D.title, '集計', n, '読んだ話', D.labels, D.chapters, '5B9279');
+                    let cx = chartXml('読んだ数と、文字数（' + D.axis + '）　' + D.title, '集計', n, '読んだ数', D.labels, D.chapters, '5B9279');
                     cx = cx.replace('</c:barChart>', () => '</c:barChart>' + line).replace('</c:valAx></c:plotArea>', () => '</c:valAx>' + axes2 + '</c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>');
                     z.file('xl/charts/chart1.xml', cx);
                     let c2 = chartXml('読んだ冊数と、文字数（' + D.axis + '）　' + D.title, '集計', n, '読んだ冊数', D.labels, D.bookCnt, 'DFB163').split('$B$').join('$D$');
