@@ -2212,6 +2212,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.3（2026-12-03）</b><br>あらすじの画面の「まとまりを直す」で、単話の「はじめ」「終わり」に、上から何番目かの数を付けず、話の名前だけを出すようにしました。プロローグがあっても、数がずれて見えません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.2（2026-12-03）</b><br>単話の章の見出しの範囲（「2〜10話」）を、話の名前の番号で出すようにしました。前は上から何番目かで数えていたので、プロローグがあると1つずつずれていました。番号のない話だけの章（プロローグなど）は、範囲を出しません。あらすじの画面のまとまりも同じです。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.1（2026-12-02）</b><br>単話の作品で、話を章に区切れるようにしました。話の「⋮」の「ここから新しい章（区切り）」を押すと、その話から新しい章になります。目次では「1章　1〜5話」のように出ます。はじめて区切るときは、前の話も「1章」にまとまります。「1章」「2章」のような番号だけの名前は、並びの順に振り直します。章の見出しの「⋮」で、名前を変える・あらすじ・区切りを外す（話は消えません）ができます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27（2026-12-02）</b><br>作品の形を、あとから変えられるようにしました。作品のメニュー（⋮）の「形を変える（ebook ⇔ 単話）」から使います。ebook を単話にすると、巻の中の章が順に話として並びます。題名・本文・読んだ記録はそのままです。巻の区切りとあらすじは「まとまり」（例：「1巻　1〜3話」）で残ります。単話を ebook にすると、まとまりごとに巻にもどります（まとまりがなければ1巻にまとめます）。変える前に確認が出て、変えたあとは「元に戻す」ができます。部のある作品は、部の「名前・形式を変更」で形式を変えると、同じように章と話を移します（前は章が見えなくなっていました）。</div>
@@ -7783,7 +7784,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const g = (part.groups || []).find(x => x.id === sumUI.groupId) || null;
             let from = g ? g.from : 1, to = g ? g.to : 1;
             if (!g) { const gs = sumGroups(part); for (let i = 1; i <= kids.length; i++) if (!gs.some(x => i >= x.from && i <= x.to)) { from = i; break; } to = Math.min(kids.length, from + 9); }
-            const opts = sel => kids.map((k, i) => '<option value="' + (i + 1) + '"' + (i + 1 === sel ? ' selected' : '') + '>' + (i + 1) + '. ' + wEsc(String(k.title || '').slice(0, 24)) + '</option>').join('');
+            // 単話は、話の名前だけを出す（上から何番目かは出さない。プロローグがあると番号がずれて見えるため）
+            const simple = part.formatType !== 'ebook';
+            const opts = sel => kids.map((k, i) => '<option value="' + (i + 1) + '"' + (i + 1 === sel ? ' selected' : '') + '>' + (simple ? wEsc(String(k.title || '（名前なし）').slice(0, 28)) : (i + 1) + '. ' + wEsc(String(k.title || '').slice(0, 24))) + '</option>').join('');
             titleEl.textContent = g ? 'まとまりを直す' : 'まとまりを作る';
             h += '<div style="font-size:12px;opacity:.75">' + wEsc(sumPartName(book, p)) + 'の中の、' + unit + 'のまとまりです（例：1〜10' + unit + '・○○編）。いくつずつでもかまいません。</div>';
             h += '<div style="margin-top:12px;font-weight:700;font-size:13px;color:#7a6a4a">名前（なくてもよい）</div><input id="sum-gname" value="' + wEsc(g && g.title || '') + '" placeholder="例：チュートリアル編" style="width:100%;box-sizing:border-box;margin-top:4px;' + inSt + '">';
@@ -12925,8 +12928,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.2';
-        const APP_BUILD = '20261203000548';
+        const APP_VERSION = '27.3';
+        const APP_BUILD = '20261203002029';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
