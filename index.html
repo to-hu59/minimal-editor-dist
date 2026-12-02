@@ -1285,7 +1285,8 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                         <!-- ★星ポチポチ評価 -->
                         <div class="flex items-center space-x-2 py-0.5">
                             <div id="detail-interactive-stars" class="flex items-center space-x-1 cursor-pointer select-none"></div>
-                            <span id="detail-rating-number" class="text-xs font-bold text-woodAccentDark ml-1">5.0</span>
+                            <span id="detail-rating-number" class="text-xs font-bold text-woodAccentDark ml-1 cursor-pointer underline decoration-dotted underline-offset-2" role="button" tabindex="0" title="押すと、4.5 のように細かく決められます" onclick="editDetailRatingNumber()">5.0</span>
+                            <input id="detail-rating-input" type="text" inputmode="decimal" enterkeyhint="done" maxlength="4" aria-label="評価（1〜5、0.1きざみ）" class="hidden w-14 bg-white border border-woodBorder rounded-md px-1 py-0.5 text-xs font-bold text-woodAccentDark outline-none focus:border-woodAccent">
                         </div>
 
 <div id="detail-status-stats"><details id="detail-status-picker"><summary aria-label="読書状態を変更"><span id="detail-current-status"></span> <span aria-hidden="true">⌄</span></summary><div id="detail-status-options" class="status-options">
@@ -2200,6 +2201,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 26.9（2026-12-02）</b><br>評価を 0.1 きざみで決められるようにしました。作品の画面の評価の数字（「5.0」）を押すと、「4.5」のように打ち込めます。星を押すのは今までどおりです。星の見た目は変わらず、4.5 なら星4つと「4.5」です。本棚にも「4.5」と出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.8（2026-12-02）</b><br>目次の巻の見出しで、巻の名前の右に、その巻の章の数と字数を出すようにしました（例：「1　3章・139,439字」）。巻をたたんでいても見られます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.7（2026-12-02）</b><br>読んだ記録の数え方を直しました。章の名前が「8．〜」のように番号だけのとき、巻に分けた作品は「章」で数えます（「8章〜10章（3章）」）。巻に分けていない作品は、今までどおり「話」です。名前が「1巻 8章」なら、「章」を先に読みます。話と章がまざるときは、月の見出しや前の月との比べも「4 章・2 話」のように分けて出します。グラフとパワポ・エクセルの書き出しの「読んだ話」は、「読んだ数」にしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.6（2026-12-01）</b><br>話・章を1つずつ追加するとき、前の名前の番号だけを1つ上げて入れるようにしました（「1．始まり」の次は「2．」）。前が「再会①」のときは「「2話 再会②」にする」のボタンも出ます。「まとめて作る（箱だけ）」は、番号の形を「1話」「第1話」のように例のとおりに書く形にしました。「タイトルも入れる」にすると番号ごとに題名を入れられ、「↓続き」で上の行の続き（再会① → 再会②）が入ります。ebook は、どの巻に章を作るかを選べます。追加の窓の「まとめて作る…」と、巻の「⋮」からも開けます。</div>
@@ -4303,7 +4305,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                                             <h3 class="text-sm font-bold text-softText truncate">${escapeHtml(book.title)}</h3>
                                             <div class="flex items-center space-x-1 flex-shrink-0 pl-1 ${state.isSelectMode ? 'pr-6' : ''}">
                                                 <span class="inline-flex space-x-0.5">${starsShelf}</span>
-                                                <span class="text-[10px] text-woodAccentDark font-bold ml-1">${ratingVal}.0</span>
+                                                <span class="text-[10px] text-woodAccentDark font-bold ml-1">${Number(ratingVal).toFixed(1)}</span>
                                             </div>
                                         </div>
                                         <div class="text-[11px] text-softMuted truncate mt-0.5">
@@ -4367,7 +4369,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
 
                             <div class="flex items-center justify-between mt-1 px-0.5 pointer-events-none">
                                 <div class="inline-flex space-x-0.5">${starsShelf}</div>
-                                <span class="text-[9px] font-bold text-woodAccentDark">${ratingVal}.0</span>
+                                <span class="text-[9px] font-bold text-woodAccentDark">${Number(ratingVal).toFixed(1)}</span>
                             </div>
                             ${book.cover ? `<div class="shelf-title pointer-events-none mt-1 px-0.5 text-[11px] font-bold text-softText leading-snug" style="display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;white-space:pre-line">${escapeHtml(book.title)}</div>` : ''}
                             <div class="shelf-classifications pointer-events-auto mt-1 mb-1.5">
@@ -4843,11 +4845,27 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         window.setDetailRating = function(newRating) {
             const book = state.books.find(b => b.id === state.currentBookId);
             if (!book) return;
+            newRating = Math.round(Math.max(1, Math.min(5, Number(newRating) || 5)) * 10) / 10;   // 1〜5、0.1きざみ
             book.rating = newRating;
             save();
             renderInteractiveStars(newRating);
             renderShelf();
-            toast(`評価を★${newRating}.0に設定しました`);
+            toast(`評価を★${newRating.toFixed(1)}に設定しました`);
+        };
+        // 数字を押すと、0.1きざみで打ち込める（星の見た目はそのまま）
+        window.editDetailRatingNumber = function() {
+            const book = state.books.find(b => b.id === state.currentBookId); if (!book) return;
+            const num = document.getElementById('detail-rating-number'), inp = document.getElementById('detail-rating-input');
+            inp.value = Number(book.rating || 5).toFixed(1); num.classList.add('hidden'); inp.classList.remove('hidden');
+            let done = false;
+            const fin = ok => {
+                if (done) return; done = true; inp.classList.add('hidden'); num.classList.remove('hidden'); inp.onkeydown = inp.onblur = null;
+                const v = parseFloat(String(inp.value).replace(/[０-９．]/g, c => c === '．' ? '.' : String.fromCharCode(c.charCodeAt(0) - 0xFEE0)));
+                if (ok && !isNaN(v) && Math.round(v * 10) / 10 !== Number(book.rating || 5)) setDetailRating(v);
+            };
+            inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); fin(true); } else if (e.key === 'Escape') fin(false); };
+            inp.onblur = () => fin(true);
+            setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) {} }, 0);
         };
 
         function updateDetailStats() {
@@ -12729,8 +12747,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '26.8';
-        const APP_BUILD = '20261202172536';
+        const APP_VERSION = '26.9';
+        const APP_BUILD = '20261202214917';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
