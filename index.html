@@ -2212,6 +2212,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.2（2026-12-03）</b><br>単話の章の見出しの範囲（「2〜10話」）を、話の名前の番号で出すようにしました。前は上から何番目かで数えていたので、プロローグがあると1つずつずれていました。番号のない話だけの章（プロローグなど）は、範囲を出しません。あらすじの画面のまとまりも同じです。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.1（2026-12-02）</b><br>単話の作品で、話を章に区切れるようにしました。話の「⋮」の「ここから新しい章（区切り）」を押すと、その話から新しい章になります。目次では「1章　1〜5話」のように出ます。はじめて区切るときは、前の話も「1章」にまとまります。「1章」「2章」のような番号だけの名前は、並びの順に振り直します。章の見出しの「⋮」で、名前を変える・あらすじ・区切りを外す（話は消えません）ができます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27（2026-12-02）</b><br>作品の形を、あとから変えられるようにしました。作品のメニュー（⋮）の「形を変える（ebook ⇔ 単話）」から使います。ebook を単話にすると、巻の中の章が順に話として並びます。題名・本文・読んだ記録はそのままです。巻の区切りとあらすじは「まとまり」（例：「1巻　1〜3話」）で残ります。単話を ebook にすると、まとまりごとに巻にもどります（まとまりがなければ1巻にまとめます）。変える前に確認が出て、変えたあとは「元に戻す」ができます。部のある作品は、部の「名前・形式を変更」で形式を変えると、同じように章と話を移します（前は章が見えなくなっていました）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.9（2026-12-02）</b><br>評価を 0.1 きざみで決められるようにしました。作品の画面の評価の数字（「5.0」）を押すと、「4.5」のように打ち込めます。星を押すのは今までどおりです。星の見た目は変わらず、4.5 なら星4つと「4.5」です。本棚にも「4.5」と出ます。</div>
@@ -7487,7 +7488,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function sumPartName(book, i) { const p = book.parts[i]; if (!p) return ''; if (!p.hidden) return p.partName || '第' + (i + 1) + '部'; if (book.structureType === 'mixed_type') return p.formatType === 'ebook' ? 'ebook' : '単話'; return book.parts.length > 1 ? '部なし' : (book.title || '作品'); }
         function sumGroups(part) { return ((part && part.groups) || []).slice().sort((a, b) => a.from - b.from || a.to - b.to); }
         function sumGroupOf(part, k1) { return sumGroups(part).find(g => k1 >= g.from && k1 <= g.to) || null; }
-        function sumGroupLabel(part, g) { return g.from === g.to ? g.from + sumUnit(part) : g.from + '〜' + g.to + sumUnit(part); }
+        // まとまり（章）の範囲：巻は並びの順。単話は、話の名前の番号で（プロローグなど番号のない話は数えない。なければ空）
+        const GRP_NO_RE = /^\s*(?:第\s*)?[#＃]?([0-9０-９]{1,5})(?=\s*(?:話|章|回|[.．、,，:：)）\]］」\s]|$))/;
+        function grpTitleNo(t) { const m = GRP_NO_RE.exec(String(t || '')); return m ? Number(m[1].replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))) : 0; }
+        function sumGroupLabel(part, g) {
+            if (part && part.formatType !== 'ebook') { const ns = (part.chapters || []).slice(g.from - 1, g.to).map(c => grpTitleNo(c.title)).filter(n => n > 0); if (!ns.length) return ''; const a = Math.min(...ns), b = Math.max(...ns); return a === b ? a + '話' : a + '〜' + b + '話'; }
+            return g.from === g.to ? g.from + sumUnit(part) : g.from + '〜' + g.to + sumUnit(part);
+        }
+        function sumGroupName(part, g) { return g.title || sumGroupLabel(part, g) || (g.to - g.from + 1) + sumUnit(part) + '分'; }
         function sumKidChaps(part, kid) { return part && part.formatType === 'ebook' ? (kid.chapters || []) : [kid]; }
         function sumPartChaps(part) { return sumKids(part).flatMap(k => sumKidChaps(part, k)); }
         function sumGroupKids(part, g) { return sumKids(part).slice(g.from - 1, g.to); }
@@ -7532,7 +7540,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (a.view === 'rng') return a.ra + '〜' + a.rb + '話';
                 if (a.view === 'part') return sumPartName(book, a.partIdx);
                 const part = book.parts[a.partIdx] || {};
-                if (a.view === 'group') { const g = (part.groups || []).find(x => x.id === a.groupId); return g ? (g.title || sumGroupLabel(part, g)) : ''; }
+                if (a.view === 'group') { const g = (part.groups || []).find(x => x.id === a.groupId); return g ? sumGroupName(part, g) : ''; }
                 return ((part.volumes || []).find(v => v.id === a.volId) || {}).title || '巻';
             };
             return '<div class="sum-crumbs" style="font-size:12px;display:flex;flex-wrap:wrap;gap:0 4px;align-items:center;margin-bottom:6px">' + anc.map(a => '<button type="button" data-s="up" data-st="' + wEsc(JSON.stringify(a)) + '" style="border:0;background:none;padding:6px 2px;min-height:32px;color:#23594e;text-decoration:underline;font:inherit">' + wEsc(label(a)) + '</button>').join('<span style="opacity:.5">›</span>') + '</div>';
@@ -7733,7 +7741,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += sec('まとまり', kids.length > 12 && !gs.length ? '<span style="font-size:11px;opacity:.7;text-align:right">多いときは、まとめると見やすくなります</span>' : '');
                 for (const g of gs) {
                     const gk = sumGroupKids(part, g), gs2 = st(sumSpan(nums, gk.flatMap(k => sumKidChaps(part, k))), g.id);
-                    h += row('data-s="group" data-p="' + p + '" data-g="' + wEsc(g.id) + '"', wEsc(g.title || sumGroupLabel(part, g)) + (g.title ? ' <span style="font-weight:400;font-size:12px;opacity:.7">' + sumGroupLabel(part, g) + '</span>' : ''), g.text ? (gs2.locked ? muted('🔒 まだ読んでいないところです') : wEsc(sumPlain(g.text, 110))) : '', gs2.right);
+                    h += row('data-s="group" data-p="' + p + '" data-g="' + wEsc(g.id) + '"', wEsc(sumGroupName(part, g)) + (g.title ? ' <span style="font-weight:400;font-size:12px;opacity:.7">' + sumGroupLabel(part, g) + '</span>' : ''), g.text ? (gs2.locked ? muted('🔒 まだ読んでいないところです') : wEsc(sumPlain(g.text, 110))) : '', gs2.right);
                 }
                 if (kids.length) h += '<button type="button" data-s="tedit" data-k="gnew" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px dashed #b8923f;background:transparent;font:inherit">＋ まとまりを作る（1〜10' + unit + '・○○編など）</button>';
                 const free = kids.map((kid, i) => ({ kid, k1: i + 1 })).filter(x => !gs.some(g => x.k1 >= g.from && x.k1 <= g.to));
@@ -7749,7 +7757,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const gk = sumGroupKids(part, g), s = st(sumSpan(nums, gk.flatMap(k => sumKidChaps(part, k))), g.id);
                 titleEl.textContent = 'あらすじ';
                 h += sumCrumbsHtml(book, { view: 'group', partIdx: p, groupId: g.id });
-                h += '<div style="font-size:18px;font-weight:700">' + wEsc(g.title || sumGroupLabel(part, g)) + '</div>' + (g.title ? '<div style="font-size:12px;opacity:.7">' + sumGroupLabel(part, g) + '</div>' : '');
+                h += '<div style="font-size:18px;font-weight:700">' + wEsc(sumGroupName(part, g)) + '</div>' + (g.title ? '<div style="font-size:12px;opacity:.7">' + sumGroupLabel(part, g) + '</div>' : '');
                 h += sec('このまとまりのあらすじ', editBtn('group', '直す')) + textBlock(g.text, s.locked, g.id, 'まだありません。「✎ 直す」から書けます。');
                 h += sec(unit + 'の一覧') + kidList(part, p, gk.map((kid, i) => ({ kid, k1: g.from + i })), 'g' + g.id);
                 return h;
@@ -7800,7 +7808,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const b = buckets.get(key), ks = b.list.map(it => orig.indexOf(it.id) + 1), a = Math.min(...ks), z = Math.max(...ks);
                 const ck = tocRenderCtx.book.id + ':' + pIdx + ':g' + (b.g ? b.g.id : a);
                 const open = ck in state.tocChunkOpen ? state.tocChunkOpen[ck] : (anyLast ? hasLast(b) : n === 0);
-                const name = b.g ? (b.g.title || sumGroupLabel(part, b.g)) : a + '〜' + z + unit, cnt = b.g && b.g.title ? sumGroupLabel(part, b.g) : b.list.length + unit;
+                const name = b.g ? sumGroupName(part, b.g) : a + '〜' + z + unit, cnt = b.g && b.g.title ? sumGroupLabel(part, b.g) : b.list.length + unit;
                 const head = '<button type="button" class="toc-chunk-head" aria-expanded="' + open + '" onclick="toggleTocChunk(\'' + ck + '\', this)"><i class="fa-solid fa-chevron-' + (open ? 'down' : 'right') + '"></i><span>' + escapeHtml(name) + '</span><span class="toc-count">' + cnt + '</span></button>';
                 // 単話の章（区切り）：見出しの⋮で、名前・外す・あらすじ
                 const menu = b.g && part.formatType !== 'ebook' ? '<button type="button" class="toc-grp-menu" aria-label="この章の操作" onclick="event.stopPropagation(); tocGroupMenu(' + pIdx + ', \'' + escapeHtml(b.g.id) + '\', this)"><i class="fa-solid fa-ellipsis-vertical"></i></button>' : '';
@@ -12917,8 +12925,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.1';
-        const APP_BUILD = '20261202234114';
+        const APP_VERSION = '27.2';
+        const APP_BUILD = '20261203000548';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
