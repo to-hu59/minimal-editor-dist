@@ -2200,6 +2200,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 26.8（2026-12-02）</b><br>目次の巻の見出しで、巻の名前の右に、その巻の章の数と字数を出すようにしました（例：「1　3章・139,439字」）。巻をたたんでいても見られます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.7（2026-12-02）</b><br>読んだ記録の数え方を直しました。章の名前が「8．〜」のように番号だけのとき、巻に分けた作品は「章」で数えます（「8章〜10章（3章）」）。巻に分けていない作品は、今までどおり「話」です。名前が「1巻 8章」なら、「章」を先に読みます。話と章がまざるときは、月の見出しや前の月との比べも「4 章・2 話」のように分けて出します。グラフとパワポ・エクセルの書き出しの「読んだ話」は、「読んだ数」にしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.6（2026-12-01）</b><br>話・章を1つずつ追加するとき、前の名前の番号だけを1つ上げて入れるようにしました（「1．始まり」の次は「2．」）。前が「再会①」のときは「「2話 再会②」にする」のボタンも出ます。「まとめて作る（箱だけ）」は、番号の形を「1話」「第1話」のように例のとおりに書く形にしました。「タイトルも入れる」にすると番号ごとに題名を入れられ、「↓続き」で上の行の続き（再会① → 再会②）が入ります。ebook は、どの巻に章を作るかを選べます。追加の窓の「まとめて作る…」と、巻の「⋮」からも開けます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 26.5（2026-12-01）</b><br>取り込んだ図（SVG）を、Driveの同期でほかの端末にも届けるようにしました。PCで取り込んだ図が、iPadでも見られます。前に取り込んだ図も、PCで同期すると届きます（写真などの画像は、今までどおりその端末だけです）。相関図の「全体」がちらばらないようにしました。つながっている人の集まりごとに描き、いちばん大きい集まりを上に、小さい集まりや2人だけのつながりはその下に詰めて並べます。長い名前どうしは間をあけ、スマホでは名前が読める大きさで出します（はみ出た分は指で動かして見ます）。</div>
@@ -5567,6 +5568,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                                             </div>
                                             <i class="fa-solid fa-chevron-${isVolCollapsed ? 'right' : 'down'} text-[10px] text-woodAccent mr-1"></i>
                                             <h5 class="text-xs font-bold text-softText truncate font-sans">${escapeHtml(vol.title)}</h5>
+                                            ${chaps.length ? `<span class="toc-vol-count flex-none text-[10px] text-softMuted whitespace-nowrap">${chaps.length}章・${chaps.reduce((n, c) => n + chapVisibleLen(c), 0).toLocaleString()}字</span>` : ''}
                                         </div>
                                         <div class="flex items-center space-x-1.5 pointer-events-auto pr-1">
                                             ${vol.summary ? `<button type="button" class="toc-sum-mark w-6 h-6 flex items-center justify-center text-woodAccent" onclick="event.stopPropagation(); sumOpenVol(${pIdx}, '${vol.id}')" title="この巻のあらすじ" aria-label="この巻のあらすじ"><i class="fa-regular fa-file-lines text-[11px]"></i></button>` : ''}
@@ -12727,8 +12729,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '26.7';
-        const APP_BUILD = '20261202150139';
+        const APP_VERSION = '26.8';
+        const APP_BUILD = '20261202172536';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
