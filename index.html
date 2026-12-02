@@ -2212,6 +2212,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.4（2026-12-03）</b><br>章に入っていない話（章のあとにまとめて作った話など）は、目次で見出しを付けずに、そのまま並べるようにしました。勝手に区切りができたように見えることがなくなります。30話より多いときだけ、30話ずつたたみます。30話ずつの見出しの範囲も、話の名前の番号で出します（プロローグがあってもずれません）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.3（2026-12-03）</b><br>あらすじの画面の「まとまりを直す」で、単話の「はじめ」「終わり」に、上から何番目かの数を付けず、話の名前だけを出すようにしました。プロローグがあっても、数がずれて見えません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.2（2026-12-03）</b><br>単話の章の見出しの範囲（「2〜10話」）を、話の名前の番号で出すようにしました。前は上から何番目かで数えていたので、プロローグがあると1つずつずれていました。番号のない話だけの章（プロローグなど）は、範囲を出しません。あらすじの画面のまとまりも同じです。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.1（2026-12-02）</b><br>単話の作品で、話を章に区切れるようにしました。話の「⋮」の「ここから新しい章（区切り）」を押すと、その話から新しい章になります。目次では「1章　1〜5話」のように出ます。はじめて区切るときは、前の話も「1章」にまとまります。「1章」「2章」のような番号だけの名前は、並びの順に振り直します。章の見出しの「⋮」で、名前を変える・あらすじ・区切りを外す（話は消えません）ができます。</div>
@@ -5703,7 +5704,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         const a = orig.indexOf(c[0].id) + 1, b = orig.indexOf(c[c.length - 1].id) + 1;
                         const key = `${tocRenderCtx.book.id}:${pIdx}:${Math.min(a, b)}`;
                         const open = key in state.tocChunkOpen ? state.tocChunkOpen[key] : k === (lastChunk >= 0 ? lastChunk : 0);
-                        return `<div class="toc-chunk"><button type="button" class="toc-chunk-head" aria-expanded="${open}" onclick="toggleTocChunk('${key}', this)"><i class="fa-solid fa-chevron-${open ? 'down' : 'right'}"></i><span>${a}〜${b}</span><span class="toc-count">${c.length}話</span></button><div class="toc-chunk-body"${open ? '' : ' hidden'}>${rows(c)}</div></div>`;
+                        return `<div class="toc-chunk"><button type="button" class="toc-chunk-head" aria-expanded="${open}" onclick="toggleTocChunk('${key}', this)"><i class="fa-solid fa-chevron-${open ? 'down' : 'right'}"></i><span>${escapeHtml(tocNoRange(c) || a + '〜' + b)}</span><span class="toc-count">${c.length}話</span></button><div class="toc-chunk-body"${open ? '' : ' hidden'}>${rows(c)}</div></div>`;
                     }).join('');
                 }
                 return `
@@ -7496,6 +7497,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (part && part.formatType !== 'ebook') { const ns = (part.chapters || []).slice(g.from - 1, g.to).map(c => grpTitleNo(c.title)).filter(n => n > 0); if (!ns.length) return ''; const a = Math.min(...ns), b = Math.max(...ns); return a === b ? a + '話' : a + '〜' + b + '話'; }
             return g.from === g.to ? g.from + sumUnit(part) : g.from + '〜' + g.to + sumUnit(part);
         }
+        // 話のならびの範囲を、話の名前の番号で（並びの向きのまま：「11〜20話」「20〜11話」）。番号がなければ空
+        function tocNoRange(list) { const ns = list.map(c => grpTitleNo(c.title)).filter(n => n > 0); if (!ns.length) return ''; const a = ns[0], b = ns[ns.length - 1]; return a === b ? a + '話' : a + '〜' + b + '話'; }
         function sumGroupName(part, g) { return g.title || sumGroupLabel(part, g) || (g.to - g.from + 1) + sumUnit(part) + '分'; }
         function sumKidChaps(part, kid) { return part && part.formatType === 'ebook' ? (kid.chapters || []) : [kid]; }
         function sumPartChaps(part) { return sumKids(part).flatMap(k => sumKidChaps(part, k)); }
@@ -7798,20 +7801,23 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 目次：まとまりがある部は、30話・10巻ごとの区切りの代わりに、まとまりで区切る
         function tocGroupsHtml(part, pIdx, items, origArr, rowsFn, unit, size) {
             const gs = sumGroups(part); if (!gs.length || !items.length) return '';
-            const orig = (origArr || []).map(x => x.id), buckets = new Map(), order = []; let run = null;
+            const orig = (origArr || []).map(x => x.id), segs = [];
+            // 並びの順に、同じ章（まとまり）の続き・章に入っていない話の続きを、1つにする
             for (const it of items) {
-                const k = orig.indexOf(it.id) + 1, g = gs.find(x => k >= x.from && k <= x.to); let key;
-                if (g) { key = g.id; run = null; } else { if (!run || buckets.get(run).list.length >= size) run = 'f' + order.length; key = run; }
-                if (!buckets.has(key)) { buckets.set(key, { g, list: [] }); order.push(key); }
-                buckets.get(key).list.push(it);
+                const k = orig.indexOf(it.id) + 1, g = gs.find(x => k >= x.from && k <= x.to) || null, prev = segs[segs.length - 1];
+                if (prev && prev.g === g) prev.list.push(it); else segs.push({ g, list: [it] });
             }
+            // 章に入っていない話：size 以下なら見出しなしでそのまま。多いときだけ size ずつたたむ
+            const bucketsArr = [];
+            segs.forEach(s => { if (s.g) bucketsArr.push(s); else if (s.list.length <= size) bucketsArr.push({ g: null, bare: true, list: s.list }); else for (let i = 0; i < s.list.length; i += size) bucketsArr.push({ g: null, list: s.list.slice(i, i + size) }); });
             const last = tocRenderCtx.last, hasLast = b => b.list.some(it => it.id === last || (it.chapters || []).some(c => c.id === last));
-            const anyLast = order.some(k => hasLast(buckets.get(k)));
-            return order.map((key, n) => {
-                const b = buckets.get(key), ks = b.list.map(it => orig.indexOf(it.id) + 1), a = Math.min(...ks), z = Math.max(...ks);
+            const folds = bucketsArr.filter(b => !b.bare), anyLast = folds.some(hasLast);
+            return bucketsArr.map(b => {
+                if (b.bare) return rowsFn(b.list);
+                const n = folds.indexOf(b), ks = b.list.map(it => orig.indexOf(it.id) + 1), a = Math.min(...ks), z = Math.max(...ks);
                 const ck = tocRenderCtx.book.id + ':' + pIdx + ':g' + (b.g ? b.g.id : a);
                 const open = ck in state.tocChunkOpen ? state.tocChunkOpen[ck] : (anyLast ? hasLast(b) : n === 0);
-                const name = b.g ? sumGroupName(part, b.g) : a + '〜' + z + unit, cnt = b.g && b.g.title ? sumGroupLabel(part, b.g) : b.list.length + unit;
+                const name = b.g ? sumGroupName(part, b.g) : (part.formatType !== 'ebook' ? tocNoRange(b.list) : '') || a + '〜' + z + unit, cnt = b.g && b.g.title ? sumGroupLabel(part, b.g) : b.list.length + unit;
                 const head = '<button type="button" class="toc-chunk-head" aria-expanded="' + open + '" onclick="toggleTocChunk(\'' + ck + '\', this)"><i class="fa-solid fa-chevron-' + (open ? 'down' : 'right') + '"></i><span>' + escapeHtml(name) + '</span><span class="toc-count">' + cnt + '</span></button>';
                 // 単話の章（区切り）：見出しの⋮で、名前・外す・あらすじ
                 const menu = b.g && part.formatType !== 'ebook' ? '<button type="button" class="toc-grp-menu" aria-label="この章の操作" onclick="event.stopPropagation(); tocGroupMenu(' + pIdx + ', \'' + escapeHtml(b.g.id) + '\', this)"><i class="fa-solid fa-ellipsis-vertical"></i></button>' : '';
@@ -12928,8 +12934,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.3';
-        const APP_BUILD = '20261203002029';
+        const APP_VERSION = '27.4';
+        const APP_BUILD = '20261203070940';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
