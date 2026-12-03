@@ -2212,6 +2212,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.6（2026-12-03）</b><br>Wikiの項目を統合できるようにしました。項目のページの上の「⇄ 統合」か、一覧の長押し（「統合する・消す」）から、まとめる相手と残す名前を選びます。本文は、同じ見出しを1つにして、同じ行は1つだけ残し、ない行を足します。もう片方の名前は「別の呼び方」に入り、関係・相関図のつながり・カテゴリ・追記・まとめる先も、残す項目へまとめます。統合のあとは「元に戻す」で戻せます。名前が同じ項目や、書き方がちがうだけの項目（ルイーザ／ルイザなど）は「⚠ 重複かも？」として、Wikiを開くたびに知らせ、一覧のいちばん上に出します。別の項目でよいときは「確認済み」にすると、もう知らせません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.5（2026-12-03）</b><br>章の見出しの「⋮」に「範囲を変える（入れる・出す）」を足しました。「はじめ」と「終わり」を話の名前から選んで、話を章に入れたり、章から出したりできます。となりの章と重なる話は、となりの章から外します（変える前に知らせます）。「元に戻す」もできます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.4（2026-12-03）</b><br>章に入っていない話（章のあとにまとめて作った話など）は、目次で見出しを付けずに、そのまま並べるようにしました。勝手に区切りができたように見えることがなくなります。30話より多いときだけ、30話ずつたたみます。30話ずつの見出しの範囲も、話の名前の番号で出します（プロローグがあってもずれません）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.3（2026-12-03）</b><br>あらすじの画面の「まとまりを直す」で、単話の「はじめ」「終わり」に、上から何番目かの数を付けず、話の名前だけを出すようにしました。プロローグがあっても、数がずれて見えません。</div>
@@ -11179,6 +11180,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             document.getElementById('wiki-proto-sheet').classList.add('open');
             wikiState = { view: view || 'list', editId: null, draft: null, pendingName: null, revealed: {}, confirmDel: false, filter: 'all', q: '', closed: {} };
             wikiRender();
+            // 重複かもしれない項目は、確認済みにするまで、開くたびに知らせる
+            try { const n = state.currentBookId ? wikiDupPairs(state.currentBookId).length : 0; if (n) setTimeout(() => toast('⚠ 重複かも？　' + n + '組あります（Wikiの一覧のいちばん上から見られます）'), 400); } catch (x) {}
         }
         // 本棚から、作品ごとのWikiを開く（Wikiは「いま開いている作品」のものを出す作りなので、そのあいだだけ切り替えて、閉じたら戻す）
         let wikiShelfPrev = null;
@@ -11278,6 +11281,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (wikiState.view === 'list') {
                 title.textContent = 'Wiki' + (book && book.title ? '：' + book.title : '');
                 const pend = wikiPending(bookId), inbox = termsBook(bookId).inbox, newCount = inbox.words.length + inbox.statuses.length;
+                { const dp = wikiDupPairs(bookId, entries).length; if (dp) h += '<button class="wk-btn wk-accent" data-w="dups"><span>⚠ 重複かも？</span><span>' + dp + '組 ›</span></button>'; }
                 if (newCount) h += `<button class="wk-btn wk-accent" data-w="inbox"><span>新しい言葉</span><span>${newCount}件 ›</span></button>`;
                 if (pend.length) h += `<button class="wk-btn${newCount ? '' : ' wk-accent'}" data-w="pending"><span>仮登録</span><span>${pend.length}件 ›</span></button>`;
                 const gs = wikiGroups(bookId);
@@ -11345,6 +11349,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 }
                 const nodate = entries.filter(x => !x.year && (!cf || (x.category || '未分類') === cf)).length;
                 if (nodate) h += '<div class="wk-muted" style="margin-top:10px">時期のない項目：' + nodate + '件（項目の編集で、年・月を入れると、ここに出ます）</div>';
+            } else if (wikiState.view === 'dups') {
+                title.textContent = '重複かもしれない項目';
+                const pairs = wikiDupPairs(bookId, entries), nIgn = wikiDupIgnore(bookId).length;
+                h += '<div class="wk-muted">名前や別の呼び方が同じ項目と、書き方がちがうだけ（ルイーザ／ルイザなど）の項目です。「統合する」で1つにまとめます。同じ見出しは1つにして、同じ行は1つだけ残し、ほかの行を足します。別の項目でよいときは「確認済み」にすると、もう知らせません。</div>';
+                if (!pairs.length) h += '<div class="wk-muted" style="margin-top:10px">いまは、ありません。</div>';
+                for (const p of pairs) h += '<div style="margin-top:10px;padding:10px 12px;border:1px solid #d8c9a6;border-radius:12px;background:#fffdf7">'
+                    + '<div><button type="button" class="wk-chip" data-w="page" data-id="' + wEsc(p.a.id) + '" style="border:0;cursor:pointer;font-size:14px">' + wEsc(p.a.name) + '</button> <span class="wk-muted" style="font-size:12px">' + wEsc(p.a.category || '未分類') + '</span>　と　<button type="button" class="wk-chip" data-w="page" data-id="' + wEsc(p.b.id) + '" style="border:0;cursor:pointer;font-size:14px">' + wEsc(p.b.name) + '</button> <span class="wk-muted" style="font-size:12px">' + wEsc(p.b.category || '未分類') + '</span></div>'
+                    + '<div class="wk-muted" style="font-size:12px;margin-top:4px">' + wEsc(p.why) + '</div>'
+                    + '<div class="wk-row" style="margin-top:6px;gap:6px"><button type="button" class="wk-mini" data-w="merge" data-id="' + wEsc(p.a.id) + '" data-other="' + wEsc(p.b.id) + '">⇄ 統合する</button><button type="button" class="wk-mini" data-w="dup-ign" data-k="' + wEsc(p.k) + '">✓ 確認済み（別もの）</button></div></div>';
+                if (nIgn) h += '<button type="button" class="wk-btn" data-w="dup-unign" style="margin-top:14px">確認済みにした組を、候補に戻す（' + nIgn + '組）</button>';
             } else if (wikiState.view === 'groups') {
                 title.textContent = 'カテゴリを整える';
                 const gs = wikiGroups(bookId);
@@ -11426,7 +11440,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                       + '<div class="wk-muted" style="padding:14px;border:1px dashed #b8923f;border-radius:10px;margin-top:10px">🔒 まだ登場していない項目です（' + wEsc(epLabel(wikiBook(), wikiFirstEp(bookId, e))) + 'で初登場）</div>'
                       + '<button class="wk-btn" data-w="hid-show" data-id="' + wEsc(e.id) + '" style="margin-top:10px">ネタバレでも見る</button>';
                 } else {
-                h += '<div class="wk-pg-h" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:20px;margin-right:4px">' + wEsc(wikiDispName(bookId, e)) + '</b><span class="wk-chip">' + wEsc(e.category || '') + '</span>' + (wikiWhenText(e) ? '<span class="wk-chip" style="background:#d9e6df">' + wEsc(wikiWhenText(e)) + '</span>' : '') + (e.groups || []).map(g => '<span class="wk-chip" style="background:#ecdcae">' + wEsc(g) + '</span>').join('') + '</div>';
+                h += '<div class="wk-pg-h" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:20px;margin-right:4px">' + wEsc(wikiDispName(bookId, e)) + '</b><span class="wk-chip">' + wEsc(e.category || '') + '</span>' + (wikiWhenText(e) ? '<span class="wk-chip" style="background:#d9e6df">' + wEsc(wikiWhenText(e)) + '</span>' : '') + (e.groups || []).map(g => '<span class="wk-chip" style="background:#ecdcae">' + wEsc(g) + '</span>').join('') + '<button type="button" class="wk-mini" data-w="merge" data-id="' + wEsc(e.id) + '" title="重複している項目を、この項目と1つにまとめます" style="margin-left:auto">⇄ 統合</button></div>';
                 const profCur = !!(wikiState.panelsAll || {})[e.id] ? Infinity : (cur || Infinity), profG = wikiProfileAt(bookId, e, profCur), prof = profG ? profG.flatMap(g => g.rows) : null, profBox = profG && (e.category || '人物') === '人物' && !(e.sections || []).some(x => x.title === 'プロフィール') ? profG : null;
                 { const pp = wikiPartsOf(bookId, e, profCur === Infinity ? 0 : profCur); if (pp && pp.parts.length) h += '<div class="wk-parts">' + pp.parts.map(x => '<span class="wk-part' + (x.main ? ' main' : '') + '"' + (x.count ? ' title="' + x.count + '話に出てくる"' : '') + '>' + wEsc(x.chip) + '</span>').join('') + (pp.manual && !(prof || []).some(r => r.k === '登場') ? '<span class="wk-muted" style="font-size:12px">' + wEsc(pp.manual) + '</span>' : '') + '</div>'; }
                 { const CK = ['呼び名', '肩書き', '称号', 'クラス', '職業'], cr = prof ? CK.map(k => prof.find(r => r.k === k)).filter(r => r && r.v) : [];
@@ -12092,6 +12106,173 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiParentOf(entries, e) { return e && e.parent ? entries.find(x => x.id === e.parent) || null : null; }
         function wikiIsSub(entries, e) { return !!wikiParentOf(entries, e); }
         function wikiDescendantIds(entries, id) { const out = new Set(), st = [id]; while (st.length) { const c = st.pop(); for (const x of entries) if (x.parent === c && !out.has(x.id)) { out.add(x.id); st.push(x.id); } } return out; }
+        // ===== 重複した項目を統合する =====
+        // 本文を見出しごとに分ける。見出しは、上の見出しからの道すじ（2|家族構成>3|1〜10話）で見分ける
+        function wikiMergeSplit(src) {
+            const out = [{ key: '', head: null, lines: [] }], stack = [];
+            for (const l of String(src || '').replace(/\r/g, '').split('\n')) {
+                const m = l.match(/^\s{0,3}(#{1,6})\s+(.*)$/);
+                if (!m) { out[out.length - 1].lines.push(l); continue; }
+                const lv = m[1].length, t = m[2].replace(/^[▸▶►]\s*/, '').replace(/\{\{[^}]*\}\}/g, '').replace(/[\s　]+/g, '');
+                while (stack.length && stack[stack.length - 1].lv >= lv) stack.pop();
+                stack.push({ lv, t });
+                out.push({ key: stack.map(s => s.lv + '|' + s.t).join('>'), head: l, lines: [] });
+            }
+            return out;
+        }
+        const wikiMergeLineKey = l => String(l).replace(/^\s*[-*・]\s*/, '- ').replace(/[\s　]+/g, ' ').trim();
+        // 2つの本文を足し合わせる。同じ見出しは1つにして、まだない行だけを足す（同じ行は1つ）。ない見出しは、そのまま足す
+        function wikiMergeBody(srcA, srcB) {
+            const A = wikiMergeSplit(srcA), B = wikiMergeSplit(srcB); let dup = 0, add = 0;
+            for (const sb of B) {
+                const body = sb.lines.slice(); while (body.length && !body[body.length - 1].trim()) body.pop();
+                let sa = A.find(x => x.key === sb.key);
+                if (!sa) {
+                    if (!sb.head && !body.some(l => l.trim())) continue;
+                    const pk = sb.key.includes('>') ? sb.key.slice(0, sb.key.lastIndexOf('>')) : '';
+                    let at = A.length; if (pk) { for (let i = A.length - 1; i >= 0; i--) if (A[i].key === pk || A[i].key.startsWith(pk + '>')) { at = i + 1; break; } }
+                    A.splice(at, 0, { key: sb.key, head: sb.head, lines: body });
+                    add += body.filter(l => l.trim()).length; continue;
+                }
+                const have = new Set(sa.lines.filter(l => l.trim()).map(wikiMergeLineKey)), put = [];
+                for (const l of body) {
+                    if (!l.trim()) { if (put.length && put[put.length - 1].trim()) put.push(''); continue; }
+                    const k = wikiMergeLineKey(l); if (have.has(k)) { dup++; continue; }
+                    have.add(k); put.push(l); add++;
+                }
+                while (put.length && !put[put.length - 1].trim()) put.pop();
+                // 足す行は、続けて書く（箇条書きが切れないように）。{{N話から}} の区切りがある見出しだけは、1行あけて、最後の区切りに入らないようにする
+                if (put.length) { const L = sa.lines; while (L.length && !L[L.length - 1].trim()) L.pop(); if (L.length && L.some(l => /^\s*\{\{[^}]*\}\}\s*$/.test(l))) L.push(''); L.push(...put); }
+            }
+            const text = A.map(s => { const L = s.lines.slice(); while (L.length && !L[L.length - 1].trim()) L.pop(); if (!s.head) { while (L.length && !L[0].trim()) L.shift(); return L.join('\n'); } return [s.head].concat(L).join('\n'); }).filter((t, i) => t || i).join('\n\n');
+            return { text: add ? text.replace(/\n{3,}/g, '\n\n') + '\n' : String(srcA || ''), dup, add };
+        }
+        // 統合のあとの項目たち（keep に gone をまとめる）。数も返す
+        function wikiMergePlan(bookId, keepId, goneId) {
+            const ents = wikiEntries(bookId), a = ents.find(x => x.id === keepId), b = ents.find(x => x.id === goneId);
+            if (!a || !b || a.id === b.id) return null;
+            const body = wikiMergeBody(a.basic || '', b.basic || '');
+            const uniq = (list, key) => { const seen = new Set(); return list.filter(x => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; }); };
+            const relKey = r => r.to + '|' + (r.label || '') + '|' + (r.back || '');
+            let relMoved = 0;
+            const aliases = [...new Set([].concat(a.aliases || [], [b.name], b.aliases || [], b.orig && a.orig && b.orig !== a.orig ? [b.orig] : [], b.loc && a.loc && b.loc !== a.loc ? [b.loc] : []).map(x => String(x || '').trim()))].filter(x => x && x !== a.name);
+            const secs = (a.sections || []).map(s => ({ ...s, rows: (s.rows || []).slice() }));
+            for (const s of b.sections || []) { const t = secs.find(x => x.title === s.title); if (!t) { secs.push({ ...s, rows: (s.rows || []).slice() }); continue; } for (const r of s.rows || []) if (!t.rows.some(x => (x.k || '') === (r.k || '') && (x.v || '') === (r.v || '') && (x.ep || null) === (r.ep || null))) t.rows.push(r); }
+            const ownRels = (a.rels || []).filter(r => r.to !== b.id).concat((b.rels || []).filter(r => r.src !== 'text' && r.to !== a.id && r.to !== b.id));
+            relMoved += (b.rels || []).filter(r => r.to !== a.id).length;
+            const merged = { ...a, aliases, basic: body.text, sections: secs,
+                category: (a.category || '未分類') === '未分類' && b.category ? b.category : a.category,
+                groups: [...new Set((a.groups || []).concat(b.groups || []))],
+                notes: uniq((a.notes || []).concat(b.notes || []), n => String(n.text || '').trim() + '|' + (n.ep || '')),
+                events: uniq((a.events || []).concat(b.events || []), v => String(v.text || '').trim() + '|' + (v.ep || '') + '|' + (v.year || '')),
+                rels: uniq(ownRels, relKey),
+                year: a.year || b.year || null, month: a.year ? a.month : (b.year ? b.month : null),
+                orig: a.orig || b.orig || '', loc: a.loc || b.loc || '',
+                at: Math.min(a.at || Date.now(), b.at || Date.now()), upd: Date.now() };
+            if (!merged.legacyBackup && b.legacyBackup) merged.legacyBackup = b.legacyBackup;
+            { const p0 = a.parent && a.parent !== b.id ? a : (b.parent && b.parent !== a.id ? b : null); merged.parent = p0 ? p0.parent : null; merged.parentNote = p0 ? p0.parentNote || '' : ''; merged.parentEp = p0 ? p0.parentEp || null : null; }
+            const next = [];
+            for (const x of ents) {
+                if (x.id === b.id) continue;
+                if (x.id === a.id) { next.push(merged); continue; }
+                let y = x;
+                if ((y.rels || []).some(r => r.to === b.id)) { relMoved += y.rels.filter(r => r.to === b.id).length; y = { ...y, rels: uniq(y.rels.filter(r => !(r.to === b.id && r.src === 'text')).map(r => r.to === b.id ? { ...r, to: a.id } : r), relKey) }; }
+                if (y.parent === b.id) y = { ...y, parent: a.id };
+                next.push(y);
+            }
+            if (merged.parent && (merged.parent === a.id || wikiDescendantIds(next, a.id).has(merged.parent))) { merged.parent = null; merged.parentNote = ''; merged.parentEp = null; }
+            return { a, b, next, dup: body.dup, add: body.add, relMoved };
+        }
+        function wikiMergeApply(bookId, keepId, goneId) {
+            const before = wikiEntries(bookId), pl = wikiMergePlan(bookId, keepId, goneId); if (!pl) return null;
+            if (!wikiSetEntries(bookId, pl.next)) return null;
+            try { wikiSyncTextRels(bookId); } catch (x) {}
+            wikiDupIgnoreSet(bookId, wikiDupIgnore(bookId).filter(k => !k.split('|').includes(goneId)));
+            return { pl, before };
+        }
+        // 重複の候補：名前や別の呼び方が同じ、または書き方がちがうだけ（ルイーザ／ルイザ、ヴ／ブ、ひらがな／カタカナ、空白・中黒）
+        function wikiDupKey(s) {
+            return String(s || '').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60))
+                .replace(/ヴァ/g, 'バ').replace(/ヴィ/g, 'ビ').replace(/ヴェ/g, 'ベ').replace(/ヴォ/g, 'ボ').replace(/ヴ/g, 'ブ')
+                .replace(/[\s・･=＝ー\-‐－―_.,。、'"’”()（）「」『』【】\[\]]/g, '');
+        }
+        function wikiDupIgnore(bookId) { return ((wJson(WIKI_KEY, {})[bookId]) || {}).dupIgnore || []; }
+        function wikiDupIgnoreSet(bookId, list) { const all = wJson(WIKI_KEY, {}); if (!all[bookId]) return; all[bookId] = Object.assign({}, all[bookId], { dupIgnore: list }); wSave(WIKI_KEY, all); driveDirty(); }
+        const wikiDupPairKey = (x, y) => [x, y].sort().join('|');
+        function wikiDupPairs(bookId, entries) {
+            const ents = entries || wikiEntries(bookId), ign = new Set(wikiDupIgnore(bookId)), by = new Map(), out = [], seen = new Set();
+            for (const e of ents) for (const n of [e.name].concat(e.aliases || [])) { const raw = String(n || '').trim(), k = wikiDupKey(raw); if (k.length < 2) continue; if (!by.has(k)) by.set(k, []); by.get(k).push({ e, raw }); }
+            for (const list of by.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+                const p = list[i], q = list[j]; if (p.e.id === q.e.id) continue;
+                const pk = wikiDupPairKey(p.e.id, q.e.id); if (seen.has(pk) || ign.has(pk)) continue; seen.add(pk);
+                out.push({ a: p.e, b: q.e, why: p.raw === q.raw ? '「' + p.raw + '」が両方にあります' : '「' + p.raw + '」と「' + q.raw + '」は、書き方がちがうだけかもしれません', k: pk });
+            }
+            return out;
+        }
+        // 統合の窓。otherId がなければ、相手を選ぶ
+        function wikiMergeOpen(bookId, id, otherId) {
+            const ents = wikiEntries(bookId), me = ents.find(x => x.id === id); if (!me) return;
+            let ov = document.getElementById('wk-merge'); if (ov) ov.remove();
+            ov = document.createElement('div'); ov.id = 'wk-merge';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px';
+            const others = ents.filter(x => x.id !== id).sort((x, y) => String(x.name).localeCompare(String(y.name), 'ja'));
+            const sug = new Set(wikiDupPairs(bookId, ents).filter(p => p.a.id === id || p.b.id === id).map(p => p.a.id === id ? p.b.id : p.a.id));
+            const opt = x => '<option value="' + wEsc(x.id) + '"' + (x.id === otherId ? ' selected' : '') + '>' + (sug.has(x.id) ? '★ ' : '') + wEsc(x.name) + '（' + wEsc(x.category || '未分類') + '）</option>';
+            const btn = 'padding:9px 14px;border-radius:10px;border:1px solid #c9b88f;background:#fff';
+            ov.innerHTML = '<div style="width:100%;max-width:480px;max-height:90vh;overflow:auto;background:#f5ede0;border-radius:16px;padding:16px;color:#3b2f1e;font-size:14px;line-height:1.7">'
+                + '<div style="font-weight:700;margin-bottom:8px">項目を統合する</div>'
+                + '<label style="display:block;font-size:12px;opacity:.8">「' + wEsc(me.name) + '」と統合する項目</label>'
+                + '<select id="wk-mg-other" style="width:100%;margin:4px 0 10px;padding:8px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font-size:15px">' + (otherId ? '' : '<option value="">選んでください</option>') + others.filter(x => sug.has(x.id)).map(opt).join('') + others.filter(x => !sug.has(x.id)).map(opt).join('') + '</select>'
+                + '<div id="wk-mg-keep"></div><div id="wk-mg-pv" style="font-size:13px;margin-top:8px"></div>'
+                + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" data-mg="cancel" style="' + btn + '">やめる</button><button type="button" data-mg="ok" style="padding:9px 16px;border-radius:10px;border:0;background:#23594e;color:#fff;font-weight:700">統合する</button></div></div>';
+            document.body.appendChild(ov);
+            const sel = ov.querySelector('#wk-mg-other'), keepBox = ov.querySelector('#wk-mg-keep'), pv = ov.querySelector('#wk-mg-pv');
+            let keep = id;
+            const draw = () => {
+                const o = ents.find(x => x.id === sel.value);
+                if (!o) { keepBox.innerHTML = ''; pv.innerHTML = '<span style="opacity:.7">★は、名前が同じか、書き方がちがうだけの項目です。</span>'; return; }
+                if (keep !== id && keep !== o.id) keep = id;
+                const r = x => '<label style="display:flex;gap:6px;align-items:center;margin-top:2px"><input type="radio" name="wk-mg-k" value="' + wEsc(x.id) + '"' + (keep === x.id ? ' checked' : '') + '> ' + wEsc(x.name) + '</label>';
+                keepBox.innerHTML = '<div style="font-size:12px;opacity:.8">残す名前</div>' + r(me) + r(o);
+                const gone = keep === id ? o : me, kept = keep === id ? me : o, pl = wikiMergePlan(bookId, kept.id, gone.id);
+                pv.innerHTML = '<div style="padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #c9b88f">'
+                    + '・本文：同じ見出しは1つにします。' + (pl.dup ? '同じ行 ' + pl.dup + ' 行は1つにまとめ、' : '') + (pl.add ? 'ほかの ' + pl.add + ' 行を足します。' : '足す行はありません。') + '<br>'
+                    + '・「' + wEsc(gone.name) + '」は、別の呼び方に入ります。[[' + wEsc(gone.name) + ']] のリンクも、そのまま使えます。<br>'
+                    + (pl.relMoved ? '・関係・相関図のつながり ' + pl.relMoved + ' 本を、「' + wEsc(kept.name) + '」へ付け替えます。<br>' : '')
+                    + '・カテゴリ・追記・まとめる先も、いっしょにまとめます。<br><span style="opacity:.7">統合したあと、「元に戻す」で戻せます。</span></div>';
+            };
+            sel.addEventListener('change', draw);
+            keepBox.addEventListener('change', e => { if (e.target.name === 'wk-mg-k') { keep = e.target.value; draw(); } });
+            draw();
+            ov.addEventListener('click', e => {
+                if (e.target === ov) { ov.remove(); return; }
+                const b = e.target.closest('[data-mg]'); if (!b) return;
+                if (b.dataset.mg === 'cancel') { ov.remove(); return; }
+                const o = sel.value; if (!o) { toast('統合する項目を選んでください'); return; }
+                const keptId = keep === o ? o : id, goneId = keptId === id ? o : id;
+                const res = wikiMergeApply(bookId, keptId, goneId); if (!res) return;
+                ov.remove();
+                wikiState.view = 'page'; wikiState.pageId = keptId; wikiState.editId = null; wikiState.draft = null; wikiRender();
+                bulkUndoBar('「' + res.pl.b.name + '」を「' + res.pl.a.name + '」に統合しました', () => { wikiSetEntries(bookId, res.before); try { wikiSyncTextRels(bookId); } catch (x) {} if (wikiState.pageId === keptId) wikiState.view = 'list'; wikiRender(); toast('統合を元に戻しました'); });
+            });
+        }
+        // 一覧の長押し：統合する・消す
+        function wikiItemMenu(bookId, e) {
+            let ov = document.getElementById('wk-itemmenu'); if (ov) ov.remove();
+            ov = document.createElement('div'); ov.id = 'wk-itemmenu';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px';
+            const b = 'display:block;width:100%;text-align:left;padding:11px 14px;margin-top:6px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font-size:15px';
+            ov.innerHTML = '<div style="width:100%;max-width:360px;background:#f5ede0;border-radius:16px;padding:14px 16px;color:#3b2f1e"><div style="font-weight:700">' + wEsc(e.name) + '</div>'
+                + '<button type="button" data-im="merge" style="' + b + '">⇄ ほかの項目と統合する</button><button type="button" data-im="del" style="' + b + ';color:#a33">🗑 消す</button><button type="button" data-im="cancel" style="' + b + ';text-align:center">やめる</button></div>';
+            document.body.appendChild(ov);
+            ov.addEventListener('click', ev => {
+                if (ev.target === ov) { ov.remove(); return; }
+                const k = (ev.target.closest('[data-im]') || {}).dataset?.im; if (!k) return;
+                ov.remove();
+                if (k === 'merge') wikiMergeOpen(bookId, e.id);
+                else if (k === 'del') { if (!confirm('「' + e.name + '」を消しますか？（元に戻せません）')) return; wikiDeleteEntry(bookId, e.id); toast('「' + e.name + '」を消しました'); wikiRender(); }
+            });
+        }
         function wikiShowSub() { try { return KV.getItem('yomimono_wiki_showsub') === '1'; } catch (e) { return false; } }
         function wikiCrumb(entries, e) { const chain = [], seen = new Set(); let p = wikiParentOf(entries, e); while (p && !seen.has(p.id)) { seen.add(p.id); chain.unshift(p); p = wikiParentOf(entries, p); } return chain; }
         // 「12話」「1巻2章」「12」→ 話の番号（わからなければ null）
@@ -12207,8 +12388,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 toast('カテゴリ「' + g + '」を消しました（項目は残っています）'); wikiRender(); return;
             }
             const id = el.dataset.id, e = wikiEntries(bookId).find(x => x.id === id); if (!e) return;
-            if (!confirm('「' + e.name + '」を消しますか？（元に戻せません）')) return;
-            wikiDeleteEntry(bookId, id); toast('「' + e.name + '」を消しました'); wikiRender();
+            wikiItemMenu(bookId, e);
         }
         // 画像の棚の画像（![[名前]]）を、描いたあとに棚から読み込んで出す。押すと大きく見る
         function imgHydrate() {
@@ -12570,6 +12750,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (act === 'gfilter') { wikiState.filter = el.dataset.g; wikiRender(); return; }
             if (act === 'gtoggle') { wikiState.closed[el.dataset.g] = !wikiState.closed[el.dataset.g]; document.getElementById('wk-list').innerHTML = wikiListHtml(bookId); return; }
             if (act === 'groups') { wikiState.view = 'groups'; wikiState.confirmG = null; wikiRender(); return; }
+            if (act === 'dups') { wikiState.view = 'dups'; wikiRender(); return; }
+            if (act === 'merge') { wikiMergeOpen(bookId, el.dataset.id, el.dataset.other || ''); return; }
+            if (act === 'dup-ign') { const l = wikiDupIgnore(bookId); if (!l.includes(el.dataset.k)) wikiDupIgnoreSet(bookId, l.concat(el.dataset.k)); toast('確認済みにしました（もう知らせません）'); wikiRender(); return; }
+            if (act === 'dup-unign') { wikiDupIgnoreSet(bookId, []); wikiRender(); return; }
             if (act === 'gadd') {
                 const v = (document.getElementById('wk-gnew').value || '').trim(); if (!v) return;
                 const gs = wikiGroups(bookId); if (gs.includes(v)) { toast('同じ名前のカテゴリがあります'); return; }
@@ -12981,8 +13165,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.5';
-        const APP_BUILD = '20261203074843';
+        const APP_VERSION = '27.6';
+        const APP_BUILD = '20261204000000';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
