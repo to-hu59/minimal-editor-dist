@@ -928,6 +928,9 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
         .wk-stwin-cd { margin-top: 4px; font-size: 12.5px; color: #c4d8ef; line-height: 1.65; }
         .wk-stwin-job { display: flex; align-items: center; flex-wrap: wrap; row-gap: 4px; padding: 6px 10px 6px 12px; border-left: 4px solid var(--rk); border-radius: 6px; background: rgba(255,255,255,.05); }
         .wk-stwin-job > b { font-size: 15.5px; color: #fff; }
+        .wk-stwin-post { --rk: #8fd0ff; margin-top: 6px; }
+        .wk-stwin-role { margin-left: 8px; padding: 0 8px; border-radius: 9px; background: rgba(143,208,255,.16); border: 1px solid rgba(143,208,255,.45); color: #d6ecff; font-size: 12px; font-weight: 700; line-height: 1.6; }
+        .wk-stwin-hist .wk-stwin-when { margin-left: 3px; }
         .wk-same { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; border-bottom: 2px solid #b8923f; margin: 0 0 10px; }
         .wk-same-t { padding: 6px 12px; border: 1px solid #d8c9a0; border-bottom: 0; border-radius: 8px 8px 0 0; background: #f3ecd9; color: #6b5a35; font-size: 13.5px; cursor: pointer; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .wk-same-t.on { background: #fffdf7; color: #3b2f17; font-weight: 700; border-color: #b8923f; box-shadow: 0 2px 0 #fffdf7; }
@@ -2320,6 +2323,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.17（2026-12-06）</b><br>Wiki：ステータス画面（STATUS WINDOW）の職業の下に「所属」の欄。所属先と役職の札をいくつでも並べます。役職が変わった人は「役職の遍歴を見る」、抜けた所属は「前の所属」。ステータスに書いた「[所属-…]」と同じ所属は重ねて出しません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.16（2026-12-06）</b><br>Wiki：所属と役職。ギルド・家門・騎士団などのページの「## ▸ 人員」に「- ギルマス：[[名前]]」と書くと、その人のページの上の欄に「所属　ギルド［ギルマス］」と出ます。人のページに「- 所属：[[ギルド]]（幹部）」と書いても、ギルドの「人員」に出ます。所属はいくつでも並びます。役職が話数で変わると「遍歴」（一般幹部 → 幹部 → ギルマス）に、「脱退」「引退」などは「前の所属」「元の人員」に入ります。プロフィールの「- 爵位：男爵 → 伯爵 {{6話から}}」の1行も、前の値として読みます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.15（2026-12-06）</b><br>目印のない「- 装備補正：…」の行は、すぐ上の装備と同じ時点として読むようにしました（装備を付けた時点で補正が消えていたのを直しました）。装備の説明は、色を付けずに書いたとおりの順で出します。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.14（2026-12-06）</b><br>ステータス画面の装備を直しました。「[装備]」の下の「[神聖な治癒-希少等級]」が上の情報の行に入っていたのを、装備の枠に入れます。装備はスキルと同じ枠に、名前と等級の札で出し、「(1/1)」のような回数の行は等級の色で目立たせます。「- 装備補正：筋力+1、体力+1」と書くと、能力値は「11（装備+1）」のように足した値で出し、装備の枠に補正と合計を出します（装備が変わると消えます）。前の装備は「前の装備を見る」で開けます。「治癒ー希少等級」のように「ー」で書いても分けます（「ドワーフ」のような伸ばす音はそのまま）。目印の付いた特性の説明の行が抜けていたのも直しました。取り込みでも「[なし]→[装備-…]」と装備補正の行をステータスとして読みます。</div>
@@ -7422,7 +7426,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const sec = t => '<div class="wk-stwin-sh">' + t + '</div>';
             const max = Math.max(...md.stats.map(x => x.n)), top = Math.max(10, Math.floor(max / 5) * 5 + 5);
             let h = '<div class="wk-stwin"><div class="wk-stwin-t"><span>STATUS WINDOW</span>' + (cur && cur !== Infinity ? '<small>' + wEsc(epLabel(wikiBook(), cur)) + '時点</small>' : '') + '</div><div class="wk-stwin-n">' + L(md.name || e.name) + '</div>';
-            const info = [...md.info.entries()].filter(([k]) => !WK_ST_JOB.test(k));
+            // 所属（Wikiの「人員」と人の「所属」から）。ステータスに書いた「[所属-Pギルド]」と同じ所属は、上の行に出さない
+            const posts = (() => { try { return wikiPosts(bookId, cur).filter(x => x.p === e.id); } catch (x) { return []; } })();
+            const orgName = id => { const x = wikiEntries(bookId).find(y => y.id === id); return x ? (wikiHiddenNow(bookId, x) ? '？？？' : x.name) : ''; };
+            const postNames = new Set(posts.map(x => orgName(x.org)));
+            const info = [...md.info.entries()].filter(([k, v]) => !WK_ST_JOB.test(k) && !(k === '所属' && postNames.has(String(v || '').replace(/\[\[|\]\]/g, '').trim())));
             if (info.length) {
                 const lines = []; for (const [k, v] of info) { const one = '<b>' + wEsc(k) + '：</b>' + L(v), short = (k + v).length <= 10, last = lines[lines.length - 1]; if (short && last && last.short && last.n < 2) { last.h += '　' + one; last.n++; } else lines.push({ h: one, short, n: 1 }); }
                 h += '<div class="wk-stwin-i">' + lines.map(x => '<div>' + x.h + '</div>').join('') + '</div>';
@@ -7431,6 +7439,15 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const j = md.jobs[md.jobs.length - 1], pj = md.jobs[md.jobs.length - 2];
                 const hist = pj ? '<details class="wk-stwin-old"><summary>職業の遍歴を見る（' + md.jobs.length + '）</summary><div class="wk-stwin-hist">' + md.jobs.map(x => '<span>' + L(x.name) + wkRankChip(x.rank) + '</span>').join('<span class="ar">→</span>') + '</div></details>' : '';
                 h += '<div class="wk-stwin-blk">' + sec('職業') + '<div class="wk-stwin-job" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '"><b>' + L(j.name) + '</b>' + wkRankChip(j.rank) + (pj && isNew(j.ep) ? NEW : '') + '</div>' + hist + '</div>';
+            }
+            if (posts.length) {   // 所属：所属先と役職の札。役職が変わったら遍歴、抜けた所属は「前の所属」
+                const now = posts.filter(x => !x.left).sort((a, b) => a.since - b.since || a.firstAt - b.firstAt), past = posts.filter(x => x.left);
+                const role = r => r ? '<span class="wk-stwin-role">' + wEsc(r) + '</span>' : '';
+                h += '<div class="wk-stwin-blk">' + sec('所属') + now.map(x => {
+                    const lr = x.hist[x.hist.length - 1];
+                    const hist = x.hist.length > 1 ? '<details class="wk-stwin-old"><summary>役職の遍歴を見る（' + x.hist.length + '）</summary><div class="wk-stwin-hist">' + x.hist.map(y => '<span>' + wEsc(y.role) + (y.ep ? '<small class="wk-stwin-when">' + wEsc(epLabel(wikiBook(), y.ep)) + '</small>' : '') + '</span>').join('<span class="ar">→</span>') + '</div></details>' : '';
+                    return '<div class="wk-stwin-job wk-stwin-post"><b>' + L(orgName(x.org)) + '</b>' + role(x.role) + (x.hist.length > 1 && lr && lr.ep > 0 && (isNew(lr.ep) || lr.ep === cur) ? NEW : '') + '</div>' + hist;
+                }).join('') + (past.length ? '<div class="wk-stwin-prev">前の所属：' + past.map(x => L(orgName(x.org)) + (x.role ? '（' + wEsc(x.role) + '）' : '') + ' <small>' + wEsc(x.left.label) + (x.left.ep ? '・' + wEsc(epLabel(wikiBook(), x.left.ep)) : '') + '</small>').join('　') + '</div>' : '') + '</div>';
             }
             if (md.titles.length) {   // 称号：枠に入れる。ないという意味の文は、うすく
                 const t = md.titles[md.titles.length - 1], pt = md.titles[md.titles.length - 2], none = /ありません|^なし|^無し|^ない/.test(t.t), nr = wkNameRank(t.t);
@@ -14076,8 +14093,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.16';
-        const APP_BUILD = '20261205221747';
+        const APP_VERSION = '27.17';
+        const APP_BUILD = '20261205223058';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
