@@ -2284,6 +2284,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.10（2026-12-05）</b><br>あらすじの画面の上に、🏠（本棚へ）と 📖（この作品のページへ）を置きました。書いている途中なら、保存しないで移るか聞きます。Wikiの中の「話のまとめ」から開いたあらすじが、Wikiの下にかくれて見えなかったのを直しました（閉じるとWikiに戻ります）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.9（2026-12-05）</b><br>図や画像を ZIP でまとめて入れられるようにしました。「外で作ったWikiを取り込む」で ZIP を選ぶと、中の Wiki（HTML など）を取り込み、図・画像はファイルの名前のまま画像の棚に入れ、あらすじ（summary.md など）はその章のあらすじに入れます。同じ名前の SVG と PNG があるときは SVG を使います。あらすじの「まとめて入れる」と「画像を入れる」でも ZIP を選べます。「画像を入れる」で SVG も選べるようにし、いくつかまとめて選べるようにしました。種類のわからない SVG が空っぽで出ていたのを直しました（前に入れたものも直ります）。あらすじを書く画面の上の「✓」の左に 🖼 を置きました。Wikiのステータスの画面に、装備の欄をいつも出すようにしました（まだなければ「なし」）。取り込んだかぎかっこのステータス行は、書いた形のまま同じ項目の行の下に入り、総評や追記にまぎれないようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.8（2026-12-05）</b><br>Wikiのステータスの欄を「STATUS WINDOW」の画面で出すようにしました。書き方は今のままで、「[筋力 - 10][筋力 - 成長限界値：一般以下]」「[筋力-19/成長限界値 伝説以上]」「- 筋力：11（希少以下）」のどれでも読みます。基本・称号・能力値・特性・装備・総評に分けて出し、能力値はレーダーチャートにします。前の値は点線で重ね、上がった分（+1など）と成長限界値も出します。今までの表は「過去の変化を見る（表）」で開けます。画像は「![[名前|50%]]」のように大きさを書けるようにしました。Wikiの編集画面では画像が絵で出て、×で外す・角をつまんで大きさを変える・右クリック（iPadは長押し）で大きさ・1行上へ下へ・動かす・棚からも消す、ができます。PCはつまんで好きな場所へ動かせ、文の上の右クリックに「ここに画像を入れる」を足しました。あらすじを書く画面では、入力欄の下の「見え方」で同じように扱えます。あらすじの見出し（##・###）を大きくして、左に色の帯を付けました。あらすじを書く枠は、書いた分だけのび、「⤢ 広げる」で画面いっぱいにできます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.7（2026-12-05）</b><br>文を選んでから特殊演出を押すと、選んだ文がその形になるようにしました。作品テンプレートは、選んだ文を枠の中に入れます（「名前：値」の行は、テンプレートの同じ項目に当てはめ、ない行は下に足します）。着信・頭痛・縦書きなどは、何行選んでも1行ずつかかります。手紙・メール・LINE・ニュースなどのメーカーは、選んだ文を中身にして開きます。iPadでボタンにさわって選択が消えても、直前に選んでいた範囲を使います。巻の作品のあらすじは「1巻 CHAPTER.3 のまとめ」のように章の名前で出し、「前の章・次の章」で動きます。Wikiの取り込みで、項目の中に「追記　1巻 CHAPTER 2時点」のように書くと、その下はその時点の追記（進行度別情報）に入ります。すでにある項目の説明も、本文の上にためずに、取り込む時点の追記に入れます。能力値（筋力10／敏捷11、魔力00→03 など）は、ステータスの欄にその時点の値として入り、見る画面には最新の値が出ます。前の「取り込んだ説明」は、項目のページの「追記へ移す」で移せます。手で書いた追記に能力値があると、ステータスにも入れるか聞きます。あらすじは「あらすじ　1巻 CHAPTER 2時点」の見出しごとに、何章分でも取り込めます（Wikiの取り込みと、あらすじの「まとめて入れる」の両方）。.html と .docx の画像は、その場所に入ります。まとめを書く画面に「🖼 画像を入れる」を足しました。写真は小さくして入れるので、Driveの同期でほかの端末にも届きます。</div>
@@ -8125,12 +8126,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (!ov) {
                 ov = document.createElement('div'); ov.id = 'sum-box';
                 ov.style.cssText = 'position:fixed;inset:0;z-index:53;background:#f3ede0;display:flex;flex-direction:column;font:14px/1.7 sans-serif;color:#2a2118';
-                ov.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:2px solid #b8923f;background:#23352c"><button type="button" id="sum-back" aria-label="戻る" style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px">‹</button><h3 id="sum-title" style="margin:0;font-size:15px;color:#e3c783;letter-spacing:.08em">あらすじ</h3><span style="display:flex"><button type="button" id="sum-edit" aria-label="編集する" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:18px">✎</button><button type="button" id="sum-img" aria-label="画像を入れる" title="画像を入れる（カーソルのところ）" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:19px">🖼</button><button type="button" id="sum-save" aria-label="保存して閉じる" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px;font-weight:700">✓</button><button type="button" id="sum-close" aria-label="閉じる" style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px">×</button></span></div><div id="sum-body" style="flex:1;overflow:auto;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 24px)"></div>';
+                ov.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:2px solid #b8923f;background:#23352c"><button type="button" id="sum-back" aria-label="戻る" style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px">‹</button><h3 id="sum-title" style="flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;margin:0;font-size:15px;color:#e3c783;letter-spacing:.08em">あらすじ</h3><span style="display:flex"><button type="button" id="sum-home" aria-label="本棚（TOP）へ" title="本棚（TOP）へ" style="min-width:40px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:17px">🏠</button><button type="button" id="sum-book" aria-label="この作品のページへ" title="この作品のページへ" style="min-width:40px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:17px">📖</button><button type="button" id="sum-edit" aria-label="編集する" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:18px">✎</button><button type="button" id="sum-img" aria-label="画像を入れる" title="画像を入れる（カーソルのところ）" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:19px">🖼</button><button type="button" id="sum-save" aria-label="保存して閉じる" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px;font-weight:700">✓</button><button type="button" id="sum-close" aria-label="閉じる" style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px">×</button></span></div><div id="sum-body" style="flex:1;overflow:auto;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 24px)"></div>';
                 document.body.appendChild(ov);
                 ov.addEventListener('click', sumClick);
                 ov.addEventListener('focusin', ev => { if (ev.target && /^sum-(f-|rt$)/.test(ev.target.id || '')) sumUI.lastTa = ev.target.id; });
                 ov.addEventListener('change', ev => { if (ev.target && ev.target.id === 'sum-bk-file') { const fi = ev.target.files && ev.target.files[0]; if (!fi) return; sumBulkReadFile(fi).then(t => { const ta = document.getElementById('sum-bk'); if (ta) ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n\n' : '') + t; toast(fi.name + ' を読み込みました。「確かめる」を押してください'); }); ev.target.value = ''; } });
-                document.getElementById('sum-back').onclick = sumBack; document.getElementById('sum-close').onclick = () => { if (sumLeaveOk()) { ov.remove(); document.getElementById('sum-big-close')?.remove(); } };
+                document.getElementById('sum-back').onclick = sumBack; document.getElementById('sum-home').onclick = () => sumGoAway(false); document.getElementById('sum-book').onclick = () => sumGoAway(true); document.getElementById('sum-close').onclick = () => { if (sumLeaveOk()) { ov.remove(); document.getElementById('sum-big-close')?.remove(); } };
                 document.getElementById('sum-edit').onclick = () => { if (sumUI.view === 'page') sumNav({ view: 'edit' }); else if (sumUI.view === 'rpage') sumNav({ view: 'redit' }); };
                 document.getElementById('sum-save').onclick = sumSave;
                 document.getElementById('sum-img').onclick = () => sumImgInsert();
@@ -8145,6 +8146,20 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (sumUI.view === 'tedit') return sumUI.tOrig != null && sumTSnap() !== sumUI.tOrig;
             if (sumUI.view === 'bulk') { const ta = document.getElementById('sum-bk'); return !!(ta && ta.value.trim()); }
             return false;
+        }
+        // あらすじの上の 🏠（本棚へ）と 📖（この作品のページへ）。Wiki の上の帯と同じ動き
+        function sumGoAway(toBook) {
+            if (!sumLeaveOk()) return;
+            try { if (typeof wikiDirty === 'function' && document.getElementById('wiki-proto-sheet')?.classList.contains('open') && wikiDirty() && !confirm('Wikiに保存していない変更があります。破棄して移りますか？')) return; } catch (e) {}
+            const bk = sumBook(), bid = bk ? bk.id : state.currentBookId;
+            for (const id of ['sum-box', 'sum-big-close', 'who-box', 'wk-reg-choice', 'wk-rel-pick', 'bulkfix-box']) { const x = document.getElementById(id); if (x) x.remove(); }
+            try { if (document.getElementById('wiki-proto-sheet')?.classList.contains('open')) wikiClose(); } catch (e) {}
+            const rv = document.getElementById('view-reader');
+            if (rv && !rv.classList.contains('hidden')) { if (closeReaderToDetail() === false) return; if (toBook) return; }
+            const dv = document.getElementById('view-detail');
+            if (toBook) { if (dv && !dv.classList.contains('hidden') && state.currentBookId === bid) return; if (bid && state.books.some(b => b.id === bid)) openDetail(bid); return; }
+            if (dv && !dv.classList.contains('hidden')) document.getElementById('btn-detail-go-home').click();
+            else try { renderShelf(); } catch (e) {}
         }
         const sumLeaveOk = () => !sumDirty() || confirm('保存していない変更があります。破棄して戻りますか？');
         function sumBack() {
@@ -11502,6 +11517,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiOpen(view) {
             try { if (state.currentBookId) wikiSyncTextRels(state.currentBookId); } catch (x) {}
             document.getElementById('wiki-proto-sheet').classList.add('open');
+            { const sb = document.getElementById('sum-box'); if (sb) sb.style.zIndex = ''; }   // あらすじから Wiki を開いたら、Wiki を上に
             wikiState = { view: view || 'list', editId: null, draft: null, pendingName: null, revealed: {}, confirmDel: false, filter: 'all', q: '', closed: {} };
             wikiRender();
             // 重複かもしれない項目は、確認済みにするまで、開くたびに知らせる
@@ -13299,7 +13315,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             if (act === 'timeline') { wikiState.view = 'timeline'; wikiState.tlCat = ''; wikiState.draft = null; wikiRender(); return; }
             if (act === 'tlcat') { wikiState.tlCat = el.dataset.c || ''; wikiRender(); return; }
-            if (act === 'sumopen') { sumOpen(el.dataset.id); return; }
+            if (act === 'sumopen') { sumOpen(el.dataset.id); const sb = document.getElementById('sum-box'); if (sb) sb.style.zIndex = '55'; return; }   // Wiki の上に出す（閉じると Wiki に戻る）
             if (act === 'readchap') { const bk = state.books.find(b => b.id === bookId), hit = bk && getFlatChapters(bk).find(x => x.chap.id === el.dataset.id); if (hit) { wikiCloseQuiet(); state.currentBookId = bookId; if (hit.volId) openReaderForVolumeChapter(hit.volId, hit.chap.id, hit.partIdx); else openReader(hit.chap.id, hit.partIdx); } return; }
             if (act === 'graph') { wikiState.graphFrom = (wikiState.view === 'page' && el.dataset.id) ? 'page' : null; wikiState.graph = { focus: el.dataset.id || null, hops: 1, cat: '', zoom: 1 }; wikiState.view = 'graph'; wikiState.draft = null; wikiRender(); return; }
             if (act === 'ghops') { wikiState.graph.hops = Number(el.dataset.v) || 1; wikiRender(); return; }
@@ -13800,8 +13816,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.9';
-        const APP_BUILD = '20261205150210';
+        const APP_VERSION = '27.10';
+        const APP_BUILD = '20261205154312';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
