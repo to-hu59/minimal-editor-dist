@@ -479,6 +479,9 @@ details.wk-cur > summary::after { content: ' ▾'; font-size: 11px; color: #8a7a
         .wiki-sheet .wk-pk { flex: none; min-width: 4.5em; color: #7a6a52; font-size: 13px; }
         .wiki-sheet .wk-pv { flex: 1; min-width: 0; overflow-wrap: anywhere; }
         .wiki-sheet .wk-pep { flex: none; color: #9a8a72; font-size: 11px; }
+        .wiki-sheet .wk-post-role { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; background: #eef4f1; color: #23594e; font-size: 12px; font-weight: 700; line-height: 1.6; }
+        .wiki-sheet .wk-post .wk-pv { line-height: 1.9; }
+        .wiki-sheet .wk-post-past .wk-pv { opacity: .75; font-size: 13px; }
         .wiki-sheet .wk-panel.status .wk-pv { font-weight: 700; }
         .wiki-sheet button.wk-prow.wk-plink { width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid #f0e8d8; font: inherit; color: inherit; cursor: pointer; }
         .wiki-sheet button.wk-prow.wk-plink:hover { background: #fbf3e2; }
@@ -2317,6 +2320,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.16（2026-12-06）</b><br>Wiki：所属と役職。ギルド・家門・騎士団などのページの「## ▸ 人員」に「- ギルマス：[[名前]]」と書くと、その人のページの上の欄に「所属　ギルド［ギルマス］」と出ます。人のページに「- 所属：[[ギルド]]（幹部）」と書いても、ギルドの「人員」に出ます。所属はいくつでも並びます。役職が話数で変わると「遍歴」（一般幹部 → 幹部 → ギルマス）に、「脱退」「引退」などは「前の所属」「元の人員」に入ります。プロフィールの「- 爵位：男爵 → 伯爵 {{6話から}}」の1行も、前の値として読みます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.15（2026-12-06）</b><br>目印のない「- 装備補正：…」の行は、すぐ上の装備と同じ時点として読むようにしました（装備を付けた時点で補正が消えていたのを直しました）。装備の説明は、色を付けずに書いたとおりの順で出します。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.14（2026-12-06）</b><br>ステータス画面の装備を直しました。「[装備]」の下の「[神聖な治癒-希少等級]」が上の情報の行に入っていたのを、装備の枠に入れます。装備はスキルと同じ枠に、名前と等級の札で出し、「(1/1)」のような回数の行は等級の色で目立たせます。「- 装備補正：筋力+1、体力+1」と書くと、能力値は「11（装備+1）」のように足した値で出し、装備の枠に補正と合計を出します（装備が変わると消えます）。前の装備は「前の装備を見る」で開けます。「治癒ー希少等級」のように「ー」で書いても分けます（「ドワーフ」のような伸ばす音はそのまま）。目印の付いた特性の説明の行が抜けていたのも直しました。取り込みでも「[なし]→[装備-…]」と装備補正の行をステータスとして読みます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.13（2026-12-05）</b><br>同じ人物の別の姿（性別がちがう姿・仮面の男・別の名前など）を、ページの上のタブで切りかえられるようにしました。関連する項目で関係を「同一人物」にすると、つながった人たち全員のページの上にタブが出ます。関係に「○話から見える」を入れると、その話より前はタブを隠します。右はしの ⇅ で、タブの並べかえと短い名前（「♀」など）を付けられます。ステータス画面の職業の遍歴は、ふだんは隠して「職業の遍歴を見る」で開くようにしました。</div>
@@ -6904,7 +6908,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiTextRels(bookId, e, ents) {
             const out = [], lines = wikiSrcNorm(state.books.find(b => b.id === bookId), String(e.basic || '')).split('\n'), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
             const byName = new Map(); (ents || wikiEntries(bookId)).forEach(x => [x.name].concat(x.aliases || []).forEach(n => { const k = String(n || '').trim(); if (k && !byName.has(k)) byName.set(k, x.id); }));
-            let inRel = false, inFam = false, inWork = false, prevItem = '', prevInd = -1, lastRel = null, tgItem = null;
+            let inRel = false, inFam = false, inWork = false, inStaff = false, inMemb = false, prevItem = '', prevInd = -1, lastRel = null, tgItem = null;
             const LKA = /\{\{\s*第?\s*(\d{1,4})\s*話(?:\s*から)?\s*\}\}/;
             const catOf = new Map((ents || wikiEntries(bookId)).map(x => [x.id, x.category || '']));
             for (const raw of lines) {
@@ -6912,7 +6916,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const g = byName.has(gm0[1].trim()) ? null : wikiGroupLink(gm0[1]); if (!g) continue; const lk = raw.match(LK), ep = lk ? Number(lk[1]) : null;
                     for (const n of g.names) { const to = byName.get(n); if (to && to !== e.id && !out.some(r => r.to === to && r.grp)) out.push({ id: 'tr_' + to + '_' + out.length, to, label: (e.category || '') === '人物' ? '関連' : '出演者', back: '', note: g.label, ep, src: 'text', grp: true }); }
                 }
-                const hm = raw.match(/^\s{0,3}#{1,4}\s+(.*)$/); if (hm) { lastRel = null; prevItem = ''; prevInd = -1; tgItem = null; inFam = /家族/.test(hm[1]); inRel = inFam || /関係|領地|爵位|当主|所属/.test(hm[1]); inWork = !inRel && /お仕事|出演|フィルモ|作品/.test(hm[1]); prevItem = ''; continue; }
+                const hm = raw.match(/^\s{0,3}#{1,4}\s+(.*)$/); if (hm) { lastRel = null; prevItem = ''; prevInd = -1; tgItem = null; inFam = /家族/.test(hm[1]); inStaff = !inFam && (e.category || '') !== '人物' && WIKI_STAFF_HEAD.test(hm[1]); inMemb = !inFam && !inStaff && /所属/.test(hm[1]); inRel = inFam || inStaff || /関係|領地|爵位|当主|所属/.test(hm[1]); inWork = !inRel && /お仕事|出演|フィルモ|作品/.test(hm[1]); prevItem = ''; continue; }
                 if (inWork && /^\s*[-*・●]\s+/.test(raw) && !/^\s*[-*・●]\s+(共演者?|ゲスト|出演者)\s*[：:]/.test(raw)) {
                     const lk = raw.match(LK), ep = lk ? Number(lk[1]) : null, body = wikiPlainMarks(raw.replace(/^\s*[-*・●]\s+/, '')).replace(LK, '');
                     const cands = [...body.matchAll(/\[\[([^\]]+)\]\]/g)].map(x => x[1].trim()).concat([...body.matchAll(/[『「]([^』」\[\]]+)[』」]/g)].map(x => x[1].trim()));
@@ -6969,7 +6973,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const note2 = (note === 'ひとこと' ? '' : note).replace(/\{\{\s*第?\s*(\d{1,4})\s*話?\s*\}\}/g, '$1話');
                 const stages = stParts.length ? [{ label: label || (inFam ? '家族' : '関連'), note: note2, ep }].concat(stParts.map(p => { const lk2 = p.match(LKA), s2 = wikiPlainMarks(p).replace(LKA, '').replace(/\[\[[^\]]+\]\]/g, '').replace(/^\s*[：:]\s*/, '').trim(), nm2 = s2.match(/[（(](.*)[）)]\s*$/); return { label: s2.replace(/[（(].*[）)]\s*$/, '').trim() || '関連', note: nm2 ? nm2[1].trim() : '', ep: lk2 ? Number(lk2[1]) : null }; })) : null;
                 const made0 = [];
-                for (const n of names) { const to = byName.get(n); if (to && to !== e.id) { const r = { id: 'tr_' + to + '_' + out.length, to, label: label || (inFam ? '家族' : '関連'), back: '', note: note2, ep, src: 'text', fam: inFam || undefined, struck: struck || undefined, endEp: em ? Number(em[1]) : undefined, endLabel: em ? (em[2] || '終わり') : undefined }; if (stages) r.stages = stages; out.push(r); made0.push(r); } }
+                // 人員の見出しの下（ギルド・家門など）：「- ギルマス：[[A]]」「- [[A]]（ギルマス）」の役職。相手のページには「所属」で出る
+                const sRole = inStaff ? (label || note2 || 'メンバー') : '', sNote = inStaff ? (label ? note2 : '') : note2;
+                if (inMemb && !label) label = '所属';
+                for (const n of names) { const to = byName.get(n); if (to && to !== e.id) { const r = { id: 'tr_' + to + '_' + out.length, to, label: sRole || label || (inFam ? '家族' : '関連'), back: sRole ? '所属' : '', note: sNote, ep, src: 'text', staff: sRole ? true : undefined, fam: inFam || undefined, struck: struck || undefined, endEp: em ? Number(em[1]) : undefined, endLabel: em ? (em[2] || '終わり') : undefined }; if (stages) r.stages = stages; out.push(r); made0.push(r); } }
                 if (made0.length) lastRel = { ind: ind0, rels: made0 };
             }
             // 家門の小項目にした場所（領地）は、書かなくても「治める家門」につなぐ（家門のページには「領地」と出る）
@@ -6985,13 +6992,15 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const next = ents.map(e => {
                 const manual = (e.rels || []).filter(r => r.src !== 'text'), had = (e.rels || []).filter(r => r.src === 'text');
                 const made = wikiTextRels(bookId, e, ents).filter(r => !manual.some(m => m.to === r.to && (m.label || '関連') === r.label));
-                const sig = r => [r.to, r.label, r.note, r.ep, r.struck || 0, r.endEp || 0, r.endLabel || '', r.fam || 0, JSON.stringify(r.stages || 0), JSON.stringify(r.story || 0)];
+                const sig = r => [r.to, r.label, r.back || '', r.staff ? 1 : 0, r.note, r.ep, r.struck || 0, r.endEp || 0, r.endLabel || '', r.fam || 0, JSON.stringify(r.stages || 0), JSON.stringify(r.story || 0)];
                 if (JSON.stringify(had.map(sig)) === JSON.stringify(made.map(sig))) return e;
                 changed = true; return { ...e, rels: manual.concat(made) };
             });
             if (changed) wikiSetEntries(bookId, next);
             return changed;
         }
+        // 人員の見出し（ギルド・家門・騎士団・グループなどのページ。人物のページでは読まない）
+        const WIKI_STAFF_HEAD = /人員|メンバー|構成員|役職|団員|ギルメン|幹部/;
         function wikiRelBack(label) { const k = String(label || '').trim(); return WIKI_REL_REVERSE[k] || (k ? k + '（相手から見て）' : '関連'); }
         // 家族を自動でつなぐ：だれかのページに「父・母・妻・弟…」と書けば、家族全員の続き柄を見当をつけて出す
         // 男女は、続き柄の言葉（父・兄・息子…／母・姉・娘…）、名前や説明の「令嬢・夫人・王子…」、「性別：女」から
@@ -7058,9 +7067,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             // いまの段階（まだの段階は出さない）。back のときは、相手から見たことば
             const stageOf = (r, back) => {
                 const story = (r.story || []).filter(x => okEp(x.ep));
-                if (!r.stages || r.stages.length < 2) return { label: back ? (String(r.back || '').trim() || wikiRelBack(r.label)) : (r.label || '関連'), note: r.note, ep: r.ep, rel: Object.assign({}, r, { _story: story }) };
+                const sb = back && r.staff;   // 人員の行を、人のページから見る：「所属」で、役職はひとことに
+                if (!r.stages || r.stages.length < 2) return { label: back ? (String(r.back || '').trim() || wikiRelBack(r.label)) : (r.label || '関連'), note: sb ? r.label + (r.note ? '・' + r.note : '') : r.note, ep: r.ep, rel: Object.assign({}, r, { _story: story }) };
                 const vis = r.stages.filter(x => okEp(x.ep)); if (!vis.length) return null;
-                const st = vis[vis.length - 1], lb = x => back ? wikiRelBack(x.label) : x.label;
+                const st = vis[vis.length - 1], lb = x => sb ? '所属' : back ? wikiRelBack(x.label) : x.label;
+                if (sb) return { label: '所属', note: st.label, ep: r.stages[0].ep, rel: Object.assign({}, r, { _story: story, _hist: vis.map(x => ({ label: x.label, note: '', ep: x.ep })) }) };
                 return { label: lb(st), note: st.note, ep: r.stages[0].ep, rel: Object.assign({}, r, { _story: story, _hist: vis.map(x => ({ label: lb(x), note: x.note, ep: x.ep })) }) };
             };
             if (me) for (const r of mergeRels((me.rels || []).filter(r => !(skipText && r.src === 'text') && !famHide(r, r.to)))) { const s0 = stageOf(r, false); if (s0) add(s0.label, r.to, s0.ep, s0.note, s0.rel, true); }
@@ -7264,7 +7275,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const body = ln.replace(LK, '').replace(WIKI_END_RE, '').trim();
                     if (/^[※＊]/.test(body)) { if (!ep || ep <= cur) g.notes.push(wikiPlainMarks(body)); continue; }
                     const m = body.match(/^(?:[-*・●]\s*)?([^：:\s][^：:]{0,19})[：:]\s*(.*)$/);
-                    if (m) { const k = wikiPlainMarks(m[1]).trim(), v = wikiPlainMarks(m[2]).trim(); if (!g.map.has(k)) { g.map.set(k, []); g.order.push(k); } g.map.get(k).push({ v, ep, end, endL }); continue; }
+                    if (m) { const k = wikiPlainMarks(m[1]).trim(), v = wikiPlainMarks(m[2]).trim(); if (!g.map.has(k)) { g.map.set(k, []); g.order.push(k); }
+                        // 「爵位：男爵 → 伯爵 {{40話から}}」：→ の右がいまの値、左は前の値（それぞれに {{N話から}} を付けてもよい）
+                        const m2 = !g.stat && ln.replace(WIKI_END_RE, '').match(/^(?:[-*・●]\s*)?[^：:\s][^：:]{0,19}[：:]\s*(.*)$/), segs = m2 && /[→⇒]/.test(m2[1].replace(/\[\[[^\]]*\]\]/g, '')) ? m2[1].split(/\s*[→⇒]\s*/).filter(s => s.trim()) : null;
+                        if (segs && segs.length > 1) { const own = segs.map(s => s.match(LK)), any = own.some(Boolean); let prev = 0; segs.forEach((s, j) => { const last = j === segs.length - 1, pe = own[j] ? Number(own[j][1]) : (last && !any ? ep : prev); prev = pe; g.map.get(k).push(Object.assign({ v: wikiPlainMarks(s.replace(LK, '')).trim(), ep: pe }, last ? { end, endL } : { end: 0, endL: '' })); }); continue; }
+                        g.map.get(k).push({ v, ep, end, endL }); continue; }
                     const b0 = body.replace(/^(?:[-*・●]|[▸▶►])\s*/, ''), v = /^!\[\[/.test(b0) ? b0.trim() : wikiPlainMarks(b0).trim();   // 画像の行（![[名前]]）は、そのまま
                     if (v && (!ep || ep <= cur) && !(end && end <= cur)) g.items.push({ v, ep });
                 }
@@ -12032,7 +12047,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 }
                 {
                     const INFO = ['プロフィール', '家族構成'], infoSecs = wkp.secs.filter(x => INFO.includes(x.sec.title));
-                    const crumbRow = wikiCrumbRow(bookId, entries, e);
+                    const crumbRow = wikiCrumbRow(bookId, entries, e) + wikiPostRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur);
                     h = h.replace('\uE070WKINFO\uE071', () => (infoSecs.length || profBox || crumbRow) ? '<div class="wk-info"><div class="wk-info-h">' + wEsc(e.name) + '</div>' + crumbRow + infoSecs.map(x => (infoSecs.length > 1 || x.sec.title !== 'プロフィール' ? '<div class="wk-info-sh">' + wEsc(x.sec.title) + '</div>' : '') + x.body).join('') + (profBox ? (() => { const profG = profBox; const chain = (r, link) => { const vs = []; r.hist.forEach(x => { if (!vs.length || vs[vs.length - 1].v !== x.v) vs.push(x); }); const fmt = x => link ? wikiLinkify(bookId, String(x.v || '').replace(/\[\[|\]\]/g, ''), e.id) : wEsc(x.v); if (vs.length < 2) return fmt(vs[0] || r); const sh = vs.length > 4 ? vs.slice(-3) : vs; return (vs.length > 4 ? '<span class="wk-pv-old">…</span><span class="wk-hist-a">→</span>' : '') + sh.map((x, j) => j === sh.length - 1 ? '<b>' + fmt(x) + '</b>' : '<span class="wk-pv-old">' + fmt(x) + '</span>').join('<span class="wk-hist-a">→</span>'); }, lb = n => wEsc(epLabel(wikiBook(), n));
                             return profG.map((g, gi) => {
                               const ch = g.rows.filter(r => new Set(r.hist.map(x => x.v)).size > 1);
@@ -13103,6 +13118,65 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const cr = wikiCrumb(entries, e).filter(x => !wikiHiddenNow(bookId, x)); if (!cr.length) return '';
             return '<div class="wk-prow wk-crumbrow"><span class="wk-pk">所属</span><span class="wk-pv">' + cr.map(x => '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(x.id) + '">' + wEsc(x.name) + '</button>').join('<span class="wk-muted"> › </span>') + '</span></div>';
         }
+        // ===== 所属と役職（ギルド・家門・騎士団など）。人のページの「所属：[[P]]（幹部）」と、P のページの「## ▸ 人員」の「- 幹部：[[A]]」のどちらからでも =====
+        // 役職が話数で変われば遍歴に。「脱退・除名・引退…」の役職や {{N話で 脱退}} で、抜けた（前の所属）
+        const WIKI_LEAVE_RE = /^(脱退|除名|退団|離脱|追放|引退|退会|解雇|退職|除籍|脱会|退役|卒業|OB|OG|元メンバー)$/;
+        function wikiPosts(bookId, cur) {
+            const all = wikiEntries(bookId), byId = new Map(all.map(x => [x.id, x])), recs = [];
+            const roleOf = s => { const t = String(s || '').replace(/\{\{[^}]*\}\}/g, '').trim(); return t && t.length <= 12 && !/[。、，,]/.test(t) ? t : ''; };
+            for (const o of all) for (const r of (o.rels || [])) {
+                if (!byId.has(r.to) || r.to === o.id) continue;
+                const end = r.struck ? (r.ep || 1) : (Number(r.endEp) || 0), endL = r.struck ? '終わり' : (r.endLabel || '');
+                if (r.staff) recs.push({ p: r.to, org: o.id, role: String(r.label || '').trim(), ep: r.ep || 0, end, endL, staff: true, at: recs.length });
+                else if (String(r.label || '').trim() === '所属') {
+                    if (r.stages && r.stages.length > 1) r.stages.forEach(s => recs.push({ p: o.id, org: r.to, role: roleOf(s.note) || (s.label !== '所属' ? roleOf(s.label) : ''), ep: s.ep || 0, end: 0, endL: '', at: recs.length }));
+                    else recs.push({ p: o.id, org: r.to, role: roleOf(r.note), ep: r.ep || 0, end, endL, at: recs.length });
+                }
+            }
+            const by = new Map(); for (const x of recs) { const k = x.p + '|' + x.org; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
+            const out = [];
+            for (const [, g] of by) {
+                // 同じ時点に両方のページの役職があれば、ギルドなどのページ（人員）のほうを使う
+                const vis = g.filter(x => !cur || cur === Infinity || !x.ep || x.ep <= cur).filter((x, _, a) => x.staff || !x.role || !a.some(y => y.staff && y.role && y.ep === x.ep)).sort((a, b) => a.ep - b.ep || a.at - b.at); if (!vis.length) continue;
+                const hist = []; let left = null;
+                for (const x of vis) {
+                    if (WIKI_LEAVE_RE.test(x.role)) { left = { ep: x.ep, label: x.role }; continue; }
+                    left = null;
+                    if (x.role && !(hist.length && hist[hist.length - 1].role === x.role)) hist.push({ role: x.role, ep: x.ep });
+                    if (x.end && (!cur || cur === Infinity || x.end <= cur)) left = { ep: x.end, label: x.endL || '終わり' };
+                }
+                out.push({ p: g[0].p, org: g[0].org, hist, role: hist.length ? hist[hist.length - 1].role : '', since: (vis.find(x => !WIKI_LEAVE_RE.test(x.role)) || vis[0]).ep, left, firstAt: Math.min(...g.map(x => x.at)) });
+            }
+            return out;
+        }
+        // 遍歴（一般幹部 → 幹部 → ギルマス）。2つ以上のときだけ、たたんで出す
+        function wikiPostHist(hist) {
+            if (!hist || hist.length < 2) return '';
+            const bk = wikiBook(), lb = n => n ? '<small>（' + wEsc(epLabel(bk, n)) + '）</small>' : '';
+            return '<details class="wk-rowhist"><summary>遍歴（' + (hist.length - 1) + '）</summary><div class="wk-rowhist-b">' + hist.map((x, j) => (j === hist.length - 1 ? '<b>' + wEsc(x.role) + '</b>' : wEsc(x.role)) + lb(x.ep)).join('<span class="wk-hist-a">→</span>') + '</div></details>';
+        }
+        // 上の欄：人なら「所属」（いくつでも）と「前の所属」、ギルドなどなら「人員」（役職ごと）と「元の人員」
+        function wikiPostRows(bookId, e, cur) {
+            const ps = wikiPosts(bookId, cur), bk = wikiBook(), byId = new Map(wikiEntries(bookId).map(x => [x.id, x]));
+            const nm = id => { const x = byId.get(id); return x ? (wikiHiddenNow(bookId, x) ? '？？？' : x.name) : ''; };
+            const link = id => '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(id) + '">' + wEsc(nm(id)) + '</button>';
+            const epT = n => n ? '<span class="wk-pep">' + wEsc(epLabel(bk, n)) + '〜</span>' : '';
+            let h = '';
+            const mine = ps.filter(x => x.p === e.id).sort((a, b) => a.since - b.since || a.firstAt - b.firstAt), now = mine.filter(x => !x.left), past = mine.filter(x => x.left);
+            now.forEach((x, i) => { h += '<div class="wk-prow wk-post"><span class="wk-pk">' + (i ? '' : '所属') + '</span><span class="wk-pv">' + link(x.org) + (x.role ? '<span class="wk-post-role">' + wEsc(x.role) + '</span>' : '') + '</span>' + epT(x.hist.length ? x.hist[x.hist.length - 1].ep : x.since) + '</div>' + wikiPostHist(x.hist); });
+            if (past.length) h += '<div class="wk-prow wk-post wk-post-past"><span class="wk-pk">前の所属</span><span class="wk-pv">' + past.map(x => link(x.org) + (x.role ? '<span class="wk-post-role">' + wEsc(x.role) + '</span>' : '') + ' <small class="wk-muted">' + wEsc(x.left.label) + (x.left.ep ? '（' + wEsc(epLabel(bk, x.left.ep)) + '）' : '') + '</small>').join('<span class="wk-muted">・</span>') + '</span></div>';
+            const mem = ps.filter(x => x.org === e.id);
+            if (mem.length) {
+                const cur0 = mem.filter(x => !x.left).sort((a, b) => a.firstAt - b.firstAt), gone = mem.filter(x => x.left), order = [], g = new Map();
+                // 役職は、ギルドのページに書いた順（人のページから来た役職は、そのあと）
+                for (const r of (e.rels || [])) if (r.staff && !WIKI_LEAVE_RE.test(String(r.label || '').trim())) { const k = String(r.label || '').trim(); if (k && !order.includes(k)) order.push(k); }
+                for (const x of cur0) { const k = x.role || 'メンバー'; if (!order.includes(k)) order.push(k); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
+                h += '<div class="wk-info-sh">人員</div>';
+                for (const k of order) { const xs = g.get(k); if (!xs) continue; h += '<div class="wk-prow wk-post"><span class="wk-pk">' + wEsc(k) + '</span><span class="wk-pv">' + xs.map(x => link(x.p) + (x.hist.length > 1 ? '<small class="wk-muted" title="' + wEsc(x.hist.map(y => y.role).join(' → ')) + '">（' + wEsc(x.hist[x.hist.length - 2].role) + '→）</small>' : '')).join('<span class="wk-muted">・</span>') + '</span></div>'; }
+                if (gone.length) h += '<details class="wk-rowhist"><summary>元の人員（' + gone.length + '）</summary><div class="wk-rowhist-b">' + gone.map(x => link(x.p) + (x.role ? '（' + wEsc(x.role) + '）' : '') + ' <small>' + wEsc(x.left.label) + (x.left.ep ? '・' + wEsc(epLabel(bk, x.left.ep)) : '') + '</small>').join('<br>') + '</div></details>';
+            }
+            return h;
+        }
         // 項目を選ぶ窓（さがせる）。multi：いくつでも選ぶ／allowNew：新しい名前でも作れる
         function wikiEntryPicker(opt) {
             const bookId = state.currentBookId, all = wikiEntries(bookId).filter(x => !(opt.exclude && opt.exclude.has(x.id))).sort((a, b) => String(a.category || '').localeCompare(String(b.category || ''), 'ja') || String(a.name).localeCompare(String(b.name), 'ja'));
@@ -14002,8 +14076,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.15';
-        const APP_BUILD = '20261205214200';
+        const APP_VERSION = '27.16';
+        const APP_BUILD = '20261205221747';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
