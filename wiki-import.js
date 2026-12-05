@@ -20,6 +20,20 @@
   const worldFallbackOf = t => /社会|法律|文化|制度|用語|設定|慣習|習慣/.test(t) ? '用語' : /国家|地理|地名|場所|地図/.test(t) ? '場所' : null;
   const catFor = (kind, name) => kind === 'world' ? guessCategory(name, worldFallback) : kind === 'groups' ? guessCategory(name, '組織') : (KIND_CAT[kind] || null);
   const BLOCK_KINDS = ['people', 'groups', 'world', 'items', 'wikitext', 'none'];
+  // 時点つきのあらすじの見出し：「あらすじ　1巻 CHAPTER 2時点」「【あらすじ：第12話】」
+  const SYN_HEAD = /^(?:#{1,6}\s*)?[【\[［■□◆◇▼▶]?\s*あらすじ\s*(?:[】\]］]\s*)?([\s　：:（(【\[].{0,40})$/;
+  const SYN_LABELS = [[/^(一行(メモ|サブタイトル)?|サブタイトル)\s*[：:]\s*/, 'sub'], [/^あらすじ\s*[：:]\s*/, 'story'], [/^(注目)?ポイント\s*[：:]\s*/, 'points'], [/^((読書)?メモ|感想)\s*[：:]\s*/, 'memo']];
+  const tpLabel = (raw, tp) => String(raw || '').replace(/^[\s　：:（(【\[]+|[\s　）)】\]]+$/g, '').replace(/\s*時点.*$/, '').trim() || (tp && tp.text) || '';
+  // 追記の見出しの時点：ふつうの時点に足して「12話」「1-1-3」も読む
+  function noteTimepoint(text) {
+    const tp = detectTimepoint(text); if (tp) return tp;
+    const t = String(text || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+    let m = t.match(/(\d{1,4})\s*話/); if (m) return { ep: Number(m[1]), text: m[0] };
+    m = t.match(/(\d{1,3})-(\d{1,3})-\d{1,3}/); if (m) return { vol: Number(m[1]), chap: Number(m[2]), text: m[0] };
+    return null;
+  }
+  // 項目の中の「追記　1巻 CHAPTER 2時点」「### 追記（第12話時点）」「【追記：1-1-3】」
+  const NOTE_HEAD = /^(?:#{1,6}\s*)?[【\[［]?\s*追記\s*(?:[】\]］]\s*)?([\s　：:（(].{0,40})?$/;
   const PRI = { wikitext: 3, card: 2, block: 2, line: 1, table: 1 };
 
   // 見出しの言葉 → 中身の種類（Markdown の「#」の見出しや、HTML の見出しに使う）
@@ -104,6 +118,8 @@
     // 「第1巻 第2章」と書いてあれば、それを先に使う（「2-1-1」のような番号の書き方より、はっきりしているので）
     let m = t.match(/第\s*(\d{1,3})\s*巻\s*[・ 　]?\s*第?\s*(\d{1,3})\s*章/);
     if (m) return { vol: Number(m[1]), chap: Number(m[2]), text: m[0] };
+    m = t.match(/(\d{1,3})\s*巻\s*[・ 　]?\s*(?:(?:CHAPTER|Chapter|chapter|CH|Ch|ch)\s*\.?\s*(\d{1,3})|第?\s*(\d{1,3})\s*章)/);
+    if (m) return { vol: Number(m[1]), chap: Number(m[2] || m[3]), text: m[0] };
     m = t.match(/(\d{1,3})-(\d{1,3})-\d{1,3}\s*[～〜~\-－]\s*(\d{1,3})-(\d{1,3})-\d{1,3}/);
     if (m) return { vol: Number(m[3]), chap: Number(m[4]), text: m[0] };
     m = t.match(/第\s*(\d{1,4})\s*話/);
@@ -112,7 +128,7 @@
   }
 
   function emptyParsed() {
-    return { items: [], relations: [], foreshadow: [], progress: [], memo: [], synopsis: { sub: '', story: [], points: [] }, timepoint: null, figures: [] };
+    return { items: [], relations: [], foreshadow: [], progress: [], memo: [], synopsis: { sub: '', story: [], points: [] }, synopses: [], timepoint: null, figures: [], images: [] };
   }
 
   // 文章（.txt・.md・貼り付け・HTML から作った行）を読む
@@ -125,7 +141,7 @@
     const byName = new Map();
     const itemOf = (name, cat) => {
       let it = byName.get(name);
-      if (!it) { it = { name, category: cat || null, lines: [], aliases: [], pri: 0 }; byName.set(name, it); out.items.push(it); }
+      if (!it) { it = { name, category: cat || null, lines: [], aliases: [], pri: 0, notes: [] }; byName.set(name, it); out.items.push(it); }
       else if (!it.category && cat) it.category = cat;
       return it;
     };
@@ -142,12 +158,27 @@
       if (!last || last.title !== t) { last = { title: t, lines: [] }; out.memo.push(last); }
       last.lines.push(line);
     };
-    const setKind = (k, t) => { kind = k; title = t; block = null; };
+    const setKind = (k, t) => { kind = k; title = t; block = null; synCur = null; };
     const lines = src.split('\n');
+    let noteCur = null;   // いま読んでいる追記 { owner, tp, lines }
+    let synCur = null;    // いま読んでいる、時点つきのあらすじ { tp, tpText, sub, story, points, memo, field }
+    const synStart = (tp, raw) => { setKind('story', 'あらすじ'); memoTop = null; synCur = { tp, tpText: tpLabel(raw, tp), sub: '', story: [], points: [], memo: [], field: 'story' }; out.synopses.push(synCur); };
+    const synPush = (raw, bullet) => {
+      let l = raw;
+      for (const [re, k] of SYN_LABELS) { const m = re.exec(l); if (m) { synCur.field = k; l = l.slice(m[0].length).trim(); break; } }
+      if (!l) return;
+      if (synCur.field === 'sub') { synCur.sub = synCur.sub ? synCur.sub + ' ' + l : l; synCur.field = 'story'; }   // 一行は1行だけ。次の行からは、あらすじ
+      else synCur[synCur.field].push(bullet ? '- ' + l : l);
+    };
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
       if (!line) continue;
-      if (line.startsWith('@@LEAD ')) { out.synopsis.sub = line.slice(7).trim(); continue; }
+      if (noteCur && noteCur.owner !== block) noteCur = null;
+      const nm = block && BLOCK_KINDS.includes(kind) ? line.match(NOTE_HEAD) : null;
+      if (nm) { noteCur = { owner: block, tp: noteTimepoint(nm[1]), tpText: (nm[1] || '').replace(/^[\s　：:（(【\[]+|[\s　）)】\]]+$/g, '').replace(/\s*時点.*$/, '').trim(), lines: [] }; (block.notes = block.notes || []).push(noteCur); continue; }
+      if (noteCur && /^#{1,6}\s/.test(line)) noteCur = null;
+      if (line.startsWith('@@LEAD ')) { if (synCur) synCur.sub = line.slice(7).trim(); else out.synopsis.sub = line.slice(7).trim(); continue; }
+      { const sh = line.match(SYN_HEAD); if (sh) { const tp = noteTimepoint(sh[1]); if (tp) { synStart(tp, sh[1]); continue; } } }
       const mh = line.match(/^(#{1,6})\s+(.*)$/);
       const isBullet = /^([*\-・●•]|\d+[.)、])\s*/.test(line);
       const bare = !mh && !isBullet && line.length <= 30 ? cleanHead(line) : '';
@@ -164,7 +195,11 @@
           block = itemOf(sp.name, catFor(kind, sp.name)); for (const a of sp.aliases) if (!block.aliases.includes(a)) block.aliases.push(a);
           blockPri = opt.html ? PRI.card : PRI.block; if (blockPri > block.pri) { block.lines = []; block.pri = blockPri; } continue;
         }
-        if (lv >= 3 && kind === 'story') { out.synopsis.story.push('#### ' + t); continue; }
+        if (lv >= 3 && kind === 'story') {
+          const tp = noteTimepoint(t);   // 「### 1巻 CHAPTER 2」のように、時点だけの見出しは、その章のあらすじの始まり
+          if (tp && !t.replace(tp.text, '').replace(/時点|あらすじ|まで|[\s　：:（()）【】\[\]・]/g, '')) { synStart(tp, t); continue; }
+          if (synCur) synCur.story.push('#### ' + t); else out.synopsis.story.push('#### ' + t); continue;
+        }
         if (lv >= 3 && kind === 'progress') { out.progress.push('**' + t + '**'); continue; }
         if (lv >= 3 && (kind === 'foreshadow' || kind === 'highlights' || kind === 'skip')) continue;
         if (lv >= 3 && kind === 'memo' && memoTop) { title = memoTop + '・' + t; block = null; continue; }   // 「感情変化・グロリア」のように、上の見出しを付ける
@@ -189,7 +224,7 @@
         if (r) out.relations.push(r); else memoPush(title || '関係', item);
         continue;
       }
-      if (block && BLOCK_KINDS.includes(kind)) { addLine(block, item, blockPri); continue; }
+      if (block && BLOCK_KINDS.includes(kind)) { if (noteCur && noteCur.owner === block) { noteCur.lines.push(item); continue; } addLine(block, item, blockPri); continue; }
       if (kind === 'people' || kind === 'groups' || kind === 'world' || kind === 'items') {
         const m = item.match(/^(.{1,30}?)\s*[：:]\s*(.*)$/);
         if (m && /[／\/]\s*[^／\/：:\s]{1,8}\s*[：:]/.test(m[2])) { memoPush(title || '凡例', item); continue; }   // 「緑：好意／赤：敵対」のような凡例は、項目にしない
@@ -203,7 +238,7 @@
       }
       if (kind === 'foreshadow') { out.foreshadow.push(item); continue; }
       if (kind === 'progress') { out.progress.push(item); continue; }
-      if (kind === 'story') { out.synopsis.story.push(isBullet ? '- ' + item : item); continue; }
+      if (kind === 'story') { if (synCur) { synPush(item, isBullet); continue; } out.synopsis.story.push(isBullet ? '- ' + item : item); continue; }
       if (kind === 'highlights') { out.synopsis.points.push('- ' + item); continue; }
       if (kind === 'wikitext') continue;   // Wiki用テキストの欄の、【名前】の外の行（説明書き）は入れない
       if (kind === 'none' && out.timepoint && line === out.timepoint.line) continue;
@@ -216,6 +251,7 @@
       if (full.length !== 1) continue;
       const y = full[0];
       for (const l of it.lines) if (!y.lines.includes(l)) y.lines.push(l);
+      for (const n of it.notes || []) (y.notes = y.notes || []).push(n);
       for (const a of it.aliases) if (!y.aliases.includes(a)) y.aliases.push(a);
       out.items.splice(out.items.indexOf(it), 1);
     }
@@ -252,6 +288,13 @@
         figures.push({ name, svg: new XMLSerializer().serializeToString(c) });
       }
     } catch (e) { /* 図が読めなくても、文字の取り込みは続ける */ }
+    const images = [];
+    for (const im of [...doc.querySelectorAll('img')]) {
+      const src = im.getAttribute('src') || '';
+      if (!/^data:image\//i.test(src) || im.closest('button, nav, aside, footer, .toolbar')) { im.remove(); continue; }
+      const k = images.length + 1; images.push({ k, src, alt: cleanHead(im.getAttribute('alt') || '') });
+      im.replaceWith(doc.createTextNode(' @@IMG' + k + ' '));
+    }
     doc.querySelectorAll('script, style, svg, noscript, template, button, nav, aside, footer, .toolbar, .copyrow, progress').forEach(n => n.remove());
     const out = [];
     const tx = n => String(n.textContent || '').replace(/\s+/g, ' ').trim();
@@ -286,16 +329,16 @@
       if (t === 'pre') { out.push(...String(n.textContent || '').split('\n')); return; }
       if (t === 'table') { table(n); return; }
       if (!n.children.length) { const s = tx(n); if (s) out.push(s); return; }
-      for (const c of n.children) walk(c);
+      for (const c of n.childNodes) { if (c.nodeType === 3) { const im = String(c.textContent || '').match(/@@IMG\d+/g); if (im) out.push(im.join(' ')); } else walk(c); }
     };
     walk(doc.body);
-    return { text: out.join('\n'), headText, figures };
+    return { text: out.join('\n'), headText, figures, images };
   }
   function parseHtml(html) {
-    const { text, headText, figures } = htmlToLines(html);
+    const { text, headText, figures, images } = htmlToLines(html);
     let p = parseText(text, { html: true, headText });
-    if (!p.items.length && !p.relations.length && !p.synopsis.story.length) p = parseText(text, { headText });
-    p.figures = figures;
+    if (!p.items.length && !p.relations.length && !p.synopsis.story.length && !p.synopses.length) p = parseText(text, { headText });
+    p.figures = figures; p.images = images || [];
     return p;
   }
 
@@ -346,6 +389,26 @@
     return null;
   }
   function unesc(s) { return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'); }
+  // Word：本文と画像。画像は、その場所に「@@IMG番号」の印を置く
+  async function docxRead(buf) {
+    const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    const xmlBytes = await unzipOne(bytes, 'word/document.xml');
+    if (!xmlBytes) throw new Error('Wordの本文が見つかりません');
+    const xml = new TextDecoder('utf-8').decode(xmlBytes), rels = {};
+    try { const rb = await unzipOne(bytes, 'word/_rels/document.xml.rels'); if (rb) { const rx = new TextDecoder('utf-8').decode(rb); for (const m of rx.matchAll(/<Relationship\b[^>]*>/g)) { const id = (m[0].match(/\bId="([^"]+)"/) || [])[1], tg = (m[0].match(/\bTarget="([^"]+)"/) || [])[1]; if (id && tg) rels[id] = tg; } } } catch (e) {}
+    const images = [], seen = new Map();
+    const text = xml.split('</w:p>').map(seg => {
+      const t = [], re = /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\/>|<w:br\/>|r:embed="([^"]+)"/g; let m;
+      while ((m = re.exec(seg))) {
+        if (m[1] !== undefined) t.push(unesc(m[1]));
+        else if (m[2] !== undefined) { const tg = rels[m[2]]; if (!tg || !/\.(png|jpe?g|gif|webp|bmp)$/i.test(tg)) continue; if (!seen.has(tg)) { seen.set(tg, images.length + 1); images.push({ k: images.length + 1, path: 'word/' + tg.replace(/^\.?\//, '').replace(/^word\//, '') }); } t.push(' @@IMG' + seen.get(tg) + ' '); }
+        else if (m[0] === '<w:tab/>') t.push('\t'); else t.push('\n');
+      }
+      return t.join('');
+    }).join('\n');
+    for (const im of images) { try { const b = await unzipOne(bytes, im.path), ext = (im.path.match(/\.(\w+)$/) || [, 'png'])[1].toLowerCase(); if (b) im.blob = new Blob([b], { type: 'image/' + (ext === 'jpg' ? 'jpeg' : ext) }); } catch (e) {} }
+    return { text, images: images.filter(x => x.blob) };
+  }
   async function docxToText(buf) {
     const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
     const xmlBytes = await unzipOne(bytes, 'word/document.xml');
@@ -447,6 +510,77 @@
     return { basic: writeImported(basic, blocks), changed: true, abil };
   }
 
+  // ---- ステータス：文の中の能力値を読む（「筋力10／敏捷11」「魔力00→03」「体力：12」）
+  const STAT_KEYS = ['筋力', '敏捷', '体力', '知力', '耐久', '幸運', '魔力', '精神', '器用', '魅力', '防御', '攻撃', '速度', '素早さ', '知恵', '生命力', '霊力', '気力', '感覚', 'カリスマ', 'HP', 'MP', 'SP', 'レベル', 'Lv', 'LV', 'Lv.'];
+  const escRe = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // ステータスの欄：見出しの行と、その終わり
+  function statSec(L) {
+    const h = L.findIndex(l => isHead(l) && /ステータス|能力値/.test(l)); if (h < 0) return null;
+    const lv = (L[h].match(/^\s{0,3}(#{1,4})/) || [, '##'])[1].length;
+    let e = h + 1; while (e < L.length && !(isHead(L[e]) && (L[e].match(/^\s{0,3}(#{1,4})/) || [, '#'])[1].length <= lv)) e++;
+    return { h, e };
+  }
+  // ステータスの欄の、名前の行を読む → [{ i, key, val, pre, sep, post, ep }]
+  function statRows(L, sec) {
+    const out = []; let blk = 0;
+    for (let i = sec.h + 1; i < sec.e; i++) {
+      const raw = L[i], only = raw.trim().match(/^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/); if (only) { blk = Number(only[1]); continue; } if (!raw.trim()) { blk = 0; continue; }
+      const mk = raw.match(/\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/), ep = mk ? Number(mk[1]) : blk, t = raw.replace(/\s*\{\{[^}]*\}\}/g, '');
+      const br = [...t.matchAll(/[\[［【]\s*([^\s\-－：:\]］】]{1,12})\s*(?:[-－：:]|\s)\s*([^\]］】]*?)\s*[\]］】]/g)];
+      if (br.length) { for (const b of br) out.push({ i, key: b[1], val: b[2], kind: 'br', ep }); continue; }
+      const m = t.match(/^(\s*(?:[-*・●]\s*)?)([^\s：:]{1,12})(\s*[：:]\s*)(.*?)\s*$/);
+      if (m) out.push({ i, key: m[2], val: m[4], pre: m[1], sep: m[3], kind: 'kv', ep });
+    }
+    return out;
+  }
+  // 文の中の能力値。keys は、その項目のステータスの欄に、もうある名前（足して読む）
+  function statsIn(text, keys) {
+    const ks = [...new Set(STAT_KEYS.concat(keys || []))].filter(Boolean).sort((a, b) => b.length - a.length);
+    const re = new RegExp('(' + ks.map(escRe).join('|') + ')\\s*(?:[：:=]|は)?\\s*([0-9０-９]+(?:\\.[0-9]+)?)(?:\\s*[→⇒➡]\\s*([0-9０-９]+(?:\\.[0-9]+)?))?(?![0-9０-９]|\\s*[個人日年回枚歳%％倍])', 'g');
+    const got = new Map();
+    for (const line of String(text || '').split('\n')) {
+      if (/成長限界/.test(line) && !/能力値|ステータス/.test(line)) continue;
+      let m; re.lastIndex = 0;
+      while ((m = re.exec(line))) { const v = (m[3] || m[2]).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); got.set(m[1], v); }
+    }
+    return [...got].map(([key, val]) => ({ key, val }));
+  }
+  // ステータスの欄に、その時点からの値を入れる。いまの最新と同じ値なら、入れない。入れた数を返す
+  function addStats(entry, stats, ep) {
+    if (!stats.length) return 0;
+    let L = String(entry.basic || '').split('\n'), sec = statSec(L);
+    if (!sec) { const b = String(entry.basic || '').replace(/\s*$/, ''); L = (b ? b + '\n\n' : '').concat('## ▸ ステータス').split('\n'); sec = statSec(L); }
+    const rows = statRows(L, sec), br = rows.some(r => r.kind === 'br') && !rows.some(r => r.kind === 'kv');
+    const add = [];
+    for (const st of stats) {
+      const mine = rows.filter(r => r.key === st.key && (!ep || !r.ep || r.ep <= ep)).sort((a, b) => (a.ep || 0) - (b.ep || 0));
+      const last = mine[mine.length - 1];
+      if (last && String(last.val).trim() === String(st.val)) continue;
+      if (rows.some(r => r.key === st.key && r.ep === ep && String(r.val).trim() === String(st.val))) continue;
+      const tmpl = rows.filter(r => r.key === st.key).pop();
+      let line;
+      if (tmpl && tmpl.kind === 'br' || (!tmpl && br)) line = '[' + st.key + ' - ' + st.val + ']';
+      else line = (tmpl ? tmpl.pre : '- ') + st.key + (tmpl ? tmpl.sep : '：') + st.val;
+      add.push(line + (ep > 0 && (last || rows.length) ? ' {{' + ep + '話から}}' : ''));
+    }
+    if (!add.length) return 0;
+    let ins = sec.e; while (ins > sec.h + 1 && !L[ins - 1].trim()) ins--;
+    L.splice(ins, 0, ...add);
+    entry.basic = L.join('\n').replace(/\n*$/, '\n'); return add.length;
+  }
+  function statKeysOf(entry) { const L = String(entry.basic || '').split('\n'), sec = statSec(L); return sec ? [...new Set(statRows(L, sec).map(r => r.key))] : []; }
+  // 追記を足す：同じ時点の追記があれば、まだ無い行だけ足す。無ければ、新しい追記にする。足した行の数を返す
+  function addNote(entry, lines, ep, newId) {
+    const add = lines.map(x => String(x).trim()).filter(Boolean); if (!add.length) return 0;
+    entry.notes = Array.isArray(entry.notes) ? entry.notes : [];
+    const have = new Set(entry.notes.flatMap(n => String(n.text || '').split('\n')).map(normText).filter(Boolean));
+    const fresh = add.filter(x => !have.has(normText(x))); if (!fresh.length) return 0;
+    const same = entry.notes.find(n => (Number(n.ep) || 0) === (Number(ep) || 0));
+    if (same) same.text = String(same.text || '').replace(/\s*$/, '') + '\n' + fresh.join('\n');
+    else entry.notes.push({ id: newId ? newId('n') : 'n_' + Date.now() + Math.random().toString(36).slice(2, 6), text: fresh.join('\n'), ep: ep || null, at: Date.now() });
+    return fresh.length;
+  }
+
   // 関係の行：同じ相手の行が無ければ、そのまま入れる。同じ相手で中身が変わったときは「{{N話から}}」つきで足す
   function addRelLine(entry, label, other, note, ep) {
     const basic = String(entry.basic || ''), L = basic.split('\n');
@@ -495,7 +629,7 @@
   function applyPlan(parsed, opts) {
     const entries = JSON.parse(JSON.stringify(opts.existing || []));
     const ep = Number(opts.ep) || 0, ov = opts.overrides || {}, memoSkip = opts.memoSkip || new Set();
-    const created = [], updated = new Set(), warnings = [], cats = new Set();
+    const created = [], updated = new Set(), warnings = [], cats = new Set(), notesAdded = [];
     const newEntry = (name, category) => {
       const e = { id: opts.newId(), at: Date.now(), name, aliases: [], category: category || '未分類', groups: [], sections: [], basic: '', notes: [], rels: [], events: [] };
       entries.push(e); created.push(e); cats.add(e.category); return e;
@@ -509,11 +643,26 @@
       if (e && e.name !== it.name && !(e.aliases || []).includes(it.name) && String(e.name).split(/[・･\s]/)[0] !== it.name) e = null;
       if (!e) { e = newEntry(it.name, o.category || it.category || guessCategory(it.name)); resolve = makeResolver(entries); }
       for (const a of it.aliases || []) if (a && a !== e.name && !(e.aliases || []).includes(a)) { (e.aliases = e.aliases || []).push(a); if (!created.includes(e)) updated.add(e); }
+      const isNew = created.includes(e), nid = () => 'n_' + Date.now() + Math.random().toString(36).slice(2, 7);
       if (it.lines.length) {
-        // 説明は「取り込んだ説明」へ（自分で書いた説明には、さわらない）。能力の行は「能力」の欄へ
-        const ep1 = created.includes(e) ? 0 : ep, r = addImported(e.basic, it.lines, ep1, k => !!resolve(k));
-        if (r.changed) { e.basic = r.basic; if (!created.includes(e)) updated.add(e); }
-        if (r.abil.length && addSectionLines(e, '能力', r.abil, ep1) && !created.includes(e)) updated.add(e);
+        const all = it.lines.map(x => String(x).trim()).filter(x => x && !(x.length <= 2 && !/[。、]/.test(x)));
+        const abil = all.filter(x => isAbilityLine(x, k => !!resolve(k))), rest = all.filter(x => !abil.includes(x));
+        if (isNew) {
+          // 新しく作る項目：説明は本文へ（今までどおり）
+          const r = addImported(e.basic, it.lines, 0, k => !!resolve(k)); if (r.changed) e.basic = r.basic;
+          if (r.abil.length) addSectionLines(e, '能力', r.abil, 0);
+        } else {
+          // すでにある項目：説明は、取り込んだ時点の追記へ（本文の上にためない）。能力の行は「能力」の欄へ
+          if (rest.length && addNote(e, rest, ep, nid)) { updated.add(e); notesAdded.push({ name: e.name, ep }); }
+          if (abil.length && addSectionLines(e, '能力', abil, ep)) updated.add(e);
+        }
+        if (addStats(e, statsIn(rest.join('\n'), statKeysOf(e)), isNew ? 0 : ep) && !isNew) updated.add(e);
+      }
+      for (const n of it.notes || []) {
+        let nep = ep;
+        if (n.tp) { const x = opts.epOf ? opts.epOf(n.tp) : 0; if (x) nep = x; else warnings.push('「' + it.name + '」の追記の時点（' + (n.tpText || n.tp.text) + '）が見つからないので、取り込む時点に入れました'); }
+        if (addNote(e, n.lines, nep, nid)) { if (!isNew) updated.add(e); notesAdded.push({ name: e.name, ep: nep }); }
+        if (addStats(e, statsIn(n.lines.join('\n'), statKeysOf(e)), nep) && !isNew) updated.add(e);
       }
     }
     // 関係（両方の項目に入れる）
@@ -541,7 +690,7 @@
       let B = resolve(title); if (!B) B = newEntry(title, '未分類');
       for (const [t, ls] of use) if (addSectionLines(B, t, ls, created.includes(B) ? 0 : ep) && !created.includes(B)) updated.add(B);
     }
-    return { entries, created: created.map(e => e.name), updated: [...updated].map(e => e.name), warnings, cats: [...cats] };
+    return { entries, created: created.map(e => e.name), updated: [...updated].map(e => e.name), warnings, cats: [...cats], notes: notesAdded };
   }
 
   // 取り込む前の一覧（新規か更新か）
@@ -549,7 +698,7 @@
     const resolve = makeResolver(existing || []);
     const rows = parsed.items.map(it => {
       const e = resolve(it.name), hit = e && (e.name === it.name || (e.aliases || []).includes(it.name) || String(e.name).split(/[・･\s]/)[0] === it.name);
-      return { name: it.name, category: (hit ? e.category : null) || it.category || guessCategory(it.name), isNew: !hit, lines: it.lines.length };
+      return { name: it.name, category: (hit ? e.category : null) || it.category || guessCategory(it.name), isNew: !hit, lines: it.lines.length, notes: (it.notes || []).filter(n => n.lines.length).map(n => n.tpText || (n.tp && n.tp.text) || '') };
     });
     // 関係の相手で、項目がまだないもの（「両親」「皇帝」など）も、一覧に出して外せるようにする
     const kn = new Map(); for (const e of (existing || []).concat(parsed.items.map(i => ({ name: i.name, aliases: i.aliases || [] })))) if (e && e.name && !kn.has(e.name)) kn.set(e.name, e);   // 同じ名前は1つに（名だけの呼び方を、1人に決められるように）
@@ -569,7 +718,7 @@
   // 読み込み：ファイルの種類（拡張子）と中身から、読み取り方を選ぶ
   async function readFile(file) {
     const name = String(file && file.name || '').toLowerCase();
-    if (name.endsWith('.docx')) return parseText(await docxToText(await file.arrayBuffer()));
+    if (name.endsWith('.docx')) { const r = await docxRead(await file.arrayBuffer()), p = parseText(r.text); p.images = r.images; return p; }
     return readText(await file.text(), name);
   }
   function readText(text, name) {
@@ -579,5 +728,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);

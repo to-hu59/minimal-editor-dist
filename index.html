@@ -2212,6 +2212,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.7（2026-12-05）</b><br>文を選んでから特殊演出を押すと、選んだ文がその形になるようにしました。作品テンプレートは、選んだ文を枠の中に入れます（「名前：値」の行は、テンプレートの同じ項目に当てはめ、ない行は下に足します）。着信・頭痛・縦書きなどは、何行選んでも1行ずつかかります。手紙・メール・LINE・ニュースなどのメーカーは、選んだ文を中身にして開きます。iPadでボタンにさわって選択が消えても、直前に選んでいた範囲を使います。巻の作品のあらすじは「1巻 CHAPTER.3 のまとめ」のように章の名前で出し、「前の章・次の章」で動きます。Wikiの取り込みで、項目の中に「追記　1巻 CHAPTER 2時点」のように書くと、その下はその時点の追記（進行度別情報）に入ります。すでにある項目の説明も、本文の上にためずに、取り込む時点の追記に入れます。能力値（筋力10／敏捷11、魔力00→03 など）は、ステータスの欄にその時点の値として入り、見る画面には最新の値が出ます。前の「取り込んだ説明」は、項目のページの「追記へ移す」で移せます。手で書いた追記に能力値があると、ステータスにも入れるか聞きます。あらすじは「あらすじ　1巻 CHAPTER 2時点」の見出しごとに、何章分でも取り込めます（Wikiの取り込みと、あらすじの「まとめて入れる」の両方）。.html と .docx の画像は、その場所に入ります。まとめを書く画面に「🖼 画像を入れる」を足しました。写真は小さくして入れるので、Driveの同期でほかの端末にも届きます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.6（2026-12-03）</b><br>Wikiの項目を統合できるようにしました。項目のページの上の「⇄ 統合」か、一覧の長押し（「統合する・消す」）から、まとめる相手と残す名前を選びます。本文は、同じ見出しを1つにして、同じ行は1つだけ残し、ない行を足します。もう片方の名前は「別の呼び方」に入り、関係・相関図のつながり・カテゴリ・追記・まとめる先も、残す項目へまとめます。統合のあとは「元に戻す」で戻せます。名前が同じ項目や、書き方がちがうだけの項目（ルイーザ／ルイザなど）は「⚠ 重複かも？」として、Wikiを開くたびに知らせ、一覧のいちばん上に出します。別の項目でよいときは「確認済み」にすると、もう知らせません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.5（2026-12-03）</b><br>章の見出しの「⋮」に「範囲を変える（入れる・出す）」を足しました。「はじめ」と「終わり」を話の名前から選んで、話を章に入れたり、章から出したりできます。となりの章と重なる話は、となりの章から外します（変える前に知らせます）。「元に戻す」もできます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.4（2026-12-03）</b><br>章に入っていない話（章のあとにまとめて作った話など）は、目次で見出しを付けずに、そのまま並べるようにしました。勝手に区切りができたように見えることがなくなります。30話より多いときだけ、30話ずつたたみます。30話ずつの見出しの範囲も、話の名前の番号で出します（プロローグがあってもずれません）。</div>
@@ -7634,7 +7635,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const SUM_BULK_LABELS = [[/^(一行(メモ|サブタイトル)?|サブタイトル)\s*[：:]\s*/, 'sub'], [/^あらすじ\s*[：:]\s*/, 'story'], [/^(注目)?ポイント\s*[：:]\s*/, 'points'], [/^((読書)?メモ|感想)\s*[：:]\s*/, 'memo']];
         function sumBulkNorm(t) { return String(t).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); }
         function sumBulkHead(line) {
-            const L = sumBulkNorm(line).replace(/^\s*(?:#{1,6}\s*|[■□◆◇●○▼▶]\s*|【\s*|\*\*\s*)/, '').replace(/\*\*\s*$/, '');
+            let L = sumBulkNorm(line).replace(/^\s*(?:#{1,6}\s*|[■□◆◇●○▼▶]\s*|【\s*|\*\*\s*)/, '').replace(/\*\*\s*$/, '');
+            L = L.replace(/^あらすじ\s*[】\]］]?\s*[\s　：:（(【\[]\s*/, '').replace(/\s*(?:CHAPTER|Chapter|chapter|CH|Ch|ch)\s*\.?\s*(\d{1,4})/, ' $1章').replace(/^(.*?(?:話|章|巻|部))\s*(?:時点)?\s*(?:まで)?\s*[）)】\]］]?\s*$/, '$1');
             const tries = [['range', /^第?\s*(\d{1,5})\s*話?\s*[〜~～\-－−]\s*第?\s*(\d{1,5})\s*話/], ['vchap', /^第?\s*(\d{1,4})\s*巻\s*[・ 　\-]?\s*第?\s*(\d{1,4})\s*章/], ['vol', /^第?\s*(\d{1,4})\s*巻/], ['part', /^第?\s*(\d{1,3})\s*部/], ['chap', /^第?\s*(\d{1,5})\s*話/]];
             for (const [kind, re] of tries) {
                 const m = re.exec(L); if (!m) continue;
@@ -7664,7 +7666,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (!cur) { if (raw.trim()) bad.push(raw.trim()); continue; }
                 let line = raw;
                 if (cur.kind === 'chap') for (const [re, k] of SUM_BULK_LABELS) { const m = re.exec(line.trim()); if (m) { cur.field = k; line = line.trim().slice(m[0].length); break; } }
-                (cur.f[cur.field] = cur.f[cur.field] || []).push(line);
+                (cur.f[cur.field] = cur.f[cur.field] || []).push(line); if (cur.field === 'sub' && line.trim()) cur.field = 'story';   // 一行は1行だけ。次の行からは、あらすじ
             }
             for (const it of items) for (const k in it.f) { const v = it.f[k].join('\n').replace(/^\s*\n+|\s+$/g, ''); if (v) it.f[k] = v; else delete it.f[k]; }
             return { items: items.filter(it => Object.keys(it.f).length), bad: bad.filter(x => x) };
@@ -7697,9 +7699,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             titleEl.textContent = 'まとめて入れる';
             const B = sumUI.bk || {}, ex = ['■第2部：モグラ聖女編', 'この部の大きな流れ…', '', '■3巻', '巻のひとこと…', '', '■3巻 2章', '章のあらすじ…', '', '■901〜910話', '10話ぶんのまとめ…', '', '■901話：一行メモ', 'あらすじ…', 'ポイント：注目するところ', 'メモ：感想'].join('\n');
             let h = '<div style="font-size:13px;line-height:1.7">書いておいたあらすじや、まとめを貼り付けると、見出しの番号で、話・範囲・巻・部に振り分けます。</div>';
-            h += '<details style="margin-top:8px"><summary style="cursor:pointer;color:#23594e;font-size:13px">書き方を見る</summary><pre style="white-space:pre-wrap;margin:6px 0 0;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #c9b88f;font-size:12.5px;line-height:1.7;font-family:inherit">' + wEsc(ex) + '</pre><div style="font-size:12px;opacity:.75;margin-top:6px;line-height:1.7">・見出しは「901話」「第901話」「901〜910話」「3巻」「3巻 2章」「第2部」。前の「■」「#」はなくても大丈夫です<br>・話の番号は、作品の通し番号です<br>・「901話：〜」のように見出しのうしろに書くと、一行メモになります<br>・話の中は「あらすじ：」「ポイント：」「メモ：」で欄を分けられます</div></details>';
+            h += '<details style="margin-top:8px"><summary style="cursor:pointer;color:#23594e;font-size:13px">書き方を見る</summary><pre style="white-space:pre-wrap;margin:6px 0 0;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #c9b88f;font-size:12.5px;line-height:1.7;font-family:inherit">' + wEsc(ex) + '</pre><div style="font-size:12px;opacity:.75;margin-top:6px;line-height:1.7">・見出しは「901話」「第901話」「901〜910話」「3巻」「3巻 2章」「3巻 CHAPTER 2」「あらすじ　3巻 CHAPTER 2時点」「第2部」。前の「■」「#」はなくても大丈夫です<br>・ファイルは .txt・.md・.html・.docx が読めます。.html と .docx の画像は、その場所に入ります（画像の棚にも入ります）<br>・話の番号は、作品の通し番号です<br>・「901話：〜」のように見出しのうしろに書くと、一行メモになります<br>・話の中は「一行：」「あらすじ：」「ポイント：」「メモ：」で欄を分けられます（「一行：」は1行だけ。次の行からは、あらすじです）<br>・画像は「![[画像の名前]]」と書くと、その場所に出ます</div></details>';
             h += '<textarea id="sum-bk" rows="12" placeholder="ここに貼り付け" style="width:100%;box-sizing:border-box;margin-top:10px;padding:9px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font:inherit">' + wEsc(B.text || '') + '</textarea>';
-            h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label style="padding:8px 12px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font-size:13px;cursor:pointer">📄 ファイルから<input id="sum-bk-file" type="file" accept=".txt,.md,text/plain,text/markdown" hidden></label><label style="font-size:13px;display:flex;align-items:center;gap:6px"><input id="sum-bk-ow" type="checkbox"' + (B.over ? ' checked' : '') + '>書いてあるところも上書きする</label></div>';
+            h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label style="padding:8px 12px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font-size:13px;cursor:pointer">📄 ファイルから<input id="sum-bk-file" type="file" accept=".txt,.md,.html,.htm,.docx,text/plain,text/markdown,text/html" hidden></label><label style="font-size:13px;display:flex;align-items:center;gap:6px"><input id="sum-bk-ow" type="checkbox"' + (B.over ? ' checked' : '') + '>書いてあるところも上書きする</label></div>';
             h += '<button type="button" data-s="bk-check" style="width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid #23594e;background:#fff;color:#23594e;font:inherit;font-weight:700">確かめる</button>';
             if (B.done) h += '<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#e3efe8;color:#23594e">' + wEsc(B.done) + '</div>';
             if (B.parsed) {
@@ -7711,6 +7713,29 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (c.nNew + c.nOver) h += '<button type="button" data-s="bk-apply" style="width:100%;margin-top:12px;padding:10px;border-radius:10px;border:1px solid #23594e;background:#23594e;color:#fff;font:inherit;font-weight:700">入れる（' + (c.nNew + c.nOver) + 'か所）</button>';
             }
             return h;
+        }
+        // ファイルを読む：.html と .docx は、画像の場所に ![[名前]] を置き、画像は「入れる」まで待っておく
+        async function sumBulkReadFile(fi) {
+            const nm = String(fi.name || ''), base = nm.replace(/\.[^.]+$/, '') || 'あらすじ';
+            let text, images = [];
+            if (/\.docx$/i.test(nm) && window.WikiImport) { const r = await WikiImport.docxRead(await fi.arrayBuffer()); text = r.text; images = r.images; }
+            else if (/\.html?$/i.test(nm) && window.WikiImport) { const r = WikiImport.htmlToLines(await fi.text()); text = r.text.split('\n').filter(l => !/^@@LEAD /.test(l)).join('\n'); images = r.images || []; }
+            else return fi.text();
+            const have = new Set(); try { for (const x of await ImgShelf.list(sumBook().id)) have.add(x.name); } catch (e) {}
+            sumUI.bkImgs = sumUI.bkImgs || {};
+            const names = {}; for (const im of images) { let n0 = (im.alt && im.alt.length <= 24 ? im.alt : base + '-' + im.k), n1 = n0, j = 2; while (have.has(n1) || sumUI.bkImgs[n1]) n1 = n0 + '（' + (j++) + '）'; names[im.k] = n1; sumUI.bkImgs[n1] = im; }
+            return text.replace(/ *@@IMG(\d+) */g, (m, k) => names[k] ? '\n![[' + names[k] + ']]\n' : '').replace(/\n{3,}/g, '\n\n');
+        }
+        // 入れるときに、文の中で使っている画像だけを棚に入れる
+        async function sumBulkPutImages(book, text) {
+            const pend = sumUI.bkImgs || {}; let n = 0;
+            for (const nm of Object.keys(pend)) {
+                if (text.indexOf('![[' + nm + ']]') < 0) continue;
+                const im = pend[nm]; let blob = im.blob; if (!blob && im.src) { try { blob = await (await fetch(im.src)).blob(); } catch (e) {} }
+                if (blob && await shelfPutImage(book.id, nm, blob)) n++;
+                delete pend[nm];
+            }
+            return n;
         }
         function sumBulkCheck(book) {
             const ta = document.getElementById('sum-bk'), ow = document.getElementById('sum-bk-ow');
@@ -7882,6 +7907,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         let sumUI = { view: 'list', chapId: null, rangeId: null, reveal: {} };
         function sumBook() { return state.books.find(b => b.id === state.currentBookId) || null; }
         function sumChapters(book) { const fl = getFlatChapters(book), a = epNumbers(book, fl); return fl.map((f, i) => ({ n: a[i], chap: f.chap, f })); }
+        // 巻の作品の章は「1巻 CHAPTER.3」、話の作品は「3話」
+        function sumChapLabel(c) { if (!c.f || !c.f.volId) return c.n + '話'; const vt = (c.f.volTitle || '').trim(), ct = (c.chap.title || '').trim(); return (vt ? vt + ' ' : '') + (ct || (c.f.chap && c.n + '章')); }
         const sumHas = c => { const s = c && c.summary; return !!(s && (s.sub || s.story || s.points || s.memo)); };
         function sumProgress(book) { return wikiEpisode(book.id) || 0; }
         function sumOpen(chapId) {
@@ -7893,7 +7920,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 ov.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:2px solid #b8923f;background:#23352c"><button type="button" id="sum-back" aria-label="戻る" style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px">‹</button><h3 id="sum-title" style="margin:0;font-size:15px;color:#e3c783;letter-spacing:.08em">あらすじ</h3><span style="display:flex"><button type="button" id="sum-edit" aria-label="編集する" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:18px">✎</button><button type="button" id="sum-save" aria-label="保存して閉じる" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px;font-weight:700">✓</button><button type="button" id="sum-close" aria-label="閉じる" style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px">×</button></span></div><div id="sum-body" style="flex:1;overflow:auto;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 24px)"></div>';
                 document.body.appendChild(ov);
                 ov.addEventListener('click', sumClick);
-                ov.addEventListener('change', ev => { if (ev.target && ev.target.id === 'sum-bk-file') { const fi = ev.target.files && ev.target.files[0]; if (!fi) return; fi.text().then(t => { const ta = document.getElementById('sum-bk'); if (ta) ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n\n' : '') + t; toast(fi.name + ' を読み込みました。「確かめる」を押してください'); }); ev.target.value = ''; } });
+                ov.addEventListener('focusin', ev => { if (ev.target && /^sum-f-/.test(ev.target.id || '')) sumUI.lastTa = ev.target.id; });
+                ov.addEventListener('change', ev => { if (ev.target && ev.target.id === 'sum-bk-file') { const fi = ev.target.files && ev.target.files[0]; if (!fi) return; sumBulkReadFile(fi).then(t => { const ta = document.getElementById('sum-bk'); if (ta) ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n\n' : '') + t; toast(fi.name + ' を読み込みました。「確かめる」を押してください'); }); ev.target.value = ''; } });
                 document.getElementById('sum-back').onclick = sumBack; document.getElementById('sum-close').onclick = () => { if (sumLeaveOk()) ov.remove(); };
                 document.getElementById('sum-edit').onclick = () => { if (sumUI.view === 'page') sumNav({ view: 'edit' }); else if (sumUI.view === 'rpage') sumNav({ view: 'redit' }); };
                 document.getElementById('sum-save').onclick = sumSave;
@@ -7945,6 +7973,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (!(plan.nNew + plan.nOver)) { toast('入れるところがありません'); return; }
                 if (plan.nOver && !confirm(plan.nOver + 'か所を上書きします。いいですか？')) return;
                 const n = sumBulkApply(book, parsed); save(); try { renderDetailAccordion(); } catch (e) {}
+                sumBulkPutImages(book, ta ? ta.value : '').then(k => { if (k) toast('画像を ' + k + '枚、画像の棚に入れました'); });
                 sumUI.bk = { done: n + 'か所に入れました（新しく ' + plan.nNew + '・上書き ' + plan.nOver + '）', over: !!(ow && ow.checked) }; savedToast(n + 'か所に入れました'); sumRender();
             }
             else if (a === 'rng') sumNav({ view: 'rng', ra: Number(t.dataset.a), rb: Number(t.dataset.b) });
@@ -7953,6 +7982,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             else if (a === 'tedit') sumNav({ view: 'tedit', tk: t.dataset.k === 'gnew' ? 'group' : t.dataset.k, groupId: t.dataset.k === 'gnew' ? null : sumUI.groupId });
             else if (a === 'gdel') { const part = book.parts[sumUI.partIdx]; if (!part || !confirm('このまとまりを消しますか？（中の巻・話と、そのあらすじは消えません）')) return; part.groups = (part.groups || []).filter(x => x.id !== sumUI.groupId); if (!part.groups.length) delete part.groups; save(); try { renderDetailAccordion(); } catch (e) {} sumJump({ view: 'part', partIdx: sumUI.partIdx }); }
             else if (a === 'reveal') { sumUI.reveal[t.dataset.id] = true; sumRender(); }
+            else if (a === 'img') {
+                const ta = (sumUI.lastTa && document.getElementById(sumUI.lastTa)) || document.getElementById('sum-f-story'); if (!ta) return;
+                const a0 = ta.selectionStart, b0 = ta.selectionEnd;
+                wikiPickImage(name => { const v = ta.value, ins = (a0 > 0 && v[a0 - 1] !== '\n' ? '\n' : '') + '![[' + name + ']]' + (v[b0] && v[b0] !== '\n' ? '\n' : ''); ta.value = v.slice(0, a0) + ins + v.slice(b0); ta.focus(); try { ta.setSelectionRange(a0 + ins.length, a0 + ins.length); } catch (e) {} });
+            }
             else if (a === 'range') sumNav({ view: 'rpage', rangeId: t.dataset.id });
             else if (a === 'range-new') sumNav({ view: 'redit', rangeId: null });
             else if (a === 'range-del') { if (!confirm('この範囲のまとめを、消しますか？')) return; book.rangeSummaries = (book.rangeSummaries || []).filter(x => x.id !== sumUI.rangeId); save(); sumJump({ view: 'list' }); }
@@ -7979,17 +8013,18 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 for (const c of all) h += '<button type="button" data-s="chap" data-id="' + wEsc(c.chap.id) + '" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid #c9b88f;background:#fff;text-align:left"><span><b>' + c.n + '話</b>　' + wEsc(c.chap.title || '') + (c.chap.summary && c.chap.summary.sub ? '<div style="font-size:12px;opacity:.7">' + wEsc(c.chap.summary.sub) + '</div>' : '') + '</span><span>' + (sumHas(c.chap) ? (c.n > cur && cur ? '🔒' : '📝') : '') + '</span></button>';
             } else if (sumUI.view === 'page') {
                 const i = all.findIndex(x => x.chap.id === sumUI.chapId), c = all[i]; if (!c) { sumUI.view = 'list'; sumRender(); return; }
-                title.textContent = c.n + '話のまとめ';
-                h += sumCrumbsHtml(book, { view: 'page', chapId: c.chap.id }) + '<div style="font-size:18px;font-weight:700">' + c.n + '話　' + wEsc(c.chap.title || '') + '</div>';
+                title.textContent = sumChapLabel(c) + (c.f && c.f.volId ? ' のまとめ' : 'のまとめ');
+                h += sumCrumbsHtml(book, { view: 'page', chapId: c.chap.id }) + '<div style="font-size:18px;font-weight:700">' + (c.f && c.f.volId ? wEsc(sumChapLabel(c)) : c.n + '話　' + wEsc(c.chap.title || '')) + '</div>';
                 const s = c.chap.summary || {};
                 if (sumHas(c.chap) && c.n > cur && cur && !sumUI.reveal[c.chap.id]) h += lockBox(c.chap.id, c.n);
                 else if (!sumHas(c.chap)) h += '<div class="wk-muted" style="margin-top:12px;opacity:.7">まだ、まとめがありません。右上の鉛筆から、書けます。</div>';
                 else for (const [k, label] of SUM_FIELDS) if (s[k]) h += field(label, L(s[k]));
-                h += '<div style="display:flex;gap:8px;margin-top:18px"><button type="button" data-s="prev" ' + (i === 0 ? 'disabled' : '') + ' style="flex:1;padding:10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">‹ 前の話</button><button type="button" data-s="read" data-id="' + wEsc(c.chap.id) + '" style="flex:1;padding:10px;border-radius:10px;border:1px solid #23594e;background:#23594e;color:#fff">この話を読む</button><button type="button" data-s="next" ' + (i === all.length - 1 ? 'disabled' : '') + ' style="flex:1;padding:10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">次の話 ›</button></div>';
+                h += '<div style="display:flex;gap:8px;margin-top:18px"><button type="button" data-s="prev" ' + (i === 0 ? 'disabled' : '') + ' style="flex:1;padding:10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">‹ 前の' + (c.f && c.f.volId ? '章' : '話') + '</button><button type="button" data-s="read" data-id="' + wEsc(c.chap.id) + '" style="flex:1;padding:10px;border-radius:10px;border:1px solid #23594e;background:#23594e;color:#fff">この' + (c.f && c.f.volId ? '章' : '話') + 'を読む</button><button type="button" data-s="next" ' + (i === all.length - 1 ? 'disabled' : '') + ' style="flex:1;padding:10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">次の' + (c.f && c.f.volId ? '章' : '話') + ' ›</button></div>';
             } else if (sumUI.view === 'edit') {
                 const c = all.find(x => x.chap.id === sumUI.chapId); if (!c) { sumUI.view = 'list'; sumRender(); return; }
-                title.textContent = c.n + '話のまとめを書く'; const s = c.chap.summary || {};
+                title.textContent = sumChapLabel(c) + (c.f && c.f.volId ? ' のまとめを書く' : 'のまとめを書く'); const s = c.chap.summary || {};
                 for (const [k, label, ph, rows] of SUM_FIELDS) h += '<div style="margin-top:12px;font-weight:700;font-size:13px;color:#7a6a4a">' + label + '</div><textarea id="sum-f-' + k + '" rows="' + rows + '" placeholder="' + wEsc(ph) + '" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font:inherit">' + wEsc(s[k] || '') + '</textarea>';
+                h += '<button type="button" data-s="img" style="margin-top:10px;padding:8px 14px;border-radius:10px;border:1px solid #c9b88f;background:#fff">🖼 画像を入れる</button><span class="wk-muted" style="font-size:12px;opacity:.7;margin-left:8px">書いている欄のカーソルのところに入ります</span>';
                 h += '<div class="wk-muted" style="margin-top:8px;font-size:12px;opacity:.7">上の「✓」で保存します</div>';
             } else if (sumUI.view === 'rpage') {
                 const r = (book.rangeSummaries || []).find(x => x.id === sumUI.rangeId); if (!r) { sumUI.view = 'list'; sumRender(); return; }
@@ -9403,10 +9438,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         function fxRecentUse(r, sel) {
             if (!r) return; if (visualDraft.mode !== 'visual') { toast('本文をタップしてから押してください'); return; }
-            sel = sel || editorSelection(); fxRecentAdd(r);
+            sel = sel || fxSelection(); if (!(sel.end > sel.start)) { const s2 = fxSelection(); if (s2.end > s2.start) sel = s2; } fxRecentAdd(r);
             if (r.t === 'k') { framePickCtx = { start: sel.start, end: sel.end }; insertFrame(r.id, r.look); return; }
             if (r.t === 'conv') { fxConvertSelection(r.kind, sel); return; }
-            if (r.t === 'tpl') { fxPickCtx = { start: sel.end, end: sel.end }; fxInsertIntoEditor(r.src); fxPickCtx = null; toast('「' + r.name + '」を入れました'); }
+            if (r.t === 'tpl') fxTplUse({ name: r.name, src: r.src }, sel);
         }
         function fxRecentGroupHtml() {
             const list = fxRecentList(); if (!list.length) return '';
@@ -9443,10 +9478,57 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (b.dataset.ca === 'open') openFramePicker();
             });
         });
+        // 選んでいた範囲を覚えておく。iPad では、ボタンに指でさわると選んだ範囲が消えるので、そのときはこれを使う
+        let fxLastSel = null, fxLastSelT = 0;
+        document.addEventListener('selectionchange', () => {
+            if (visualDraft.mode !== 'visual') return; clearTimeout(fxLastSelT);
+            fxLastSelT = setTimeout(() => { try { const o = visualOffsets(); if (o && o.end > o.start && !o.insideRuby) fxLastSel = { start: o.start, end: o.end, src: draftSource(), at: Date.now() }; else if (o && fxLastSel && o.start !== fxLastSel.start && o.start !== fxLastSel.end) fxLastSel = null; } catch (e) {} }, 60);
+        });
+        ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, e => { const ed = e.target && e.target.closest && e.target.closest('#reader-visual-editor'); if (ed && !(t === 'keydown' && /^(Shift|Control|Meta|Alt)$/.test(e.key))) fxLastSel = null; }, true));
+        function fxSelection() {
+            const sel = editorSelection(); if (sel.end > sel.start) return sel;
+            const L = fxLastSel; if (L && L.src === draftSource() && Date.now() - L.at < 10 * 60 * 1000) return { start: L.start, end: L.end };
+            return sel;
+        }
+        // 作品テンプレートに、選んだ文を入れる。
+        // 「名前：値」の行は、見本の同じ項目の値だけを入れかえる。見本にない行は下に足す。当てはまる行がなければ、中身を選んだ文と入れかえる
+        function fxTplKV(line) {
+            const m = String(line).match(/^(\s*(?:[-・*＊]\s*)?([\[【]?)\s*)([^\s：:\[\]【】\-－［］]{1,16}?)(\s*(?:[：:]|[-－]|[ \t　])\s*)(.+?)(\s*[\]】]?\s*)$/);
+            if (!m) return null;
+            let val = m[5], post = m[6]; if (!m[2]) { val += post; post = ''; }
+            return { pre: m[1], key: m[3].normalize('NFKC').toLowerCase(), keyRaw: m[3], sep: m[4], val: val.trim(), post };
+        }
+        function fxTplFill(tpl, picked) {
+            tpl = String(tpl).replace(/^\n+|\n+$/g, ''); picked = String(picked).replace(/^\n+|\n+$/g, '');
+            // 選んだところが、もう枠に入っているなら、その中身だけを使う
+            const pb = picked.match(/^［([^\s／］:：]+)[^］\n]*］\n([\s\S]*?)\n［／\1］$/); if (pb) picked = pb[2];
+            const bm = tpl.match(/^(［([^\s／］:：]+)[^］\n]*］)\n([\s\S]*?)\n?(［／\2[^］\n]*］)$/);
+            if (!bm) {
+                const im = tpl.match(/^(［([^\s／］:：]+)[^］\n]*］)([^\n]*)(［／\2］)$/);
+                if (im) return picked.split('\n').map(l => l.trim() ? im[1] + l.trim() + im[4] : l).join('\n');
+                return null;
+            }
+            const head = bm[1], close = bm[4], inner = bm[3].split('\n'), lines = picked.split('\n');
+            const tk = new Set(inner.map(fxTplKV).filter(Boolean).map(x => x.key)), got = new Map(), rest = [];
+            for (const l of lines) { const kv = fxTplKV(l); if (kv && tk.has(kv.key) && !got.has(kv.key)) got.set(kv.key, kv); else rest.push(l); }
+            if (!got.size) return head + '\n' + picked + '\n' + close;
+            const out = inner.map(l => { const kv = fxTplKV(l); if (!kv || !got.has(kv.key)) return l; const p = got.get(kv.key); return kv.pre + kv.keyRaw + kv.sep + p.val + kv.post; });
+            const add = rest.filter(l => l.trim()); while (out.length && !out[out.length - 1].trim()) out.pop();
+            return head + '\n' + out.concat(add).join('\n') + '\n' + close;
+        }
+        function fxTplUse(t, sel) {
+            const src = draftSource(), picked = sel && sel.end > sel.start ? src.slice(sel.start, sel.end) : '';
+            fxRecentAdd({ t: 'tpl', name: t.name, src: t.src });
+            if (picked.trim()) {
+                const out = fxTplFill(t.src, picked);
+                if (out != null) { fxPickCtx = null; fxInsertIntoEditor(out, { start: sel.start, end: sel.end }); toast('選んだ文を「' + t.name + '」の形にしました（「元に戻す」で戻せます）'); return; }
+            }
+            fxPickCtx = { start: sel.end, end: sel.end }; fxInsertIntoEditor(t.src); fxPickCtx = null; toast('「' + t.name + '」を入れました');
+        }
         function openFramePicker(only) {
             only = Array.isArray(only) ? only : null;   // 「特殊」のボタンからは、文字の向きだけを出す
             if (visualDraft.mode !== 'visual') { toast('本文をタップしてから押してください'); return; }
-            const sel = editorSelection(); framePickCtx = { start: sel.start, end: sel.end };
+            const sel = fxSelection(); framePickCtx = { start: sel.start, end: sel.end };
             const old = document.getElementById('modal-frame-menu'); if (old) old.remove();
             const m = document.createElement('div'); m.id = 'modal-frame-menu';
             const has = sel.end > sel.start;
@@ -9466,14 +9548,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (tb) {
                     const book = ttsBook(), list = fxStyles(book);
                     if (!book) return;
-                    if (tb.dataset.tplUse !== undefined) { const t = list[Number(tb.dataset.tplUse)]; if (!t) return; m.remove(); fxRecentAdd({ t: 'tpl', name: t.name, src: t.src }); fxPickCtx = { start: sel.end, end: sel.end }; fxInsertIntoEditor(t.src); fxPickCtx = null; toast('「' + t.name + '」を入れました'); return; }
+                    if (tb.dataset.tplUse !== undefined) { const t = list[Number(tb.dataset.tplUse)]; if (!t) return; m.remove(); fxTplUse(t, sel); return; }
                     if (tb.dataset.tplAdd !== undefined) {
                         const src0 = draftSource(), blk = fxBlockAt(src0, sel.start), text = (has ? src0.slice(sel.start, sel.end) : blk ? blk.text : '').replace(/^\n+|\n+$/g, '');
                         if (!text.trim()) { toast('先に、登録したいところを選んでください'); return; }
                         const guess = ((text.match(/^［([^\s　］]+)[^］]*名=([^\s　］]+)/) || [])[2]) || ((text.match(/^［([^\s　］]+)/) || [])[1]) || 'テンプレート';
                         const name = (prompt('テンプレートの名前（例：ステータス画面）', guess) || '').trim(); if (!name) return;
                         const styles = list.filter(x => x.name !== name); styles.push({ id: 'fs_' + Date.now().toString(36), name, src: text, at: Date.now() });
-                        book.fx = Object.assign({}, book.fx || {}, { styles }); save(); toast('「' + name + '」を、この作品のテンプレートに登録しました');
+                        book.fx = Object.assign({}, book.fx || {}, { styles }); save(); fxLastSel = null; toast('「' + name + '」を、この作品のテンプレートに登録しました');
                         m.remove(); openFramePicker(); return;
                     }
                     const i = Number(tb.dataset.tplRen !== undefined ? tb.dataset.tplRen : tb.dataset.tplDel), t = list[i]; if (!t) return;
@@ -9487,6 +9569,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (maker) {
                     m.remove(); fxPickCtx = {start:sel.start,end:sel.end,block:fxBlockAt(draftSource(),sel.start)};
                     const kind=maker.dataset.maker;
+                    if (has && fxMakerFromSel(kind, sel)) return;
                     if(kind==='line'){openLineEditor();return;}
                     if(kind==='timeline'){const old=fxPickCtx.block,reuse=old&&TL_MAKER_RE.test(old.text);fxOpenMaker({src:reuse?old.text:'',tl:true,title:'タイムライン',replace:reuse?{start:old.start,end:old.end}:undefined});return;}
                     if(kind==='news-trend'||kind==='news-article'||kind==='news-video'||kind==='news-column'){const old=fxPickCtx.block,reuse=old&&NEWS_MAKER_RE.test(old.text)&&!TL_MAKER_RE.test(old.text);fxOpenMaker({src:reuse?old.text:NEWS_MAKER_SRC[kind],title:kind==='news-trend'?'トレンド':kind==='news-video'?'動画コメント':kind==='news-column'?'コラム':'ニュース記事',replace:reuse?{start:old.start,end:old.end}:undefined});return;}
@@ -9538,6 +9621,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (k.bbs) k = Object.assign({}, k, { block: '［掲示板 形式=' + k.bbs + ' 見た目=' + (look || '定番') + ' 板=板の名前 題=スレのタイトル］', close: '［／掲示板］', tmpl: '1 名無しさん：\n2 名無しさん：>>1 ', bbsLines: true });
             const src = draftSource(), ctx = framePickCtx || { start: src.length, end: src.length };
             const before = src.slice(0, ctx.start), after = src.slice(ctx.end), picked = src.slice(ctx.start, ctx.end);
+            if (k.tag && !k.solo && picked.trim() && /\n/.test(picked)) {   // 何行も選んだときは、1行ずつ囲む
+                const cl = '［／' + k.tag.slice(1).split(/[\s　］]/)[0] + '］', wrapped = picked.split('\n').map(l => l.trim() ? k.tag + l + cl : l).join('\n'), next5 = before + wrapped + after;
+                visualDraft.source = next5; storeDraftSource(next5); renderVisualSource(next5); setVisualSelection(before.length + wrapped.length); syncVisualDraft(true); toast('選んだ行に「' + k.name + '」をかけました'); return;
+            }
             if (k.tag && !k.solo && picked.trim() && !/\n/.test(picked)) {   // 選んだ文字だけにかける
                 const cl = '［／' + k.tag.slice(1).split(/[\s　］]/)[0] + '］', wrapped = k.tag + picked + cl, next3 = before + wrapped + after;
                 visualDraft.source = next3; storeDraftSource(next3); renderVisualSource(next3); setVisualSelection(before.length + wrapped.length); syncVisualDraft(true); toast('選んだ文字だけに「' + k.name + '」をかけました'); return;
@@ -9637,7 +9724,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 作品テンプレート（この作品の型）。book.fx.styles に入る（同期・バックアップにも入る）
         function fxTplGroupHtml(has, block) {
             const list = fxStyles(ttsBook()), first = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 2).join(' ').slice(0, 40);
-            return '<details class="fg tpl" data-g="テンプレート" open><summary>この作品のテンプレート<span class="fgn">よく使う型（ステータス画面・システムなど）。押すと、カーソルのところに入ります</span></summary>'
+            return '<details class="fg tpl" data-g="テンプレート" open><summary>この作品のテンプレート<span class="fgn">' + (has ? '文を選んでいるので、押すと、選んだ文がその形になります（「名前：値」の行は、同じ項目に当てはめます）' : 'よく使う型（ステータス画面・システムなど）。押すと、カーソルのところに入ります') + '</span></summary>'
                 + (list.length ? list.map((x, i) => '<div class="fm-tpl"><button type="button" class="fm" data-tpl-use="' + i + '">' + escapeHtml(x.name) + '<span>' + escapeHtml(first(x.src)) + '</span></button><button type="button" class="fm-tpl-x" data-tpl-ren="' + i + '" aria-label="名前を変える">名前</button><button type="button" class="fm-tpl-x del" data-tpl-del="' + i + '" aria-label="消す">×</button></div>').join('') : '<div class="fm-tpl-empty">まだありません。登録したいところ（ステータス画面の印など）を選んでから、下を押します。</div>')
                 + '<button type="button" class="fm" data-tpl-add>＋ 選んだところをテンプレートに登録<span>' + (has ? '選んだ文を、この作品の型として保存します' : block ? 'カーソルのある演出（' + escapeHtml(first(block.text).slice(0, 16)) + '…）を、型として保存します' : '先に、登録したいところを選んでください') + '</span></button></details>';
         }
@@ -9679,6 +9766,19 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 報道メーカー（トレンド・ニュース記事）で開く印と、はじめの見本
         const NEWS_MAKER_RE = /^［報道[ \t][^］\n]*形=(?:炎上|ニュース|動画|コラム|タイムライン)(?:[ \t]|］)/;
         const TL_MAKER_RE = /^［報道[ \t][^］\n]*形=タイムライン(?:[ \t]|］)/;
+        // メーカーのボタンを、文を選んで押したとき：選んだ文を中身にして開く（入れると、選んだところと入れかわる）
+        function fxMakerFromSel(kind, sel) {
+            const src = draftSource(), picked = src.slice(sel.start, sel.end).replace(/^\n+|\n+$/g, ''); if (!picked.trim()) return false;
+            const conv = { line: 'line', timeline: 'tl-xd', 'news-video': 'video', 'news-column': 'column' }[kind];
+            if (conv) { fxPickCtx = null; fxConvertSelection(conv, sel); return true; }
+            const lines = picked.split('\n').filter(l => l.trim()), rp = { start: sel.start, end: sel.end };
+            let s2 = null, title = '';
+            if (kind === 'letter' || kind === 'report' || kind === 'email') { const tag = kind === 'letter' ? '手紙' : kind === 'report' ? '書類' : 'メール'; s2 = '［' + tag + ' 見た目=提供版］\n' + picked + '\n［／' + tag + '］'; title = kind === 'letter' ? '手紙' : kind === 'report' ? '調査票' : 'メール'; }
+            else if (kind === 'news-article') { s2 = NEWS_MAKER_SRC[kind].replace('ここに本文が入ります。', lines.join('\n')); title = 'ニュース記事'; }
+            else if (kind === 'news-trend') { s2 = NEWS_MAKER_SRC[kind].replace(/\n@news_now｜[^\n]*\n@someone｜[^\n]*/, '\n' + lines.map((l, i) => /^@[^｜]+｜/.test(l.trim()) ? l.trim() : '@user' + (i + 1) + '｜' + l.trim()).join('\n')); title = 'トレンド'; }
+            if (!s2) return false;
+            fxOpenMaker({ src: s2, title, replace: rp }); return true;
+        }
         const NEWS_MAKER_SRC = {
             'news-trend': '［報道 形=炎上 タグ=#話題 件数=12.4K 開始=8 順位=1］\nトレンド：#関連の話題｜4.2K posts\n@news_now｜ここにニュースの投稿が入ります。｜いいね=3.2K｜RP=1.1K｜種類=ニュース\n@someone｜ここに反応の投稿が入ります。｜いいね=820｜RP=96\n［／報道］',
             'news-video': '［報道 形=動画 題=急上昇動画　#1　クリップコメント欄 件数=1,842］\n@user-x9k｜ここにコメントが入ります｜いいね=1.2K\n└@fan_less｜ここに返信が入ります\n@timestamp｜0:47 時刻は青い字になります\n［／報道］',
@@ -11457,6 +11557,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 // 取り込んだ説明（「## ▸ 取り込んだ説明」）は、本文から外して、自分で書いた説明の下の箱に出す
                 const impP = wikiImportedPart(bookId, e.basic || ''), mineB = wikiStripSubSec(impP.rest);
                 if (mineB.trim() || hasRelSlot || impP.blocks.length) h += '<div class="wk-note" style="margin-top:10px;white-space:normal">' + wikiRich(bookId, wikiIntroAt(bookId, mineB, profCur), e.id, { toggles: true, relSlot: hasRelSlot, hideProf: profBox ? profBox.map(g => g.head).filter(Boolean) : false, impBox: wikiImportedBox(bookId, e, impP.blocks, profCur, !wikiIntroText(bookId, mineB).trim()) }) + '</div>';
+                if (impP.blocks.some(b => b.ep)) h += '<div class="wk-muted" style="font-size:12px;margin-top:6px;padding:8px 10px;border:1px dashed #b8923f;border-radius:10px">「取り込んだ説明」の時点ごとの分は、追記（進行度別情報）へ移せます。<button type="button" class="wk-mini" data-w="imp-to-notes" data-id="' + wEsc(e.id) + '" style="margin-left:6px">追記へ移す</button></div>';
                 if (wikiSplitPlan(bookId, e)) h += '<div class="wk-muted" style="font-size:12px;margin-top:6px;padding:8px 10px;border:1px dashed #b8923f;border-radius:10px">自分で書いた説明と、取り込んだ説明が、まざっているようです。<button type="button" class="wk-mini" data-w="imp-split" data-id="' + wEsc(e.id) + '" style="margin-left:6px">取り込んだ文を分ける</button></div>';
                 let lockedRows = 0, wkp = { secs: [] };
                 {
@@ -11991,18 +12092,47 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             try { window.placeEditorTools && window.placeEditorTools(); } catch (e) {}
         }
         // 画像の棚から選んで「![[名前]]」を入れる（押したときのカーソルの場所に入る）
+        // 画像を棚に入れる。写真などは長い辺 1400px の JPEG にして SVG に包む（図と同じく、Driveの同期でほかの端末にも届く）
+        async function shelfPutImage(bookId, name, blob) {
+            if (!window.ImgShelf || !blob) return null;
+            let put = blob;
+            if (!/svg/i.test(blob.type || '')) {
+                try {
+                    const bmp = await createImageBitmap(blob), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height)), w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+                    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(bmp, 0, 0, w, h);
+                    let q = 0.85, url = cv.toDataURL('image/jpeg', q); while (url.length > WIKI_FIG_MAX - 600 && q > 0.4) { q -= 0.15; url = cv.toDataURL('image/jpeg', q); }
+                    if (url.length <= WIKI_FIG_MAX - 600) put = new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '"><image width="' + w + '" height="' + h + '" href="' + url + '"/></svg>'], { type: 'image/svg+xml' });
+                } catch (e) {}
+            }
+            const rec = await ImgShelf.add(bookId, name, put);
+            if (rec && isSvgRec(rec)) { try { wikiFigPut(bookId, rec.name, await put.text()); } catch (e) {} }
+            return rec ? rec.name : null;
+        }
+        // 取り込んだ文の中の画像の印（@@IMG番号）を、棚に入れた画像（![[名前]]）にする
+        async function importImagesTo(bookId, obj, images, base) {
+            const used = new Set((JSON.stringify(obj).match(/@@IMG\d+/g) || []).map(x => Number(x.slice(5)))), names = {}; let n = 0;
+            for (const im of images || []) {
+                if (!used.has(im.k)) continue;
+                let blob = im.blob; if (!blob && im.src) { try { blob = await (await fetch(im.src)).blob(); } catch (e) {} }
+                if (!blob) continue;
+                const nm = await shelfPutImage(bookId, (im.alt && im.alt.length <= 24 ? im.alt : (base || '取り込んだ画像') + '-' + im.k), blob); if (nm) { names[im.k] = nm; n++; }
+            }
+            const out = JSON.parse(JSON.stringify(obj).replace(/ *@@IMG(\d+) */g, (m, k) => names[k] ? JSON.stringify('![[' + names[k] + ']]').slice(1, -1) : ''));
+            return { obj: out, n };
+        }
         function wikiPickImage(done) {
             const bookId = state.currentBookId; if (!bookId || !window.ImgShelf) return;
             ImgShelf.list(bookId).then(async items => {
                 document.getElementById('wk-imgpick')?.remove();
                 const ov = document.createElement('div'); ov.id = 'wk-imgpick';
                 ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(40,30,20,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box';
-                ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:640px;width:100%;max-height:80vh;overflow:auto;padding:14px;font-size:14px;color:#3b332b;box-sizing:border-box"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">入れる画像を選ぶ</b><button type="button" data-x="shelf" style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">画像の棚</button><button type="button" data-x="close" style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">やめる</button></div>'
+                ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:640px;width:100%;max-height:80vh;overflow:auto;padding:14px;font-size:14px;color:#3b332b;box-sizing:border-box"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">入れる画像を選ぶ</b><label style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff;cursor:pointer">＋ 端末から<input type="file" accept="image/*" id="wk-imgpick-file" hidden></label><button type="button" data-x="shelf" style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">画像の棚</button><button type="button" data-x="close" style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">やめる</button></div>'
                     + (items.length ? '' : '<div class="wk-muted" style="margin-top:10px">画像の棚に、まだ画像がありません。「画像の棚」から足してください。</div>')
                     + '<div id="wk-imgpick-list" style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px"></div></div>';
                 document.body.appendChild(ov);
                 const close = () => ov.remove();
                 ov.addEventListener('click', e => { if (e.target === ov) close(); const x = e.target.closest && e.target.closest('[data-x]'); if (!x) return; close(); if (x.dataset.x === 'shelf') wikiOpenImages(); });
+                ov.querySelector('#wk-imgpick-file').onchange = async ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; const nm = await shelfPutImage(bookId, f.name.replace(/\.[^.]+$/, ''), f); close(); if (nm) { toast('「' + nm + '」を画像の棚に入れました'); done(nm); } };
                 const list = ov.querySelector('#wk-imgpick-list');
                 for (const it of items) {
                     const u = await ImgShelf.urlOf(bookId, it.name), bt = document.createElement('button'); bt.type = 'button';
@@ -12502,10 +12632,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         try { const rec = await ImgShelf.add(bookId, lb ? f.name + '（' + lb + '）' : f.name, new Blob([f.svg], { type: 'image/svg+xml' }), { replace: true }); figNames.push(rec.name); wikiFigPut(bookId, rec.name, f.svg); } catch (e) {}
                     }
                 }
+                let nImg = 0;
+                if ((parsed.images || []).length) { const r = await importImagesTo(bookId, { items: parsed.items, synopsis: parsed.synopsis, synopses: parsed.synopses, memo: parsed.memo }, parsed.images, (parsed.srcName || '取り込み').replace(/\.[^.]+$/, '')); parsed = Object.assign({}, parsed, r.obj); nImg = r.n; }
                 const pv = WikiImport.previewItems(parsed, wikiEntries(bookId)), overrides = {};
                 out.querySelectorAll('.wk-imp-on').forEach(cb => { const x = pv[Number(cb.dataset.i)]; if (!x) return; const s = out.querySelector('.wk-imp-cat[data-i="' + cb.dataset.i + '"]'); overrides[x.name] = { skip: !cb.checked, category: s ? s.value : x.category }; });
                 const memoSkip = new Set([...out.querySelectorAll('.wk-imp-memo')].filter(cb => !cb.checked).map(cb => cb.dataset.t));
-                const res = WikiImport.applyPlan(parsed, { existing: wikiEntries(bookId), bookTitle: bk.title || '作品', newId: () => 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), ep, overrides, memoSkip, figureNames: figNames });
+                const res = WikiImport.applyPlan(parsed, { existing: wikiEntries(bookId), bookTitle: bk.title || '作品', newId: () => 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), ep, overrides, memoSkip, figureNames: figNames, epOf: tp => { const id = chapOf(tp); return id ? epNo(bk, id) : 0; } });
                 for (const c of res.cats) if (c && !wikiCats().includes(c)) wikiAddCat(c);
                 wikiSetEntries(bookId, res.entries);
                 try { wikiSyncTextRels(bookId); } catch (x) {}   // 本文の「人間関係」の行から、関係を作り直す
@@ -12521,8 +12653,24 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         if (synDone) { hit.chap.summary = s; save(); }
                     }
                 }
+                // 時点ごとのあらすじ（「あらすじ　1巻 CHAPTER 2時点」）：それぞれの章へ
+                let synN = 0; const synMiss = [];
+                const synsCb = out.querySelector('#wk-imp-syns');
+                if (synsCb && synsCb.checked) {
+                    const over = !!out.querySelector('#wk-imp-synover')?.checked, flc = getFlatChapters(bk);
+                    for (const sy of parsed.synopses || []) {
+                        const id = chapOf(sy.tp), hit = id && flc.find(x => x.chap.id === id); if (!hit) { synMiss.push(sy.tpText); continue; }
+                        const s = Object.assign({}, hit.chap.summary || {}); let any = false;
+                        const put = (k, v) => { if (v && (over || !s[k])) { s[k] = v; any = true; } };
+                        put('sub', sy.sub); put('story', sy.story.join('\n\n')); put('points', sy.points.join('\n')); put('memo', sy.memo.join('\n'));
+                        if (any) { hit.chap.summary = s; synN++; }
+                    }
+                    if (synN) { synDone = true; save(); try { renderDetailAccordion(); } catch (e) {} }
+                    if (synMiss.length) setTimeout(() => toast('あらすじの時点が見つかりませんでした：' + synMiss.join('・')), 2600);
+                }
                 close();
-                toast('取り込みました（新しい項目 ' + res.created.length + '件・更新 ' + res.updated.length + '件' + (figNames.length ? '・図 ' + figNames.length + '枚' : '') + (synDone ? '・あらすじ' : '') + '）');
+                if ((res.warnings || []).length) setTimeout(() => toast(res.warnings[0] + (res.warnings.length > 1 ? '（ほか ' + (res.warnings.length - 1) + '件）' : '')), 2600);
+                toast('取り込みました（新しい項目 ' + res.created.length + '件・更新 ' + res.updated.length + '件' + ((res.notes || []).length ? '・追記 ' + res.notes.length + '件' : '') + (figNames.length ? '・図 ' + figNames.length + '枚' : '') + (synDone ? '・あらすじ' + (synN > 1 ? ' ' + synN + '章' : '') : '') + (nImg ? '・画像 ' + nImg + '枚' : '') + '）');
                 wikiRender();
             };
             const show = (p) => {
@@ -12540,8 +12688,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         const opts = (cats.includes(x.category) ? cats : cats.concat([x.category])).map(c => '<option' + (c === x.category ? ' selected' : '') + '>' + wEsc(c) + '</option>').join('');
                         return '<label style="display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #f0e6d2"><input type="checkbox" class="wk-imp-on" data-i="' + i + '" checked><span style="flex:1;min-width:0">' + wEsc(x.name) + ' <small style="opacity:.65">' + (x.rel ? '関係の相手・新しく作る' : x.isNew ? '新しく作る' : '更新') + '</small></span><select class="wk-imp-cat" data-i="' + i + '" style="width:auto;margin:0;padding:3px 6px;font-size:12px"' + (x.isNew ? '' : ' disabled') + '>' + opts + '</select></label>';
                     }).join('') + '</div>';
+                { const ns = pv.filter(x => (x.notes || []).length); if (ns.length) h += '<div style="font-weight:700;margin-top:12px">追記<span style="font-weight:400;font-size:12px;opacity:.75">　「追記　〇時点」の下は、その時点の追記に入れます（能力値は、ステータスの欄にもその時点の値として入れます）</span></div>' + ns.map(x => '<div style="font-size:13px;margin-top:2px">・' + wEsc(x.name) + '（' + x.notes.map(t => wEsc(t || '取り込む時点')).join('・') + '）</div>').join(''); }
+                h += '<div style="font-size:12px;opacity:.75;margin-top:8px">すでにある項目に取り込んだ説明は、本文ではなく、その時点の追記に入れます。</div>';
                 h += '<div style="margin-top:8px;font-size:13px">関係：' + p.relations.length + '件<span style="font-size:12px;opacity:.75">（両方の項目に入れます。変わった関係は、時点の印つきで足します）</span></div>';
                 if (synParts.length) h += '<div style="font-weight:700;margin-top:12px">あらすじ</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-syn" checked> 時点の話・章のあらすじに入れる（' + synParts.join('・') + '）</label><label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-synover"> すでに書いてある欄も、上書きする</label>';
+                if ((p.synopses || []).length) {
+                    const fx = sy => [sy.sub ? '一行' : '', sy.story.length ? 'あらすじ' : '', sy.points.length ? 'ポイント' : '', sy.memo.length ? 'メモ' : ''].filter(Boolean).join('・'), ni = sy => (JSON.stringify(sy).match(/@@IMG\d+/g) || []).length;
+                    h += '<div style="font-weight:700;margin-top:12px">章ごとのあらすじ（' + p.synopses.length + '）</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-syns" checked> それぞれの章のあらすじに入れる</label>'
+                        + p.synopses.map(sy => { const id = chapOf(sy.tp), hit = id && fl.find(x => x.chap.id === id), has = hit && hit.chap.summary && Object.keys(hit.chap.summary).some(k => hit.chap.summary[k]); return '<div style="font-size:13px;margin-top:2px">・' + wEsc(sy.tpText) + '：' + (hit ? fx(sy) + (ni(sy) ? '・画像' + ni(sy) + '枚' : '') + (has ? '<span style="opacity:.7">（もう書いてある）</span>' : '（新しく）') : '<span style="color:#a33">この作品の中に見つかりません</span>') + '</div>'; }).join('');
+                    if (!synParts.length) h += '<label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-synover"> すでに書いてある欄も、上書きする</label>';
+                }
                 if (memo.length) h += '<div style="font-weight:700;margin-top:12px">作品名の項目に入れるもの<span style="font-weight:400;font-size:12px;opacity:.75">　（' + wEsc(bk.title || '作品') + '）</span></div>' + memo.map(m => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-memo" data-t="' + wEsc(m[0]) + '" checked> ' + wEsc(m[0]) + '（' + m[1] + '行）</label>').join('');
                 if ((p.figures || []).length) h += '<div style="font-weight:700;margin-top:12px">図（' + p.figures.length + '）<span style="font-weight:400;font-size:12px;opacity:.75">　画像の棚に入れて、作品名の項目の「図」に並べます（図は、Driveの同期でほかの端末にも届きます）</span></div>' + p.figures.map((f, i) => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-fig" data-i="' + i + '" checked> ' + wEsc(f.name) + '</label>').join('');
                 h += '<button type="button" id="wk-imp-go" style="margin-top:14px;' + BTN('#b8923f', '#b8923f', '#fff') + ';padding:10px 16px">この内容で取り込む</button>';
@@ -12552,9 +12708,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const read = async () => {
                 const f = ov.querySelector('#wk-imp-file').files[0], txt = ov.querySelector('#wk-imp-text').value;
                 try {
-                    const p = f ? await WikiImport.readFile(f) : (txt.trim() ? WikiImport.readText(txt) : null);
+                    const p = f ? await WikiImport.readFile(f) : (txt.trim() ? WikiImport.readText(txt) : null); if (p) p.srcName = f ? f.name : '貼り付け';
                     if (!p) { out.innerHTML = '<div style="font-size:13px">ファイルを選ぶか、文章を貼ってから押してください。</div>'; return; }
-                    if (!p.items.length && !p.relations.length && !(p.synopsis.story || []).length && !WikiImport.memoTitles(p).length) { out.innerHTML = '<div style="font-size:13px">読める中身がありませんでした。</div>'; return; }
+                    if (!p.items.length && !p.relations.length && !(p.synopsis.story || []).length && !(p.synopses || []).length && !WikiImport.memoTitles(p).length) { out.innerHTML = '<div style="font-size:13px">読める中身がありませんでした。</div>'; return; }
                     show(p);
                 } catch (e) { out.innerHTML = '<div style="font-size:13px;color:#b03a2e">読めませんでした：' + wEsc(e.message || String(e)) + '</div>'; }
             };
@@ -12649,6 +12805,18 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 all.filter(x => x.parent === pid).forEach(x => ex.add(x.id));
                 const pn = (all.find(x => x.id === pid) || {}).name || '';
                 wikiEntryPicker({ title: '「' + pn + '」の関連にする項目を選ぶ', note: 'ほかの項目の関連になっているものは、こちらへ移ります。', exclude: ex, multi: true, done: r => { const res = wikiGroupInto(bookId, r.ids || [], pid); if (res) { toast(res.n + '件を関連にしました'); wikiRender(); } } });
+                return;
+            }
+            if (act === 'imp-to-notes') {   // 「取り込んだ説明」の時点ごとの分を、その時点の追記へ（はじめの分は、そのまま残す）
+                const bookId = state.currentBookId, id = el.dataset.id, all = wikiEntries(bookId), e0 = all.find(x => x.id === id); if (!e0 || !window.WikiImport) return;
+                const book = wikiBook(), src = epMarkNorm(book, String(e0.basic || '')), sec = WikiImport.importedSec(src), mv = sec.blocks.filter(b => b.ep && b.lines.length); if (!mv.length) return;
+                const e = JSON.parse(JSON.stringify(e0)); e.basic = WikiImport.writeImported(src, sec.blocks.filter(b => !b.ep));
+                let nSt = 0; for (const b of mv) { WikiImport.addNote(e, b.lines, b.ep); nSt += WikiImport.addStats(e, WikiImport.statsIn(b.lines.join('\n'), WikiImport.statKeysOf(e)), b.ep); }
+                const cut = (x, n) => x.length > n ? x.slice(0, n) + '…' : x;
+                if (!confirm('■ 追記へ移すもの\n' + mv.map(b => '・' + epLabel(book, b.ep) + '：' + cut(b.lines.join(' '), 34)).join('\n') + (nSt ? '\n\n■ ステータスの欄に、その時点の値を ' + nSt + '行 入れます' : '') + '\n\nこのように移しますか？（「元に戻す」で戻せます）')) return;
+                const before = all.map(x => ({ ...x }));
+                wikiSetEntries(bookId, all.map(x => x.id === id ? e : x)); wikiRender();
+                bulkUndoBar(mv.length + 'つの時点を、追記へ移しました', () => { wikiSetEntries(bookId, before); wikiRender(); });
                 return;
             }
             if (act === 'imp-split') {   // 自分で書いた説明と、取り込んだ説明を分ける（分けたあとの形を見せてから）
@@ -12807,6 +12975,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (!t) { toast('追記の内容を入れてください'); return; }
                 const ep = Math.floor(Number(document.getElementById('wk-ep').value)) || null;
                 const note = { id: 'n_' + Date.now(), text: t, ep, at: Date.now() };
+                if (window.WikiImport && ep) {
+                    const tmp = { basic: String(wikiState.draft.basic || '') }, st = WikiImport.statsIn(t, WikiImport.statKeysOf(tmp));
+                    if (st.length && WikiImport.addStats(tmp, st, ep) && confirm('追記に能力値があります（' + st.map(x => x.key + x.val).join('・') + '）。\nステータスの欄にも、' + ep + '話からの値として入れますか？')) { wikiState.draft.basic = tmp.basic; }
+                }
                 wikiState.draft.notes.push(note); wikiState.draft.pendingNote = { text: '', ep: String(ep || '') }; wikiState.revealed[note.id] = true; wikiRender(); return;
             }
             if (act === 'save') {
@@ -13165,8 +13337,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.6';
-        const APP_BUILD = '20261204000000';
+        const APP_VERSION = '27.7';
+        const APP_BUILD = '20261205112852';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
