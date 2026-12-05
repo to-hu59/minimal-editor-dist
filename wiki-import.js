@@ -185,6 +185,7 @@
       if (mh || (bare && BARE_HEAD.test(bare))) {
         const t = mh ? cleanHead(mh[2]) : bare, lv = mh ? mh[1].length : 2, k = kindOf(t);
         if (kind === 'pre' && !k) continue;   // HTML の表紙の部分は、読まない
+        if (mh && block && BLOCK_KINDS.includes(kind) && /^[▸▶►]/.test(t)) { noteCur = null; addLine(block, '## ' + t, blockPri); continue; }   // 【名前】の下の「## ▸ ステータス」：その人の見出し
         if (k) { setKind(k, t); memoTop = null; if (k === 'world') worldFallback = worldFallbackOf(t) || '場所'; continue; }
         if (kind === 'world') { const wf = worldFallbackOf(t); if (wf) worldFallback = wf; }
         // 決まった言葉でない見出し
@@ -641,17 +642,18 @@
   const isStatBr = (t, keys) => { const k = brKeyOf(t); return !!k && (STAT_KEYS.includes(k) || ST_INFO_KEYS.includes(k) || (keys || []).includes(k)); };
   // 文の行から、ステータスの行を抜き出す。→ があれば右（新しい値）。特性の下の説明の行（[…。]）も一緒
   function pickStatBr(lines, keys) {
-    const groups = [], rest = []; let cur = null, open = null;
+    const groups = [], rest = []; let cur = null, open = null, pend = '';
     for (const raw of lines || []) {
       const t = String(raw).trim();
+      if (!open && /^\{\{[^}]*から\s*\}\}$/.test(t)) { pend = t; continue; }
       if (open) { const mk = (t.match(/\{\{[^}]*から\s*\}\}/) || [''])[0]; if (mk && !open.mark) open.mark = mk; open.text += '\n' + t.replace(/\s*\{\{[^}]*\}\}\s*/g, ''); open.orig.push(t); if (/[\]］】]/.test(t)) open = null; continue; }
       if (t && isStatBr(t, keys)) {
         const mk = (t.match(/\{\{[^}]*から\s*\}\}/) || [''])[0], body = t.replace(/\s*\{\{[^}]*\}\}\s*/g, '').trim(), parts = body.split(/\s*[→⇒➡]\s*(?=[\[［【])/), last = parts[parts.length - 1];
-        const g = { key: brKeyOf(last) || brKeyOf(t), text: last, mark: mk, orig: [t], extra: [] };
+        const g = { key: brKeyOf(last) || brKeyOf(t), text: last, mark: mk || pend, orig: [t], extra: [] };
         groups.push(g); cur = g; if (!/[\]］】]/.test(last)) open = g; continue;
       }
       if (cur && /^[\[［【]/.test(t) && !brKeyOf(t) && !/^[\[［【][^\]］】]{0,14}[-－–—:：]/.test(t)) { cur.extra.push(t); cur.orig.push(t); continue; }
-      cur = null; rest.push(raw);
+      cur = null; if (pend) { rest.push(pend); pend = ''; } rest.push(raw);
     }
     return { groups, rest };
   }
@@ -681,6 +683,29 @@
     }
     if (n) entry.basic = L.join('\n').replace(/\n*$/, '\n');
     return n;
+  }
+  // 人物の中の見出しの行：「## ▸ ステータス」「## ▸ 能力値」は外す（下の行はステータスとして読む）。ほかは「▸ 家族構成」のような文の行に
+  function itemLines(lines) {
+    return (lines || []).map(String).filter(l => !/^#{1,6}\s*[▸▶►]\s*(ステータス|ステ|能力値)\s*$/.test(l.trim())).map(l => l.replace(/^#{1,6}\s*(?=[▸▶►])/, ''));
+  }
+  // 文で書いた能力値の行か（「能力値：筋力10、敏捷11…」）
+  const isStatProse = x => /^[-*・●]?\s*(能力値|ステータス)\s*[：:]/.test(String(x).trim()) || statsIn(String(x)).length >= 3;
+  // 「## ▸ 能力」の、その時点の能力値の文の行を消す（かぎかっこのステータスの行が入ったので、いらない）
+  function dropAbilStats(entry, ep) {
+    const L = String(entry.basic || '').split('\n'), h = L.findIndex(l => /^#{1,4}\s*[▸▶►]?\s*能力\s*$/.test(l.trim())); if (h < 0) return 0;
+    let e = h + 1; while (e < L.length && !isHead(L[e])) e++;
+    const keep = []; let cur = 0, n = 0;
+    for (let i = h + 1; i < e; i++) {
+      const l = L[i], mk = l.trim().match(/^\{\{[^}]*から\s*\}\}$/);
+      if (mk) { cur = markEp(l.trim()); keep.push(l); continue; }
+      if (ep > 0 && cur === ep && isStatProse(stripMarks(l))) { n++; continue; }
+      keep.push(l);
+    }
+    if (!n) return 0;
+    const out = keep.filter((l, i) => !(/^\{\{[^}]*から\s*\}\}$/.test(l.trim()) && (i + 1 >= keep.length || /^\{\{[^}]*から\s*\}\}$/.test(keep[i + 1].trim()) || !keep[i + 1].trim())));
+    if (!out.some(l => l.trim())) { let a = h; while (a > 0 && !L[a - 1].trim()) a--; L.splice(a, e - a, ...(e < L.length ? [''] : [])); }
+    else L.splice(h + 1, e - h - 1, ...out);
+    entry.basic = L.join('\n'); return n;
   }
   // 前に追記へ入ってしまった、ステータスの行を外す
   function dropNoteLines(entry, groups) {
@@ -725,13 +750,13 @@
     if (!items.length) return false;
     const h = L.findIndex(l => l.trim() === heading);
     // 新しい見出しにも、取り込んだ時点の印を付ける（目次を、取り込んだ時点ごとにまとめるため）
-    if (h < 0) { entry.basic = basic.replace(/\s*$/, '') + (basic.trim() ? '\n\n' : '') + heading + '\n' + (ep > 0 ? '{{' + ep + '話から}}\n' : '') + items.join('\n') + '\n'; return true; }
+    if (h < 0) { entry.basic = basic.replace(/\s*$/, '') + (basic.trim() ? '\n\n' : '') + heading + '\n' + (ep > 0 ? markOf(ep) + '\n' : '') + items.join('\n') + '\n'; return true; }
     let e = h + 1; while (e < L.length && !isHead(L[e])) e++;
     const have = new Set(L.slice(h + 1, e).map(stripMarks));
     const fresh = items.filter(x => !have.has(stripMarks(x)));
     if (!fresh.length) return false;
     let ins = e; while (ins > h + 1 && !L[ins - 1].trim()) ins--;
-    L.splice(ins, 0, ...(ep > 0 ? ['{{' + ep + '話から}}'] : []), ...fresh); entry.basic = L.join('\n'); return true;
+    L.splice(ins, 0, ...(ep > 0 ? [markOf(ep)] : []), ...fresh); entry.basic = L.join('\n'); return true;
   }
 
   // 名だけの呼び方（「マリエンヌ」）を、「マリエンヌ・ドレイク」のような項目に合わせる
@@ -771,18 +796,22 @@
       const isNew = created.includes(e), nid = () => 'n_' + Date.now() + Math.random().toString(36).slice(2, 7);
       if (it.lines.length) {
         // かぎかっこのステータスの行は、書いたとおりの形でステータスの欄へ（追記・本文には入れない）
-        const pk = pickStatBr(it.lines, statKeysOf(e)), brKeys = new Set(pk.groups.map(g => g.key));
+        const its = itemLines(it.lines);
+        const pk = pickStatBr(its, statKeysOf(e)), brKeys = new Set(pk.groups.map(g => g.key)), hasBr = pk.groups.some(g => STAT_KEYS.includes(g.key));
+        if (isNew) for (const g of pk.groups) g.mark = '';   // 新しい項目：はじめの値（今までの人と同じ形）
         if (addStatBr(e, pk.groups, isNew ? 0 : ep) && !isNew) updated.add(e);
         if (!isNew && dropNoteLines(e, pk.groups)) updated.add(e);
+        if (!isNew && hasBr && dropAbilStats(e, ep)) updated.add(e);
         const all = pk.rest.map(x => String(x).trim()).filter(x => x && !(x.length <= 2 && !/[。、]/.test(x)));
-        const abil = all.filter(x => isAbilityLine(x, k => !!resolve(k))), rest = all.filter(x => !abil.includes(x));
+        const abil = all.filter(x => isAbilityLine(x, k => !!resolve(k)) && !(hasBr && isStatProse(x))), rest = all.filter(x => !abil.includes(x));
         if (isNew) {
           // 新しく作る項目：説明は本文へ（今までどおり）
-          const r = pk.rest.length ? addImported(e.basic, pk.rest, 0, k => !!resolve(k)) : { changed: false, abil: [] }; if (r.changed) e.basic = r.basic;
-          if (r.abil.length) addSectionLines(e, '能力', r.abil, 0);
+          const r = rest.length ? addImported(e.basic, rest, 0, k => !!resolve(k)) : { changed: false, abil: [] }; if (r.changed) e.basic = r.basic;
+          const ab = abil.concat(r.abil.filter(x => !abil.includes(x))); if (ab.length) addSectionLines(e, '能力', ab, 0);
         } else {
           // すでにある項目：説明は、取り込んだ時点の追記へ（本文の上にためない）。能力の行は「能力」の欄へ
-          if (rest.length && addNote(e, rest, ep, nid)) { updated.add(e); notesAdded.push({ name: e.name, ep }); }
+          const inBody = new Set(String(e.basic || '').split('\n').map(normText).filter(Boolean)), rest2 = rest.filter(x => !inBody.has(normText(x)));   // 本文にもうある文（前に新しく作ったときの説明）は、追記に入れない
+          if (rest2.length && addNote(e, rest2, ep, nid)) { updated.add(e); notesAdded.push({ name: e.name, ep }); }
           if (abil.length && addSectionLines(e, '能力', abil, ep)) updated.add(e);
         }
         if (addStats(e, statsIn(rest.join('\n'), statKeysOf(e)).filter(s => !brKeys.has(s.key)), isNew ? 0 : ep) && !isNew) updated.add(e);
@@ -790,9 +819,10 @@
       for (const n of it.notes || []) {
         let nep = ep;
         if (n.tp) { const x = opts.epOf ? opts.epOf(n.tp) : 0; if (x) nep = x; else warnings.push('「' + it.name + '」の追記の時点（' + (n.tpText || n.tp.text) + '）が見つからないので、取り込む時点に入れました'); }
-        const pk = pickStatBr(n.lines, statKeysOf(e)), brKeys = new Set(pk.groups.map(g => g.key));
+        const pk = pickStatBr(itemLines(n.lines), statKeysOf(e)), brKeys = new Set(pk.groups.map(g => g.key));
         if (addStatBr(e, pk.groups, nep) && !isNew) updated.add(e);
         if (dropNoteLines(e, pk.groups) && !isNew) updated.add(e);
+        if (!isNew && pk.groups.some(g => STAT_KEYS.includes(g.key)) && dropAbilStats(e, nep)) updated.add(e);
         if (addNote(e, pk.rest, nep, nid)) { if (!isNew) updated.add(e); notesAdded.push({ name: e.name, ep: nep }); }
         if (addStats(e, statsIn(pk.rest.join('\n'), statKeysOf(e)).filter(s => !brKeys.has(s.key)), nep) && !isNew) updated.add(e);
       }
