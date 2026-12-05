@@ -925,6 +925,13 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
         .wk-stwin-cd { margin-top: 4px; font-size: 12.5px; color: #c4d8ef; line-height: 1.65; }
         .wk-stwin-job { display: flex; align-items: center; flex-wrap: wrap; row-gap: 4px; padding: 6px 10px 6px 12px; border-left: 4px solid var(--rk); border-radius: 6px; background: rgba(255,255,255,.05); }
         .wk-stwin-job > b { font-size: 15.5px; color: #fff; }
+        .wk-same { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; border-bottom: 2px solid #b8923f; margin: 0 0 10px; }
+        .wk-same-t { padding: 6px 12px; border: 1px solid #d8c9a0; border-bottom: 0; border-radius: 8px 8px 0 0; background: #f3ecd9; color: #6b5a35; font-size: 13.5px; cursor: pointer; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .wk-same-t.on { background: #fffdf7; color: #3b2f17; font-weight: 700; border-color: #b8923f; box-shadow: 0 2px 0 #fffdf7; }
+        .wk-same-ed { margin-left: auto; border: 0; background: none; cursor: pointer; font-size: 15px; color: #8a7445; padding: 4px 8px; }
+        .wk-same.ed .wk-same-t { display: inline-flex; gap: 2px; align-items: center; padding: 4px; max-width: none; }
+        .wk-same-n { width: 7em; margin: 0 !important; padding: 3px 6px !important; font-size: 13px; }
+        .wk-same-bt { display: inline-flex; gap: 4px; margin-left: auto; padding-bottom: 4px; }
         .wk-stwin-hist { margin-top: 5px; padding-left: 14px; font-size: 12px; color: #8fb4da; line-height: 1.9; }
         .wk-stwin-hist > b { font-weight: 700; margin-right: 4px; }
         .wk-stwin-hist .wk-rk { margin-left: 3px; padding: 0 5px; font-size: 10px; line-height: 1.5; }
@@ -2307,6 +2314,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.13（2026-12-05）</b><br>同じ人物の別の姿（性別がちがう姿・仮面の男・別の名前など）を、ページの上のタブで切りかえられるようにしました。関連する項目で関係を「同一人物」にすると、つながった人たち全員のページの上にタブが出ます。関係に「○話から見える」を入れると、その話より前はタブを隠します。右はしの ⇅ で、タブの並べかえと短い名前（「♀」など）を付けられます。ステータス画面の職業の遍歴は、ふだんは隠して「職業の遍歴を見る」で開くようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.12（2026-12-05）</b><br>ステータス画面の職業で、前の職業だけを出していたのを、「遍歴：無職 → 剣士 → 剣聖」のように、これまでの職業を古い順に並べるようにしました。等級のある職業には小さい色の札が付きます。「無職です。」のような文は「無職」と出します。「[職業-魔法使い/一般等級]」のように「/」で書いたものも、名前と等級に分けます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.11（2026-12-05）</b><br>取り込むWikiの人物の中に「## ▸ ステータス」があると、作品名の項目に入ってしまっていたのを直しました。その人のステータスの欄の、同じ項目の行の下に入ります。かぎかっこのステータスの行がある人は、説明の「能力値：…」を「能力」の欄に入れません（前に入った同じ時点の行も消えます）。新しく作る人物にも、同じ形のステータスの欄を作ります。作品名の項目に入ってしまった分は「ここから消す」で消せます。ステータスの画面では、職業を等級つきの欄にし、変わると前の職業も出します。等級は一般・希少・英雄・伝説・神話で色を変え、「準」はうすく、「固有」は光るふちで出します。称号・固有スキル・スキル・特性は枠に入れ、その時点で増えたものに NEW を付けます。総評は一番新しいものを目立たせ、前のものは「前の総評を見る」で開けます。「[体力 - 11]→[体力 - 12] {{…から}}」の1行の書き方も、→ ごとの時点で読みます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.10（2026-12-05）</b><br>あらすじの画面の上に、🏠（本棚へ）と 📖（この作品のページへ）を置きました。書いている途中なら、保存しないで移るか聞きます。Wikiの中の「話のまとめ」から開いたあらすじが、Wikiの下にかくれて見えなかったのを直しました（閉じるとWikiに戻ります）。</div>
@@ -6886,7 +6894,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // 項目 id から見た、関連（行く向き・来る向き）を、関係の名前ごとにまとめる。cur を渡すと、「○話から見える」が、先のものは、隠す
         // 逆の呼び方（相手が「息子」と付けたら、自分のページでは「親」）。わからないものは「○○（相手から見て）」
-        const WIKI_REL_REVERSE = { 関連: '関連', 共演: '共演', 共演者: '共演者', 親友: '親友', 友人: '友人', 幼なじみ: '幼なじみ', 同僚: '同僚', 俳優仲間: '俳優仲間', ライバル: 'ライバル', 知り合い: '知り合い', 父: '子', 母: '子', 父親: '子', 母親: '子', 親: '子', 両親: '子', 息子: '親', 娘: '親', 子: '親', 子ども: '親', 子供: '親', 夫: '妻', 妻: '夫', 配偶者: '配偶者', 兄: 'きょうだい', 姉: 'きょうだい', 弟: 'きょうだい', 妹: 'きょうだい', 兄弟: 'きょうだい', 姉妹: 'きょうだい', きょうだい: 'きょうだい', 祖父: '孫', 祖母: '孫', 孫: '祖父母', 叔父: 'おい・めい', 叔母: 'おい・めい', 伯父: 'おい・めい', 伯母: 'おい・めい', 恋人: '恋人', 婚約者: '婚約者', 彼女: '彼氏', 彼氏: '彼女', 敵対: '敵対', 敵: '敵', 元恋人: '元恋人', 元妻: '元夫', 元夫: '元妻', 友人: '友人', 友達: '友達', 親友: '親友', 幼なじみ: '幼なじみ', 師匠: '弟子', 弟子: '師匠', 上司: '部下', 部下: '上司', 先輩: '後輩', 後輩: '先輩', 主人: '従者', 従者: '主人', ライバル: 'ライバル', 相棒: '相棒', 同僚: '同僚', 同期: '同期', 所属: '所属している人', 出演: '出演者', 出演者: '出演', マネージャー: '担当している人', 領地: '治める家門', 治める家門: '領地', 領主: '領地', 爵位: '当主', 当主: '爵位', 主君: '家臣', 家臣: '主君' };
+        const WIKI_REL_REVERSE = { 同一人物: '同一人物', 関連: '関連',共演: '共演', 共演者: '共演者', 親友: '親友', 友人: '友人', 幼なじみ: '幼なじみ', 同僚: '同僚', 俳優仲間: '俳優仲間', ライバル: 'ライバル', 知り合い: '知り合い', 父: '子', 母: '子', 父親: '子', 母親: '子', 親: '子', 両親: '子', 息子: '親', 娘: '親', 子: '親', 子ども: '親', 子供: '親', 夫: '妻', 妻: '夫', 配偶者: '配偶者', 兄: 'きょうだい', 姉: 'きょうだい', 弟: 'きょうだい', 妹: 'きょうだい', 兄弟: 'きょうだい', 姉妹: 'きょうだい', きょうだい: 'きょうだい', 祖父: '孫', 祖母: '孫', 孫: '祖父母', 叔父: 'おい・めい', 叔母: 'おい・めい', 伯父: 'おい・めい', 伯母: 'おい・めい', 恋人: '恋人', 婚約者: '婚約者', 彼女: '彼氏', 彼氏: '彼女', 敵対: '敵対', 敵: '敵', 元恋人: '元恋人', 元妻: '元夫', 元夫: '元妻', 友人: '友人', 友達: '友達', 親友: '親友', 幼なじみ: '幼なじみ', 師匠: '弟子', 弟子: '師匠', 上司: '部下', 部下: '上司', 先輩: '後輩', 後輩: '先輩', 主人: '従者', 従者: '主人', ライバル: 'ライバル', 相棒: '相棒', 同僚: '同僚', 同期: '同期', 所属: '所属している人', 出演: '出演者', 出演者: '出演', マネージャー: '担当している人', 領地: '治める家門', 治める家門: '領地', 領主: '領地', 爵位: '当主', 当主: '爵位', 主君: '家臣', 家臣: '主君' };
         // 本文の「## 関係」（見出しに「関係」が入っていればよい）の行：「- 父：[[ユ・テホ]]（ひとこと）{{12話から}}」→ つながり。src:'text' の印を付け、保存のたびに作り直す
         function wikiTextRels(bookId, e, ents) {
             const out = [], lines = wikiSrcNorm(state.books.find(b => b.id === bookId), String(e.basic || '')).split('\n'), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
@@ -7379,7 +7387,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             if (md.jobs.length) {   // 職業：名前と等級。変わったら、これまでの遍歴を古い順に
                 const j = md.jobs[md.jobs.length - 1], pj = md.jobs[md.jobs.length - 2];
-                const hist = pj ? '<div class="wk-stwin-hist"><b>遍歴：</b>' + md.jobs.map(x => '<span>' + L(x.name) + wkRankChip(x.rank) + '</span>').join('<span class="ar">→</span>') + '</div>' : '';
+                const hist = pj ? '<details class="wk-stwin-old"><summary>職業の遍歴を見る（' + md.jobs.length + '）</summary><div class="wk-stwin-hist">' + md.jobs.map(x => '<span>' + L(x.name) + wkRankChip(x.rank) + '</span>').join('<span class="ar">→</span>') + '</div></details>' : '';
                 h += '<div class="wk-stwin-blk">' + sec('職業') + '<div class="wk-stwin-job" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '"><b>' + L(j.name) + '</b>' + wkRankChip(j.rank) + (pj && isNew(j.ep) ? NEW : '') + '</div>' + hist + '</div>';
             }
             if (md.titles.length) {   // 称号：枠に入れる。ないという意味の文は、うすく
@@ -7764,6 +7772,36 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiHiddenNow(bookId, e) {
             const n = wikiFirstEp(bookId, e); if (!n || (wikiState.hidShow || {})[e.id] || (wikiState.panelsAll || {})[e.id]) return false;
             const cur = wikiState.asOf || wikiEpisode(bookId) || 0; return !!cur && cur < n;
+        }
+        // 同一人物（別の姿）：「同一人物」の関係でつながった項目を、まとめてタブの並びにする。cur より先の章の関係は、たどらない
+        const WK_SAME = /^同一人物/;
+        function wikiSameGroup(bookId, id, cur) {
+            const ents = wikiEntries(bookId), byId = new Map(ents.map(x => [x.id, x])), adj = new Map();
+            const add = (a, b) => { if (!adj.has(a)) adj.set(a, new Set()); adj.get(a).add(b); };
+            for (const e of ents) for (const r of (e.rels || [])) if ((WK_SAME.test(r.label || '') || WK_SAME.test(r.back || '')) && byId.has(r.to) && r.to !== e.id && !(cur && r.ep && r.ep > cur)) { add(e.id, r.to); add(r.to, e.id); }
+            if (!adj.has(id)) return [];
+            const seen = new Set([id]), q = [id]; while (q.length) for (const n of adj.get(q.shift()) || []) if (!seen.has(n)) { seen.add(n); q.push(n); }
+            const list = [...seen].map(x => byId.get(x)), idx = new Map(ents.map((x, i) => [x.id, i]));
+            const ap = wikiAppearance(bookId, list.filter(x => !wikiFirstEp(bookId, x)));
+            const fe = x => wikiFirstEp(bookId, x) || (ap.get(x.id) || {}).first || 99999, ord = x => (typeof x.sameOrd === 'number' ? x.sameOrd : 1e9);
+            return list.sort((a, b) => ord(a) - ord(b) || fe(a) - fe(b) || idx.get(a.id) - idx.get(b.id));
+        }
+        function wikiPageCur(bookId) { const cur0 = wikiEpisode(bookId), maxEp = (wikiBook() ? epMax(wikiBook()) : 0) || 999; return (wikiState.asOf ? Math.min(wikiState.asOf, maxEp) : 0) || cur0; }
+        function wikiSameVisible(bookId, id, cur) { return wikiSameGroup(bookId, id, cur).filter(x => x.id === id || !wikiHiddenNow(bookId, x)); }
+        function wikiSameTabsHtml(bookId, e, cur) {
+            const g = wikiSameVisible(bookId, e.id, cur); if (g.length < 2) return '';
+            if (wikiState.sameEdit) return '<div class="wk-same ed">' + g.map((x, i) => '<span class="wk-same-t' + (x.id === e.id ? ' on' : '') + '"><button type="button" class="wk-mini" data-w="same-mv" data-id="' + wEsc(x.id) + '" data-d="-1" aria-label="左へ"' + (i ? '' : ' disabled') + '>◀</button><input type="text" class="wk-same-n" data-id="' + wEsc(x.id) + '" value="' + wEsc(x.sameName || '') + '" placeholder="' + wEsc(wikiDispName(bookId, x)) + '" title="タブの短い名前（なくてもOK）"><button type="button" class="wk-mini" data-w="same-mv" data-id="' + wEsc(x.id) + '" data-d="1" aria-label="右へ"' + (i < g.length - 1 ? '' : ' disabled') + '>▶</button></span>').join('')
+                + '<span class="wk-same-bt"><button type="button" class="wk-mini" data-w="same-reset">出てきた順に戻す</button><button type="button" class="wk-mini" data-w="same-done">済み</button></span></div>';
+            return '<div class="wk-same" role="tablist">' + g.map(x => '<button type="button" role="tab" class="wk-same-t' + (x.id === e.id ? ' on" aria-selected="true' : '') + '" data-w="page" data-id="' + wEsc(x.id) + '" title="' + wEsc(x.name) + '">' + wEsc(x.sameName || wikiDispName(bookId, x)) + '</button>').join('') + '<button type="button" class="wk-same-ed" data-w="same-edit" title="タブの並べかえ・短い名前">⇅</button></div>';
+        }
+        // タブの短い名前（入力欄）と、並び（ids）を、保存する
+        function wikiSameApply(bookId, ids) {
+            const nm = {}; document.querySelectorAll('#wiki-body .wk-same-n').forEach(i => { nm[i.dataset.id] = i.value.trim(); });
+            wikiSetEntries(bookId, wikiEntries(bookId).map(x => {
+                const k = ids ? ids.indexOf(x.id) : -1; if (!(x.id in nm) && k < 0) return x;
+                const y = { ...x }; if (x.id in nm) { if (nm[x.id]) y.sameName = nm[x.id]; else delete y.sameName; }
+                if (k >= 0) y.sameOrd = k; return y;
+            }));
         }
         function wikiAppearance(bookId, ents) {
             const book = state.books.find(b => b.id === bookId), flat = book ? getFlatChapters(book) : [], nn = book ? epNumbers(book, flat) : [], cur = wikiEpisode(bookId) || (book ? epMax(book) : 0), res = new Map();
@@ -11860,6 +11898,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (!e) { wikiState.view = 'list'; wikiRender(); return; }
                 title.textContent = '項目';
                 const cur0 = wikiEpisode(bookId), maxEp = (wikiBook() ? epMax(wikiBook()) : 0) || 999, asOf = wikiState.asOf ? Math.min(wikiState.asOf, maxEp) : 0, cur = asOf || cur0;
+                h += wikiSameTabsHtml(bookId, e, cur);
                 if (wikiHiddenNow(bookId, e)) {
                     h += '<div class="wk-pg-h"><b style="font-size:20px">？？？</b> <span class="wk-chip">' + wEsc(e.category || '') + '</span></div>'
                       + '<div class="wk-muted" style="padding:14px;border:1px dashed #b8923f;border-radius:10px;margin-top:10px">🔒 まだ登場していない項目です（' + wEsc(epLabel(wikiBook(), wikiFirstEp(bookId, e))) + 'で初登場）</div>'
@@ -12060,7 +12099,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '<div class="wk-muted">「話」を入れると、その話まで読み進めたら見えます（それまでは本文のカードでも伏せます）。ステータスのように値が変わるときは、同じ名前の行を、話数を変えて足します（例：HP 100（1話）、HP 250（12話））。</div>';
                 // 関連する項目
                 {
-                    const labels = wikiRelLabels(bookId);
+                    const labels = [...new Set(wikiRelLabels(bookId).concat(['同一人物']))];
                     { const ks = [...new Set(['関係性', '評価', '特記事項'].concat(wikiEntries(bookId).flatMap(x => (x.rels || []).flatMap(r => (r.attrs || []).map(a => a.k)))).filter(Boolean))]; h += '<datalist id="wk-ra-keys">' + ks.map(k => '<option value="' + wEsc(k) + '">').join('') + '</datalist>'; }
                     h += '<datalist id="wk-rl-list">' + labels.map(l => '<option value="' + wEsc(l) + '">').join('') + '</datalist>';
                     h += '<div class="wk-label" style="margin-top:14px">関連する項目（所属・後輩・出演など。いくつでも）</div>';
@@ -13469,6 +13508,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             // 欄のボタン：開く・閉じる
             if (act === 'panel') { const P = wikiState.panels = wikiState.panels || {}, o = P[el.dataset.id] = P[el.dataset.id] || {}, t = el.dataset.p; if (o[t]) delete o[t]; else o[t] = true; wikiRender(); return; }
             // 全部出す（最新）：最新の話数にして、ネタバレも欄も全部開く。もう一度押すと、もとに戻す
+            if (act === 'same-edit') { wikiState.sameEdit = true; wikiRender(); return; }
+            if (act === 'same-done') { wikiSameApply(state.currentBookId, null); wikiState.sameEdit = false; wikiRender(); return; }
+            if (act === 'same-mv' || act === 'same-reset') {   // 同一人物のタブ：左右に動かす／出てきた順に戻す
+                const bookId = state.currentBookId, pid = wikiState.pageId, full = wikiSameGroup(bookId, pid, 0).map(x => x.id);
+                if (act === 'same-reset') { wikiSameApply(bookId, null); wikiSetEntries(bookId, wikiEntries(bookId).map(x => { if (!full.includes(x.id) || !('sameOrd' in x)) return x; const y = { ...x }; delete y.sameOrd; return y; })); wikiRender(); return; }
+                const vis = wikiSameVisible(bookId, pid, wikiPageCur(bookId)).map(x => x.id), i = vis.indexOf(el.dataset.id), j = i + Number(el.dataset.d);
+                if (i < 0 || j < 0 || j >= vis.length) return;
+                const a = full.indexOf(vis[i]), b = full.indexOf(vis[j]); if (a < 0 || b < 0) return;
+                [full[a], full[b]] = [full[b], full[a]]; wikiSameApply(bookId, full); wikiRender(); return;
+            }
             if (act === 'hid-show') { (wikiState.hidShow = wikiState.hidShow || {})[el.dataset.id] = true; wikiRender(); return; }
             if (act === 'panels-all') {
                 const id = el.dataset.id, A = wikiState.panelsAll = wikiState.panelsAll || {}, P = wikiState.panels = wikiState.panels || {};
@@ -13912,8 +13961,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.12';
-        const APP_BUILD = '20261205204305';
+        const APP_VERSION = '27.13';
+        const APP_BUILD = '20261205210149';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
