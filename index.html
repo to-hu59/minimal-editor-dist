@@ -2284,6 +2284,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.9（2026-12-05）</b><br>図や画像を ZIP でまとめて入れられるようにしました。「外で作ったWikiを取り込む」で ZIP を選ぶと、中の Wiki（HTML など）を取り込み、図・画像はファイルの名前のまま画像の棚に入れ、あらすじ（summary.md など）はその章のあらすじに入れます。同じ名前の SVG と PNG があるときは SVG を使います。あらすじの「まとめて入れる」と「画像を入れる」でも ZIP を選べます。「画像を入れる」で SVG も選べるようにし、いくつかまとめて選べるようにしました。種類のわからない SVG が空っぽで出ていたのを直しました（前に入れたものも直ります）。あらすじを書く画面の上の「✓」の左に 🖼 を置きました。Wikiのステータスの画面に、装備の欄をいつも出すようにしました（まだなければ「なし」）。取り込んだかぎかっこのステータス行は、書いた形のまま同じ項目の行の下に入り、総評や追記にまぎれないようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.8（2026-12-05）</b><br>Wikiのステータスの欄を「STATUS WINDOW」の画面で出すようにしました。書き方は今のままで、「[筋力 - 10][筋力 - 成長限界値：一般以下]」「[筋力-19/成長限界値 伝説以上]」「- 筋力：11（希少以下）」のどれでも読みます。基本・称号・能力値・特性・装備・総評に分けて出し、能力値はレーダーチャートにします。前の値は点線で重ね、上がった分（+1など）と成長限界値も出します。今までの表は「過去の変化を見る（表）」で開けます。画像は「![[名前|50%]]」のように大きさを書けるようにしました。Wikiの編集画面では画像が絵で出て、×で外す・角をつまんで大きさを変える・右クリック（iPadは長押し）で大きさ・1行上へ下へ・動かす・棚からも消す、ができます。PCはつまんで好きな場所へ動かせ、文の上の右クリックに「ここに画像を入れる」を足しました。あらすじを書く画面では、入力欄の下の「見え方」で同じように扱えます。あらすじの見出し（##・###）を大きくして、左に色の帯を付けました。あらすじを書く枠は、書いた分だけのび、「⤢ 広げる」で画面いっぱいにできます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.7（2026-12-05）</b><br>文を選んでから特殊演出を押すと、選んだ文がその形になるようにしました。作品テンプレートは、選んだ文を枠の中に入れます（「名前：値」の行は、テンプレートの同じ項目に当てはめ、ない行は下に足します）。着信・頭痛・縦書きなどは、何行選んでも1行ずつかかります。手紙・メール・LINE・ニュースなどのメーカーは、選んだ文を中身にして開きます。iPadでボタンにさわって選択が消えても、直前に選んでいた範囲を使います。巻の作品のあらすじは「1巻 CHAPTER.3 のまとめ」のように章の名前で出し、「前の章・次の章」で動きます。Wikiの取り込みで、項目の中に「追記　1巻 CHAPTER 2時点」のように書くと、その下はその時点の追記（進行度別情報）に入ります。すでにある項目の説明も、本文の上にためずに、取り込む時点の追記に入れます。能力値（筋力10／敏捷11、魔力00→03 など）は、ステータスの欄にその時点の値として入り、見る画面には最新の値が出ます。前の「取り込んだ説明」は、項目のページの「追記へ移す」で移せます。手で書いた追記に能力値があると、ステータスにも入れるか聞きます。あらすじは「あらすじ　1巻 CHAPTER 2時点」の見出しごとに、何章分でも取り込めます（Wikiの取り込みと、あらすじの「まとめて入れる」の両方）。.html と .docx の画像は、その場所に入ります。まとめを書く画面に「🖼 画像を入れる」を足しました。写真は小さくして入れるので、Driveの同期でほかの端末にも届きます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.6（2026-12-03）</b><br>Wikiの項目を統合できるようにしました。項目のページの上の「⇄ 統合」か、一覧の長押し（「統合する・消す」）から、まとめる相手と残す名前を選びます。本文は、同じ見出しを1つにして、同じ行は1つだけ残し、ない行を足します。もう片方の名前は「別の呼び方」に入り、関係・相関図のつながり・カテゴリ・追記・まとめる先も、残す項目へまとめます。統合のあとは「元に戻す」で戻せます。名前が同じ項目や、書き方がちがうだけの項目（ルイーザ／ルイザなど）は「⚠ 重複かも？」として、Wikiを開くたびに知らせ、一覧のいちばん上に出します。別の項目でよいときは「確認済み」にすると、もう知らせません。</div>
@@ -7175,6 +7176,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiRawBlocks(bookId, e, raw) {
             const blocks = []; let cu = [];
             String(raw).split('\n').forEach(l => { if (!l.trim()) { if (cu.length) blocks.push(cu); cu = []; } else cu.push(l); }); if (cu.length) blocks.push(cu);
+            // あとから足した行（{{N話から}} つき）で、前のかたまりにもう出ている名前の行は、そのかたまりに入れて出す（総評の下に足した [体力 - 10] など）
+            { const keyOf = l => (String(l).match(/^\s*\[\s*([^\]\-－–—:：\s/]{1,12})\s*[-－–—:：]/) || [])[1] || '', home = new Map();
+              blocks.forEach((b, bi) => { for (let j = 0; j < b.length; j++) { const k = keyOf(b[j]); if (!k) continue; if (home.has(k) && home.get(k) !== bi && /\{\{[^}]*から\s*\}\}/.test(b[j])) { blocks[home.get(k)].push(b[j]); b.splice(j, 1); j--; } else if (!home.has(k)) home.set(k, bi); } });
+              for (let bi = blocks.length - 1; bi >= 0; bi--) if (!blocks[bi].length) blocks.splice(bi, 1); }
             if (blocks.length < 2) return '';
             const LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, ONLY = /^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/, curN = wikiState.asOf || wikiEpisode(bookId);
             return blocks.map((b, bi) => {
@@ -7238,7 +7243,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 「- 筋力：11（希少以下）」と「[筋力 - 10][筋力 - 成長限界値：一般以下]」「[筋力-19/成長限界値 伝説以上]」のどちらも読む。
         // 基本・称号・能力値・特性・装備・総評に分けて出す。数字の行はゲージと、前の値からの差
         const WK_ST_INFO = /^(名前|年齢|歳|身長|体重|職業|性向|属性|所属|種族|性別|誕生日|出身|クラス|ジョブ|国籍|レベル|Lv|LV)$/;
-        const WK_ST_SUM = /^(総評|評価|コメント|メッセージ)$/, WK_ST_TITLE = /^称号$/, WK_ST_TRAIT = /^(特性|スキル|固有スキル|能力|技能)$/, WK_ST_EQUIP = /^(装備|所持品|アイテム)$/;
+        const WK_ST_SUM = /^(総評|評価|コメント|メッセージ)$/, WK_ST_TITLE = /^称号$/, WK_ST_TRAIT = /^(特性|スキル|固有スキル|能力|技能)$/, WK_ST_EQUIP = /^(装備|所持品|アイテム|武器|防具|盾|鎧|兜|頭|胴|腕|手|足|靴|指輪|首飾り|アクセサリー|装飾品)$/;
         const wkStZen = s => String(s == null ? '' : s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
         // 値から数字と等級を取る（「11（希少以下）」「19/成長限界値 伝説以上」「10」）。数字でなければ null
         function wkStNum(v) {
@@ -7281,7 +7286,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (/^名前$/.test(k)) { md.name = v; continue; }
                 if (WK_ST_SUM.test(k)) { md.sums = [v + (it.desc ? '\n' + it.desc : '')]; continue; }
                 if (WK_ST_TITLE.test(k)) { md.titles = [v]; continue; }
-                if (WK_ST_EQUIP.test(k)) { md.equip = [v]; continue; }
+                if (WK_ST_EQUIP.test(k)) {   // 装備：いちばん新しい時点の行をまとめて出す（武器・防具…は、名前ごとに最新）
+                    const e0 = it.ep || 0;
+                    if (k === '装備') { if (md.eqEp !== e0) { md.equip = md.equip.filter(x => x.k !== '装備'); md.eqEp = e0; } }
+                    else md.equip = md.equip.filter(x => x.k !== k);
+                    md.equip.push({ k, v, ep: e0, desc: it.desc || '' }); continue;
+                }
                 if (WK_ST_TRAIT.test(k)) { const rm = v.match(/^([\s\S]+?)\s*[-－–—]\s*([^-－–—]{1,10}(?:等級|級|ランク))$/), nm = rm ? rm[1] : v, have = md.traits.find(t => t.name === nm); if (have) { if (it.desc) have.desc = it.desc; if (rm) have.rank = rm[2]; } else md.traits.push({ name: nm, rank: rm ? rm[2] : '', desc: it.desc || '' }); continue; }
                 const st = md.stats.get(k), ro = wkStRankOnly(v);
                 if (ro && !WK_ST_INFO.test(k)) { if (st) st.rank = ro; else md.stats.set(k, { k, s: '', n: null, rank: ro, hist: [] }); continue; }
@@ -7327,7 +7337,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             })();
             h += '<div class="wk-stwin-blk">' + sec('能力値') + radar + '<div class="wk-stwin-rows">' + md.stats.map(x => '<div class="wk-stwin-r"><span class="wk-stwin-k">' + wEsc(x.k) + '</span><span class="wk-stwin-v">' + wEsc(x.s) + (x.d ? '<i style="color:' + (x.d > 0 ? '#84e5b4' : '#f29b9b') + '">' + (x.d > 0 ? '+' : '') + x.d + '</i>' : '') + '</span><span class="wk-stwin-rk" style="color:' + rankC(x.rank || '') + '" title="' + wEsc(x.rank || '') + '">' + wEsc(x.rank || '') + '</span><span class="wk-stwin-g"><span style="width:' + Math.max(2, Math.min(100, x.n / top * 100)).toFixed(1) + '%;background:' + barC(x.k) + '"></span></span></div>').join('') + '</div></div>';
             if (md.traits.length) h += '<div class="wk-stwin-blk">' + sec('特性') + md.traits.map(t => '<div class="wk-stwin-tr"><div><b>' + L(t.name) + '</b>' + (t.rank ? ' <span style="color:' + rankC(t.rank) + '">' + wEsc(t.rank) + '</span>' : '') + '</div>' + (t.desc ? '<div class="wk-stwin-d">' + L(t.desc) + '</div>' : '') + '</div>').join('') + '</div>';
-            if (md.equip.length) h += '<div class="wk-stwin-blk">' + sec('装備') + md.equip.map(t => '<div class="wk-stwin-ti">' + L(t) + '</div>').join('') + '</div>';
+            {   // 装備：まだ何も装備していなくても、欄は出す（「なし」）
+                const eq = md.equip.filter(x => !/^(なし|無し|ない|ありません。?|—|-)$/.test(String(x.v).trim()) || md.equip.length === 1);
+                const real = eq.filter(x => !/^(なし|無し|ない|ありません。?|—|-)$/.test(String(x.v).trim()));
+                h += '<div class="wk-stwin-blk">' + sec('装備') + (real.length ? real.map(x => '<div class="wk-stwin-tr"><div>' + (x.k !== '装備' ? '<b style="color:#acd5ff;font-weight:400">' + wEsc(x.k) + '：</b>' : '') + L(x.v) + '</div>' + (x.desc ? '<div class="wk-stwin-d">' + L(x.desc) + '</div>' : '') + '</div>').join('') : '<div class="wk-stwin-ti" style="color:#8fb4da">なし</div>') + '</div>';
+            }
             if (md.sums.length) h += '<div class="wk-stwin-blk">' + sec('総評') + md.sums.map(t => '<div class="wk-stwin-d" style="color:#e0efff">' + L(t) + '</div>').join('') + '</div>';
             if (extra) h += '<div class="wk-stwin-x">' + extra + '</div>';
             return h + '</div>';
@@ -7883,9 +7897,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             titleEl.textContent = 'まとめて入れる';
             const B = sumUI.bk || {}, ex = ['■第2部：モグラ聖女編', 'この部の大きな流れ…', '', '■3巻', '巻のひとこと…', '', '■3巻 2章', '章のあらすじ…', '', '■901〜910話', '10話ぶんのまとめ…', '', '■901話：一行メモ', 'あらすじ…', 'ポイント：注目するところ', 'メモ：感想'].join('\n');
             let h = '<div style="font-size:13px;line-height:1.7">書いておいたあらすじや、まとめを貼り付けると、見出しの番号で、話・範囲・巻・部に振り分けます。</div>';
-            h += '<details style="margin-top:8px"><summary style="cursor:pointer;color:#23594e;font-size:13px">書き方を見る</summary><pre style="white-space:pre-wrap;margin:6px 0 0;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #c9b88f;font-size:12.5px;line-height:1.7;font-family:inherit">' + wEsc(ex) + '</pre><div style="font-size:12px;opacity:.75;margin-top:6px;line-height:1.7">・見出しは「901話」「第901話」「901〜910話」「3巻」「3巻 2章」「3巻 CHAPTER 2」「あらすじ　3巻 CHAPTER 2時点」「第2部」。前の「■」「#」はなくても大丈夫です<br>・ファイルは .txt・.md・.html・.docx が読めます。.html と .docx の画像は、その場所に入ります（画像の棚にも入ります）<br>・話の番号は、作品の通し番号です<br>・「901話：〜」のように見出しのうしろに書くと、一行メモになります<br>・話の中は「一行：」「あらすじ：」「ポイント：」「メモ：」で欄を分けられます（「一行：」は1行だけ。次の行からは、あらすじです）<br>・画像は「![[画像の名前]]」と書くと、その場所に出ます</div></details>';
+            h += '<details style="margin-top:8px"><summary style="cursor:pointer;color:#23594e;font-size:13px">書き方を見る</summary><pre style="white-space:pre-wrap;margin:6px 0 0;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #c9b88f;font-size:12.5px;line-height:1.7;font-family:inherit">' + wEsc(ex) + '</pre><div style="font-size:12px;opacity:.75;margin-top:6px;line-height:1.7">・見出しは「901話」「第901話」「901〜910話」「3巻」「3巻 2章」「3巻 CHAPTER 2」「あらすじ　3巻 CHAPTER 2時点」「第2部」。前の「■」「#」はなくても大丈夫です<br>・ファイルは .txt・.md・.html・.docx・.zip が読めます。ZIP は、中のあらすじ（.md など）と図・画像を読みます。図はファイルの名前のまま、画像の棚に入ります。.html と .docx の画像は、その場所に入ります（画像の棚にも入ります）<br>・話の番号は、作品の通し番号です<br>・「901話：〜」のように見出しのうしろに書くと、一行メモになります<br>・話の中は「一行：」「あらすじ：」「ポイント：」「メモ：」で欄を分けられます（「一行：」は1行だけ。次の行からは、あらすじです）<br>・画像は「![[画像の名前]]」と書くと、その場所に出ます</div></details>';
             h += '<textarea id="sum-bk" rows="12" placeholder="ここに貼り付け" style="width:100%;box-sizing:border-box;margin-top:10px;padding:9px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font:inherit">' + wEsc(B.text || '') + '</textarea>';
-            h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label style="padding:8px 12px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font-size:13px;cursor:pointer">📄 ファイルから<input id="sum-bk-file" type="file" accept=".txt,.md,.html,.htm,.docx,text/plain,text/markdown,text/html" hidden></label><label style="font-size:13px;display:flex;align-items:center;gap:6px"><input id="sum-bk-ow" type="checkbox"' + (B.over ? ' checked' : '') + '>書いてあるところも上書きする</label></div>';
+            h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label style="padding:8px 12px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font-size:13px;cursor:pointer">📄 ファイルから<input id="sum-bk-file" type="file" accept=".txt,.md,.html,.htm,.docx,.zip,text/plain,text/markdown,text/html,application/zip" hidden></label><label style="font-size:13px;display:flex;align-items:center;gap:6px"><input id="sum-bk-ow" type="checkbox"' + (B.over ? ' checked' : '') + '>書いてあるところも上書きする</label></div>';
             h += '<button type="button" data-s="bk-check" style="width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid #23594e;background:#fff;color:#23594e;font:inherit;font-weight:700">確かめる</button>';
             if (B.done) h += '<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#e3efe8;color:#23594e">' + wEsc(B.done) + '</div>';
             if (B.parsed) {
@@ -7901,6 +7915,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // ファイルを読む：.html と .docx は、画像の場所に ![[名前]] を置き、画像は「入れる」まで待っておく
         async function sumBulkReadFile(fi) {
             const nm = String(fi.name || ''), base = nm.replace(/\.[^.]+$/, '') || 'あらすじ';
+            if (/\.zip$/i.test(nm) && window.WikiImport) {
+                const z = await WikiImport.zipBundle(await fi.arrayBuffer()), td = new TextDecoder('utf-8');
+                sumUI.bkImgs = sumUI.bkImgs || {};
+                for (const im of z.imgs) sumUI.bkImgs[im.name] = { blob: im.blob, zip: true };
+                const sumLike = d => /(summary|synopsis|あらすじ|まとめ)/i.test(d.name), docs = z.docs.filter(d => /^(md|markdown|txt|html?|docx)$/.test(d.ext));
+                const use = docs.some(sumLike) ? docs.filter(sumLike) : docs.filter(d => /^(md|markdown|txt)$/.test(d.ext)).length ? docs.filter(d => /^(md|markdown|txt)$/.test(d.ext)) : docs;
+                const parts = [];
+                for (const d of use) parts.push(/^(md|markdown|txt)$/.test(d.ext) ? td.decode(d.data) : await sumBulkReadFile(new File([d.data], d.name)));
+                return parts.join('\n\n');
+            }
             let text, images = [];
             if (/\.docx$/i.test(nm) && window.WikiImport) { const r = await WikiImport.docxRead(await fi.arrayBuffer()); text = r.text; images = r.images; }
             else if (/\.html?$/i.test(nm) && window.WikiImport) { const r = WikiImport.htmlToLines(await fi.text()); text = r.text.split('\n').filter(l => !/^@@LEAD /.test(l)).join('\n'); images = r.images || []; }
@@ -7916,7 +7940,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             for (const nm of Object.keys(pend)) {
                 if (text.indexOf('![[' + nm + ']]') < 0) continue;
                 const im = pend[nm]; let blob = im.blob; if (!blob && im.src) { try { blob = await (await fetch(im.src)).blob(); } catch (e) {} }
-                if (blob && await shelfPutImage(book.id, nm, blob)) n++;
+                if (blob && await shelfPutImage(book.id, nm, blob, im.zip ? { replace: true } : undefined)) n++;
                 delete pend[nm];
             }
             return n;
@@ -8101,14 +8125,15 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (!ov) {
                 ov = document.createElement('div'); ov.id = 'sum-box';
                 ov.style.cssText = 'position:fixed;inset:0;z-index:53;background:#f3ede0;display:flex;flex-direction:column;font:14px/1.7 sans-serif;color:#2a2118';
-                ov.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:2px solid #b8923f;background:#23352c"><button type="button" id="sum-back" aria-label="戻る" style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px">‹</button><h3 id="sum-title" style="margin:0;font-size:15px;color:#e3c783;letter-spacing:.08em">あらすじ</h3><span style="display:flex"><button type="button" id="sum-edit" aria-label="編集する" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:18px">✎</button><button type="button" id="sum-save" aria-label="保存して閉じる" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px;font-weight:700">✓</button><button type="button" id="sum-close" aria-label="閉じる" style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px">×</button></span></div><div id="sum-body" style="flex:1;overflow:auto;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 24px)"></div>';
+                ov.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:2px solid #b8923f;background:#23352c"><button type="button" id="sum-back" aria-label="戻る" style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px">‹</button><h3 id="sum-title" style="margin:0;font-size:15px;color:#e3c783;letter-spacing:.08em">あらすじ</h3><span style="display:flex"><button type="button" id="sum-edit" aria-label="編集する" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:18px">✎</button><button type="button" id="sum-img" aria-label="画像を入れる" title="画像を入れる（カーソルのところ）" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:19px">🖼</button><button type="button" id="sum-save" aria-label="保存して閉じる" hidden style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px;font-weight:700">✓</button><button type="button" id="sum-close" aria-label="閉じる" style="min-width:44px;min-height:44px;border:0;background:transparent;color:#e3c783;font-size:22px">×</button></span></div><div id="sum-body" style="flex:1;overflow:auto;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 24px)"></div>';
                 document.body.appendChild(ov);
                 ov.addEventListener('click', sumClick);
-                ov.addEventListener('focusin', ev => { if (ev.target && /^sum-f-/.test(ev.target.id || '')) sumUI.lastTa = ev.target.id; });
+                ov.addEventListener('focusin', ev => { if (ev.target && /^sum-(f-|rt$)/.test(ev.target.id || '')) sumUI.lastTa = ev.target.id; });
                 ov.addEventListener('change', ev => { if (ev.target && ev.target.id === 'sum-bk-file') { const fi = ev.target.files && ev.target.files[0]; if (!fi) return; sumBulkReadFile(fi).then(t => { const ta = document.getElementById('sum-bk'); if (ta) ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n\n' : '') + t; toast(fi.name + ' を読み込みました。「確かめる」を押してください'); }); ev.target.value = ''; } });
                 document.getElementById('sum-back').onclick = sumBack; document.getElementById('sum-close').onclick = () => { if (sumLeaveOk()) { ov.remove(); document.getElementById('sum-big-close')?.remove(); } };
                 document.getElementById('sum-edit').onclick = () => { if (sumUI.view === 'page') sumNav({ view: 'edit' }); else if (sumUI.view === 'rpage') sumNav({ view: 'redit' }); };
                 document.getElementById('sum-save').onclick = sumSave;
+                document.getElementById('sum-img').onclick = () => sumImgInsert();
             }
             const st0 = chapId ? { view: 'page', chapId } : (arguments[1] || { view: 'list' });
             sumUI = { view: 'list', chapId: null, rangeId: null, partIdx: null, groupId: null, volId: null, tk: null, reveal: {}, stack: [] };
@@ -8166,11 +8191,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             else if (a === 'tedit') sumNav({ view: 'tedit', tk: t.dataset.k === 'gnew' ? 'group' : t.dataset.k, groupId: t.dataset.k === 'gnew' ? null : sumUI.groupId });
             else if (a === 'gdel') { const part = book.parts[sumUI.partIdx]; if (!part || !confirm('このまとまりを消しますか？（中の巻・話と、そのあらすじは消えません）')) return; part.groups = (part.groups || []).filter(x => x.id !== sumUI.groupId); if (!part.groups.length) delete part.groups; save(); try { renderDetailAccordion(); } catch (e) {} sumJump({ view: 'part', partIdx: sumUI.partIdx }); }
             else if (a === 'reveal') { sumUI.reveal[t.dataset.id] = true; sumRender(); }
-            else if (a === 'img') {
-                const ta = (sumUI.lastTa && document.getElementById(sumUI.lastTa)) || document.getElementById('sum-f-story'); if (!ta) return;
-                const a0 = ta.selectionStart, b0 = ta.selectionEnd;
-                wikiPickImage(name => { const v = ta.value, ins = (a0 > 0 && v[a0 - 1] !== '\n' ? '\n' : '') + '![[' + name + ']]' + (v[b0] && v[b0] !== '\n' ? '\n' : ''); ta.value = v.slice(0, a0) + ins + v.slice(b0); ta.focus(); try { ta.setSelectionRange(a0 + ins.length, a0 + ins.length); } catch (e) {} sumImgPv(ta); });
-            }
+            else if (a === 'img') sumImgInsert();
             else if (a === 'big') sumBigToggle(document.getElementById(t.dataset.for));
             else if (a === 'range') sumNav({ view: 'rpage', rangeId: t.dataset.id });
             else if (a === 'range-new') sumNav({ view: 'redit', rangeId: null });
@@ -8178,12 +8199,19 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             else if (a === 'prev' || a === 'next') { const all = sumChapters(book), i = all.findIndex(x => x.chap.id === sumUI.chapId), j = i + (a === 'next' ? 1 : -1); if (all[j]) { sumUI.chapId = all[j].chap.id; sumRender(); } }
             else if (a === 'read') { const hit = getFlatChapters(book).find(f => f.chap.id === t.dataset.id); if (hit) { const ov = document.getElementById('sum-box'); if (ov) ov.remove(); wikiCloseQuiet(); state.currentBookId = book.id; if (hit.volId) openReaderForVolumeChapter(hit.volId, hit.chap.id, hit.partIdx); else openReader(hit.chap.id, hit.partIdx); } }
         }
+        // あらすじを書く画面：カーソルのところに画像を入れる（上の帯の 🖼 と、下のボタン）
+        function sumImgInsert() {
+            const ta = (sumUI.lastTa && document.getElementById(sumUI.lastTa)) || document.getElementById('sum-f-story') || document.getElementById('sum-rt'); if (!ta) return;
+            const a0 = ta.selectionStart, b0 = ta.selectionEnd;
+            wikiPickImage(name => { const v = ta.value, ins = (a0 > 0 && v[a0 - 1] !== '\n' ? '\n' : '') + '![[' + name + ']]' + (v[b0] && v[b0] !== '\n' ? '\n' : ''); ta.value = v.slice(0, a0) + ins + v.slice(b0); ta.focus(); try { ta.setSelectionRange(a0 + ins.length, a0 + ins.length); } catch (e) {} sumImgPv(ta); });
+        }
         function wikiCloseQuiet() { wikiEdUnmount(); try { document.getElementById('wiki-proto-sheet').classList.remove('open'); } catch (e) {} }
         function sumRender() {
             document.getElementById('sum-big-close')?.remove();
             const book = sumBook(), body = document.getElementById('sum-body'), title = document.getElementById('sum-title'); if (!book || !body) return;
             const all = sumChapters(book), cur = sumProgress(book), ed = document.getElementById('sum-edit'), sv = document.getElementById('sum-save');
             ed.hidden = !(sumUI.view === 'page' || sumUI.view === 'rpage'); sv.hidden = !(sumUI.view === 'edit' || sumUI.view === 'redit');
+            { const ib = document.getElementById('sum-img'); if (ib) ib.hidden = !(sumUI.view === 'edit' || sumUI.view === 'redit'); }
             if (['list', 'part', 'group', 'vol', 'tedit', 'rng', 'bulk'].includes(sumUI.view)) { ed.hidden = true; sv.hidden = sumUI.view !== 'tedit'; body.innerHTML = sumTreeHtml(book, cur, title); body.scrollTop = 0; if (sumUI.view === 'tedit' && sumUI.tOrig == null) sumUI.tOrig = sumTSnap(); return; }
             const L = t => wikiRich(book.id, t, null, { toc: false }), lockBox = (id, no) => '<div class="wk-muted" style="padding:14px;border:1px dashed #b8923f;border-radius:10px;margin-top:10px">🔒 まだ読んでいない話（' + no + '話）のまとめです。<br><button type="button" data-s="reveal" data-id="' + wEsc(id) + '" style="margin-top:8px;padding:8px 14px;border-radius:10px;border:1px solid #c9b88f;background:#fff">ネタバレを見る</button></div>';
             const field = (label, html) => '<div style="margin-top:14px;font-weight:700;color:#7a6a4a;font-size:13px">' + label + '</div><div style="margin-top:4px;white-space:normal">' + html + '</div>';
@@ -12295,8 +12323,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // 画像の棚から選んで「![[名前]]」を入れる（押したときのカーソルの場所に入る）
         // 画像を棚に入れる。写真などは長い辺 1400px の JPEG にして SVG に包む（図と同じく、Driveの同期でほかの端末にも届く）
-        async function shelfPutImage(bookId, name, blob) {
+        async function shelfPutImage(bookId, name, blob, opt) {
             if (!window.ImgShelf || !blob) return null;
+            try { if (ImgShelf.fixType) blob = await ImgShelf.fixType(blob); } catch (e) {}
             let put = blob;
             if (!/svg/i.test(blob.type || '')) {
                 try {
@@ -12306,9 +12335,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (url.length <= WIKI_FIG_MAX - 600) put = new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '"><image width="' + w + '" height="' + h + '" href="' + url + '"/></svg>'], { type: 'image/svg+xml' });
                 } catch (e) {}
             }
-            const rec = await ImgShelf.add(bookId, name, put);
+            const rec = await ImgShelf.add(bookId, name, put, opt);
             if (rec && isSvgRec(rec)) { try { wikiFigPut(bookId, rec.name, await put.text()); } catch (e) {} }
             return rec ? rec.name : null;
+        }
+        async function shelfPutZip(bookId, file) {
+            const z = await WikiImport.zipBundle(await file.arrayBuffer()), names = [];
+            for (const im of z.imgs) { const nm = await shelfPutImage(bookId, im.name, im.blob, { replace: true }); if (nm) names.push(nm); }
+            return names;
         }
         // ===== 画像の大きさと、編集のときの画像の部品（Wikiの編集画面・あらすじの書く画面） =====
         // 「![[名前|50%]]」の大きさ。数字だけなら％。小・中・大・幅 も読む。0 は元の大きさ
@@ -12533,13 +12567,20 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 document.getElementById('wk-imgpick')?.remove();
                 const ov = document.createElement('div'); ov.id = 'wk-imgpick';
                 ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(40,30,20,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box';
-                ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:640px;width:100%;max-height:80vh;overflow:auto;padding:14px;font-size:14px;color:#3b332b;box-sizing:border-box"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">入れる画像を選ぶ</b><label style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff;cursor:pointer">＋ 端末から<input type="file" accept="image/*" id="wk-imgpick-file" hidden></label><button type="button" data-x="shelf" style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">画像の棚</button><button type="button" data-x="close" style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">やめる</button></div>'
+                ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:640px;width:100%;max-height:80vh;overflow:auto;padding:14px;font-size:14px;color:#3b332b;box-sizing:border-box"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">入れる画像を選ぶ</b><label style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff;cursor:pointer">＋ 端末から<input type="file" accept="image/*,.svg,.zip,application/zip" multiple id="wk-imgpick-file" hidden></label><button type="button" data-x="shelf" style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">画像の棚</button><button type="button" data-x="close" style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">やめる</button></div>'
                     + (items.length ? '' : '<div class="wk-muted" style="margin-top:10px">画像の棚に、まだ画像がありません。「画像の棚」から足してください。</div>')
                     + '<div id="wk-imgpick-list" style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px"></div></div>';
                 document.body.appendChild(ov);
                 const close = () => ov.remove();
                 ov.addEventListener('click', e => { if (e.target === ov) close(); const x = e.target.closest && e.target.closest('[data-x]'); if (!x) return; close(); if (x.dataset.x === 'shelf') wikiOpenImages(); });
-                ov.querySelector('#wk-imgpick-file').onchange = async ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; const nm = await shelfPutImage(bookId, f.name.replace(/\.[^.]+$/, ''), f); close(); if (nm) { toast('「' + nm + '」を画像の棚に入れました'); done(nm); } };
+                ov.querySelector('#wk-imgpick-file').onchange = async ev => {
+                    const fs = [...(ev.target.files || [])]; if (!fs.length) return;
+                    const isZip = f => /\.zip$/i.test(f.name) || /zip/i.test(f.type || '');
+                    if (fs.length === 1 && !isZip(fs[0])) { const f = fs[0], nm = await shelfPutImage(bookId, f.name.replace(/\.[^.]+$/, ''), f); close(); if (nm) { toast('「' + nm + '」を画像の棚に入れました'); done(nm); } return; }
+                    let n = 0;
+                    for (const f of fs) { try { if (isZip(f)) n += (await shelfPutZip(bookId, f)).length; else if (await shelfPutImage(bookId, f.name.replace(/\.[^.]+$/, ''), f)) n++; } catch (e) { toast('「' + f.name + '」が読めませんでした'); } }
+                    close(); toast(n + '枚を画像の棚に入れました。入れる画像を選んでください'); wikiPickImage(done);
+                };
                 const list = ov.querySelector('#wk-imgpick-list');
                 for (const it of items) {
                     const u = await ImgShelf.urlOf(bookId, it.name), bt = document.createElement('button'); bt.type = 'button';
@@ -12961,7 +13002,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:16px;font-size:14px;color:#3b332b;box-sizing:border-box">'
                 + '<div style="display:flex;align-items:center;gap:8px"><div style="font-weight:700;font-size:16px;flex:1">画像の棚</div><button type="button" id="wk-imgs-close" style="padding:6px 12px;border-radius:10px;border:1px solid #c9b88f;background:#fff">閉じる</button></div>'
                 + '<div style="font-size:12px;opacity:.75;line-height:1.7;margin-top:4px">この作品の画像（PNG・JPEG・SVG・WebP）を置きます。Wikiの本文やあらすじに「![[名前]]」と書くと、その画像が出ます（押すと大きく見られます）。図（SVG）は、Driveの同期でほかの端末にも届きます。写真など、ほかの画像はこの端末だけに置かれます（Driveの同期には入りません）。</div>'
-                + '<label style="display:inline-block;margin-top:10px;padding:9px 14px;border-radius:10px;border:1px solid #23594e;background:#23594e;color:#fff;font-weight:700;cursor:pointer">＋ 画像を足す<input type="file" id="wk-imgs-add" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" multiple hidden></label>'
+                + '<label style="display:inline-block;margin-top:10px;padding:9px 14px;border-radius:10px;border:1px solid #23594e;background:#23594e;color:#fff;font-weight:700;cursor:pointer">＋ 画像を足す<input type="file" id="wk-imgs-add" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg,.zip,application/zip" multiple hidden></label>'
                 + '<div id="wk-imgs-list" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px"></div></div>';
             document.body.appendChild(ov);
             const close = () => ov.remove();
@@ -12988,7 +13029,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             };
             ov.querySelector('#wk-imgs-add').onchange = async e => {
                 const files = [...e.target.files]; e.target.value = ''; let n = 0;
-                for (const f of files) { const svg = /\.svg$/i.test(f.name); if (!/^image\//.test(f.type) && !svg) continue; const blob = f.type ? f : new Blob([await f.text()], { type: 'image/svg+xml' }); const rec = await ImgShelf.add(bookId, f.name.replace(/\.[^.]+$/, ''), blob); if (isSvgRec(rec)) { try { wikiFigPut(bookId, rec.name, await blob.text()); } catch (x) {} } n++; }
+                for (const f of files) {
+                    if (/\.zip$/i.test(f.name) || /zip/i.test(f.type || '')) { try { n += (await shelfPutZip(bookId, f)).length; } catch (x) { toast('「' + f.name + '」が読めませんでした'); } continue; }
+                    const blob = ImgShelf.fixType ? await ImgShelf.fixType(f) : f; if (!/^image\//.test(blob.type || '')) continue;
+                    const rec = await ImgShelf.add(bookId, f.name.replace(/\.[^.]+$/, ''), blob); if (isSvgRec(rec)) { try { wikiFigPut(bookId, rec.name, await rec.blob.text()); } catch (x) {} } n++;
+                }
                 toast(n + '枚を足しました'); paint();
             };
             paint();
@@ -13003,8 +13048,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const BTN = (bg, bd, col) => 'padding:9px 14px;border-radius:10px;border:1px solid ' + bd + ';background:' + bg + ';color:' + col + ';font-weight:700';
             ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:600px;width:100%;max-height:90vh;overflow:auto;padding:16px;font-size:14px;color:#3b332b;box-sizing:border-box">'
                 + '<div style="font-weight:700;font-size:16px;margin-bottom:6px">外で作ったWikiを取り込む</div>'
-                + '<div style="font-size:12px;opacity:.75;line-height:1.7">今の項目は消えません。形式は、テキスト（.txt・.md）、Word（.docx）、HTML（.html）、JSON（.json）、貼り付けた文章のどれでもかまいません。「【名前】」のあとに説明を書く形、「登場人物」「家門・勢力」「関係性」「伏線」などの見出し、「A ↔ B：関係」の行を読みます。<br>時点（第1巻 第1章 など）を決めて取り込むと、あとの時点で変わった説明や関係は、その時点の印つきで足します。まだ読んでいない時点のものは、Wikiで隠れます。</div>'
-                + '<input type="file" id="wk-imp-file" accept=".txt,.md,.json,.docx,.html,.htm" style="margin-top:10px;width:100%">'
+                + '<div style="font-size:12px;opacity:.75;line-height:1.7">今の項目は消えません。形式は、テキスト（.txt・.md）、Word（.docx）、HTML（.html）、JSON（.json）、ZIP（.zip）、貼り付けた文章のどれでもかまいません。ZIP は、中の図・画像を画像の棚に入れ、あらすじ（summary.md など）は、その章のあらすじに入れます。「【名前】」のあとに説明を書く形、「登場人物」「家門・勢力」「関係性」「伏線」などの見出し、「A ↔ B：関係」の行を読みます。<br>時点（第1巻 第1章 など）を決めて取り込むと、あとの時点で変わった説明や関係は、その時点の印つきで足します。まだ読んでいない時点のものは、Wikiで隠れます。</div>'
+                + '<input type="file" id="wk-imp-file" accept=".txt,.md,.json,.docx,.html,.htm,.zip,application/zip" style="margin-top:10px;width:100%">'
                 + '<textarea id="wk-imp-text" rows="5" placeholder="または、ここに文章を貼り付け（HTML・JSONも可）" style="margin-top:8px;width:100%;box-sizing:border-box;padding:8px;border:1px solid #c9b88f;border-radius:10px;font:inherit;background:#fff"></textarea>'
                 + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" id="wk-imp-read" style="' + BTN('#23594e', '#23594e', '#fff') + '">読んで確かめる</button><button type="button" id="wk-imp-cancel" style="' + BTN('#fff', '#c9b88f', 'inherit') + ';font-weight:400">やめる</button></div>'
                 + '<div id="wk-imp-out" style="margin-top:12px"></div></div>';
@@ -13042,12 +13087,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         try { const rec = await ImgShelf.add(bookId, lb ? f.name + '（' + lb + '）' : f.name, new Blob([f.svg], { type: 'image/svg+xml' }), { replace: true }); figNames.push(rec.name); wikiFigPut(bookId, rec.name, f.svg); } catch (e) {}
                     }
                 }
-                let nImg = 0;
+                let nImg = 0, nZsum = 0;
+                if ((parsed.zipImgs || []).length && out.querySelector('#wk-imp-zimg')?.checked) for (const im of parsed.zipImgs) { try { if (await shelfPutImage(bookId, im.name, im.blob, { replace: true })) nImg++; } catch (e) {} }
+                { const zov = !!out.querySelector('#wk-imp-zsumover')?.checked;
+                  for (const cb of out.querySelectorAll('.wk-imp-zsum')) { if (!cb.checked) continue; const z = (parsed.zipSums || [])[Number(cb.dataset.i)]; if (!z) continue; const r = sumBulkParse(bk, z.text); sumBulkPlan(bk, r, zov); nZsum += sumBulkApply(bk, r); }
+                  if (nZsum) { save(); try { renderDetailAccordion(); } catch (e) {} } }
                 if ((parsed.images || []).length) { const r = await importImagesTo(bookId, { items: parsed.items, synopsis: parsed.synopsis, synopses: parsed.synopses, memo: parsed.memo }, parsed.images, (parsed.srcName || '取り込み').replace(/\.[^.]+$/, '')); parsed = Object.assign({}, parsed, r.obj); nImg = r.n; }
                 const pv = WikiImport.previewItems(parsed, wikiEntries(bookId)), overrides = {};
                 out.querySelectorAll('.wk-imp-on').forEach(cb => { const x = pv[Number(cb.dataset.i)]; if (!x) return; const s = out.querySelector('.wk-imp-cat[data-i="' + cb.dataset.i + '"]'); overrides[x.name] = { skip: !cb.checked, category: s ? s.value : x.category }; });
                 const memoSkip = new Set([...out.querySelectorAll('.wk-imp-memo')].filter(cb => !cb.checked).map(cb => cb.dataset.t));
-                const res = WikiImport.applyPlan(parsed, { existing: wikiEntries(bookId), bookTitle: bk.title || '作品', newId: () => 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), ep, overrides, memoSkip, figureNames: figNames, epOf: tp => { const id = chapOf(tp); return id ? epNo(bk, id) : 0; } });
+                const res = WikiImport.applyPlan(parsed, { existing: wikiEntries(bookId), bookTitle: bk.title || '作品', newId: () => 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), ep, overrides, memoSkip, figureNames: figNames, epOf: tp => { const id = chapOf(tp); return id ? epNo(bk, id) : 0; }, normMarks: t => epMarkNorm(bk, t), labelOf: n => epLabel(bk, n) });
                 for (const c of res.cats) if (c && !wikiCats().includes(c)) wikiAddCat(c);
                 wikiSetEntries(bookId, res.entries);
                 try { wikiSyncTextRels(bookId); } catch (x) {}   // 本文の「人間関係」の行から、関係を作り直す
@@ -13080,7 +13129,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 }
                 close();
                 if ((res.warnings || []).length) setTimeout(() => toast(res.warnings[0] + (res.warnings.length > 1 ? '（ほか ' + (res.warnings.length - 1) + '件）' : '')), 2600);
-                toast('取り込みました（新しい項目 ' + res.created.length + '件・更新 ' + res.updated.length + '件' + ((res.notes || []).length ? '・追記 ' + res.notes.length + '件' : '') + (figNames.length ? '・図 ' + figNames.length + '枚' : '') + (synDone ? '・あらすじ' + (synN > 1 ? ' ' + synN + '章' : '') : '') + (nImg ? '・画像 ' + nImg + '枚' : '') + '）');
+                toast('取り込みました（新しい項目 ' + res.created.length + '件・更新 ' + res.updated.length + '件' + ((res.notes || []).length ? '・追記 ' + res.notes.length + '件' : '') + (figNames.length ? '・図 ' + figNames.length + '枚' : '') + (synDone || nZsum ? '・あらすじ' + (synN > 1 ? ' ' + synN + '章' : '') : '') + (nImg ? '・画像 ' + nImg + '枚' : '') + '）');
                 wikiRender();
             };
             const show = (p) => {
@@ -13110,8 +13159,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 }
                 if (memo.length) h += '<div style="font-weight:700;margin-top:12px">作品名の項目に入れるもの<span style="font-weight:400;font-size:12px;opacity:.75">　（' + wEsc(bk.title || '作品') + '）</span></div>' + memo.map(m => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-memo" data-t="' + wEsc(m[0]) + '" checked> ' + wEsc(m[0]) + '（' + m[1] + '行）</label>').join('');
                 if ((p.figures || []).length) h += '<div style="font-weight:700;margin-top:12px">図（' + p.figures.length + '）<span style="font-weight:400;font-size:12px;opacity:.75">　画像の棚に入れて、作品名の項目の「図」に並べます（図は、Driveの同期でほかの端末にも届きます）</span></div>' + p.figures.map((f, i) => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-fig" data-i="' + i + '" checked> ' + wEsc(f.name) + '</label>').join('');
+                if ((p.zipImgs || []).length) h += '<div style="font-weight:700;margin-top:12px">ZIPの図・画像（' + p.zipImgs.length + '）</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-zimg" checked> 画像の棚に入れる（ファイルの名前のまま。同じ名前があれば入れかえます。本文の「![[名前]]」で出ます）</label><div id="wk-imp-zthumbs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px"></div>';
+                const zs = (p.zipSums || []).map(z => { const r = sumBulkParse(bk, z.text); return { z, r }; });
+                if (zs.length) h += '<div style="font-weight:700;margin-top:12px">ZIPのあらすじ</div>' + zs.map((x, i) => '<label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" class="wk-imp-zsum" data-i="' + i + '"' + (x.r.items.length ? ' checked' : ' disabled') + '> ' + wEsc(x.z.name) + '：' + (x.r.items.length ? wEsc(x.r.items.map(it => it.label).join('・')) + ' のあらすじに入れる' : '<span style="color:#a33">入れる話・章が見つかりません（先頭に「■1巻 4章」のような見出しが要ります）</span>') + '</label>').join('') + '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-zsumover"> すでに書いてあるあらすじも、上書きする</label>';
                 h += '<button type="button" id="wk-imp-go" style="margin-top:14px;' + BTN('#b8923f', '#b8923f', '#fff') + ';padding:10px 16px">この内容で取り込む</button>';
                 out.innerHTML = h;
+                { const box = out.querySelector('#wk-imp-zthumbs'); if (box) for (const im of p.zipImgs) { const d = document.createElement('div'); d.style.cssText = 'border:1px solid #e3d6bd;border-radius:8px;background:#fff;padding:4px;font-size:10.5px;word-break:break-all;text-align:center'; d.innerHTML = '<div style="height:60px;display:flex;align-items:center;justify-content:center"><img alt="" style="max-width:100%;max-height:60px"></div>' + wEsc(im.name); d.querySelector('img').src = URL.createObjectURL(im.blob); box.appendChild(d); } }
                 if (sel) out.querySelector('#wk-imp-at').value = sel;
                 out.querySelector('#wk-imp-go').onclick = apply;
             };
@@ -13120,7 +13173,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 try {
                     const p = f ? await WikiImport.readFile(f) : (txt.trim() ? WikiImport.readText(txt) : null); if (p) p.srcName = f ? f.name : '貼り付け';
                     if (!p) { out.innerHTML = '<div style="font-size:13px">ファイルを選ぶか、文章を貼ってから押してください。</div>'; return; }
-                    if (!p.items.length && !p.relations.length && !(p.synopsis.story || []).length && !(p.synopses || []).length && !WikiImport.memoTitles(p).length) { out.innerHTML = '<div style="font-size:13px">読める中身がありませんでした。</div>'; return; }
+                    if (!p.items.length && !p.relations.length && !(p.synopsis.story || []).length && !(p.synopses || []).length && !WikiImport.memoTitles(p).length && !(p.zipImgs || []).length && !(p.zipSums || []).length) { out.innerHTML = '<div style="font-size:13px">読める中身がありませんでした。</div>'; return; }
                     show(p);
                 } catch (e) { out.innerHTML = '<div style="font-size:13px;color:#b03a2e">読めませんでした：' + wEsc(e.message || String(e)) + '</div>'; }
             };
@@ -13747,8 +13800,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.8';
-        const APP_BUILD = '20261205134338';
+        const APP_VERSION = '27.9';
+        const APP_BUILD = '20261205150210';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;

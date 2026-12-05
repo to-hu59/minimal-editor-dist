@@ -21,10 +21,30 @@
 
   // 画像（Blob）をそのまま入れられないブラウザもあるので、そのときは中身のバイト列（buf）で入れる。読むときは、どちらも Blob にそろえる
   const norm = r => { if (r && !r.blob && r.buf) r.blob = new Blob([r.buf], { type: r.type || '' }); if (r) delete r.buf; return r; };
+  // 中身から画像の種類を見分ける（iPad などで種類が空のファイルが来る。SVG を PNG として入れると出ない）
+  async function sniff(blob) {
+    try {
+      const h = new Uint8Array(await blob.slice(0, 1024).arrayBuffer());
+      if (h[0] === 0x89 && h[1] === 0x50 && h[2] === 0x4e && h[3] === 0x47) return 'image/png';
+      if (h[0] === 0xff && h[1] === 0xd8) return 'image/jpeg';
+      if (h[0] === 0x47 && h[1] === 0x49 && h[2] === 0x46) return 'image/gif';
+      if (h[0] === 0x52 && h[1] === 0x49 && h[8] === 0x57 && h[9] === 0x45) return 'image/webp';
+      if (/<svg[\s>]/i.test(new TextDecoder().decode(h))) return 'image/svg+xml';
+    } catch (e) {}
+    return '';
+  }
+  async function fixType(blob) { if (!blob) return blob; const t = await sniff(blob); return t && t !== blob.type ? new Blob([blob], { type: t }) : blob; }
   async function list(bookId) {
     const d = await db();
-    const all = await reqP(d.transaction(ST, 'readonly').objectStore(ST).index('book').getAll(String(bookId)));
-    return all.map(norm).sort((a, b) => (a.at || 0) - (b.at || 0));
+    const all = (await reqP(d.transaction(ST, 'readonly').objectStore(ST).index('book').getAll(String(bookId)))).map(norm);
+    // 前に種類をまちがえて入った SVG を直す
+    for (const r of all) {
+      if (!r.blob || /svg/i.test(r.type || '')) continue;
+      if (await sniff(r.blob) !== 'image/svg+xml') continue;
+      r.blob = new Blob([r.blob], { type: 'image/svg+xml' }); r.type = 'image/svg+xml'; clearUrl(r.bookId, r.name);
+      try { await putRec(r); } catch (e) {}
+    }
+    return all.sort((a, b) => (a.at || 0) - (b.at || 0));
   }
   async function get(id) { const d = await db(); return norm(await reqP(d.transaction(ST, 'readonly').objectStore(ST).get(id))); }
   async function putRec(rec) {
@@ -39,7 +59,7 @@
 
   // 足す。opt.replace：同じ名前があれば、中身を入れかえる（なければ「名前（2）」のように別の名前にする）
   async function add(bookId, name, blob, opt) {
-    opt = opt || {};
+    opt = opt || {}; blob = await fixType(blob);
     const items = await list(bookId); let nm = cleanName(name);
     const same = items.find(x => x.name === nm);
     if (same && opt.replace) { same.blob = blob; same.type = blob.type || same.type; same.size = blob.size; same.at = Date.now(); clearUrl(bookId, nm); return putRec(same); }
@@ -88,5 +108,5 @@
     return n;
   }
 
-  global.ImgShelf = { list, get, add, rename, remove, removeBook, urlOf, exportBooks, countBooks, importItems, cleanName };
+  global.ImgShelf = { sniff, fixType, list, get, add, rename, remove, removeBook, urlOf, exportBooks, countBooks, importItems, cleanName };
 })(typeof window !== 'undefined' ? window : globalThis);

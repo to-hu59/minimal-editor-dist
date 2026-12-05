@@ -388,6 +388,47 @@
     }
     return null;
   }
+  // ---- ZIP の中身を全部出す（[{ name, data }]）。名前は UTF-8 か、Windows の日本語（Shift_JIS）
+  function zipName(raw, utf) {
+    if (utf) return new TextDecoder('utf-8').decode(raw);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(raw); } catch (e) {}
+    try { return new TextDecoder('shift_jis').decode(raw); } catch (e) { return new TextDecoder('utf-8').decode(raw); }
+  }
+  async function unzipAll(bytes) {
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) { if (u32(bytes, i) === 0x06054b50) { eocd = i; break; } }
+    if (eocd < 0) throw new Error('zipではありません');
+    const count = u16(bytes, eocd + 10), out = [];
+    let p = u32(bytes, eocd + 16);
+    for (let n = 0; n < count; n++) {
+      if (u32(bytes, p) !== 0x02014b50) break;
+      const flag = u16(bytes, p + 8), method = u16(bytes, p + 10), csize = u32(bytes, p + 20), nlen = u16(bytes, p + 28);
+      const xlen = u16(bytes, p + 30), clen = u16(bytes, p + 32), loff = u32(bytes, p + 42);
+      const name = zipName(bytes.subarray(p + 46, p + 46 + nlen), flag & 0x800);
+      p += 46 + nlen + xlen + clen;
+      if (/\/$/.test(name) || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
+      const start = loff + 30 + u16(bytes, loff + 26) + u16(bytes, loff + 28), raw = bytes.subarray(start, start + csize);
+      let data = null;
+      if (method === 0) data = raw;
+      else if (method === 8) { const st = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')); data = new Uint8Array(await new Response(st).arrayBuffer()); }
+      if (data) out.push({ name, data });
+    }
+    return out;
+  }
+  // ZIP を、文書と画像に分ける。同じ名前の画像は SVG を先に使う（SVG → PNG → WebP → JPEG → GIF）
+  const ZIP_IMG = { svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif' }, ZIP_RANK = ['svg', 'png', 'webp', 'jpg', 'jpeg', 'gif'];
+  async function zipBundle(bytes) {
+    const files = await unzipAll(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)), docs = [], imgs = new Map();
+    for (const f of files) {
+      const file = f.name.split('/').pop(), m = file.match(/^(.*)\.([^.]+)$/); if (!m) continue;
+      const base = m[1].trim(), ext = m[2].toLowerCase();
+      if (ZIP_IMG[ext]) { const cur = imgs.get(base); if (!cur || ZIP_RANK.indexOf(ext) < ZIP_RANK.indexOf(cur.ext)) imgs.set(base, { name: base, ext, blob: new Blob([f.data], { type: ZIP_IMG[ext] }) }); }
+      else if (/^(html?|md|markdown|txt|docx|json)$/.test(ext)) docs.push({ name: file, path: f.name, base, ext, data: f.data });
+    }
+    return { docs, imgs: [...imgs.values()] };
+  }
+  // あらすじらしい文書か（名前に summary・あらすじ など）
+  const isSumDoc = d => /(summary|synopsis|あらすじ|まとめ)/i.test(d.name) && /^(md|markdown|txt)$/.test(d.ext);
   function unesc(s) { return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'); }
   // Word：本文と画像。画像は、その場所に「@@IMG番号」の印を置く
   async function docxRead(buf) {
@@ -524,10 +565,12 @@
   function statRows(L, sec) {
     const out = []; let blk = 0;
     for (let i = sec.h + 1; i < sec.e; i++) {
-      const raw = L[i], only = raw.trim().match(/^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/); if (only) { blk = Number(only[1]); continue; } if (!raw.trim()) { blk = 0; continue; }
+      const raw = normMarks(L[i]), only = raw.trim().match(/^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/); if (only) { blk = Number(only[1]); continue; } if (!raw.trim()) { blk = 0; continue; }
       const mk = raw.match(/\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/), ep = mk ? Number(mk[1]) : blk, t = raw.replace(/\s*\{\{[^}]*\}\}/g, '');
       const br = [...t.matchAll(/[\[［【]\s*([^\s\-－：:\]］】]{1,12})\s*(?:[-－：:]|\s)\s*([^\]］】]*?)\s*[\]］】]/g)];
       if (br.length) { for (const b of br) out.push({ i, key: b[1], val: b[2], kind: 'br', ep }); continue; }
+      const om = t.match(/^\s*[\[［【]\s*([^\s\-－：:\]］】]{1,12})\s*[-－：:]\s*([^\]］】]*)$/);   // 何行かにわたる [総評 - … の始まり
+      if (om) { out.push({ i, key: om[1], val: om[2], kind: 'br', ep }); continue; }
       const m = t.match(/^(\s*(?:[-*・●]\s*)?)([^\s：:]{1,12})(\s*[：:]\s*)(.*?)\s*$/);
       if (m) out.push({ i, key: m[2], val: m[4], pre: m[1], sep: m[3], kind: 'kv', ep });
     }
@@ -559,14 +602,92 @@
       if (rows.some(r => r.key === st.key && r.ep === ep && String(r.val).trim() === String(st.val))) continue;
       const tmpl = rows.filter(r => r.key === st.key).pop();
       let line;
-      if (tmpl && tmpl.kind === 'br' || (!tmpl && br)) line = '[' + st.key + ' - ' + st.val + ']';
+      if (tmpl && tmpl.kind === 'br') {   // 前の行の形に合わせる（[体力-09/成長限界値 一般以下] → [体力-10/成長限界値 一般以下]）
+        const tok = (String(L[tmpl.i]).match(new RegExp('[\\[［【]\\s*' + escRe(st.key) + '\\s*(?:[-－：:]|\\s)[^\\]］】]*[\\]］】]')) || [''])[0];
+        line = tok && /\d/.test(tok) ? tok.replace(/^([\[［【]\s*[^\]］】\d]*?)([0-9０-９]+(?:\.[0-9]+)?)/, (m, a) => a + st.val) : '[' + st.key + ' - ' + st.val + ']';
+      } else if (!tmpl && br) line = '[' + st.key + ' - ' + st.val + ']';
       else line = (tmpl ? tmpl.pre : '- ') + st.key + (tmpl ? tmpl.sep : '：') + st.val;
-      add.push(line + (ep > 0 && (last || rows.length) ? ' {{' + ep + '話から}}' : ''));
+      add.push({ key: st.key, line: line + (ep > 0 && (last || rows.length) ? ' ' + markOf(ep) : '') });
     }
     if (!add.length) return 0;
-    let ins = sec.e; while (ins > sec.h + 1 && !L[ins - 1].trim()) ins--;
-    L.splice(ins, 0, ...add);
+    for (const a of add) { sec = statSec(L); L.splice(statInsAt(L, sec, a.key), 0, a.line); }
     entry.basic = L.join('\n').replace(/\n*$/, '\n'); return add.length;
+  }
+  // ===== 時点の印と、ステータスの欄に入れる場所 =====
+  let normMarks = x => x, labelOf = null;   // applyPlan で作品に合わせて入れる（「{{1巻CHAPTER4から}}」→「{{4話から}}」、4 →「1巻 CHAPTER 4」）
+  const markEp = mk => { const m = normMarks(String(mk || '')).match(/\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/); return m ? Number(m[1]) : 0; };
+  function markOf(ep) {
+    if (labelOf) { try { const lb = labelOf(ep), mk = lb ? '{{' + lb + 'から}}' : ''; if (mk && markEp(mk) === ep) return mk; } catch (e) {} }
+    return '{{' + ep + '話から}}';
+  }
+  // 行の終わり：何行にわたる [総評 - …] は、閉じる行まで。その下の説明の行（[…。]）も、ひとまとまり
+  function statItemEnd(L, i, e) {
+    let j = i; const open = s => (String(s).match(/[\[［【]/g) || []).length > (String(s).match(/[\]］】]/g) || []).length;
+    if (open(L[j])) { j++; while (j < e && !/[\]］】]/.test(L[j])) j++; }
+    while (j + 1 < e && /^\s*[\[［【]/.test(L[j + 1]) && !brKeyOf(L[j + 1]) && !/^\s*[\[［【][^\]］】]{0,14}[-－–—:：]/.test(L[j + 1])) j = statItemEnd(L, j + 1, e);
+    return j;
+  }
+  // 入れる場所：同じ名前の行のすぐ下。無ければ、能力値なら能力値の行の下、そのほかは総評の前
+  function statInsAt(L, sec, key) {
+    const rows = statRows(L, sec), same = rows.filter(r => r.key === key);
+    if (same.length) return statItemEnd(L, same[same.length - 1].i, sec.e) + 1;
+    const isNum = STAT_KEYS.includes(key), pool = rows.filter(r => isNum ? STAT_KEYS.includes(r.key) : !/^(総評|評価)$/.test(r.key));
+    if (pool.length) return statItemEnd(L, pool[pool.length - 1].i, sec.e) + 1;
+    let ins = sec.e; while (ins > sec.h + 1 && !L[ins - 1].trim()) ins--; return ins;
+  }
+  // ===== かぎかっこのステータスの行（[体力-09/…]→[体力-10/…] {{1巻CHAPTER4から}}） =====
+  const ST_INFO_KEYS = ['名前', '称号', '年齢', '性向', '属性', '職業', '装備', '特性', 'スキル', '総評', '所属', '種族', '性別', '能力値', 'ステータス'];
+  const brKeyOf = s => { const m = String(s || '').match(/^\s*[\[［【]\s*([^\]］】\-－–—:：\s/]{1,12})\s*(?:[-－–—:：]|[\]］】])/); return m ? m[1] : ''; };
+  const isStatBr = (t, keys) => { const k = brKeyOf(t); return !!k && (STAT_KEYS.includes(k) || ST_INFO_KEYS.includes(k) || (keys || []).includes(k)); };
+  // 文の行から、ステータスの行を抜き出す。→ があれば右（新しい値）。特性の下の説明の行（[…。]）も一緒
+  function pickStatBr(lines, keys) {
+    const groups = [], rest = []; let cur = null, open = null;
+    for (const raw of lines || []) {
+      const t = String(raw).trim();
+      if (open) { const mk = (t.match(/\{\{[^}]*から\s*\}\}/) || [''])[0]; if (mk && !open.mark) open.mark = mk; open.text += '\n' + t.replace(/\s*\{\{[^}]*\}\}\s*/g, ''); open.orig.push(t); if (/[\]］】]/.test(t)) open = null; continue; }
+      if (t && isStatBr(t, keys)) {
+        const mk = (t.match(/\{\{[^}]*から\s*\}\}/) || [''])[0], body = t.replace(/\s*\{\{[^}]*\}\}\s*/g, '').trim(), parts = body.split(/\s*[→⇒➡]\s*(?=[\[［【])/), last = parts[parts.length - 1];
+        const g = { key: brKeyOf(last) || brKeyOf(t), text: last, mark: mk, orig: [t], extra: [] };
+        groups.push(g); cur = g; if (!/[\]］】]/.test(last)) open = g; continue;
+      }
+      if (cur && /^[\[［【]/.test(t) && !brKeyOf(t) && !/^[\[［【][^\]］】]{0,14}[-－–—:：]/.test(t)) { cur.extra.push(t); cur.orig.push(t); continue; }
+      cur = null; rest.push(raw);
+    }
+    return { groups, rest };
+  }
+  // ステータスの欄に入れる。同じ名前・同じ時点の行（前に自動で作った短い行など）は、置きかえる。入れた数を返す
+  function addStatBr(entry, groups, ep) {
+    if (!groups.length) return 0;
+    let L = String(entry.basic || '').split('\n'), sec = statSec(L);
+    if (!sec || !statRows(L, sec).length) {   // まだ無い：書いてあった順に、そのまま（[能力値] のような区切りの前は空ける）
+      if (!sec) { const b = String(entry.basic || '').replace(/\s*$/, ''); L = (b ? b + '\n\n' : '').concat('## ▸ ステータス').split('\n'); sec = statSec(L); }
+      const out = []; groups.forEach((g, i) => { if (i && (!/[-－–—:：]/.test(g.text) || /^(総評|評価)$/.test(g.key))) out.push(''); out.push(g.text + (g.mark ? ' ' + g.mark : ''), ...g.extra); });
+      let ins = sec.e; while (ins > sec.h + 1 && !L[ins - 1].trim()) ins--; L.splice(ins, 0, ...out);
+      entry.basic = L.join('\n').replace(/\n*$/, '\n'); return groups.length;
+    }
+    let n = 0;
+    for (const g of groups) {
+      if (!/[-－–—:：]/.test(g.text)) continue;   // [能力値] のような区切りの行は、もうある
+      sec = statSec(L); const rows = statRows(L, sec), gep = g.mark ? (markEp(g.mark) || ep) : ep;
+      const mine = rows.filter(r => r.key === g.key && (!gep || !r.ep || r.ep <= gep)).sort((a, b) => (a.ep || 0) - (b.ep || 0)), last = mine[mine.length - 1];
+      const plain = s => normText(String(s).replace(/\s*\{\{[^}]*\}\}/g, ''));
+      if (last && plain(L[last.i]).indexOf(plain(g.text.split('\n')[0])) >= 0) continue;   // いまの値と同じ（同じ行がもうある）
+      // 同じ名前・同じ時点の行は、置きかえる
+      const del = [...new Set(rows.filter(r => r.key === g.key && gep > 0 && (r.ep || 0) === gep).map(r => r.i))].sort((a, b) => b - a);
+      for (const i of del) { const j = statItemEnd(L, i, sec.e); L.splice(i, j - i + 1); sec = statSec(L); }
+      const mark = g.mark || (gep > 0 && rows.some(r => r.key === g.key) ? markOf(gep) : '');
+      const lines = (g.text + (mark ? ' ' + mark : '')).split('\n').concat(g.extra);
+      L.splice(statInsAt(L, sec, g.key), 0, ...lines); n++;
+    }
+    if (n) entry.basic = L.join('\n').replace(/\n*$/, '\n');
+    return n;
+  }
+  // 前に追記へ入ってしまった、ステータスの行を外す
+  function dropNoteLines(entry, groups) {
+    const kill = new Set(groups.flatMap(g => g.orig).map(normText).filter(Boolean)); if (!kill.size || !Array.isArray(entry.notes)) return 0;
+    let n = 0;
+    entry.notes = entry.notes.map(x => { const ls = String(x.text || '').split('\n'), keep = ls.filter(l => !kill.has(normText(l))); n += ls.length - keep.length; return keep.length === ls.length ? x : Object.assign({}, x, { text: keep.join('\n') }); }).filter(x => String(x.text || '').trim());
+    return n;
   }
   function statKeysOf(entry) { const L = String(entry.basic || '').split('\n'), sec = statSec(L); return sec ? [...new Set(statRows(L, sec).map(r => r.key))] : []; }
   // 追記を足す：同じ時点の追記があれば、まだ無い行だけ足す。無ければ、新しい追記にする。足した行の数を返す
@@ -627,8 +748,12 @@
 
   // まとめて入れる。opts: { existing, bookTitle, newId, ep, overrides: { 名前: { skip, category } }, memoSkip: Set }
   function applyPlan(parsed, opts) {
+    try { return applyPlan0(parsed, opts); } finally { normMarks = x => x; labelOf = null; }   // 作品ごとの決まりを、ほかの呼び出しへ持ちこさない
+  }
+  function applyPlan0(parsed, opts) {
     const entries = JSON.parse(JSON.stringify(opts.existing || []));
     const ep = Number(opts.ep) || 0, ov = opts.overrides || {}, memoSkip = opts.memoSkip || new Set();
+    normMarks = typeof opts.normMarks === 'function' ? opts.normMarks : (x => x); labelOf = typeof opts.labelOf === 'function' ? opts.labelOf : null;
     const created = [], updated = new Set(), warnings = [], cats = new Set(), notesAdded = [];
     const newEntry = (name, category) => {
       const e = { id: opts.newId(), at: Date.now(), name, aliases: [], category: category || '未分類', groups: [], sections: [], basic: '', notes: [], rels: [], events: [] };
@@ -645,24 +770,31 @@
       for (const a of it.aliases || []) if (a && a !== e.name && !(e.aliases || []).includes(a)) { (e.aliases = e.aliases || []).push(a); if (!created.includes(e)) updated.add(e); }
       const isNew = created.includes(e), nid = () => 'n_' + Date.now() + Math.random().toString(36).slice(2, 7);
       if (it.lines.length) {
-        const all = it.lines.map(x => String(x).trim()).filter(x => x && !(x.length <= 2 && !/[。、]/.test(x)));
+        // かぎかっこのステータスの行は、書いたとおりの形でステータスの欄へ（追記・本文には入れない）
+        const pk = pickStatBr(it.lines, statKeysOf(e)), brKeys = new Set(pk.groups.map(g => g.key));
+        if (addStatBr(e, pk.groups, isNew ? 0 : ep) && !isNew) updated.add(e);
+        if (!isNew && dropNoteLines(e, pk.groups)) updated.add(e);
+        const all = pk.rest.map(x => String(x).trim()).filter(x => x && !(x.length <= 2 && !/[。、]/.test(x)));
         const abil = all.filter(x => isAbilityLine(x, k => !!resolve(k))), rest = all.filter(x => !abil.includes(x));
         if (isNew) {
           // 新しく作る項目：説明は本文へ（今までどおり）
-          const r = addImported(e.basic, it.lines, 0, k => !!resolve(k)); if (r.changed) e.basic = r.basic;
+          const r = pk.rest.length ? addImported(e.basic, pk.rest, 0, k => !!resolve(k)) : { changed: false, abil: [] }; if (r.changed) e.basic = r.basic;
           if (r.abil.length) addSectionLines(e, '能力', r.abil, 0);
         } else {
           // すでにある項目：説明は、取り込んだ時点の追記へ（本文の上にためない）。能力の行は「能力」の欄へ
           if (rest.length && addNote(e, rest, ep, nid)) { updated.add(e); notesAdded.push({ name: e.name, ep }); }
           if (abil.length && addSectionLines(e, '能力', abil, ep)) updated.add(e);
         }
-        if (addStats(e, statsIn(rest.join('\n'), statKeysOf(e)), isNew ? 0 : ep) && !isNew) updated.add(e);
+        if (addStats(e, statsIn(rest.join('\n'), statKeysOf(e)).filter(s => !brKeys.has(s.key)), isNew ? 0 : ep) && !isNew) updated.add(e);
       }
       for (const n of it.notes || []) {
         let nep = ep;
         if (n.tp) { const x = opts.epOf ? opts.epOf(n.tp) : 0; if (x) nep = x; else warnings.push('「' + it.name + '」の追記の時点（' + (n.tpText || n.tp.text) + '）が見つからないので、取り込む時点に入れました'); }
-        if (addNote(e, n.lines, nep, nid)) { if (!isNew) updated.add(e); notesAdded.push({ name: e.name, ep: nep }); }
-        if (addStats(e, statsIn(n.lines.join('\n'), statKeysOf(e)), nep) && !isNew) updated.add(e);
+        const pk = pickStatBr(n.lines, statKeysOf(e)), brKeys = new Set(pk.groups.map(g => g.key));
+        if (addStatBr(e, pk.groups, nep) && !isNew) updated.add(e);
+        if (dropNoteLines(e, pk.groups) && !isNew) updated.add(e);
+        if (addNote(e, pk.rest, nep, nid)) { if (!isNew) updated.add(e); notesAdded.push({ name: e.name, ep: nep }); }
+        if (addStats(e, statsIn(pk.rest.join('\n'), statKeysOf(e)).filter(s => !brKeys.has(s.key)), nep) && !isNew) updated.add(e);
       }
     }
     // 関係（両方の項目に入れる）
@@ -718,8 +850,25 @@
   // 読み込み：ファイルの種類（拡張子）と中身から、読み取り方を選ぶ
   async function readFile(file) {
     const name = String(file && file.name || '').toLowerCase();
+    if (name.endsWith('.zip')) return readZip(await file.arrayBuffer());
     if (name.endsWith('.docx')) { const r = await docxRead(await file.arrayBuffer()), p = parseText(r.text); p.images = r.images; return p; }
     return readText(await file.text(), name);
+  }
+  // ZIP：Wiki の文書（HTML → Word → JSON → そのほかの文章）を読み、図・画像と、あらすじの文書（summary.md など）は別に持つ
+  async function readZip(buf) {
+    const z = await zipBundle(buf), td = new TextDecoder('utf-8');
+    const sums = z.docs.filter(isSumDoc), rest = z.docs.filter(d => !isSumDoc(d));
+    const order = ['html', 'htm', 'docx', 'json', 'md', 'markdown', 'txt'];
+    rest.sort((a, b) => order.indexOf(a.ext) - order.indexOf(b.ext));
+    const main = rest[0];
+    let p;
+    if (!main) p = parseText('');
+    else if (main.ext === 'docx') { const r = await docxRead(main.data.buffer.slice(main.data.byteOffset, main.data.byteOffset + main.data.byteLength)); p = parseText(r.text); p.images = r.images; }
+    else p = readText(td.decode(main.data), main.name.toLowerCase());
+    p.zipMain = main ? main.name : '';
+    p.zipImgs = z.imgs;
+    p.zipSums = sums.map(d => ({ name: d.name, text: td.decode(d.data) }));
+    return p;
   }
   function readText(text, name) {
     const t = String(text || ''), n = String(name || '');
@@ -728,5 +877,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);
