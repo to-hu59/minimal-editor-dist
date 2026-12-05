@@ -638,8 +638,12 @@
   }
   // ===== かぎかっこのステータスの行（[体力-09/…]→[体力-10/…] {{1巻CHAPTER4から}}） =====
   const ST_INFO_KEYS = ['名前', '称号', '年齢', '性向', '属性', '職業', '装備', '特性', 'スキル', '総評', '所属', '種族', '性別', '能力値', 'ステータス'];
-  const brKeyOf = s => { const m = String(s || '').match(/^\s*[\[［【]\s*([^\]］】\-－–—:：\s/]{1,12})\s*(?:[-－–—:：]|[\]］】])/); return m ? m[1] : ''; };
-  const isStatBr = (t, keys) => { const k = brKeyOf(t); return !!k && (STAT_KEYS.includes(k) || ST_INFO_KEYS.includes(k) || (keys || []).includes(k)); };
+  // 区切りの「ー」は「-」として読む（カタカナの伸ばす音は、そのまま。あとが等級のことばなら区切り）
+  const dashN = s => String(s || '').replace(/([^ァ-ヴー\s])ー|ー(?=\s*(?:準|固有|ユニーク)?\s*(?:一般|希少|稀少|英雄|英傑|伝説|神話))/g, (m, a) => a ? a + '-' : '-');
+  const brKeyOf = s => { const m = dashN(s).match(/^\s*[\[［【]\s*([^\]］】\-－–—:：\s/]{1,12})\s*(?:[-－–—:：]|[\]］】])/); return m ? m[1] : ''; };
+  // 「[なし]→[装備-…]」：→ のいちばん右の項目の名前で読む
+  const lastBrKeyOf = s => { const ps = String(s || '').replace(/\s*\{\{[^}]*\}\}\s*/g, '').split(/\s*[→⇒➡]\s*(?=[\[［【])/); return ps.length > 1 ? brKeyOf(ps[ps.length - 1]) : ''; };
+  const isStatBr = (t, keys) => { const k0 = brKeyOf(t), k1 = lastBrKeyOf(t), ok = k => !!k && (STAT_KEYS.includes(k) || ST_INFO_KEYS.includes(k) || (keys || []).includes(k)); if (!ok(k0) && ok(k1)) return true; const k = k0; return !!k && (STAT_KEYS.includes(k) || ST_INFO_KEYS.includes(k) || (keys || []).includes(k)); };
   // 文の行から、ステータスの行を抜き出す。→ があれば右（新しい値）。特性の下の説明の行（[…。]）も一緒
   function pickStatBr(lines, keys) {
     const groups = [], rest = []; let cur = null, open = null, pend = '';
@@ -652,6 +656,7 @@
         const g = { key: brKeyOf(last) || brKeyOf(t), text: last, mark: mk || pend, orig: [t], extra: [] };
         groups.push(g); cur = g; if (!/[\]］】]/.test(last)) open = g; continue;
       }
+      if (cur && /^[-*・●]?\s*(?:装備補正|装備効果)\s*[：:]/.test(t)) { cur.extra.push(t); cur.orig.push(t); continue; }   // 装備のすぐ下の「- 装備補正：筋力+1、…」
       if (cur && /^[\[［【]/.test(t) && !brKeyOf(t) && !/^[\[［【][^\]］】]{0,14}[-－–—:：]/.test(t)) { cur.extra.push(t); cur.orig.push(t); continue; }
       cur = null; if (pend) { rest.push(pend); pend = ''; } rest.push(raw);
     }
