@@ -925,6 +925,11 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
         .wk-stwin-cd { margin-top: 4px; font-size: 12.5px; color: #c4d8ef; line-height: 1.65; }
         .wk-stwin-job { display: flex; align-items: center; flex-wrap: wrap; row-gap: 4px; padding: 6px 10px 6px 12px; border-left: 4px solid var(--rk); border-radius: 6px; background: rgba(255,255,255,.05); }
         .wk-stwin-job > b { font-size: 15.5px; color: #fff; }
+        .wk-stwin-hist { margin-top: 5px; padding-left: 14px; font-size: 12px; color: #8fb4da; line-height: 1.9; }
+        .wk-stwin-hist > b { font-weight: 700; margin-right: 4px; }
+        .wk-stwin-hist .wk-rk { margin-left: 3px; padding: 0 5px; font-size: 10px; line-height: 1.5; }
+        .wk-stwin-hist .wk-rk i { font-size: 9px; padding: 0 3px; }
+        .wk-stwin-hist .ar { margin: 0 6px; color: #6f93bb; }
         .wk-stwin-prev { margin-top: 3px; padding-left: 14px; font-size: 11.5px; color: #8fb4da; }
         .wk-stwin-sum { padding: 9px 12px; border: 1px solid rgba(170,198,228,.25); border-radius: 8px; background: rgba(255,255,255,.06); color: #e8f2ff; font-size: 13.5px; line-height: 1.75; }
         .wk-stwin-sumh { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
@@ -2302,6 +2307,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.12（2026-12-05）</b><br>ステータス画面の職業で、前の職業だけを出していたのを、「遍歴：無職 → 剣士 → 剣聖」のように、これまでの職業を古い順に並べるようにしました。等級のある職業には小さい色の札が付きます。「無職です。」のような文は「無職」と出します。「[職業-魔法使い/一般等級]」のように「/」で書いたものも、名前と等級に分けます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.11（2026-12-05）</b><br>取り込むWikiの人物の中に「## ▸ ステータス」があると、作品名の項目に入ってしまっていたのを直しました。その人のステータスの欄の、同じ項目の行の下に入ります。かぎかっこのステータスの行がある人は、説明の「能力値：…」を「能力」の欄に入れません（前に入った同じ時点の行も消えます）。新しく作る人物にも、同じ形のステータスの欄を作ります。作品名の項目に入ってしまった分は「ここから消す」で消せます。ステータスの画面では、職業を等級つきの欄にし、変わると前の職業も出します。等級は一般・希少・英雄・伝説・神話で色を変え、「準」はうすく、「固有」は光るふちで出します。称号・固有スキル・スキル・特性は枠に入れ、その時点で増えたものに NEW を付けます。総評は一番新しいものを目立たせ、前のものは「前の総評を見る」で開けます。「[体力 - 11]→[体力 - 12] {{…から}}」の1行の書き方も、→ ごとの時点で読みます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.10（2026-12-05）</b><br>あらすじの画面の上に、🏠（本棚へ）と 📖（この作品のページへ）を置きました。書いている途中なら、保存しないで移るか聞きます。Wikiの中の「話のまとめ」から開いたあらすじが、Wikiの下にかくれて見えなかったのを直しました（閉じるとWikiに戻ります）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.9（2026-12-05）</b><br>図や画像を ZIP でまとめて入れられるようにしました。「外で作ったWikiを取り込む」で ZIP を選ぶと、中の Wiki（HTML など）を取り込み、図・画像はファイルの名前のまま画像の棚に入れ、あらすじ（summary.md など）はその章のあらすじに入れます。同じ名前の SVG と PNG があるときは SVG を使います。あらすじの「まとめて入れる」と「画像を入れる」でも ZIP を選べます。「画像を入れる」で SVG も選べるようにし、いくつかまとめて選べるようにしました。種類のわからない SVG が空っぽで出ていたのを直しました（前に入れたものも直ります）。あらすじを書く画面の上の「✓」の左に 🖼 を置きました。Wikiのステータスの画面に、装備の欄をいつも出すようにしました（まだなければ「なし」）。取り込んだかぎかっこのステータス行は、書いた形のまま同じ項目の行の下に入り、総評や追記にまぎれないようにしました。</div>
@@ -7287,7 +7293,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const wkRankChip = s => { const r = wkRank(s); if (!String(s || '').trim()) return ''; const c = r ? (r.semi ? WK_RANK_SEMI : WK_RANK_C)[r.t] : '#aac6e4'; return '<span class="wk-rk' + (r && r.uniq ? ' u' : '') + '" style="--rk:' + c + '">' + (r && r.uniq ? '<i>固有</i>' : '') + wEsc(String(s).replace(/^[-－–—\s]+/, '').replace(r && r.uniq ? /^(固有|ユニーク)\s*/ : /^$/, '')) + '</span>'; };
         // 「剣術の専門家-英雄等級」「心の目 - 英雄」→ 名前と等級
         function wkNameRank(v) {
-            const t = String(v || '').trim(), m = t.match(/^([\s\S]+?)\s*[-－–—]\s*([^-－–—]{1,14})$/);
+            const t = String(v || '').trim(), m = t.match(/^([\s\S]+?)\s*[-－–—/／]\s*([^-－–—/／]{1,14})$/);
             if (m && wkRank(m[2])) return { name: m[1].trim(), rank: m[2].trim() };
             return { name: t, rank: '' };
         }
@@ -7338,7 +7344,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (/^名前$/.test(k)) { md.name = v; continue; }
                 if (WK_ST_SUM.test(k)) { const t = v + (it.desc ? '\n' + it.desc : ''); if (!md.sums.length || md.sums[md.sums.length - 1].t !== t) md.sums.push({ t, ep: it.ep || 0 }); continue; }
                 if (WK_ST_TITLE.test(k)) { const t = v + (it.desc ? '\n' + it.desc : ''); if (!md.titles.length || md.titles[md.titles.length - 1].t !== t) md.titles.push({ t, ep: it.ep || 0 }); continue; }
-                if (WK_ST_JOB.test(k)) { const nr = wkNameRank(v), last = md.jobs[md.jobs.length - 1]; if (!last || last.name !== nr.name || last.rank !== nr.rank) md.jobs.push({ name: nr.name, rank: nr.rank, ep: it.ep || 0 }); continue; }
+                if (WK_ST_JOB.test(k)) { const nr = wkNameRank(v); nr.name = nr.name.replace(/\s*(?:です|でした)?[。．]*$/, '') || nr.name; const last = md.jobs[md.jobs.length - 1]; if (!last || last.name !== nr.name || last.rank !== nr.rank) md.jobs.push({ name: nr.name, rank: nr.rank, ep: it.ep || 0 }); continue; }
                 if (WK_ST_EQUIP.test(k)) {   // 装備：いちばん新しい時点の行をまとめて出す（武器・防具…は、名前ごとに最新）
                     const e0 = it.ep || 0;
                     if (k === '装備') { if (md.eqEp !== e0) { md.equip = md.equip.filter(x => x.k !== '装備'); md.eqEp = e0; } }
@@ -7371,9 +7377,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const lines = []; for (const [k, v] of info) { const one = '<b>' + wEsc(k) + '：</b>' + L(v), short = (k + v).length <= 10, last = lines[lines.length - 1]; if (short && last && last.short && last.n < 2) { last.h += '　' + one; last.n++; } else lines.push({ h: one, short, n: 1 }); }
                 h += '<div class="wk-stwin-i">' + lines.map(x => '<div>' + x.h + '</div>').join('') + '</div>';
             }
-            if (md.jobs.length) {   // 職業：名前と等級。変わったら前の職業も
+            if (md.jobs.length) {   // 職業：名前と等級。変わったら、これまでの遍歴を古い順に
                 const j = md.jobs[md.jobs.length - 1], pj = md.jobs[md.jobs.length - 2];
-                h += '<div class="wk-stwin-blk">' + sec('職業') + '<div class="wk-stwin-job" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '"><b>' + L(j.name) + '</b>' + wkRankChip(j.rank) + (pj && isNew(j.ep) ? NEW : '') + '</div>' + (pj ? '<div class="wk-stwin-prev">← ' + L(pj.name) + (pj.rank ? '（' + wEsc(pj.rank) + '）' : '') + '</div>' : '') + '</div>';
+                const hist = pj ? '<div class="wk-stwin-hist"><b>遍歴：</b>' + md.jobs.map(x => '<span>' + L(x.name) + wkRankChip(x.rank) + '</span>').join('<span class="ar">→</span>') + '</div>' : '';
+                h += '<div class="wk-stwin-blk">' + sec('職業') + '<div class="wk-stwin-job" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '"><b>' + L(j.name) + '</b>' + wkRankChip(j.rank) + (pj && isNew(j.ep) ? NEW : '') + '</div>' + hist + '</div>';
             }
             if (md.titles.length) {   // 称号：枠に入れる。ないという意味の文は、うすく
                 const t = md.titles[md.titles.length - 1], pt = md.titles[md.titles.length - 2], none = /ありません|^なし|^無し|^ない/.test(t.t), nr = wkNameRank(t.t);
@@ -13905,8 +13912,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.11';
-        const APP_BUILD = '20261205171804';
+        const APP_VERSION = '27.12';
+        const APP_BUILD = '20261205204305';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
