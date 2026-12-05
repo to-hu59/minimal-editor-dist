@@ -898,6 +898,78 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
 .wk-img { display:block; margin:8px 0; text-align:center; font-size:12px; color:#8a7a62; }
 .wk-img img { max-width:100%; max-height:70vh; border-radius:8px; border:1px solid #e3d6bd; background:#fff; cursor:zoom-in; }
 .wk-img-missing { color:#b03a2e; }
+.wk-img[data-w] img { width:var(--wkw); max-height:none; }
+/* 編集のときの画像：× で外す・角で大きさ・右クリック／長押しでメニュー */
+.wk-edimg { display:inline-block; position:relative; vertical-align:bottom; max-width:100%; margin:6px 2px; line-height:0; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; cursor:grab; border-radius:8px; outline:2px dashed transparent; outline-offset:2px; }
+.wk-edimg:hover, .wk-edimg.on { outline-color:#b8923f; }
+.wk-edimg.drag { opacity:.45; }
+.wk-edimg img { display:block; width:100%; max-width:100%; height:auto; border-radius:8px; border:1px solid #e3d6bd; background:#fff; pointer-events:none; }
+.wk-edimg.auto img { width:auto; max-height:60vh; }
+.wk-edimg-miss { display:block; line-height:1.6; padding:8px 12px; border:1px dashed #d8a9a0; border-radius:8px; color:#b03a2e; font-size:12px; background:#fff; }
+.wk-edimg-x { position:absolute; top:-9px; right:-9px; width:26px; height:26px; padding:0; border-radius:50%; border:2px solid #fff; background:#ef4444; color:#fff; font:700 16px/1 sans-serif; display:flex; align-items:center; justify-content:center; cursor:pointer; opacity:0; transition:opacity .15s; z-index:2; box-shadow:0 2px 4px rgba(0,0,0,.2); }
+.wk-edimg-h { position:absolute; right:-7px; bottom:-7px; width:22px; height:22px; border-radius:6px; border:2px solid #fff; background:#23594e; cursor:nwse-resize; touch-action:none; opacity:0; transition:opacity .15s; z-index:2; box-shadow:0 2px 4px rgba(0,0,0,.2); }
+.wk-edimg:hover .wk-edimg-x, .wk-edimg:hover .wk-edimg-h, .wk-edimg.on .wk-edimg-x, .wk-edimg.on .wk-edimg-h { opacity:1; }
+@media (hover:none) { .wk-edimg-x, .wk-edimg-h { opacity:1; } }
+.wk-edimg-sz { position:absolute; left:6px; top:6px; display:none; padding:0 7px; border-radius:6px; background:rgba(0,0,0,.65); color:#fff; font:12px/1.7 sans-serif; z-index:2; }
+.wk-edimg.rs .wk-edimg-sz { display:block; }
+#img-drop-mark { position:fixed; width:3px; background:#23594e; border-radius:2px; z-index:10003; pointer-events:none; }
+#img-ctx button:disabled { opacity:.4; }
+/* あらすじの見出し：区切りがひと目でわかるように */
+#sum-body .wk-sh1, #sum-body .wk-sh2 { font-size:18.5px !important; font-weight:800 !important; color:#2f2617 !important; margin:26px 0 10px !important; padding:4px 0 6px 12px !important; border-left:5px solid #b8923f !important; border-bottom:1px solid #d8c9a6; line-height:1.45; }
+#sum-body .wk-sh3 { font-size:17px !important; font-weight:800 !important; color:#3b2f1f !important; margin:22px 0 8px !important; padding:3px 0 3px 11px !important; border-left:4px solid #c9a95a; background:linear-gradient(90deg,#efe3c6,transparent 70%); border-radius:0 6px 6px 0; line-height:1.45; }
+#sum-body .wk-sh4 { font-size:15.5px !important; font-weight:800 !important; color:#4a3a22 !important; margin:16px 0 6px !important; padding-left:9px; border-left:3px solid #d8bf86; }
+#sum-body .wk-h1, #sum-body .wk-h2 { font-size:18.5px; font-weight:800; color:#2f2617; margin:26px 0 10px; padding:4px 0 6px 12px; border-left:5px solid #b8923f; border-bottom:1px solid #d8c9a6; line-height:1.45; }
+#sum-body .wk-h3 { font-size:17px; font-weight:800; color:#3b2f1f; margin:22px 0 8px; padding:3px 0 3px 11px; border-left:4px solid #c9a95a; background:linear-gradient(90deg,#efe3c6,transparent 70%); border-radius:0 6px 6px 0; line-height:1.45; }
+#sum-body .wk-h4 { font-size:15.5px; font-weight:800; color:#4a3a22; margin:16px 0 6px; padding-left:9px; border-left:3px solid #d8bf86; }
+#sum-body > div > .wk-h1:first-child, #sum-body > div > .wk-h2:first-child, #sum-body > div > .wk-h3:first-child { margin-top:6px; }
+/* あらすじを書く枠：書いた分だけのびる・「広げる」で画面いっぱい */
+.sum-ta-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.sum-ta-big-btn { padding:3px 10px; border-radius:8px; border:1px solid #c9b88f; background:#fff; font-size:12px; color:#5a4a2a; cursor:pointer; }
+textarea.sum-ta-big { position:fixed !important; left:8px; right:8px; top:64px; bottom:calc(env(safe-area-inset-bottom,0px) + 10px); width:auto !important; height:auto !important; margin:0 !important; z-index:70; font-size:16px !important; line-height:1.8 !important; padding-top:48px !important; box-shadow:0 8px 30px rgba(0,0,0,.25); resize:none; }
+#sum-big-close { position:fixed; top:72px; right:18px; z-index:71; padding:6px 12px; font-size:13px; border-radius:10px; border:1px solid #23594e; background:#23594e; color:#fff; font-weight:700; }
+/* ステータス画面（ステータスの欄を、STATUS WINDOW の見た目で） */
+.wk-stwin { margin:8px; padding:18px 18px 14px; border-radius:14px; background:#172b48; color:#e0efff; font-family:'Noto Sans JP','Yu Gothic','Meiryo',sans-serif; box-shadow:0 2px 8px rgba(0,0,0,.18); text-align:left; }
+.wk-stwin-t { display:flex; justify-content:space-between; align-items:baseline; gap:8px; color:#acd5ff; font-weight:700; font-size:19px; letter-spacing:.04em; padding-bottom:10px; border-bottom:1px solid #45668c; }
+.wk-stwin-t small { font-size:11.5px; font-weight:400; color:#aac6e4; letter-spacing:0; }
+.wk-stwin-n { margin-top:12px; color:#fff; font-size:21px; font-weight:800; }
+.wk-stwin-i { margin-top:4px; color:#acd5ff; font-size:13.5px; line-height:1.75; }
+.wk-stwin-i b { font-weight:400; color:#8fb4da; }
+.wk-stwin-rows { margin-top:10px; padding-top:8px; border-top:1px solid #45668c; }
+.wk-stwin-r { display:grid; grid-template-columns:1fr 4.6em 5.2em; column-gap:12px; align-items:end; padding:6px 0 2px; }
+.wk-stwin-k { grid-column:1; grid-row:1; color:#e0efff; font-size:14px; }
+.wk-stwin-v { color:#fff; font-size:15px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.wk-stwin-v i { font-style:normal; font-size:12px; margin-left:4px; }
+.wk-stwin-g { grid-column:1; grid-row:2; height:6px; margin-top:4px; border-radius:4px; background:#314c6d; overflow:hidden; }
+.wk-stwin-g span { display:block; height:100%; border-radius:4px; background:#79b8ee; }
+.wk-stwin-rk { grid-row:1 / span 2; grid-column:3; align-self:center; text-align:right; font-size:13px; color:#aac6e4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wk-stwin-v { grid-row:1 / span 2; grid-column:2; align-self:center; }
+.wk-stwin-s { margin-top:12px; padding-top:10px; border-top:1px solid #45668c; }
+.wk-stwin-s > b { display:block; color:#acd5ff; font-size:13.5px; margin-bottom:4px; }
+.wk-stwin-s div { color:#e0efff; font-size:13.5px; line-height:1.8; }
+.wk-stwin-blk { margin-top:12px; padding-top:8px; border-top:1px solid #45668c; }
+.wk-stwin-blk .wk-stwin-rows { margin-top:0; padding-top:0; border-top:0; }
+.wk-stwin-radar { display:block; width:100%; max-width:440px; margin:2px auto 0; }
+.wk-stwin-lg { text-align:center; font-size:11.5px; color:#aac6e4; margin:-4px 0 6px; }
+.wk-stwin-lg span { display:inline-block; width:18px; height:0; vertical-align:middle; margin:0 4px 0 8px; }
+.wk-stwin-lg .a { border-top:3px solid #79b8ee; } .wk-stwin-lg .b { border-top:2px dashed #aac6e4; }
+.wk-stwin-radar ~ .wk-stwin-rows { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); column-gap:22px; }
+.wk-stwin-radar ~ .wk-stwin-rows .wk-stwin-r { grid-template-columns:1fr 4.6em 7em; }
+.wk-stwin-radar ~ .wk-stwin-rows .wk-stwin-g { display:none; }
+.wk-stwin-radar ~ .wk-stwin-rows .wk-stwin-r { align-items:center; padding:3px 0; border-bottom:1px solid #22406a; }
+.wk-stwin-radar ~ .wk-stwin-rows .wk-stwin-v, .wk-stwin-radar ~ .wk-stwin-rows .wk-stwin-rk { grid-row:1; }
+.wk-stwin-sh { color:#acd5ff; font-size:12.5px; font-weight:700; letter-spacing:.06em; margin-bottom:4px; }
+.wk-stwin-ti { color:#fff; font-size:14px; line-height:1.7; }
+.wk-stwin-tr { margin:4px 0 6px; color:#fff; font-size:14px; line-height:1.6; }
+.wk-stwin-d { color:#aac6e4; font-size:13px; line-height:1.75; margin-top:2px; }
+.wk-stwin-x { margin-top:8px; color:#aac6e4; font-size:12.5px; line-height:1.7; }
+.wk-stwin-x .wk-img { margin:6px 0; }
+.wk-stat-past { margin:0 8px 8px; }
+.sum-imgpv { margin-top:6px; padding:8px 10px; border:1px dashed #c9b88f; border-radius:10px; background:#fffdf7; }
+.sum-imgpv-h { font-size:11px; color:#8a7a62; margin-bottom:4px; line-height:1.5; }
+.sum-imgpv-row { min-height:10px; font-size:12px; line-height:1.6; color:#7a6a4a; }
+.sum-imgpv-row.t { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.75; }
+.sum-imgpv-row.drop-b { box-shadow:inset 0 3px 0 #23594e; }
+.sum-imgpv-row.drop-a { box-shadow:inset 0 -3px 0 #23594e; }
 #append-text { width:100%; min-height:40vh; padding:8px; background:white; border:1px solid #b8aa96; border-radius:8px; font:14px/1.7 sans-serif; }
 #ocr-status { font-size:12px; margin:0 0 8px; }
 #ocr-text { width:100%; min-height:40vh; padding:8px; background:white; border:1px solid #b8aa96; border-radius:8px; font:14px/1.7 sans-serif; }
@@ -2212,6 +2284,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.8（2026-12-05）</b><br>Wikiのステータスの欄を「STATUS WINDOW」の画面で出すようにしました。書き方は今のままで、「[筋力 - 10][筋力 - 成長限界値：一般以下]」「[筋力-19/成長限界値 伝説以上]」「- 筋力：11（希少以下）」のどれでも読みます。基本・称号・能力値・特性・装備・総評に分けて出し、能力値はレーダーチャートにします。前の値は点線で重ね、上がった分（+1など）と成長限界値も出します。今までの表は「過去の変化を見る（表）」で開けます。画像は「![[名前|50%]]」のように大きさを書けるようにしました。Wikiの編集画面では画像が絵で出て、×で外す・角をつまんで大きさを変える・右クリック（iPadは長押し）で大きさ・1行上へ下へ・動かす・棚からも消す、ができます。PCはつまんで好きな場所へ動かせ、文の上の右クリックに「ここに画像を入れる」を足しました。あらすじを書く画面では、入力欄の下の「見え方」で同じように扱えます。あらすじの見出し（##・###）を大きくして、左に色の帯を付けました。あらすじを書く枠は、書いた分だけのび、「⤢ 広げる」で画面いっぱいにできます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.7（2026-12-05）</b><br>文を選んでから特殊演出を押すと、選んだ文がその形になるようにしました。作品テンプレートは、選んだ文を枠の中に入れます（「名前：値」の行は、テンプレートの同じ項目に当てはめ、ない行は下に足します）。着信・頭痛・縦書きなどは、何行選んでも1行ずつかかります。手紙・メール・LINE・ニュースなどのメーカーは、選んだ文を中身にして開きます。iPadでボタンにさわって選択が消えても、直前に選んでいた範囲を使います。巻の作品のあらすじは「1巻 CHAPTER.3 のまとめ」のように章の名前で出し、「前の章・次の章」で動きます。Wikiの取り込みで、項目の中に「追記　1巻 CHAPTER 2時点」のように書くと、その下はその時点の追記（進行度別情報）に入ります。すでにある項目の説明も、本文の上にためずに、取り込む時点の追記に入れます。能力値（筋力10／敏捷11、魔力00→03 など）は、ステータスの欄にその時点の値として入り、見る画面には最新の値が出ます。前の「取り込んだ説明」は、項目のページの「追記へ移す」で移せます。手で書いた追記に能力値があると、ステータスにも入れるか聞きます。あらすじは「あらすじ　1巻 CHAPTER 2時点」の見出しごとに、何章分でも取り込めます（Wikiの取り込みと、あらすじの「まとめて入れる」の両方）。.html と .docx の画像は、その場所に入ります。まとめを書く画面に「🖼 画像を入れる」を足しました。写真は小さくして入れるので、Driveの同期でほかの端末にも届きます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.6（2026-12-03）</b><br>Wikiの項目を統合できるようにしました。項目のページの上の「⇄ 統合」か、一覧の長押し（「統合する・消す」）から、まとめる相手と残す名前を選びます。本文は、同じ見出しを1つにして、同じ行は1つだけ残し、ない行を足します。もう片方の名前は「別の呼び方」に入り、関係・相関図のつながり・カテゴリ・追記・まとめる先も、残す項目へまとめます。統合のあとは「元に戻す」で戻せます。名前が同じ項目や、書き方がちがうだけの項目（ルイーザ／ルイザなど）は「⚠ 重複かも？」として、Wikiを開くたびに知らせ、一覧のいちばん上に出します。別の項目でよいときは「確認済み」にすると、もう知らせません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.5（2026-12-03）</b><br>章の見出しの「⋮」に「範囲を変える（入れる・出す）」を足しました。「はじめ」と「終わり」を話の名前から選んで、話を章に入れたり、章から出したりできます。となりの章と重なる話は、となりの章から外します（変える前に知らせます）。「元に戻す」もできます。</div>
@@ -7148,7 +7221,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (/^[※＊]/.test(body)) { if (!ep || ep <= cur) g.notes.push(wikiPlainMarks(body)); continue; }
                     const m = body.match(/^(?:[-*・●]\s*)?([^：:\s][^：:]{0,19})[：:]\s*(.*)$/);
                     if (m) { const k = wikiPlainMarks(m[1]).trim(), v = wikiPlainMarks(m[2]).trim(); if (!g.map.has(k)) { g.map.set(k, []); g.order.push(k); } g.map.get(k).push({ v, ep, end, endL }); continue; }
-                    const v = wikiPlainMarks(body.replace(/^(?:[-*・●]|[▸▶►])\s*/, '')).trim();
+                    const b0 = body.replace(/^(?:[-*・●]|[▸▶►])\s*/, ''), v = /^!\[\[/.test(b0) ? b0.trim() : wikiPlainMarks(b0).trim();   // 画像の行（![[名前]]）は、そのまま
                     if (v && (!ep || ep <= cur) && !(end && end <= cur)) g.items.push({ v, ep });
                 }
                 subs.forEach(x => {
@@ -7160,6 +7233,117 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 hi = i - 1;
             }
             return groups.length ? groups : null;
+        }
+        // ===== ステータス画面（ステータスの欄を「STATUS WINDOW」の見た目で出す。書き方は今のまま） =====
+        // 「- 筋力：11（希少以下）」と「[筋力 - 10][筋力 - 成長限界値：一般以下]」「[筋力-19/成長限界値 伝説以上]」のどちらも読む。
+        // 基本・称号・能力値・特性・装備・総評に分けて出す。数字の行はゲージと、前の値からの差
+        const WK_ST_INFO = /^(名前|年齢|歳|身長|体重|職業|性向|属性|所属|種族|性別|誕生日|出身|クラス|ジョブ|国籍|レベル|Lv|LV)$/;
+        const WK_ST_SUM = /^(総評|評価|コメント|メッセージ)$/, WK_ST_TITLE = /^称号$/, WK_ST_TRAIT = /^(特性|スキル|固有スキル|能力|技能)$/, WK_ST_EQUIP = /^(装備|所持品|アイテム)$/;
+        const wkStZen = s => String(s == null ? '' : s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+        // 値から数字と等級を取る（「11（希少以下）」「19/成長限界値 伝説以上」「10」）。数字でなければ null
+        function wkStNum(v) {
+            const s = wkStZen(v).trim(), m = s.match(/^([+-]?\d{1,6}(?:\.\d+)?)(?![\d.])\s*([\s\S]*)$/); if (!m) return null;
+            let rest = m[2].trim(), rank = '';
+            const pm = rest.match(/^[（(]\s*([^）)]{1,20})\s*[）)]\s*$/); if (pm) rank = pm[1];
+            else if (rest) { const lm = rest.match(/^[\/／,、]?\s*(?:成長限界値|限界値|潜在能力|潜在値|等級|ランク)?\s*[：:]?\s*(.{1,12})$/); if (!lm) return null; rank = lm[1]; }
+            return { n: Number(m[1]), s: m[1], rank: rank.trim() };
+        }
+        const wkStRankOnly = v => { const m = wkStZen(v).trim().match(/^(?:成長限界値|限界値|潜在能力|潜在値|等級|ランク)\s*[：:\s]\s*(.{1,12})$/); return m ? m[1].trim() : ''; };
+        // 見出しの下の文（かぎかっこの書き方）を、項目に分ける
+        function wkStRawItems(raw, cur) {
+            const LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, ONLY = /^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/;
+            const out = []; let blk = 0, sec = '', buf = null, bufEp = 0;
+            const push = (txt, ep) => {
+                const t = txt.trim(); if (!t) return;
+                const m = t.match(/^([^\-－–—:：\]\n]{1,20}?)\s*[-－–—:：]\s*([\s\S]*)$/);
+                if (!m) { if (t.length <= 12 && !/[。、]/.test(t)) { sec = t; return; } const last = out[out.length - 1]; if (last) last.desc = (last.desc ? last.desc + '\n' : '') + t; return; }
+                out.push({ k: m[1].trim(), v: m[2].trim(), ep, sec });
+            };
+            for (const line of String(raw || '').split('\n')) {
+                const ln = line.trim();
+                if (!ln && !buf) { blk = 0; continue; }
+                const only = ln.match(ONLY); if (only && !buf) { blk = Number(only[1]); continue; }
+                const lk = line.match(LK), ep = lk ? Number(lk[1]) : blk; let s = line.replace(LK, ''), closed = false;
+                if (buf != null) { const j = s.search(/[\]］】]/); if (j < 0) { buf += '\n' + s.trim(); continue; } buf += '\n' + s.slice(0, j).trim(); push(buf, bufEp || ep); buf = null; s = s.slice(j + 1); closed = true; }
+                const re = /[\[［【]([^\]］】]*)([\]］】]|$)/g; let mm, any = closed;
+                while ((mm = re.exec(s))) { any = true; if (mm[2]) push(mm[1], ep); else { buf = mm[1]; bufEp = ep; break; } }
+                if (!any && ln) { const t = s.replace(/^(?:[-*・●]\s*)/, '').trim(); if (t && !LK.test(ln)) push(t, ep); }
+            }
+            if (buf != null) push(buf, bufEp);
+            return out.filter(x => !x.ep || !cur || x.ep <= cur);
+        }
+        // 項目の並び（{k, v, ep, desc}）から、ステータス画面の中身を作る
+        function wkStModel(items) {
+            const md = { name: '', info: new Map(), titles: [], traits: [], stats: new Map(), equip: [], sums: [] };
+            const sorted = items.map((x, i) => ({ x, i })).sort((a, b) => ((a.x.ep || 0) - (b.x.ep || 0)) || (a.i - b.i)).map(o => o.x);
+            for (const it of sorted) {
+                const k = it.k.replace(/^[・\-*●]\s*/, '').trim(), v = it.v;
+                if (/^名前$/.test(k)) { md.name = v; continue; }
+                if (WK_ST_SUM.test(k)) { md.sums = [v + (it.desc ? '\n' + it.desc : '')]; continue; }
+                if (WK_ST_TITLE.test(k)) { md.titles = [v]; continue; }
+                if (WK_ST_EQUIP.test(k)) { md.equip = [v]; continue; }
+                if (WK_ST_TRAIT.test(k)) { const rm = v.match(/^([\s\S]+?)\s*[-－–—]\s*([^-－–—]{1,10}(?:等級|級|ランク))$/), nm = rm ? rm[1] : v, have = md.traits.find(t => t.name === nm); if (have) { if (it.desc) have.desc = it.desc; if (rm) have.rank = rm[2]; } else md.traits.push({ name: nm, rank: rm ? rm[2] : '', desc: it.desc || '' }); continue; }
+                const st = md.stats.get(k), ro = wkStRankOnly(v);
+                if (ro && !WK_ST_INFO.test(k)) { if (st) st.rank = ro; else md.stats.set(k, { k, s: '', n: null, rank: ro, hist: [] }); continue; }
+                const nv = WK_ST_INFO.test(k) ? null : wkStNum(v);
+                if (nv) { const o = st || { k, hist: [] }; o.s = nv.s; o.n = nv.n; if (nv.rank) o.rank = nv.rank; else if (o.rank == null) o.rank = ''; o.hist.push(nv.n); md.stats.set(k, o); continue; }
+                md.info.set(k, v + (it.desc ? '\n' + it.desc : ''));
+            }
+            md.stats = [...md.stats.values()].filter(x => x.n != null);
+            return md;
+        }
+        function wkStHtml(bookId, e, md, cur, extra) {
+            if (md.stats.length < 3) return '';
+            const L = s => wikiLinkify(bookId, String(s || '').replace(/\[\[|\]\]/g, ''), e.id).replace(/\n/g, '<br>');
+            const rankC = s => /伝説|神話|神/.test(s) ? '#d6b5ff' : /英雄|英傑|エピック|ユニーク/.test(s) ? '#f3d18b' : '#aac6e4';
+            const barC = k => /魔力|マナ|MP|魔/.test(k) ? '#b48cf0' : '#79b8ee';
+            const sec = t => '<div class="wk-stwin-sh">' + t + '</div>';
+            const max = Math.max(...md.stats.map(x => x.n)), top = Math.max(10, Math.floor(max / 5) * 5 + 5);
+            let h = '<div class="wk-stwin"><div class="wk-stwin-t"><span>STATUS WINDOW</span>' + (cur && cur !== Infinity ? '<small>' + wEsc(epLabel(wikiBook(), cur)) + '時点</small>' : '') + '</div><div class="wk-stwin-n">' + L(md.name || e.name) + '</div>';
+            const info = [...md.info.entries()];
+            if (info.length) {
+                const lines = []; for (const [k, v] of info) { const one = '<b>' + wEsc(k) + '：</b>' + L(v), short = (k + v).length <= 10, last = lines[lines.length - 1]; if (short && last && last.short && last.n < 2) { last.h += '　' + one; last.n++; } else lines.push({ h: one, short, n: 1 }); }
+                h += '<div class="wk-stwin-i">' + lines.map(x => '<div>' + x.h + '</div>').join('') + '</div>';
+            }
+            if (md.titles.length) h += '<div class="wk-stwin-blk">' + sec('称号') + md.titles.map(t => '<div class="wk-stwin-ti">' + L(t) + '</div>').join('') + '</div>';
+            md.stats.forEach(x => { x.pv = null; for (let j = x.hist.length - 2; j >= 0; j--) if (x.hist[j] !== x.n) { x.pv = x.hist[j]; break; } x.d = x.pv == null ? 0 : Math.round((x.n - x.pv) * 100) / 100; });
+            // 能力値：レーダーチャート（点線は前の値）＋ 数字・差・等級の一覧
+            const radar = (() => {
+                const n = md.stats.length, W = 380, H = 330, cx = W / 2, cy = 168, R = 112, ang = i => (-90 + 360 * i / n) * Math.PI / 180;
+                const pt = (i, v) => { const r = R * Math.max(0, Math.min(1, v / top)); return [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))]; };
+                const poly = vs => vs.map((v, i) => pt(i, v).map(z => z.toFixed(1)).join(',')).join(' ');
+                let s = '<svg class="wk-stwin-radar" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="能力値のレーダーチャート">';
+                for (let l = 1; l <= 5; l++) s += '<polygon points="' + poly(md.stats.map(() => top * l / 5)) + '" fill="none" stroke="#3a5a80" stroke-width="1"/>';
+                md.stats.forEach((x, i) => { const [ex, ey] = pt(i, top); s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="#3a5a80" stroke-width="1"/>'; });
+                s += '<text x="' + (cx + 4) + '" y="' + (cy - R - 3) + '" font-size="10" fill="#6f8fb5">' + top + '</text>';
+                if (md.stats.some(x => x.pv != null)) s += '<polygon points="' + poly(md.stats.map(x => x.pv != null ? x.pv : x.n)) + '" fill="none" stroke="#aac6e4" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>';
+                s += '<polygon points="' + poly(md.stats.map(x => x.n)) + '" fill="rgba(121,184,238,.28)" stroke="#79b8ee" stroke-width="2.5" stroke-linejoin="round"/>';
+                md.stats.forEach((x, i) => { const [px, py] = pt(i, x.n); s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" fill="' + barC(x.k) + '" stroke="#172b48" stroke-width="1.5"/>'; });
+                md.stats.forEach((x, i) => {
+                    const a = ang(i), lx = cx + (R + 18) * Math.cos(a), ly = cy + (R + 18) * Math.sin(a), c = Math.cos(a), anc = Math.abs(c) < 0.25 ? 'middle' : c > 0 ? 'start' : 'end', dy = Math.sin(a) < -0.5 ? -4 : Math.sin(a) > 0.5 ? 12 : 4;
+                    s += '<text x="' + lx.toFixed(1) + '" y="' + (ly + dy).toFixed(1) + '" text-anchor="' + anc + '" font-size="13" fill="#e0efff">' + wEsc(x.k) + ' <tspan fill="#fff" font-weight="700">' + wEsc(x.s) + '</tspan>' + (x.d ? '<tspan fill="' + (x.d > 0 ? '#84e5b4' : '#f29b9b') + '" font-size="11"> ' + (x.d > 0 ? '+' : '') + x.d + '</tspan>' : '') + '</text>';
+                });
+                return s + '</svg>' + (md.stats.some(x => x.pv != null) ? '<div class="wk-stwin-lg"><span class="a"></span>いま　<span class="b"></span>前の値</div>' : '');
+            })();
+            h += '<div class="wk-stwin-blk">' + sec('能力値') + radar + '<div class="wk-stwin-rows">' + md.stats.map(x => '<div class="wk-stwin-r"><span class="wk-stwin-k">' + wEsc(x.k) + '</span><span class="wk-stwin-v">' + wEsc(x.s) + (x.d ? '<i style="color:' + (x.d > 0 ? '#84e5b4' : '#f29b9b') + '">' + (x.d > 0 ? '+' : '') + x.d + '</i>' : '') + '</span><span class="wk-stwin-rk" style="color:' + rankC(x.rank || '') + '" title="' + wEsc(x.rank || '') + '">' + wEsc(x.rank || '') + '</span><span class="wk-stwin-g"><span style="width:' + Math.max(2, Math.min(100, x.n / top * 100)).toFixed(1) + '%;background:' + barC(x.k) + '"></span></span></div>').join('') + '</div></div>';
+            if (md.traits.length) h += '<div class="wk-stwin-blk">' + sec('特性') + md.traits.map(t => '<div class="wk-stwin-tr"><div><b>' + L(t.name) + '</b>' + (t.rank ? ' <span style="color:' + rankC(t.rank) + '">' + wEsc(t.rank) + '</span>' : '') + '</div>' + (t.desc ? '<div class="wk-stwin-d">' + L(t.desc) + '</div>' : '') + '</div>').join('') + '</div>';
+            if (md.equip.length) h += '<div class="wk-stwin-blk">' + sec('装備') + md.equip.map(t => '<div class="wk-stwin-ti">' + L(t) + '</div>').join('') + '</div>';
+            if (md.sums.length) h += '<div class="wk-stwin-blk">' + sec('総評') + md.sums.map(t => '<div class="wk-stwin-d" style="color:#e0efff">' + L(t) + '</div>').join('') + '</div>';
+            if (extra) h += '<div class="wk-stwin-x">' + extra + '</div>';
+            return h + '</div>';
+        }
+        // 「- 名前：値」の書き方（行の履歴つき）から
+        function wikiStatCard(bookId, e, g, cur) {
+            if (!g || !g.stat || !/ステータス|能力値/.test(g.title || '') || !g.rows) return '';
+            const items = []; for (const r of g.rows) { if (r.end) continue; const hs = (r.hist && r.hist.length ? r.hist : [{ v: r.v, ep: r.ep }]); hs.forEach(y => items.push({ k: r.k, v: y.v, ep: y.ep || 0 })); }
+            const L = s => wikiLinkify(bookId, String(s || '').replace(/\[\[|\]\]/g, ''), e.id);
+            const extra = (g.notes || []).map(x => '<div>' + L(x) + '</div>').join('') + (g.items || []).map(x => /!\[\[/.test(x.v) ? wikiRich(bookId, x.v, e.id, { toc: false }) : '<div>・' + L(x.v) + '</div>').join('');
+            return wkStHtml(bookId, e, wkStModel(items), cur, extra);
+        }
+        // かぎかっこの書き方（[筋力 - 10] など）から
+        function wikiStatCardRaw(bookId, e, title, raw, cur) {
+            if (!/ステータス|能力値/.test(title || '')) return '';
+            return wkStHtml(bookId, e, wkStModel(wkStRawItems(raw, cur === Infinity ? 0 : cur)), cur, '');
         }
         // いちばん上の説明文：行の頭に {{N話から}} がある行からは、その時点の新しい説明。いちばん新しいものだけ出して、前のものは「前の説明」にたたむ
         function wikiIntroAt(bookId, text, cur) {
@@ -7281,7 +7465,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 while ((m = re.exec(t))) {
                     out += wikiLinkify(bookId, t.slice(last, m.index), selfId);
                     // ![[名前]]：画像の棚の画像（描いたあとに、棚から読み込んで出す）
-                    if (m[5]) { const nm = m[5].trim(); out += '<span class="wk-img" data-book="' + wEsc(bookId) + '" data-img="' + wEsc(nm) + '">［図：' + wEsc(nm) + '］</span>'; }
+                    if (m[5]) { const tk = imgTok(m[5]), nm = tk.name; out += '<span class="wk-img" data-book="' + wEsc(bookId) + '" data-img="' + wEsc(nm) + '"' + (tk.size ? ' data-w="' + tk.size + '" style="--wkw:' + tk.size + '%"' : '') + '>［図：' + wEsc(nm) + '］</span>'; }
                     else if (m[1]) { const n = Number(m[1]), c = book ? epFind(book, n) : null; out += c ? '<span class="wkch" data-ch="' + wEsc(c.chap.id) + '" style="cursor:pointer;color:#23594e;border-bottom:1px dotted #23594e">' + n + '話</span>' : wEsc(m[0]); }
                     else if (m[3] || m[4]) { fns.push({ t: m[3] || m[4], locked: !!lockL }); const n = fns.length; out += '<sup class="wk-fn"><a id="' + fnBase + 'r' + n + '" data-fnto="' + fnBase + 'n' + n + '">[' + n + ']</a></sup>'; }
                     else out += '<b>' + wikiLinkify(bookId, m[2], selfId) + '</b>';
@@ -7394,7 +7578,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (lockL && lv > lockL) closeTo(lv); else closeTo(lv);
                     pendCnt = itemCnt.get(li) || 0; openTg(lv, m[2], 'item'); pendCnt = 0; continue;
                 }
-                if ((m = line.match(/^\s{0,3}(#{1,4})\s+(.*)$/))) { const lv = m[1].length, id = 'wkh' + (hid++); heads.push({ id, lv, text: m[2] }); h += '<div id="' + id + '" style="margin:' + (lv <= 2 ? '14px' : '10px') + ' 0 4px;font-weight:700;font-size:' + (lv === 1 ? 17 : lv === 2 ? 16 : 14) + 'px;' + (lv <= 2 ? 'border-left:4px solid #b8923f;padding-left:8px' : 'color:#7a6a4a') + '">' + inline(m[2]) + '</div>'; }
+                if ((m = line.match(/^\s{0,3}(#{1,4})\s+(.*)$/))) { const lv = m[1].length, id = 'wkh' + (hid++); heads.push({ id, lv, text: m[2] }); h += '<div id="' + id + '" class="wk-sh wk-sh' + lv + '" style="margin:' + (lv <= 2 ? '14px' : '10px') + ' 0 4px;font-weight:700;font-size:' + (lv === 1 ? 17 : lv === 2 ? 16 : 14) + 'px;' + (lv <= 2 ? 'border-left:4px solid #b8923f;padding-left:8px' : 'color:#7a6a4a') + '">' + inline(m[2]) + '</div>'; }
                 else if (/^\s*(-{3,}|_{3,})\s*$/.test(line)) { if (tgOn) closeTo(headLv + 0.01); h += '<hr style="border:0;border-top:1px solid #d8c9a6;margin:10px 0">'; }
                 else if (treeP.has(li) && (m = line.match(/^(\s*)[-*・●]\s+(.*)$/))) { const tp = treeP.get(li); h += '<div class="wk-tree' + (tp.d ? '' : ' top') + '"><span class="wk-tree-g">' + tp.pre + '</span><span>' + inline(m[2]) + tagE + '</span></div>'; }
                 else if ((m = line.match(/^(\s*)[-*・●]\s+(.*)$/))) { const lv = Math.min(4, Math.floor(m[1].replace(/\t/g, '  ').length / 2)); h += '<div style="display:flex;gap:6px;margin:2px 0 2px ' + (lv * 16) + 'px"><span style="opacity:.6">' + (lv % 2 ? '◦' : '•') + '</span><span style="flex:1">' + inline(m[2]) + tagE + '</span></div>'; }
@@ -7554,7 +7738,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function sumGroupKids(part, g) { return sumKids(part).slice(g.from - 1, g.to); }
         function sumNums(book) { const m = new Map(), fl = getFlatChapters(book), a = epNumbers(book, fl); fl.forEach((f, i) => m.set(f.chap.id, a[i])); return m; }
         function sumSpan(nums, chaps) { let a = 0, b = 0; for (const c of chaps) { const n = nums.get(c.id); if (!n) continue; if (!a || n < a) a = n; if (n > b) b = n; } return { a, b }; }
-        function sumPlain(t, n) { const s = String(t || '').replace(/\[\[([^\]|]+)(\|[^\]]*)?\]\]/g, '$1').replace(/\{\{[^}]*\}\}/g, '').replace(/^\s*#+\s*/gm, '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; }
+        function sumPlain(t, n) { const s = String(t || '').replace(/!\[\[[^\]\n]*\]\]/g, '').replace(/\[\[([^\]|]+)(\|[^\]]*)?\]\]/g, '$1').replace(/\{\{[^}]*\}\}/g, '').replace(/^\s*#+\s*/gm, '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; }
         function sumShownParts(book) { return (book.parts || []).map((p, i) => i).filter(i => !book.parts[i].hidden || sumKids(book.parts[i]).length); }
         function sumWhere(book, chapId) {
             for (let p = 0; p < (book.parts || []).length; p++) {
@@ -7922,7 +8106,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 ov.addEventListener('click', sumClick);
                 ov.addEventListener('focusin', ev => { if (ev.target && /^sum-f-/.test(ev.target.id || '')) sumUI.lastTa = ev.target.id; });
                 ov.addEventListener('change', ev => { if (ev.target && ev.target.id === 'sum-bk-file') { const fi = ev.target.files && ev.target.files[0]; if (!fi) return; sumBulkReadFile(fi).then(t => { const ta = document.getElementById('sum-bk'); if (ta) ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n\n' : '') + t; toast(fi.name + ' を読み込みました。「確かめる」を押してください'); }); ev.target.value = ''; } });
-                document.getElementById('sum-back').onclick = sumBack; document.getElementById('sum-close').onclick = () => { if (sumLeaveOk()) ov.remove(); };
+                document.getElementById('sum-back').onclick = sumBack; document.getElementById('sum-close').onclick = () => { if (sumLeaveOk()) { ov.remove(); document.getElementById('sum-big-close')?.remove(); } };
                 document.getElementById('sum-edit').onclick = () => { if (sumUI.view === 'page') sumNav({ view: 'edit' }); else if (sumUI.view === 'rpage') sumNav({ view: 'redit' }); };
                 document.getElementById('sum-save').onclick = sumSave;
             }
@@ -7985,8 +8169,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             else if (a === 'img') {
                 const ta = (sumUI.lastTa && document.getElementById(sumUI.lastTa)) || document.getElementById('sum-f-story'); if (!ta) return;
                 const a0 = ta.selectionStart, b0 = ta.selectionEnd;
-                wikiPickImage(name => { const v = ta.value, ins = (a0 > 0 && v[a0 - 1] !== '\n' ? '\n' : '') + '![[' + name + ']]' + (v[b0] && v[b0] !== '\n' ? '\n' : ''); ta.value = v.slice(0, a0) + ins + v.slice(b0); ta.focus(); try { ta.setSelectionRange(a0 + ins.length, a0 + ins.length); } catch (e) {} });
+                wikiPickImage(name => { const v = ta.value, ins = (a0 > 0 && v[a0 - 1] !== '\n' ? '\n' : '') + '![[' + name + ']]' + (v[b0] && v[b0] !== '\n' ? '\n' : ''); ta.value = v.slice(0, a0) + ins + v.slice(b0); ta.focus(); try { ta.setSelectionRange(a0 + ins.length, a0 + ins.length); } catch (e) {} sumImgPv(ta); });
             }
+            else if (a === 'big') sumBigToggle(document.getElementById(t.dataset.for));
             else if (a === 'range') sumNav({ view: 'rpage', rangeId: t.dataset.id });
             else if (a === 'range-new') sumNav({ view: 'redit', rangeId: null });
             else if (a === 'range-del') { if (!confirm('この範囲のまとめを、消しますか？')) return; book.rangeSummaries = (book.rangeSummaries || []).filter(x => x.id !== sumUI.rangeId); save(); sumJump({ view: 'list' }); }
@@ -7995,6 +8180,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         function wikiCloseQuiet() { wikiEdUnmount(); try { document.getElementById('wiki-proto-sheet').classList.remove('open'); } catch (e) {} }
         function sumRender() {
+            document.getElementById('sum-big-close')?.remove();
             const book = sumBook(), body = document.getElementById('sum-body'), title = document.getElementById('sum-title'); if (!book || !body) return;
             const all = sumChapters(book), cur = sumProgress(book), ed = document.getElementById('sum-edit'), sv = document.getElementById('sum-save');
             ed.hidden = !(sumUI.view === 'page' || sumUI.view === 'rpage'); sv.hidden = !(sumUI.view === 'edit' || sumUI.view === 'redit');
@@ -8023,7 +8209,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             } else if (sumUI.view === 'edit') {
                 const c = all.find(x => x.chap.id === sumUI.chapId); if (!c) { sumUI.view = 'list'; sumRender(); return; }
                 title.textContent = sumChapLabel(c) + (c.f && c.f.volId ? ' のまとめを書く' : 'のまとめを書く'); const s = c.chap.summary || {};
-                for (const [k, label, ph, rows] of SUM_FIELDS) h += '<div style="margin-top:12px;font-weight:700;font-size:13px;color:#7a6a4a">' + label + '</div><textarea id="sum-f-' + k + '" rows="' + rows + '" placeholder="' + wEsc(ph) + '" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font:inherit">' + wEsc(s[k] || '') + '</textarea>';
+                for (const [k, label, ph, rows] of SUM_FIELDS) h += '<div class="sum-ta-head" style="margin-top:12px;font-weight:700;font-size:13px;color:#7a6a4a"><span>' + label + '</span>' + (k === 'sub' ? '' : '<button type="button" class="sum-ta-big-btn" data-s="big" data-for="sum-f-' + k + '">⤢ 広げる</button>') + '</div><textarea id="sum-f-' + k + '" rows="' + rows + '" placeholder="' + wEsc(ph) + '" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font:inherit">' + wEsc(s[k] || '') + '</textarea><div class="sum-imgpv" data-for="sum-f-' + k + '" hidden></div>';
                 h += '<button type="button" data-s="img" style="margin-top:10px;padding:8px 14px;border-radius:10px;border:1px solid #c9b88f;background:#fff">🖼 画像を入れる</button><span class="wk-muted" style="font-size:12px;opacity:.7;margin-left:8px">書いている欄のカーソルのところに入ります</span>';
                 h += '<div class="wk-muted" style="margin-top:8px;font-size:12px;opacity:.7">上の「✓」で保存します</div>';
             } else if (sumUI.view === 'rpage') {
@@ -8035,9 +8221,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const r = (book.rangeSummaries || []).find(x => x.id === sumUI.rangeId) || (sumUI.ra ? { from: sumUI.ra, to: sumUI.rb } : {});
                 title.textContent = sumUI.rangeId ? '範囲のまとめを直す' : '範囲のまとめを書く';
                 h += '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="number" id="sum-rf" min="1" value="' + (r.from || '') + '" placeholder="はじめ" style="width:90px;padding:9px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff"> 〜 <input type="number" id="sum-rto" min="1" value="' + (r.to || '') + '" placeholder="終わり" style="width:90px;padding:9px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff"> 話</div>';
-                h += '<textarea id="sum-rt" rows="12" placeholder="この範囲のまとめ。[[名前]] と書くと、その項目へのリンクになります" style="width:100%;box-sizing:border-box;margin-top:10px;padding:9px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font:inherit">' + wEsc(r.text || '') + '</textarea><div class="wk-muted" style="margin-top:8px;font-size:12px;opacity:.7">上の「✓」で保存します</div>';
+                h += '<div class="sum-ta-head" style="margin-top:10px"><span></span><button type="button" class="sum-ta-big-btn" data-s="big" data-for="sum-rt">⤢ 広げる</button></div><textarea id="sum-rt" rows="12" placeholder="この範囲のまとめ。[[名前]] と書くと、その項目へのリンクになります" style="width:100%;box-sizing:border-box;margin-top:10px;padding:9px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font:inherit">' + wEsc(r.text || '') + '</textarea><div class="sum-imgpv" data-for="sum-rt" hidden></div><div class="wk-muted" style="margin-top:8px;font-size:12px;opacity:.7">上の「✓」で保存します</div>';
             }
-            body.innerHTML = h; body.scrollTop = 0;
+            body.innerHTML = h; body.scrollTop = 0; document.getElementById('sum-big-close')?.remove();
+            // 書く枠は、書いた分だけ縦にのびる（あらすじ・範囲のまとめは、はじめから画面の半分くらい）
+            body.querySelectorAll('textarea[id^="sum-f-"], textarea#sum-rt').forEach(ta => {
+                const minH = /story|sum-rt/.test(ta.id) ? Math.round(innerHeight * 0.45) : /points|memo/.test(ta.id) ? 120 : 0;
+                const fit = () => { if (ta.classList.contains('sum-ta-big')) return; ta.style.height = 'auto'; ta.style.height = Math.max(minH, ta.scrollHeight + 4) + 'px'; };
+                ta.style.overflowY = 'hidden'; ta.style.resize = 'vertical'; fit(); ta.addEventListener('input', fit); ta._fit = fit;
+            });
+            body.querySelectorAll('.sum-imgpv').forEach(pv => { const ta = document.getElementById(pv.dataset.for); if (!ta) return; sumImgPv(ta); let tm = 0; ta.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => sumImgPv(ta), 250); }); });
         }
         // ===== 相関図：項目どうしの「関連」を、図にする（○話時点・中心にする項目・何つながりまで・分類）。Mermaid の文字としても、コピーできる =====
         function wikiGraphData(bookId, g, cur) {
@@ -9451,12 +9644,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         let fxCtxPtr = 'mouse';
         document.addEventListener('pointerdown', e => { fxCtxPtr = e.pointerType || 'mouse'; }, true);
         document.addEventListener('contextmenu', e => {
-            const ed = e.target && e.target.closest && e.target.closest('#reader-visual-editor'); if (!ed || window.wikiEdOn || e.shiftKey || fxCtxPtr === 'touch' || fxCtxPtr === 'pen') return;
+            const ed = e.target && e.target.closest && e.target.closest('#reader-visual-editor'); if (!ed || e.shiftKey || fxCtxPtr === 'touch' || fxCtxPtr === 'pen') return;
             if (visualDraft.mode !== 'visual') return;
-            e.preventDefault(); const sel = editorSelection(), list = fxRecentList();
+            e.preventDefault(); const sel = editorSelection(), list = window.wikiEdOn ? [] : fxRecentList();
             let mn = document.getElementById('fx-ctx'); if (mn) mn.remove();
             mn = document.createElement('div'); mn.id = 'fx-ctx';
-            mn.innerHTML = '<div class="fx-ctx-edit">' + [['cut', '切り取り'], ['copy', 'コピー'], ['paste', '貼り付け'], ['all', 'すべて選択']].map(x => '<button type="button" data-ed="' + x[0] + '"' + (sel.end > sel.start || x[0] === 'paste' || x[0] === 'all' ? '' : ' disabled') + '>' + x[1] + '</button>').join('') + '</div><hr>' + (list.length ? '<div class="fx-ctx-h">最近使った演出</div>' + list.map((r, i) => '<button type="button" data-ci="' + i + '">' + escapeHtml(r.name) + '</button>').join('') : '<div class="fx-ctx-h">まだ使った演出がありません</div>') + '<hr><button type="button" data-ca="clear">演出を消す</button><button type="button" data-ca="open">特殊演出を開く…</button><div class="fx-ctx-n">Shift＋右クリックで、いつものメニュー</div>';
+            const edRow = '<div class="fx-ctx-edit">' + [['cut', '切り取り'], ['copy', 'コピー'], ['paste', '貼り付け'], ['all', 'すべて選択']].map(x => '<button type="button" data-ed="' + x[0] + '"' + (sel.end > sel.start || x[0] === 'paste' || x[0] === 'all' ? '' : ' disabled') + '>' + x[1] + '</button>').join('') + '</div><hr>';
+            if (window.wikiEdOn) mn.innerHTML = edRow + '<button type="button" data-ca="img">🖼 ここに画像を入れる</button><div class="fx-ctx-n">画像の上で右クリックすると、大きさ・動かす・外すのメニュー<br>Shift＋右クリックで、いつものメニュー</div>';   // Wikiの本文
+            else mn.innerHTML = edRow + (list.length ? '<div class="fx-ctx-h">最近使った演出</div>' + list.map((r, i) => '<button type="button" data-ci="' + i + '">' + escapeHtml(r.name) + '</button>').join('') : '<div class="fx-ctx-h">まだ使った演出がありません</div>') + '<hr><button type="button" data-ca="clear">演出を消す</button><button type="button" data-ca="open">特殊演出を開く…</button><div class="fx-ctx-n">Shift＋右クリックで、いつものメニュー</div>';
             document.body.appendChild(mn);
             const w = mn.offsetWidth, h = mn.offsetHeight; mn.style.left = Math.max(4, Math.min(e.clientX, innerWidth - w - 4)) + 'px'; mn.style.top = Math.max(4, Math.min(e.clientY, innerHeight - h - 4)) + 'px';
             const close = () => { mn.remove(); document.removeEventListener('mousedown', out, true); document.removeEventListener('keydown', esc, true); };
@@ -9474,6 +9669,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     navigator.clipboard.readText().then(t => { if (t) insertVisualText(t); }).catch(ng); return;
                 }
                 if (b.dataset.ci != null) { fxRecentUse(list[Number(b.dataset.ci)], sel); return; }
+                if (b.dataset.ca === 'img') { try { syncVisualDraft(); const o = visualOffsets(); if (o && !o.insideRuby) window.__wkLastOff = { start: o.start, end: o.end }; } catch (er) {} wikiInsert('画像'); return; }
                 if (b.dataset.ca === 'clear') { fxClearEffects(); return; }
                 if (b.dataset.ca === 'open') openFramePicker();
             });
@@ -11630,12 +11826,18 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     h = h.replace('\uE070WKINFO\uE071', () => (infoSecs.length || profBox || crumbRow) ? '<div class="wk-info"><div class="wk-info-h">' + wEsc(e.name) + '</div>' + crumbRow + infoSecs.map(x => (infoSecs.length > 1 || x.sec.title !== 'プロフィール' ? '<div class="wk-info-sh">' + wEsc(x.sec.title) + '</div>' : '') + x.body).join('') + (profBox ? (() => { const profG = profBox; const chain = (r, link) => { const vs = []; r.hist.forEach(x => { if (!vs.length || vs[vs.length - 1].v !== x.v) vs.push(x); }); const fmt = x => link ? wikiLinkify(bookId, String(x.v || '').replace(/\[\[|\]\]/g, ''), e.id) : wEsc(x.v); if (vs.length < 2) return fmt(vs[0] || r); const sh = vs.length > 4 ? vs.slice(-3) : vs; return (vs.length > 4 ? '<span class="wk-pv-old">…</span><span class="wk-hist-a">→</span>' : '') + sh.map((x, j) => j === sh.length - 1 ? '<b>' + fmt(x) + '</b>' : '<span class="wk-pv-old">' + fmt(x) + '</span>').join('<span class="wk-hist-a">→</span>'); }, lb = n => wEsc(epLabel(wikiBook(), n));
                             return profG.map((g, gi) => {
                               const ch = g.rows.filter(r => new Set(r.hist.map(x => x.v)).size > 1);
-                              if (g.raw != null) { const blk = wikiRawBlocks(bookId, e, g.raw); if (blk) return '<div class="wk-info-sh">' + wEsc(g.title) + '</div>' + blk; return '<div class="wk-info-sh">' + wEsc(g.title) + '</div><div class="wk-info-raw">' + wikiRich(bookId, g.raw, e.id, { tree: /スキル|ツリー/.test(g.title) }) + '</div>'; }
-                              return (g.sub ? '<div class="wk-info-sh wk-info-sub">' + wEsc(g.title) + '</div>' : gi > 0 || infoSecs.length || !/プロフィール/.test(g.title) ? '<div class="wk-info-sh">' + wEsc(g.title) + '</div>' : '')
-                                + g.rows.map(r => { const val = WK_WORKS_RE.test(r.k) ? wikiWorksHtml(bookId, e, r.v, typeof profCur !== 'undefined' ? profCur : cur) : g.stat ? wikiLinkify(bookId, String(r.v || '').replace(/\[\[|\]\]/g, ''), e.id) : wikiLinkify(bookId, String(r.v || '').replace(/\[\[|\]\]/g, ''), e.id); return '<div class="wk-prow' + (r.end ? ' wk-pdone' : '') + '"><span class="wk-pk">' + wEsc(r.k) + '</span><span class="wk-pv">' + (r.end ? '<s>' + val + '</s> <span class="wk-pend">' + wEsc(r.endL) + '（' + lb(r.end) + '）</span>' : val) + '</span>' + (r.ep && !r.end ? '<span class="wk-pep">' + lb(r.ep) + '〜</span>' : '') + '</div>' + (new Set(r.hist.map(x => x.v)).size > 1 ? '<details class="wk-rowhist"><summary>過去（' + (r.hist.filter((x, j) => j === 0 || x.v !== r.hist[j - 1].v).length - 1) + '）</summary><div class="wk-rowhist-b">' + r.hist.filter((x, j) => j === 0 || x.v !== r.hist[j - 1].v).map((x, j, a) => (j === a.length - 1 ? '<b>' + wEsc(x.v) + '</b>' : wEsc(x.v)) + (x.ep ? '<small>（' + lb(x.ep) + '）</small>' : '')).join('<span class="wk-hist-a">→</span>') + '</div></details>' : ''); }).join('')
+                              if (g.raw != null) {
+                                  const blk = wikiRawBlocks(bookId, e, g.raw), rawH = blk || '<div class="wk-info-raw">' + wikiRich(bookId, g.raw, e.id, { tree: /スキル|ツリー/.test(g.title) }) + '</div>';
+                                  const rc = wikiStatCardRaw(bookId, e, g.title, g.raw, typeof profCur !== 'undefined' ? profCur : cur);   // ステータス画面（かぎかっこの書き方）
+                                  return '<div class="wk-info-sh">' + wEsc(g.title) + '</div>' + (rc ? rc + '<details class="wk-rowhist wk-stat-past"><summary>過去の変化を見る（表）</summary>' + rawH + '</details>' : rawH);
+                              }
+                              const gHead = (g.sub ? '<div class="wk-info-sh wk-info-sub">' + wEsc(g.title) + '</div>' : gi > 0 || infoSecs.length || !/プロフィール/.test(g.title) ? '<div class="wk-info-sh">' + wEsc(g.title) + '</div>' : '');
+                              const gCard = wikiStatCard(bookId, e, g, typeof profCur !== 'undefined' ? profCur : cur);
+                              const gBody = g.rows.map(r => { const val = WK_WORKS_RE.test(r.k) ? wikiWorksHtml(bookId, e, r.v, typeof profCur !== 'undefined' ? profCur : cur) : g.stat ? wikiLinkify(bookId, String(r.v || '').replace(/\[\[|\]\]/g, ''), e.id) : wikiLinkify(bookId, String(r.v || '').replace(/\[\[|\]\]/g, ''), e.id); return '<div class="wk-prow' + (r.end ? ' wk-pdone' : '') + '"><span class="wk-pk">' + wEsc(r.k) + '</span><span class="wk-pv">' + (r.end ? '<s>' + val + '</s> <span class="wk-pend">' + wEsc(r.endL) + '（' + lb(r.end) + '）</span>' : val) + '</span>' + (r.ep && !r.end ? '<span class="wk-pep">' + lb(r.ep) + '〜</span>' : '') + '</div>' + (new Set(r.hist.map(x => x.v)).size > 1 ? '<details class="wk-rowhist"><summary>過去（' + (r.hist.filter((x, j) => j === 0 || x.v !== r.hist[j - 1].v).length - 1) + '）</summary><div class="wk-rowhist-b">' + r.hist.filter((x, j) => j === 0 || x.v !== r.hist[j - 1].v).map((x, j, a) => (j === a.length - 1 ? '<b>' + wEsc(x.v) + '</b>' : wEsc(x.v)) + (x.ep ? '<small>（' + lb(x.ep) + '）</small>' : '')).join('<span class="wk-hist-a">→</span>') + '</div></details>' : ''); }).join('')
                                 + (g.notes && g.notes.length ? g.notes.map(x => '<div class="wk-pnote">' + wikiLinkify(bookId, String(x).replace(/[[|]]/g, ''), e.id) + '</div>').join('') : '')
-                                + (g.items.length ? '<div class="wk-pitems">' + g.items.map(x => '<span>・' + wikiLinkify(bookId, String(x.v).replace(/\[\[|\]\]/g, ''), e.id) + '</span>').join('') + '</div>' : '')
+                                + (g.items.length ? '<div class="wk-pitems">' + g.items.map(x => /^!\[\[/.test(x.v) ? wikiRich(bookId, x.v, e.id, { toc: false }) : '<span>・' + wikiLinkify(bookId, String(x.v).replace(/\[\[|\]\]/g, ''), e.id) + '</span>').join('') + '</div>' : '')
                                 ;
+                              return gHead + (gCard ? gCard + '<details class="wk-rowhist wk-stat-past"><summary>過去の変化を見る（表）</summary>' + gBody + '</details>' : gBody);
                             }).join(''); })() : '') + '</div>' : '');
                     const items = wkp.secs.filter(x => !INFO.includes(x.sec.title)).map(x => ({ t: x.sec.title, kind: wikiPanelKind(x.sec), body: x.body }));
                     if (wkp.rel) items.push({ t: '関連', kind: 'rel', body: wkp.rel });
@@ -11859,7 +12061,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const out = []; let inRel = false;
             for (const raw of String(e.basic || '').split('\n')) {
                 const hm = raw.match(/^\s{0,3}#{1,4}\s+(.*)$/); if (hm) { inRel = /家族|関係/.test(hm[1]); continue; } if (!inRel) continue;
-                for (const m of raw.matchAll(/\[\[([^\]]+)\]\]/g)) { const n = m[1].trim().replace(/[#＃].*$/, '').trim(); if (!n || names.has(n)) continue; const g = wikiGroupLink(n); for (const x of (g ? g.names : [n])) if (!names.has(x) && !out.includes(x)) out.push(x); }
+                for (const m of raw.matchAll(/(?<!!)\[\[([^\]]+)\]\]/g)) { const n = m[1].trim().replace(/[#＃].*$/, '').trim(); if (!n || names.has(n)) continue; const g = wikiGroupLink(n); for (const x of (g ? g.names : [n])) if (!names.has(x) && !out.includes(x)) out.push(x); }
             }
             return out;
         }
@@ -12107,6 +12309,211 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const rec = await ImgShelf.add(bookId, name, put);
             if (rec && isSvgRec(rec)) { try { wikiFigPut(bookId, rec.name, await put.text()); } catch (e) {} }
             return rec ? rec.name : null;
+        }
+        // ===== 画像の大きさと、編集のときの画像の部品（Wikiの編集画面・あらすじの書く画面） =====
+        // 「![[名前|50%]]」の大きさ。数字だけなら％。小・中・大・幅 も読む。0 は元の大きさ
+        function imgSizePct(v) {
+            v = String(v == null ? '' : v).trim(); if (!v) return 0;
+            const P = { '小': 30, '中': 50, '大': 75, '幅': 100, '幅いっぱい': 100 }; if (P[v]) return P[v];
+            const m = v.match(/^(\d{1,3}(?:\.\d+)?)\s*[%％]?$/); return m ? Math.max(5, Math.min(100, Math.round(Number(m[1])))) : 0;
+        }
+        function imgTok(inner) {   // inner は「名前|50%」（![[ ]] の中）
+            const s = String(inner || ''), i = s.lastIndexOf('|'); if (i < 0) return { name: s.trim(), size: 0 };
+            const tail = s.slice(i + 1), sz = imgSizePct(tail);
+            return sz || !tail.trim() ? { name: s.slice(0, i).trim(), size: sz } : { name: s.trim(), size: 0 };
+        }
+        function imgTokStr(name, pct) { return '![[' + name + (pct ? '|' + pct + '%' : '') + ']]'; }
+        // 画像の印を外す。その行が画像だけなら、行ごと外す
+        function imgCut(src, at, len) {
+            const ls = src.lastIndexOf('\n', at - 1) + 1; let le = src.indexOf('\n', at + len); if (le < 0) le = src.length;
+            if (!src.slice(ls, at).trim() && !src.slice(at + len, le).trim()) {
+                if (le < src.length) return { src: src.slice(0, ls) + src.slice(le + 1), at: ls };
+                if (ls > 0) return { src: src.slice(0, ls - 1), at: ls - 1 };
+                return { src: '', at: 0 };
+            }
+            return { src: src.slice(0, at) + src.slice(at + len), at };
+        }
+        // 1行上へ・下へ。画像だけの行なら、となりの行と入れかえる。文の中なら、その行の上・下に自分の行を作る
+        function imgMoveLine(src, at, len, dir) {
+            const tok = src.substr(at, len), L = src.split('\n'), i = src.slice(0, at).split('\n').length - 1;
+            const startOf = j => j ? L.slice(0, j).join('\n').length + 1 : 0;
+            if (L[i].trim() === tok) { const j = i + dir; if (j < 0 || j >= L.length) return null; const t = L[i]; L[i] = L[j]; L[j] = t; return { src: L.join('\n'), at: startOf(j) + L[j].indexOf(tok) }; }
+            const col = at - startOf(i); L[i] = L[i].slice(0, col) + L[i].slice(col + len);
+            const j = dir < 0 ? i : i + 1; L.splice(j, 0, tok); return { src: L.join('\n'), at: startOf(j) };
+        }
+        function imgCaretAt(x, y) {
+            if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y);
+            if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); if (!p) return null; const r = document.createRange(); r.setStart(p.offsetNode, p.offset); r.collapse(true); return r; }
+            return null;
+        }
+        // 画像の上のメニュー（右クリック・長押し）
+        function imgMenu(x, y, cur, h) {
+            document.getElementById('img-ctx')?.remove();
+            const mn = document.createElement('div'); mn.id = 'img-ctx'; mn.setAttribute('role', 'menu');
+            mn.style.cssText = 'position:fixed;z-index:10002;background:#fffdf7;border:1px solid #c9b88f;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.2);padding:6px;font:14px/1.5 sans-serif;color:#3b332b;min-width:220px;max-width:calc(100vw - 16px)';
+            const B = (k, t, red) => '<button type="button" data-im="' + k + '" style="display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:8px;background:transparent;font:inherit;color:' + (red ? '#b03a2e' : 'inherit') + ';cursor:pointer">' + t + '</button>';
+            const hr = '<hr style="border:0;border-top:1px solid #e3d6bd;margin:4px 0">';
+            mn.innerHTML = '<div style="font-size:12px;opacity:.7;padding:2px 10px 4px">大きさ' + (cur ? '（いま ' + cur + '%）' : '（いま 元の大きさ）') + '</div><div style="display:flex;flex-wrap:wrap;gap:4px;padding:0 6px 6px">'
+                + [[30, '小'], [50, '中'], [75, '大'], [100, '幅いっぱい'], [0, '元の大きさ']].map(([p, t]) => '<button type="button" data-im="s' + p + '" style="padding:6px 10px;border:1px solid #c9b88f;border-radius:8px;background:' + (cur === p ? '#ecdcae' : '#fff') + ';font:inherit;font-size:13px;cursor:pointer">' + t + '</button>').join('') + '</div>' + hr
+                + B('up', '↑ 1行上へ') + B('down', '↓ 1行下へ') + (h.move ? B('move', '✥ 動かす（次に押した所へ）') : '') + B('zoom', '🔍 大きく見る') + hr
+                + B('remove', '× 本文から外す（棚には残す）') + B('purge', '🗑 画像の棚からも消す', true);
+            document.body.appendChild(mn);
+            const w = mn.offsetWidth, hh = mn.offsetHeight; mn.style.left = Math.max(8, Math.min(x + 6, innerWidth - w - 8)) + 'px'; mn.style.top = Math.max(8, Math.min(y + 6, innerHeight - hh - 8)) + 'px';
+            const t0 = Date.now();
+            const close = () => { mn.remove(); document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', esc, true); };
+            const out = ev => { if (!mn.contains(ev.target)) close(); }, esc = ev => { if (ev.key === 'Escape') close(); };
+            setTimeout(() => { document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', esc, true); }, 0);
+            mn.addEventListener('mousedown', ev => ev.preventDefault());
+            mn.addEventListener('click', ev => {
+                const b = ev.target.closest('[data-im]'); if (!b || Date.now() - t0 < 350) return;   // 長押しを離したときの押しまちがいを拾わない
+                const k = b.dataset.im; close();
+                if (k[0] === 's') h.size(Number(k.slice(1)));
+                else if (h[k]) h[k]();
+            });
+            return mn;
+        }
+        // 画像の部品。mkApi(el) が { size(p), remove(), up(), down(), drop(x,y), move?(), boxW() } を返す
+        function imgAtom(bookId, tok, mkApi) {
+            const t = imgTok(tok.slice(3, -2));
+            const el = document.createElement('span'); el.className = 'wk-edimg' + (t.size ? '' : ' auto'); el.contentEditable = 'false'; el.dataset.imgSource = tok;
+            el.title = t.name + '（右クリック・長押しでメニュー。角をつまむと大きさ）';
+            if (t.size) el.style.width = t.size + '%';
+            el.innerHTML = '<img alt="" draggable="false"><button type="button" class="wk-edimg-x" aria-label="この画像を本文から外す" title="本文から外す（画像の棚には残ります）">×</button><span class="wk-edimg-h" aria-hidden="true"></span><span class="wk-edimg-sz"></span>';
+            const im = el.querySelector('img'); im.alt = t.name;
+            const miss = () => { el.classList.add('auto'); el.style.width = ''; const m = document.createElement('span'); m.className = 'wk-edimg-miss'; m.textContent = '［図：' + t.name + '］ 画像の棚にありません'; im.replaceWith(m); };
+            if (window.ImgShelf) ImgShelf.urlOf(bookId, t.name).then(u => { if (u) im.src = u; else miss(); }).catch(miss); else miss();
+            const api = () => mkApi(el);
+            const purge = async () => {
+                if (!confirm('「' + t.name + '」を本文から外して、画像の棚からも消しますか？\n（元に戻せません。ほかの場所に入れた同じ画像も出なくなります）')) return;
+                api().remove();
+                try { const it = (await ImgShelf.list(bookId)).find(x => x.name === t.name); if (it) await ImgShelf.remove(it.id); wikiFigDrop(bookId, t.name); toast('画像の棚からも消しました'); } catch (e) { toast('棚から消せませんでした'); }
+            };
+            const menu = (x, y) => { const a = api(); el.classList.add('on'); const mn = imgMenu(x, y, t.size, { size: a.size, up: a.up, down: a.down, move: a.move, remove: a.remove, purge, zoom: () => imgZoomShow(im) }); const off = new MutationObserver(() => { if (!mn.isConnected) { el.classList.remove('on'); off.disconnect(); } }); off.observe(document.body, { childList: true }); };
+            const x = el.querySelector('.wk-edimg-x');
+            x.addEventListener('mousedown', e => e.preventDefault());
+            x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); api().remove(); });
+            el.addEventListener('mousedown', e => { if (e.button === 0) e.preventDefault(); });
+            el.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); menu(e.clientX, e.clientY); });
+            el.addEventListener('dblclick', e => { e.preventDefault(); imgZoomShow(im); });
+            // 角をつまんで大きさを変える（PC はドラッグ・iPad は指）
+            const hd = el.querySelector('.wk-edimg-h'), lab = el.querySelector('.wk-edimg-sz');
+            hd.addEventListener('mousedown', e => e.preventDefault());
+            hd.addEventListener('pointerdown', e => {
+                e.preventDefault(); e.stopPropagation();
+                const W = Math.max(60, api().boxW()), w0 = el.getBoundingClientRect().width, x0 = e.clientX; let w = w0;
+                try { hd.setPointerCapture(e.pointerId); } catch (er) {}
+                el.classList.add('rs', 'on'); el.classList.remove('auto'); el.style.width = w0 + 'px'; lab.textContent = Math.round(w0 / W * 100) + '%';
+                const mv = ev => { w = Math.max(40, Math.min(W, w0 + ev.clientX - x0)); el.style.width = w + 'px'; lab.textContent = Math.round(w / W * 100) + '%'; };
+                const up = () => { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); el.classList.remove('rs', 'on'); const p = Math.max(5, Math.min(100, Math.round(w / W * 20) * 5)); if (Math.abs(w - w0) < 3) { if (t.size) el.style.width = t.size + '%'; else { el.style.width = ''; el.classList.add('auto'); } return; } api().size(p); };
+                hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+            });
+            // 長押し（iPad）でメニュー。PC はつまんで動かす
+            el.addEventListener('pointerdown', e => {
+                if (e.target.closest('.wk-edimg-x, .wk-edimg-h')) return;
+                if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+                    const x0 = e.clientX, y0 = e.clientY; let tm = setTimeout(() => { tm = 0; menu(x0, y0); }, 520);
+                    const stop = () => { if (tm) clearTimeout(tm); tm = 0; el.removeEventListener('pointerup', stop); el.removeEventListener('pointercancel', stop); el.removeEventListener('pointermove', mv); };
+                    const mv = ev => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) stop(); };
+                    el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop); el.addEventListener('pointermove', mv);
+                    return;
+                }
+                if (e.button !== 0) return;
+                const x0 = e.clientX, y0 = e.clientY; let drag = false, mark = null;
+                const mv = ev => {
+                    if (!drag) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return; drag = true; el.classList.add('drag'); el.style.pointerEvents = 'none'; mark = document.createElement('div'); mark.id = 'img-drop-mark'; document.body.appendChild(mark); }
+                    const a = api(); if (a.mark) { const r = a.mark(ev.clientX, ev.clientY); if (r) { mark.style.display = ''; mark.style.left = r.left + 'px'; mark.style.top = r.top + 'px'; mark.style.width = (r.width || 3) + 'px'; mark.style.height = (r.height || 3) + 'px'; } else mark.style.display = 'none'; }
+                };
+                const up = ev => { document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true); if (!drag) return; el.classList.remove('drag'); el.style.pointerEvents = ''; mark && mark.remove(); api().drop(ev.clientX, ev.clientY); };
+                document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true);
+            });
+            return el;
+        }
+        // 「動かす（次に押した所へ）」：次に押した場所で drop を呼ぶ
+        function imgMoveNext(inside, drop) {
+            toast('動かしたい場所を押してください');
+            setTimeout(() => {
+                const fn = e => { document.removeEventListener('pointerup', fn, true); if (!inside(e.target)) { toast('動かすのをやめました'); return; } const x = e.clientX, y = e.clientY; setTimeout(() => drop(x, y), 30); };
+                document.addEventListener('pointerup', fn, true);
+            }, 350);
+        }
+        // Wikiの編集画面（見た目のまま書けるエディタ）の画像
+        function wkImgAtom(tok) {
+            return imgAtom(state.currentBookId, tok, el => {
+                const root = visualRoot(), len = () => el.dataset.imgSource.length;
+                const where = () => { const r = document.createRange(); r.selectNodeContents(root); r.setEndBefore(el); return serializeVisual(r.cloneContents()).length; };
+                const apply = (v, pos) => { storeDraftSource(v); renderVisualSource(v); try { setVisualSelection(pos, pos); } catch (e) {} syncVisualDraft(true); window.__wkLastOff = { start: pos, end: pos }; };
+                const busy = () => visualDraft.mode !== 'visual' || visualDraft.composing || !el.isConnected;
+                const offAt = (x, y) => {
+                    const r = imgCaretAt(x, y); if (!r || !root.contains(r.startContainer)) return null;
+                    const n = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement; if (n && n.closest('.wk-edimg, ruby[data-source], [data-board-source], [data-line-source], [data-document-source], [data-news-source]')) return null;
+                    const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); const o = visualOffsets(); return o && !o.insideRuby ? o.start : null;
+                };
+                const drop = (x, y) => {
+                    if (busy()) return; const src = draftSource(), at = where(), n = len(), tok = el.dataset.imgSource; let off = offAt(x, y);
+                    if (off == null) { toast('そこには動かせません'); return; } if (off >= at && off <= at + n) return;
+                    const c = imgCut(src, at, n); if (off > at) off = Math.max(c.at, off - (src.length - c.src.length));
+                    apply(c.src.slice(0, off) + tok + c.src.slice(off), off + tok.length); toast('画像を動かしました');
+                };
+                return {
+                    boxW: () => root.clientWidth - 24,
+                    size: p => { if (busy()) return; const src = draftSource(), at = where(), t = imgTok(el.dataset.imgSource.slice(3, -2)), nt = imgTokStr(t.name, p); apply(src.slice(0, at) + nt + src.slice(at + len()), at + nt.length); },
+                    remove: () => { if (busy()) return; const c = imgCut(draftSource(), where(), len()); apply(c.src, c.at); toast('本文から外しました（画像の棚には残っています）'); },
+                    up: () => { if (busy()) return; const r = imgMoveLine(draftSource(), where(), len(), -1); if (!r) toast('いちばん上です'); else apply(r.src, r.at); },
+                    down: () => { if (busy()) return; const r = imgMoveLine(draftSource(), where(), len(), 1); if (!r) toast('いちばん下です'); else apply(r.src, r.at); },
+                    move: () => imgMoveNext(t => root.contains(t), drop),
+                    drop,
+                    mark: (x, y) => { const r = imgCaretAt(x, y); if (!r || !root.contains(r.startContainer)) return null; const b = r.getBoundingClientRect(); return b && (b.height || b.top) ? { left: b.left - 1, top: b.top, height: b.height || 20 } : null; }
+                };
+            });
+        }
+        // あらすじを書く枠を、画面いっぱいに広げる／戻す
+        function sumBigToggle(ta) {
+            if (!ta) return; const on = !ta.classList.contains('sum-ta-big');
+            document.querySelectorAll('textarea.sum-ta-big').forEach(x => { x.classList.remove('sum-ta-big'); x._fit && x._fit(); });
+            document.getElementById('sum-big-close')?.remove();
+            if (!on) { ta.focus(); return; }
+            ta.classList.add('sum-ta-big'); ta.style.height = ''; ta.style.overflowY = 'auto';
+            const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'sum-big-close'; bt.textContent = '⤡ もとに戻す';
+            bt.onmousedown = e => e.preventDefault(); bt.onclick = () => { sumBigToggle(ta); ta.style.overflowY = 'hidden'; ta.scrollIntoView({ block: 'nearest' }); };
+            document.body.appendChild(bt); ta.focus();
+        }
+        // あらすじの書く画面：入力欄の下に「見え方」を出し、そこで画像を動かす・大きさ・外す
+        function sumImgPv(ta) {
+            if (!ta) return; const pv = document.querySelector('.sum-imgpv[data-for="' + ta.id + '"]'); if (!pv) return;
+            const v = ta.value; if (v.indexOf('![[') < 0) { pv.hidden = true; pv.innerHTML = ''; return; }
+            const book = sumBook(); if (!book) return;
+            pv.hidden = false; pv.innerHTML = '<div class="sum-imgpv-h">見え方（画像は、右クリック・長押しでメニュー／角をつまむと大きさ／× で外す／PCはつまんで行のあいだへ動かせます）</div>';
+            let off = 0;
+            v.split('\n').forEach(line => {
+                const row = document.createElement('div'); row.className = 'sum-imgpv-row'; row.dataset.ls = off; row.dataset.le = off + line.length;
+                if (line.indexOf('![[') < 0) { row.classList.add('t'); row.textContent = line.trim() ? line : ''; }
+                else { let last = 0; for (const m of line.matchAll(/!\[\[[^\]\n]+\]\]/g)) { if (m.index > last) row.append(document.createTextNode(line.slice(last, m.index))); row.append(imgAtom(book.id, m[0], el => sumImgApi(ta, pv, off0(el), m[0]))); last = m.index + m[0].length; } if (last < line.length) row.append(document.createTextNode(line.slice(last))); }
+                pv.append(row); off += line.length + 1;
+            });
+            function off0(el) { const row = el.closest('.sum-imgpv-row'); let o = Number(row.dataset.ls); for (const n of row.childNodes) { if (n === el) break; o += n.nodeType === 3 ? n.data.length : (n.dataset.imgSource || '').length; } return o; }
+        }
+        function sumImgApi(ta, pv, at, tok) {
+            const set = v => { ta.value = v; ta.dispatchEvent(new Event('input', { bubbles: true })); sumImgPv(ta); };
+            const ok = () => { if (ta.value.substr(at, tok.length) === tok) return true; sumImgPv(ta); toast('もう一度やってください'); return false; };
+            const rowAt = (x, y) => { const el = document.elementFromPoint(x, y), row = el && el.closest && el.closest('.sum-imgpv-row'); return row && pv.contains(row) ? row : null; };
+            const drop = (x, y) => {
+                pv.querySelectorAll('.drop-a,.drop-b').forEach(r => r.classList.remove('drop-a', 'drop-b'));
+                if (!ok()) return; const row = rowAt(x, y); if (!row) { toast('見え方の行の上で離してください'); return; }
+                const ls = Number(row.dataset.ls), le = Number(row.dataset.le); if (at >= ls && at <= le) return;
+                const b = row.getBoundingClientRect(), before = y < b.top + b.height / 2, src = ta.value, c = imgCut(src, at, tok.length);
+                let o = before ? ls : le; if (o > at) o -= src.length - c.src.length;
+                set(before ? c.src.slice(0, o) + tok + '\n' + c.src.slice(o) : c.src.slice(0, o) + '\n' + tok + c.src.slice(o)); toast('画像を動かしました');
+            };
+            return {
+                boxW: () => pv.clientWidth - 20,
+                size: p => { if (!ok()) return; const t = imgTok(tok.slice(3, -2)), v = ta.value; set(v.slice(0, at) + imgTokStr(t.name, p) + v.slice(at + tok.length)); },
+                remove: () => { if (!ok()) return; set(imgCut(ta.value, at, tok.length).src); toast('本文から外しました（画像の棚には残っています）'); },
+                up: () => { if (!ok()) return; const r = imgMoveLine(ta.value, at, tok.length, -1); if (!r) toast('いちばん上です'); else set(r.src); },
+                down: () => { if (!ok()) return; const r = imgMoveLine(ta.value, at, tok.length, 1); if (!r) toast('いちばん下です'); else set(r.src); },
+                move: () => imgMoveNext(t => pv.contains(t), drop),
+                drop,
+                mark: (x, y) => { pv.querySelectorAll('.drop-a,.drop-b').forEach(r => r.classList.remove('drop-a', 'drop-b')); const row = rowAt(x, y); if (row) { const b = row.getBoundingClientRect(); row.classList.add(y < b.top + b.height / 2 ? 'drop-b' : 'drop-a'); } return null; }
+            };
         }
         // 取り込んだ文の中の画像の印（@@IMG番号）を、棚に入れた画像（![[名前]]）にする
         async function importImagesTo(bookId, obj, images, base) {
@@ -12535,13 +12942,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         try { let pend = false; new MutationObserver(() => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; imgHydrate(); }); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
         document.addEventListener('click', e => {
             const im = e.target.closest && e.target.closest('.wk-img img, .wk-imgs-card .wk-imgs-th img'); if (!im || !im.src) return;   // 本文の画像と、画像の棚の小さい画像
-            e.preventDefault(); e.stopPropagation();
+            e.preventDefault(); e.stopPropagation(); imgZoomShow(im);
+        }, true);
+        function imgZoomShow(im) {
+            if (!im || !im.src) return;
             const ov = document.createElement('div'); ov.className = 'wk-img-zoom'; ov.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(20,15,10,.82);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out;overflow:auto';
             const big = document.createElement('img'); big.src = im.src; big.alt = im.alt; big.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:8px';
             // 小さく出る画像（SVG の図など）は、画面の幅いっぱいまで広げる
             big.onload = () => { if (big.naturalWidth && big.naturalWidth < innerWidth * 0.7) { big.style.width = Math.min(innerWidth - 24, 1400) + 'px'; big.style.height = 'auto'; } };
             ov.appendChild(big); ov.onclick = () => ov.remove(); document.body.appendChild(ov);
-        }, true);
+        }
         // 画像の棚（作品ごと）：足す・名前を変える・消す・「![[名前]]」の書き方をコピー
         function wikiOpenImages() {
             const bookId = state.currentBookId; if (!bookId || !window.ImgShelf) return;
@@ -13337,8 +13747,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.7';
-        const APP_BUILD = '20261205112852';
+        const APP_VERSION = '27.8';
+        const APP_BUILD = '20261205134338';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -13425,6 +13835,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return '';
             if (node.nodeType === Node.ELEMENT_NODE) {
                 if (node.hasAttribute('data-editor-placeholder') || node.hasAttribute('data-board-controls')) return '';
+                if (node.hasAttribute('data-img-source')) return node.dataset.imgSource;
                 if (node.hasAttribute('data-line-source')) return window.LineMaker?.inlineSource(node)||node.dataset.lineSource;
                 if (node.hasAttribute('data-document-source')) return window.ProvidedDocument?.inlineSource(node)||node.dataset.documentSource;
                 if (node.hasAttribute('data-news-source')) return node.dataset.newsSource;
@@ -13534,7 +13945,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     rest=rest.slice(m.index+m[0].length);
                 }
             };
-            const appendText=text=>text.split(/(\r\n|\r|\n)/).forEach(piece=>appendMarked(piece,fragment));
+            // Wikiの本文では、画像の印（![[名前]]）を本物の画像にして出す（× で外す・角で大きさ・右クリック／長押しでメニュー）
+            const appendText=text=>text.split(/(\r\n|\r|\n)/).forEach(piece=>{
+                if(window.wikiEdOn&&piece.indexOf('![[')>=0){piece.split(/(!\[\[[^\]\n]+\]\])/).forEach((seg,i)=>{if(i%2)fragment.append(wkImgAtom(seg));else if(seg)appendMarked(seg,fragment);});return;}
+                appendMarked(piece,fragment);
+            });
             const boards=/^［(掲示板|手紙|書類|メール|トーク|報道)(?:[\s　][^］\r\n]*)?］\r?\n[\s\S]*?^［／\1］/gm;let cursor=0;
             if(window.AzBoardEditor)for(const match of source.matchAll(boards)){
                 if(match[1]==='報道'){
@@ -13731,7 +14146,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if(node.nodeType===3){if(wanted<=cursor+node.length){result=[node,Math.max(0,wanted-cursor)];return;}cursor+=node.length;return;}
                     if(node.nodeType===1 && node.dataset.mark){cursor+=markOpenOf(node).length;for(const child of node.childNodes)walk(child);cursor+=markCloseOf(node).length;return;}
                     if(node.nodeType===1 && node.hasAttribute('data-line-source')) {const len=node.dataset.lineSource.length;if(wanted<=cursor+len){const i=[...node.parentNode.childNodes].indexOf(node);result=[node.parentNode,i+(wanted>cursor?1:0)];return}cursor+=len;return}
-                    if(node.nodeType===1 && node.hasAttribute('data-document-source')) {const len=serializeVisual(node).length;if(wanted<=cursor+len){const i=[...node.parentNode.childNodes].indexOf(node);result=[node.parentNode,i+(wanted>cursor?1:0)];return}cursor+=len;return}
+                    if(node.nodeType===1 && (node.hasAttribute('data-document-source') || node.hasAttribute('data-img-source'))) {const len=serializeVisual(node).length;if(wanted<=cursor+len){const i=[...node.parentNode.childNodes].indexOf(node);result=[node.parentNode,i+(wanted>cursor?1:0)];return}cursor+=len;return}
                     if(node.nodeType===1 && node.hasAttribute('data-board-source')) {const len=serializeVisual(node).length;if(wanted>=cursor&&wanted<=cursor+len){const point=visualBoardPoint(node,wanted-cursor);if(point){result=point;return}}if(wanted<=cursor+len){const index=[...node.parentNode.childNodes].indexOf(node);result=[node.parentNode,index+(wanted>cursor?1:0)];return}cursor+=len;return;}
                     if(node.nodeType===1 && (node.matches('ruby[data-source], span[data-stair][data-source]') || node.tagName==='BR')) {
                         const len=serializeVisual(node).length;
