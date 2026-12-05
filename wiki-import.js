@@ -803,8 +803,8 @@
 
   // 作品名の項目の、見出しつきの欄（伏線・進み具合・メモ）：まだ無い行だけ足す。あとの時点で足すときは、区切りの「{{N話から}}」を入れる
   function addSectionLines(entry, title, lines, ep) {
-    const basic = String(entry.basic || ''), L = basic.split('\n'), heading = '## ▸ ' + title;
-    const items = lines.map(x => String(x).trim()).filter(Boolean).map(x => /^(- |#### |\*\*)/.test(x) ? x : '- ' + x);
+    const basic = String(entry.basic || ''), L = basic.split('\n'), heading = '## ▸ ' + String(title).replace(/^[▸▶►]\s*/, '');   // 見出しの「▸」は二重にしない
+    const items = lines.map(x => String(x).trim()).filter(Boolean).map(x => /^(- |#### |\*\*|\|)/.test(x) ? x : '- ' + x);   // 表の行（| … |）は、そのまま
     if (!items.length) return false;
     const h = L.findIndex(l => l.trim() === heading);
     // 新しい見出しにも、取り込んだ時点の印を付ける（目次を、取り込んだ時点ごとにまとめるため）
@@ -930,6 +930,17 @@
     for (const r of parsed.relations || []) for (const n of [r.a, r.b]) { if (!n || seen.has(n) || known(n)) continue; seen.add(n); rows.push({ name: n, category: '人物', isNew: true, rel: true, lines: 0 }); }
     return rows;
   }
+  // 「【名前】」のない文を、選んだページ（name）に入れる：作品名の項目に入れるはずだった見出しと行を、その項目の行にする（skip の見出しは入れない）
+  function memoToItem(parsed, name, skip) {
+    skip = skip || new Set();
+    const use = (parsed.memo || []).filter(m => !skip.has(m.title || 'メモ')), lines = [];
+    for (const m of use) { const t = String(m.title || '').replace(/^[▸▶►]\s*/, '').trim(); if (t) lines.push('## ▸ ' + t); lines.push(...m.lines); }
+    if (!lines.length) return parsed;
+    const items = (parsed.items || []).slice(), it = items.find(x => x.name === name);
+    if (it) { const i = items.indexOf(it); items[i] = Object.assign({}, it, { lines: it.lines.concat(lines) }); }
+    else items.push({ name, category: null, lines, aliases: [], pri: 2, notes: [] });
+    return Object.assign({}, parsed, { items, memo: (parsed.memo || []).filter(m => !use.includes(m)) });
+  }
   function memoTitles(parsed) {
     const t = [];
     if ((parsed.foreshadow || []).length) t.push(['伏線', parsed.foreshadow.length]);
@@ -968,5 +979,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);
