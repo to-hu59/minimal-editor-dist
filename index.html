@@ -324,6 +324,11 @@
         .wiki-sheet details.wk-more { margin-top: 12px; border: 1px solid #e3d7bd; border-radius: 12px; padding: 4px 12px 10px; background: rgba(255,255,255,.35); }
         .wiki-sheet details.wk-more > summary { cursor: pointer; font-weight: 700; color: #7a6a4a; padding: 8px 0; font-size: 14px; }
         .wiki-sheet .wk-ep-tag { margin-left: 6px; font-size: 11px; color: #9a8a6a; }
+        .wiki-sheet .wk-tblw { overflow-x: auto; margin: 4px 0 8px; }
+        .wiki-sheet .wk-tbl { border-collapse: collapse; font-size: 13px; min-width: 60%; }
+        .wiki-sheet .wk-tbl th, .wiki-sheet .wk-tbl td { border: 1px solid #d8cdb5; padding: 4px 8px; text-align: left; vertical-align: top; }
+        .wiki-sheet .wk-tbl th { background: #f3ecdc; font-weight: 600; white-space: nowrap; }
+        .wiki-sheet .wk-tbl .wk-ep-tag { white-space: nowrap; }
         .wiki-sheet .wk-hist { margin: 6px 0 4px; border: 1px dashed #c9b88f; border-radius: 8px; padding: 2px 10px 6px; background: rgba(255,255,255,.5); }
         .wiki-sheet .wk-hist > summary { cursor: pointer; font-size: 12.5px; color: #23594e; padding: 4px 0; }
         .wiki-sheet .wk-hist-r { display: flex; gap: 10px; font-size: 13px; padding: 3px 0; border-top: 1px dotted #e3d7bd; flex-wrap: wrap; }
@@ -2323,6 +2328,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.20（2026-12-06）</b><br>Wiki：本文に「|」で書いた表を、枠と見出しの行のある表として出します（名前は押すとそのページへ）。{{…から}} の付いた行は、表示する時点より先なら隠れます。時点の札はその行の中に出ます。「まだ項目がない名前」も、時点より先の行の名前は出しません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.19（2026-12-06）</b><br>Wiki取り込み：1列目が「人物」の表は、追記ではなく見出しごと本文に入れます（取り込んだあと、すぐ相手のページにつながりが出ます）。同じ見出しの表がもうあれば、人の名前で行を合わせます（同じ人は書いた欄だけ書きかえ、新しい人と新しい列は足します）。時期も {{…から}} もない新しい行には、取り込む時点の印を付けます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.18（2026-12-06）</b><br>Wiki：魔法・スキル・アイテムの「使用者」「持ち主」。ページに「## 使用者」と書いて、下に名前を並べると（「- 」や [[ ]] がなくても）、何人でもつながります。上の欄に「使用者　A（2話〜）・B（5話〜）」、人のページに「使える魔法」「スキル」「持ち物」と出ます。「譲渡」「紛失」などで「前の持ち主」へ。人にまとめた魔法・アイテムは「所属」でなく「使用者」「持ち主」と出します。また、1列目が「人物」の表は、行ごとにその人とつながります（関係の名前は見出し。「A ⇔ B」なら相手のページには B）。ほかの列は関係の詳細になり、{{…から}} の付いた欄はその時点から出ます。関係の詳細の時点は「1巻 6章〜」の形で出します。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.17（2026-12-06）</b><br>Wiki：ステータス画面（STATUS WINDOW）の職業の下に「所属」の欄。所属先と役職の札をいくつでも並べます。役職が変わった人は「役職の遍歴を見る」、抜けた所属は「前の所属」。ステータスに書いた「[所属-…]」と同じ所属は重ねて出しません。</div>
@@ -7750,6 +7756,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const lk = ln.match(LOCK_RE), ep = lk ? Number(lk[1]) : blkEp;
                 if (ep && curL && ep > curL && !allOn) { skipL.add(i); return; }
                 if (ep) epTag.set(i, ep);
+                if (/^\s*\|/.test(ln)) return;   // 表の行は、値の変遷にしない（表として描く）
                 // 字下げした行は、すぐ上の親の行ごとに別もの（作品ごとの「共演：」など）
                 const li0 = ln.match(/^(\s*)[-*・●]\s+/); let parent = '';
                 if (li0) { const ind = li0[1].replace(/\t/g, '  ').length; while (lstack.length && lstack[lstack.length - 1].ind >= ind) lstack.pop(); parent = lstack.length ? String(lstack[lstack.length - 1].i) : ''; lstack.push({ ind, i }); }
@@ -7782,6 +7789,20 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const tagE = (epTag.has(li) && !isHeadL(lines[li]) ? '<small class="wk-ep-tag">' + wEsc(epLabel(book, epTag.get(li))) + '〜</small>' : '') + endE;
                 if (!line.trim()) { h += '<div style="height:6px"></div>'; continue; }
                 let m;
+                if (/^\s*\|/.test(line)) {   // 表（| 人物 | 結末 |）：続く「|」の行をまとめて表に。2行目が「|---|」なら1行目は見出し。先の話の行は出さない（上で外してある）。時点の札は行の最後の欄に
+                    const rowsT = []; let j = li;
+                    for (; j < lines.length && /^\s*\|/.test(lines[j]); j++) {
+                        if (j > li && skipL.has(j)) continue;
+                        const r0 = (j === li ? line : lines[j].replace(LOCK_RE, '')).replace(WIKI_END_RE, '').trim();
+                        const cells = r0.replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map(c => c.trim());
+                        if (cells.every(c => /^:?-{2,}:?$/.test(c))) { if (rowsT.length === 1) rowsT[0].head = true; continue; }
+                        rowsT.push({ cells, ep: epTag.get(j) || 0 });
+                    }
+                    li = j - 1;
+                    const nC = Math.max(...rowsT.map(r => r.cells.length));
+                    h += '<div class="wk-tblw"><table class="wk-tbl">' + rowsT.map(r => { const tg = r.head ? 'th' : 'td'; const cs = r.cells.concat(new Array(nC - r.cells.length).fill('')); return '<tr>' + cs.map((c, ci) => '<' + tg + '>' + inline(c) + (!r.head && ci === nC - 1 && r.ep ? ' <small class="wk-ep-tag">' + wEsc(epLabel(book, r.ep)) + '〜</small>' : '') + '</' + tg + '>').join('') + '</tr>'; }).join('') + '</table></div>';
+                    continue;
+                }
                 if (tgOn && (m = line.match(/^\s{0,3}(#{1,4})\s+(.*)$/))) {
                     const lv = m[1].length, tg = m[2].match(/^[▸▶►]\s*(.*)$/);
                     if (lockL && lv > lockL) { h += headHtml(lv, m[2].replace(/^[▸▶►]\s*/, '').replace(LOCK_RE, '')); continue; }   // 鍵の中の見出しは、鍵の中にしまう
@@ -12038,7 +12059,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '\uE070WKINFO\uE071';
                 // バックリンク（ほかの項目の説明・欄・追記に、この項目が出てくる数）
                 { let n = 0; for (const o of entries) { if (o.id === e.id) continue; const txt = [o.basic].concat((o.notes || []).map(x => x.text), (o.sections || []).flatMap(sc => (sc.rows || []).map(r => r.v))).join('\n'); if (wikiMentions(e, txt)) n++; } if (n) h += '<button type="button" class="wk-blk" data-w="go-backlinks">↙ ' + n + '個のバックリンク</button>'; }
-                const hasRelSlot = wikiRelView(bookId, e.id, cur).length > 0 || wikiUnlinkedRelNames(bookId, e).length > 0;
+                const hasRelSlot = wikiRelView(bookId, e.id, cur).length > 0 || wikiUnlinkedRelNames(bookId, e, cur).length > 0;
                 // 取り込んだ説明（「## ▸ 取り込んだ説明」）は、本文から外して、自分で書いた説明の下の箱に出す
                 const impP = wikiImportedPart(bookId, e.basic || ''), mineB = wikiStripSubSec(impP.rest);
                 if (mineB.trim() || hasRelSlot || impP.blocks.length) h += '<div class="wk-note" style="margin-top:10px;white-space:normal">' + wikiRich(bookId, wikiIntroAt(bookId, mineB, profCur), e.id, { toggles: true, relSlot: hasRelSlot, hideProf: profBox ? profBox.map(g => g.head).filter(Boolean) : false, impBox: wikiImportedBox(bookId, e, impP.blocks, profCur, !wikiIntroText(bookId, mineB).trim()) }) + '</div>';
@@ -12075,7 +12096,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     wkp = { secs };
                     h += '\uE070WKP\uE071';
                 }
-                const relV = wikiRelView(bookId, e.id, cur), unl = wikiUnlinkedRelNames(bookId, e);
+                const relV = wikiRelView(bookId, e.id, cur), unl = wikiUnlinkedRelNames(bookId, e, cur);
                 if (relV.length || unl.length) {
                     const hRel0 = h; h = '<div class="wk-sec">';
                     for (const g of relV) {
@@ -12346,11 +12367,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return n;
         }
         // 本文の「関係」「家族」の見出しの中の [[名前]] で、まだ項目がないもの
-        function wikiUnlinkedRelNames(bookId, e) {
+        function wikiUnlinkedRelNames(bookId, e, cur) {   // cur があれば、{{N話から}} が先の表の行の名前は出さない
             const names = new Set(); wikiEntries(bookId).forEach(x => [x.name].concat(x.aliases || []).forEach(n => names.add(String(n || '').trim())));
-            const out = []; let inRel = false, tb = 0;
-            for (const raw of String(e.basic || '').split('\n')) {
+            const out = []; let inRel = false, tb = 0; const LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
+            for (const raw of wikiSrcNorm(state.books.find(b => b.id === bookId), String(e.basic || '')).split('\n')) {
                 if (/^\s*\|/.test(raw)) {   // 1列目が「人物」などの表の、1列目の名前
+                    const lk = raw.match(LK); if (tb && cur && lk && Number(lk[1]) > cur) continue;
                     const cells = raw.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
                     if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
                     if (!tb) { tb = WIKI_TBL_WHO.test(wikiPlainMarks(cells[0]).trim()) ? 1 : -1; continue; }
@@ -14170,8 +14192,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.19';
-        const APP_BUILD = '20261205230113';
+        const APP_VERSION = '27.20';
+        const APP_BUILD = '20261205231624';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
