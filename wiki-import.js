@@ -689,6 +689,59 @@
     if (n) entry.basic = L.join('\n').replace(/\n*$/, '\n');
     return n;
   }
+  // ===== 人物の表（1列目が「人物」など）：追記でなく本文へ。同じ見出しの表があれば、人の名前で行を合わせる =====
+  const TBL_WHO = /^(人物|名前|相手|キャラ|キャラクター|対象|人)$/, TBL_TIME = /^(話|話数|時期|時点|いつ)$/;
+  const tCells = l => String(l).trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  const tSep = l => tCells(l).every(c => /^:?-{2,}:?$/.test(c));
+  const tKey = c => stripMarks(String(c || '').replace(/\[\[([^\]]+)\]\]/g, '$1')).replace(/[（(].*$/, '').replace(/\s+/g, '');
+  const tHeadKey = s => stripMarks(String(s || '').replace(/^\s*#{1,6}\s*/, '').replace(/^[▸▶►]\s*/, '')).replace(/\s+/g, '');
+  const tLine = r => '| ' + r.join(' | ') + ' |';
+  // 行から表を抜き出す。すぐ上の見出しの行（「## ▸ 〜」「▸ 〜」）も、表の見出しとして一緒に
+  function pickPersonTables(lines) {
+    const L = (lines || []).map(String), tables = [], rest = []; let i = 0;
+    while (i < L.length) {
+      const t = L[i].trim();
+      if (/^\|/.test(t) && !tSep(t) && TBL_WHO.test(stripMarks(tCells(t)[0]))) {
+        let head = ''; const prev = rest.length ? String(rest[rest.length - 1]).trim() : '';
+        if (/^#{1,6}\s+\S/.test(prev) || /^[▸▶►]\s*\S/.test(prev)) { head = prev.replace(/^#{1,6}\s*/, '').replace(/^[▸▶►]\s*/, '').trim(); rest.pop(); }
+        const header = tCells(t), rows = []; i++;
+        while (i < L.length && /^\|/.test(L[i].trim())) { if (!tSep(L[i])) rows.push(tCells(L[i])); i++; }
+        tables.push({ head, header, rows }); continue;
+      }
+      rest.push(L[i]); i++;
+    }
+    return { tables, rest };
+  }
+  // 本文に表を入れる。同じ見出しがあれば、その下の表に行を合わせる（同じ人は新しい欄で書きかえ、ない人は足す。ない列は右に足す）
+  // 時期の列も {{…から}} もない新しい行には、取り込む時点の印。変えた・足した行の数を返す
+  function addPersonTable(entry, tb, ep) {
+    let L = String(entry.basic || '').replace(/\s*$/, '').split('\n'); if (L.length === 1 && !L[0]) L = [];
+    const title = tb.head || '関係する人物', hk = tHeadKey(title);
+    const mk = (r, header) => { const tc = header.findIndex(h => TBL_TIME.test(stripMarks(h))); if (!(ep > 0) || r.some(c => /\{\{[^}]*から\s*\}\}/.test(c)) || (tc > 0 && String(r[tc] || '').trim())) return r; const x = r.slice(); x[x.length - 1] = (x[x.length - 1] ? x[x.length - 1] + ' ' : '') + markOf(ep); return x; };
+    const hi = L.findIndex(l => /^\s{0,3}#{1,6}\s/.test(l) && tHeadKey(l) === hk);
+    let ts = -1, e = L.length;
+    if (hi >= 0) { e = hi + 1; while (e < L.length && !/^\s{0,3}#{1,6}\s/.test(L[e])) e++; for (let k = hi + 1; k < e; k++) if (/^\s*\|/.test(L[k])) { ts = k; break; } }
+    if (ts < 0) {
+      const tbl = [tLine(tb.header), tLine(tb.header.map(() => '---'))].concat(tb.rows.map(r => tLine(mk(r, tb.header))));
+      if (hi >= 0) { let at = e; while (at > hi + 1 && !L[at - 1].trim()) at--; L.splice(at, 0, '', ...tbl); }
+      else L = L.concat(L.length ? [''] : [], ['## ▸ ' + title, ''], tbl);
+      entry.basic = L.join('\n') + '\n'; return tb.rows.length;
+    }
+    let te = ts; while (te < e && /^\s*\|/.test(L[te])) te++;
+    const header = tCells(L[ts]), body = L.slice(ts + 1, te).filter(l => !tSep(l)).map(tCells);
+    const colOf = tb.header.map(h => { let ci = header.findIndex(x => stripMarks(x) === stripMarks(h)); if (ci < 0) { header.push(h); body.forEach(r => r.push('')); ci = header.length - 1; } return ci; });
+    let n = 0;
+    for (const r0 of tb.rows) {
+      const r = new Array(header.length).fill(''); r0.forEach((c, j) => { if (colOf[j] != null) r[colOf[j]] = c; });
+      const at = body.findIndex(b => tKey(b[0]) === tKey(r[0]));
+      if (at >= 0) { const b = body[at], nb = b.map((c, ci) => ci && r[ci] ? r[ci] : c); if (nb.join('|') !== b.join('|')) { body[at] = nb; n++; } }
+      else { body.push(mk(r, header)); n++; }
+    }
+    if (!n) return 0;
+    body.forEach(b => { while (b.length < header.length) b.push(''); });
+    L.splice(ts, te - ts, tLine(header), tLine(header.map(() => '---')), ...body.map(tLine));
+    entry.basic = L.join('\n') + '\n'; return n;
+  }
   // 人物の中の見出しの行：「## ▸ ステータス」「## ▸ 能力値」は外す（下の行はステータスとして読む）。ほかは「▸ 家族構成」のような文の行に
   function itemLines(lines) {
     return (lines || []).map(String).filter(l => !/^#{1,6}\s*[▸▶►]\s*(ステータス|ステ|能力値)\s*$/.test(l.trim())).map(l => l.replace(/^#{1,6}\s*(?=[▸▶►])/, ''));
@@ -801,7 +854,9 @@
       const isNew = created.includes(e), nid = () => 'n_' + Date.now() + Math.random().toString(36).slice(2, 7);
       if (it.lines.length) {
         // かぎかっこのステータスの行は、書いたとおりの形でステータスの欄へ（追記・本文には入れない）
-        const its = itemLines(it.lines);
+        // 人物の表は、見出しごと本文へ（追記に入れると、つながりにならないので）
+        const ptb = pickPersonTables(it.lines); for (const tb of ptb.tables) if (addPersonTable(e, tb, ep) && !isNew) updated.add(e);
+        const its = itemLines(ptb.rest);
         const pk = pickStatBr(its, statKeysOf(e)), brKeys = new Set(pk.groups.map(g => g.key)), hasBr = pk.groups.some(g => STAT_KEYS.includes(g.key));
         if (isNew) for (const g of pk.groups) g.mark = '';   // 新しい項目：はじめの値（今までの人と同じ形）
         if (addStatBr(e, pk.groups, isNew ? 0 : ep) && !isNew) updated.add(e);
@@ -824,7 +879,8 @@
       for (const n of it.notes || []) {
         let nep = ep;
         if (n.tp) { const x = opts.epOf ? opts.epOf(n.tp) : 0; if (x) nep = x; else warnings.push('「' + it.name + '」の追記の時点（' + (n.tpText || n.tp.text) + '）が見つからないので、取り込む時点に入れました'); }
-        const pk = pickStatBr(itemLines(n.lines), statKeysOf(e)), brKeys = new Set(pk.groups.map(g => g.key));
+        const ptn = pickPersonTables(n.lines); for (const tb of ptn.tables) if (addPersonTable(e, tb, nep) && !isNew) updated.add(e);
+        const pk = pickStatBr(itemLines(ptn.rest), statKeysOf(e)), brKeys = new Set(pk.groups.map(g => g.key));
         if (addStatBr(e, pk.groups, nep) && !isNew) updated.add(e);
         if (dropNoteLines(e, pk.groups) && !isNew) updated.add(e);
         if (!isNew && pk.groups.some(g => STAT_KEYS.includes(g.key)) && dropAbilStats(e, nep)) updated.add(e);
@@ -912,5 +968,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);
