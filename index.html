@@ -945,6 +945,19 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
         .wk-same-bt { display: inline-flex; gap: 4px; margin-left: auto; padding-bottom: 4px; }
         .wk-stwin-eff { font-weight: 700; }
         .wk-eqb { color: #8fd0ff !important; font-size: 11.5px !important; }
+        .wk-stwin-fx { margin-top: 6px; padding-left: 12px; }
+        .wk-stwin-fxh { font-size: 11px; color: #8fb4da; margin-bottom: 2px; }
+        .wk-stwin-fxr { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-top: 3px; font-size: 13px; color: #e0efff; }
+        .wk-stwin-fxj { flex: none; padding: 0 7px; border-left: 3px solid var(--rk); border-radius: 4px; background: rgba(255,255,255,.07); font-size: 11.5px; color: #c4d8ef; }
+        .wk-stwin-fxl { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+        .wk-stwin-det { margin-top: 4px; font-size: 12.5px; color: #dbe9f8; line-height: 1.7; }
+        .wk-stwin-det > div > span { display: inline-block; min-width: 5.5em; margin-right: 8px; color: #8fb4da; font-size: 11.5px; }
+        .wk-stwin-sub { margin-top: 5px; }
+        .wk-stwin-subh, .wk-stwin-sub > summary { font-size: 11.5px; font-weight: 700; color: #acd5ff; }
+        .wk-stwin-sub > summary { cursor: pointer; }
+        .wk-stwin-sub .wk-stwin-cd { margin-top: 2px; }
+        .wk-stwin-inc { margin-top: 6px; font-size: 12px; color: #8fd0ff; line-height: 1.6; }
+        .wk-stwin-inc small { color: #8fb4da; font-size: 10.5px; }
         .wk-stwin-eqb { margin-top: 4px; font-size: 13px; font-weight: 700; color: #8fd0ff; }
         .wk-stwin-hist { margin-top: 5px; padding-left: 14px; font-size: 12px; color: #8fb4da; line-height: 1.9; }
         .wk-stwin-hist > b { font-weight: 700; margin-right: 4px; }
@@ -952,6 +965,20 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
         .wk-stwin-hist .wk-rk i { font-size: 9px; padding: 0 3px; }
         .wk-stwin-hist .ar { margin: 0 6px; color: #6f93bb; }
         .wk-stwin-prev { margin-top: 3px; padding-left: 14px; font-size: 11.5px; color: #8fb4da; }
+        .wk-sttabbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+        .wk-sttabl { font-size: 11px; color: #8fb4da; margin-right: 2px; }
+        .wk-sttab { padding: 3px 11px; border-radius: 14px; border: 1px solid rgba(143,208,255,.35); border-left: 3px solid var(--rk, #5b7aa0); background: rgba(255,255,255,.04); color: #c4d8ef; font-size: 12.5px; line-height: 1.5; cursor: pointer; }
+        .wk-sttab.on { background: rgba(143,208,255,.22); border-color: #8fd0ff; border-left-color: var(--rk, #8fd0ff); color: #fff; font-weight: 700; }
+        .wk-sttabpast .wk-sttab { opacity: .82; }
+        .wk-stpair { color: #8fb4da; font-size: 13px; }
+        .wk-stformbar { margin-top: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(143,208,255,.25); }
+        .wk-stformbar .wk-sttab { font-size: 13.5px; padding: 4px 15px; border-left-width: 1px; }
+        .wk-tabp[hidden] { display: none; }
+        .wk-stwin-now { margin-left: 8px; padding: 0 7px; border-radius: 9px; background: #84e5b4; color: #12304a; font-size: 11px; font-weight: 700; line-height: 1.6; }
+        .wk-stwin-now.wk-stwin-past { background: rgba(255,255,255,.14); color: #c4d8ef; }
+        .wk-stwin-tag { margin-left: 4px; padding: 0 5px; border-radius: 7px; border: 1px solid rgba(172,213,255,.5); font-size: 10.5px; font-style: normal; color: #acd5ff; }
+        .wk-stwin-was { margin-left: 6px; color: #8fb4da; font-size: 11.5px; }
+        .wk-stwin-job .wk-stwin-when { margin-left: 8px; }
         .wk-stwin-sum { padding: 9px 12px; border: 1px solid rgba(170,198,228,.25); border-radius: 8px; background: rgba(255,255,255,.06); color: #e8f2ff; font-size: 13.5px; line-height: 1.75; }
         .wk-stwin-sumh { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
         .wk-stwin-sumh .wk-new { margin-left: 0; }
@@ -2328,6 +2355,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 27.22（2026-12-06）</b><br>Wiki：ステータス画面（STATUS WINDOW）を作り直しました。称号・特性・肩書きは増えていき、なくしたものは「以前の〜」に回ります。装備と所持品は別の枠で、アイテムの等級・説明・効果を1枚のカードに出します。アイテムや職業の補正は、数字に足さずに内訳で出します。職業は「現在」と「過去」のボタンに分かれ、押すとその職業で得たものと補正に切り替わります（本文の「職業変遷」「職業効果・習得知識」「職業による能力値補正」の見出しも読みます）。種族や年齢は、変わる前の値を残します。所属は、ページのない所属先や2つの役職も札になり、退任・辞任なども前の所属に回ります。「[姿 - 神]」の区切りを書くと、上のボタンで姿ごとに画面を切り替えられます。本文の「### 見出し {{〇話から}}」は、その話まで見出しごと隠します。取り込みも、所持品のまとまり・職業の見出し・姿の区切りを、書いたとおりの場所に入れます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.21（2026-12-06）</b><br>Wiki取り込み：1行目に「【名前】」がない文は、確かめる画面の「入れるページ」で入れる項目を選べます（人物の表があれば、最後に開いていた項目を初めから選びます）。作品名の項目に入れるときも、表の行は表のままにし、見出しの「▸」を二重にしません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.20（2026-12-06）</b><br>Wiki：本文に「|」で書いた表を、枠と見出しの行のある表として出します（名前は押すとそのページへ）。{{…から}} の付いた行は、表示する時点より先なら隠れます。時点の札はその行の中に出ます。「まだ項目がない名前」も、時点より先の行の名前は出しません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.19（2026-12-06）</b><br>Wiki取り込み：1列目が「人物」の表は、追記ではなく見出しごと本文に入れます（取り込んだあと、すぐ相手のページにつながりが出ます）。同じ見出しの表がもうあれば、人の名前で行を合わせます（同じ人は書いた欄だけ書きかえ、新しい人と新しい列は足します）。時期も {{…から}} もない新しい行には、取り込む時点の印を付けます。</div>
@@ -7387,92 +7415,309 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const wkNone = v => /^(なし|無し|ない|無|ありません。?|—|-|－)$/.test(String(v || '').trim());
         // 区切りの「ー」を「-」に（カタカナの伸ばす音は、そのまま。あとが等級のことばなら区切り）
         const wkDash = s => String(s || '').replace(/([^ァ-ヴー\s])ー|ー(?=\s*(?:準|固有|ユニーク)?\s*(?:一般|希少|稀少|英雄|英傑|伝説|神話))/g, (m, a) => a ? a + '-' : '-');
+        // 所持品の区切り・職業で得たもの・決まった区切りの名前・アイテムの細かい行の名前
+        const WK_ST_BAG = /^(所持品|持ち物|アイテム|インベントリ)$/, WK_ST_JOBFX = /^(職業効果|職業スキル|クラス効果|職業特性)$/;
+        // 姿の区切り（[姿 - 神]）・所属先のない肩書き（[肩書き - …]）
+        const WK_ST_FORM = /^(姿|形態|フォーム)$/, WK_ST_POST = /^(肩書き|肩書|役職|地位)$/;
+        const WK_ST_HEADS = /^(能力値|ステータス|基本情報|特性|スキル|固有スキル|技能|装備|所持品|持ち物|アイテム|インベントリ|職業|クラス|ジョブ|称号|総評|職業効果|職業スキル)$/;
+        const WK_ST_ITEMKEY = /^(等級|ランク|グレード|使用制限|制限|入手経緯|入手|入手元|状態|種類|分類|種別|数|個数|所有者|持ち主|備考|用途)$/;
         // 見出しの下の文（かぎかっこの書き方）を、項目に分ける
         function wkStRawItems(raw, cur) {
             const LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, ONLY = /^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/;
-            const out = []; let blk = 0, sec = '', buf = null, bufEp = 0;
-            const push = (txt, ep) => {
-                const t = txt.trim(); if (!t) return;
+            const A = '', B = '';   // [[名前]] は、かぎかっこの書き方（[名前-等級]）と混ざらないように、読む間だけ別の字にしておく
+            const src = String(raw || '').replace(/\[\[([^\[\]\n]*)\]\]/g, A + '$1' + B);
+            const NAME = new RegExp('^' + A + '([^' + A + B + ']+)' + B + '\\s*(?:[（(]([^（()）]{1,24})[）)]|[-－–—]\\s*(.{1,24}))?$');
+            const out = []; let blk = 0, sec = '', buf = null, bufEp = 0, bufEnd = null, item = null;   // item：いま下の行を足しているアイテム
+            let form = '', baseName = ''; const forms = [];   // 姿：「[姿 - 神]」の下は、その姿の行（次の区切りまで）。いちばん上に書いた区切りは、ふだんの姿の名前
+            const secKey = () => { const s = sec.replace(/[\s　]/g, ''); return WK_ST_BAG.test(s) ? '所持品' : s; };
+            const add = (o, end, own) => { if (end) { o.end = end.ep; o.endL = end.label; if (!own) o.endOnly = true; } if (form) o.form = form; out.push(o); return o; };
+            // br：かぎかっこの中身 / end：{{N話で 喪失}} / own：その行に {{N話から}} がある
+            const push = (txt, ep, end, own, br) => {
+                const t = txt.trim(); if (!t) return null;
                 const m = wkDash(t).match(/^([^\-－–—:：\]\n]{1,20}?)\s*[-－–—:：]\s*([\s\S]*)$/);
+                if (m && br && WK_ST_FORM.test(m[1].trim())) {   // 姿の区切り
+                    const nm = m[2].split(A).join('').split(B).join('').trim(); if (!nm) return null;
+                    sec = ''; item = null;
+                    if (!out.length && !forms.length && !baseName) { baseName = nm; return null; }
+                    if (nm === baseName) { form = ''; return null; }
+                    form = nm; if (!forms.some(x => x.name === nm)) forms.push({ name: nm, ep: ep || 0 }); return null;
+                }
                 if (!m) {
-                    // 「[装備]」「[職業]」「[称号]」の下の行は、その中身（「[なし]」も）
-                    const sk = sec.replace(/[\s　]/g, '');
-                    if (/^(装備|職業|クラス|ジョブ|称号)$/.test(sk) && t.length <= 40 && !/[。、]/.test(t) &&!/^(能力値|ステータス|基本情報|特性|スキル|固有スキル|技能|装備|職業|称号|総評)$/.test(t)) { out.push({ k: sk, v: t, ep, sec }); return; }
-                    if (wkNone(t)) return;
-                    if (t.length <= 12 && !/[。、]/.test(t)) { sec = t; return; } const last = out[out.length - 1]; if (last) last.desc = (last.desc ? last.desc + '\n' : '') + t; return; }
+                    const sk = secKey();
+                    if (WK_ST_HEADS.test(t.replace(/[\s　]/g, ''))) { sec = t; item = null; return null; }   // 決まった区切り（[装備] [所持品] [特性] …）
+                    // 「[装備]」「[所持品]」「[職業]」「[称号]」の下の行は、その中身（「[なし]」も）
+                    if (/^(装備|所持品|職業|クラス|ジョブ|称号|職業効果|職業スキル)$/.test(sk) && t.length <= 40 && !/[。、]/.test(t)) return add({ k: sk, v: t, ep, sec }, end, own);
+                    // 「[特性]」「[スキル]」の下の「[自己洗脳]」：等級のない名前だけでも1つ
+                    if (br && /^(特性|スキル|固有スキル|技能)$/.test(sk) && t.length <= 20 && !/[。、]/.test(t) && !wkNone(t)) return add({ k: sk, v: t, ep, sec }, end, own);
+                    if (wkNone(t)) return null;
+                    if (t.length <= 12 && !/[。、]/.test(t)) { sec = t; item = null; return null; } const last = out[out.length - 1]; if (last) last.desc = (last.desc ? last.desc + '\n' : '') + t; return null; }
                 {   // 「[装備]」「[職業]」「[称号]」の下の「[神聖な治癒-希少等級]」は、名前と等級（知っている項目の名前や数の行は、そのまま）
-                    const sk = sec.replace(/[\s　]/g, ''), k0 = m[1].trim(), v0 = m[2].trim();
-                    if (/^(装備|職業|クラス|ジョブ|称号)$/.test(sk) && !WK_ST_SUM.test(k0) && !WK_ST_TITLE.test(k0) && !WK_ST_TRAIT.test(k0) && !WK_ST_JOB.test(k0) && !WK_ST_EQUIP.test(k0) && !WK_ST_INFO.test(k0) && !/^(名前|能力値|ステータス|装備補正|装備効果|補正)$/.test(k0) && !wkStNum(v0)) { out.push({ k: sk, v: k0 + (v0 ? '-' + v0 : ''), ep, sec }); return; }
+                    const sk = secKey(), k0 = m[1].trim(), v0 = m[2].trim();
+                    if (/^(装備|所持品|職業|クラス|ジョブ|称号|職業効果|職業スキル)$/.test(sk) && !WK_ST_SUM.test(k0) && !WK_ST_TITLE.test(k0) && !WK_ST_TRAIT.test(k0) && !WK_ST_JOB.test(k0) && !WK_ST_JOBFX.test(k0) && !WK_ST_EQUIP.test(k0) && !WK_ST_INFO.test(k0) && !WK_ST_POST.test(k0) && !/^(名前|能力値|ステータス|装備補正|装備効果|補正)$/.test(k0) && !wkStNum(v0)) return add({ k: sk, v: k0 + (v0 ? '-' + v0 : ''), ep, sec }, end, own);
                 }
                 if (/^(装備補正|装備効果|補正)$/.test(m[1].trim())) {   // 目印のない装備補正は、すぐ上の装備と同じ時点
                     for (let i = out.length - 1; i >= 0; i--) if (WK_ST_EQUIP.test(out[i].k)) { if ((out[i].ep || 0) > (ep || 0)) ep = out[i].ep; break; }
                 }
-                out.push({ k: m[1].trim(), v: m[2].trim(), ep, sec });
+                return add({ k: m[1].trim(), v: m[2].trim(), ep, sec }, end, own);
             };
-            for (const line of String(raw || '').split('\n')) {
-                const ln = line.trim();
-                if (!ln && !buf) { blk = 0; continue; }
-                const only = ln.match(ONLY); if (only && !buf) { blk = Number(only[1]); continue; }
-                // 「[体力 - 11]→[体力 - 12] {{2話から}}→[体力 - 13] {{4話から}}」：→ で分けて、それぞれの印で読む
+            for (const line0 of src.split('\n')) {
+                if (!line0.trim() && !buf) { blk = 0; continue; }
+                const only = line0.trim().match(ONLY); if (only && !buf) { blk = Number(only[1]); continue; }
+                const em = line0.match(WIKI_END_RE), end = em ? { ep: Number(em[1]), label: (em[2] || '').trim() } : null, line = em ? line0.replace(WIKI_END_RE, '') : line0, ln = line.trim();
+                const lk = line.match(LK), ep = lk ? Number(lk[1]) : blk, own = !!lk || blk > 0;
+                if (buf == null) {   // アイテムのまとまり（[装備] [所持品] の下）：名前の行から、次の名前・かぎかっこの行まで
+                    const sk = secKey(), inItems = sk === '装備' || sk === '所持品', bare = line.replace(LK, '').trim().replace(/^(?:[-・●]\s*|\*(?!\*)\s*)/, '').trim();
+                    const nm = inItems && bare.match(NAME);
+                    if (nm) { item = add({ k: sk, v: A + nm[1] + B + (nm[2] ? '（' + nm[2] + '）' : nm[3] ? '-' + nm[3].trim() : ''), ep, sec, card: true, det: [], subs: [] }, end, own); continue; }
+                    if (inItems && bare && !/^[\[［【]/.test(bare)) {
+                        const sm = bare.match(/^\*\*\s*(.+?)\s*\*\*\s*[:：]?$/), dm = bare.match(/^([^：:\s][^：:]{0,11})[：:]\s*(.+)$/), last = out[out.length - 1];
+                        // かぎかっこで書いたアイテムのすぐ下の「**効果**」「- 等級：英雄等級」も、そのアイテムの行
+                        if (!item && last && last.sec === sec && WK_ST_EQUIP.test(last.k) && (sm || (dm && WK_ST_ITEMKEY.test(dm[1].trim())))) { item = last; item.det = item.det || []; item.subs = item.subs || []; }
+                        if (item && !(dm && /^(装備補正|装備効果|補正)$/.test(dm[1].trim()))) {
+                            const sub = item.subs[item.subs.length - 1];
+                            if (sm) item.subs.push({ t: sm[1], lines: [] });
+                            else if (sub) sub.lines.push({ v: bare, ep: own ? ep : 0 });
+                            else if (dm) item.det.push({ k: dm[1].trim(), v: dm[2].trim(), ep: own ? ep : 0 });
+                            else item.desc = (item.desc ? item.desc + '\n' : '') + bare;
+                            continue;
+                        }
+                    }
+                    if (/^[\[［【]/.test(bare)) item = null;
+                }
+                // 「[体力 - 11]→[体力 - 12] {{2話から}}→[体力 - 13] {{4話から}}」：→ で分けて、それぞれの印で読む（前の値は from に覚える）
                 if (buf == null && /[\]］】][^\[［【]*[→⇒➡]\s*[\[［【]/.test(line)) {
-                    for (const seg of line.split(/[→⇒➡](?=\s*[\[［【])/)) { const sk = seg.match(LK), sep = sk ? Number(sk[1]) : blk, re2 = /[\[［【]([^\]］】]*)[\]］】]/g; let m2; while ((m2 = re2.exec(seg.replace(LK, '')))) push(m2[1], sep); }
+                    let prev = [];
+                    for (const seg of line.split(/[→⇒➡](?=\s*[\[［【])/)) {
+                        const sk = seg.match(LK), sep = sk ? Number(sk[1]) : blk, re2 = /[\[［【]([^\]］】]*)[\]］】]/g, now = []; let m2;
+                        while ((m2 = re2.exec(seg.replace(LK, '')))) { const o = push(m2[1], sep, null, !!sk, true); if (!o) continue; const f = prev.find(p => p.k === o.k && !p._u); if (f) { o.from = f.v; f._u = 1; f.was = 1; } now.push(o); }
+                        prev = now;
+                    }
                     continue;
                 }
-                const lk = line.match(LK), ep = lk ? Number(lk[1]) : blk; let s = line.replace(LK, ''), closed = false;
-                if (buf != null) { const j = s.search(/[\]］】]/); if (j < 0) { buf += '\n' + s.trim(); continue; } buf += '\n' + s.slice(0, j).trim(); push(buf, bufEp || ep); buf = null; s = s.slice(j + 1); closed = true; }
+                let s = line.replace(LK, ''), closed = false;
+                if (buf != null) { const j = s.search(/[\]］】]/); if (j < 0) { buf += '\n' + s.trim(); continue; } buf += '\n' + s.slice(0, j).trim(); push(buf, bufEp || ep, bufEnd || end, true, true); buf = null; s = s.slice(j + 1); closed = true; }
                 const re = /[\[［【]([^\]］】]*)([\]］】]|$)/g; let mm, any = closed;
-                while ((mm = re.exec(s))) { any = true; if (mm[2]) push(mm[1], ep); else { buf = mm[1]; bufEp = ep; break; } }
-                if (!any && ln) { const t = s.replace(/^(?:[-*・●]\s*)/, '').trim(); if (t && (!LK.test(ln) || /^(装備補正|装備効果)\s*[：:]/.test(t) || (out.length && !/[-－–—:：]/.test(wkDash(t))))) push(t, ep); }
+                while ((mm = re.exec(s))) { any = true; if (mm[2]) push(mm[1], ep, end, own, true); else { buf = mm[1]; bufEp = ep; bufEnd = end; break; } }
+                if (!any && ln) { const t = s.replace(/^(?:[-*・●]\s*)/, '').trim(); if (t && (!LK.test(ln) || /^(装備補正|装備効果)\s*[：:]/.test(t) || (out.length && !/[-－–—:：]/.test(wkDash(t))))) push(t, ep, end, own, false); }
             }
-            if (buf != null) push(buf, bufEp);
-            return out.filter(x => !x.ep || !cur || x.ep <= cur);
+            if (buf != null) push(buf, bufEp, bufEnd, true, true);
+            // 読んだあと：[[名前]] を元にもどす。まだ来ていない時点の行・終わりの印は外す
+            const back = t => t == null ? t : String(t).split(A).join('[[').split(B).join(']]'), vis = x => !x.ep || !cur || x.ep <= cur;
+            // 「{{N話で 喪失}}」だけの行：同じ名前を書いた行がほかにあれば、なくなる印だけ（その時点までは何もしない）。ほかに無ければ、はじめから持っていて、その時点でなくなる
+            const nameOf = x => /^(特性|スキル|固有スキル|技能|称号|職業効果|職業スキル|装備|所持品|職業|クラス|ジョブ|肩書き|肩書|役職|地位)$/.test(String(x.k).replace(/[\s　]/g, '')) || WK_ST_EQUIP.test(x.k) || WK_ST_BAG.test(x.k) ? wkItemNR(String(x.v).split(A).join('').split(B).join('')).name : String(x.k).trim();
+            for (const x of out) if (x.endOnly) { const nx = nameOf(x); if (!out.some(y => y !== x && !y.endOnly && nameOf(y) === nx)) delete x.endOnly; }
+            const fmNow = forms.filter(vis), fmOk = new Set(fmNow.map(x => x.name));
+            const res = out.filter(x => vis(x) && !(x.endOnly && cur && x.end > cur) && (!x.form || fmOk.has(x.form)));
+            res.forms = fmNow; res.baseName = baseName;
+            res.jobAll = out.filter(x => WK_ST_JOB.test(String(x.k).replace(/[\s　]/g, '')) && !x.was && !x.endOnly).map(x => back(x.v));   // 先の時点の行もふくめた、職業の名前（本文の「職業変遷」と合わせるのに使う）
+            for (const x of res) {
+                delete x._u; x.k = back(x.k); x.v = back(x.v); if (x.desc) x.desc = back(x.desc); if (x.from != null) x.from = back(x.from);
+                if (x.end && cur && x.end > cur) { delete x.end; delete x.endL; }
+                if (x.det) { const m = new Map(); for (const d of x.det.filter(vis)) m.set(d.k, { k: d.k, v: back(d.v) }); x.det = [...m.values()]; }   // 同じ名前の行は、いちばん新しいもの
+                if (x.subs) x.subs = x.subs.map(sb => ({ t: back(sb.t), lines: sb.lines.filter(vis).map(l => back(l.v)) })).filter(sb => sb.lines.length);
+            }
+            return res;
+        }
+        // アイテムの名前・等級・ひとこと：「名前（英雄等級）」「名前-英雄等級-錬金術師専用」「名前／英雄」
+        function wkItemNR(v) {
+            const t = String(v || '').replace(/\[\[|\]\]/g, '').trim();
+            const pm = t.match(/^([\s\S]+?)\s*[（(]([^（()）]{1,24})[）)]$/);
+            if (pm) { const ps = pm[2].split(/\s*[・、,，\-－–—]\s*/), ri = ps.findIndex(p => wkRank(p) && p.length <= 14); if (ri >= 0) return { name: pm[1].trim(), rank: ps[ri], note: ps.filter((p, i) => i !== ri).join('・') }; }
+            const ds = wkDash(t).split(/\s*[-－–—]\s*/), di = ds.findIndex((p, i) => i > 0 && wkRank(p) && p.length <= 14);
+            if (di > 0) return { name: ds.slice(0, di).join('-'), rank: ds[di], note: ds.slice(di + 1).join('・') };
+            const nr = wkNameRank(t); return { name: nr.name, rank: nr.rank, note: '' };
+        }
+        // 「A（英雄等級）／B（希少等級）」は1つずつ（「剣／英雄」のような、名前／等級の書き方は分けない）
+        function wkItemSplit(v) {
+            const ps = String(v || '').split(/\s*／\s*|\s+\/\s+/).map(x => x.trim()).filter(Boolean);
+            if (ps.length < 2 || ps.slice(1).some(p => wkRank(p) && p.length <= 8 && !/[（(]/.test(p))) return [String(v || '').trim()];
+            return ps;
+        }
+        // 職業で得たもの：「基礎魔法知識習得」→「基礎魔法知識」。「A／B」は1つずつ
+        const wkFxNames = v => wkNone(v) ? [] : String(v || '').replace(/\[\[|\]\]/g, '').split(/\s*[／\/]\s*|、/).map(x => x.trim().replace(/(?:を)?習得(?:します|しました|済み?)?[。．]*$/, '').trim() || x.trim()).filter(Boolean);
+        // 本文の見出し「職業変遷」「職業効果・習得知識」「職業による能力値補正」を、ステータス画面の項目として読む
+        function wkJobSecItems(bookId, e, cur) {
+            const book = state.books.find(b => b.id === bookId), out = [];
+            const LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, ONLY = /^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/;
+            let kind = '', lv = 0, job = '', jobEp = 0, blk = 0;
+            for (const raw of wikiSrcNorm(book, String((e && e.basic) || '')).split('\n')) {
+                const hm = raw.match(/^\s{0,3}(#{1,6})\s+(.*)$/);
+                if (hm) {
+                    const n = hm[1].length, lk = hm[2].match(LK), t = hm[2].replace(/\{\{[^}]*\}\}/g, '').replace(/^[▸▶►]\s*/, '').replace(/\[\[|\]\]/g, '').trim(); blk = 0;
+                    if (kind && n > lv) { job = wkItemNR(t).name; jobEp = lk ? Number(lk[1]) : 0; continue; }   // 「### 錬金術師 {{…から}}」：下の行は、その職業のもの
+                    kind = /(職業|クラス|ジョブ).*(補正|ボーナス)/.test(t) ? 'bonus' : /職業効果|習得知識|職業スキル|クラス効果/.test(t) ? 'fx' : /^(職業|クラス|ジョブ)の?(変遷|遍歴|履歴)$|^転職(の?履歴|歴)?$/.test(t) ? 'hist' : '';
+                    lv = n; job = ''; jobEp = 0; continue;
+                }
+                if (!kind) continue;
+                const ln = raw.trim(); if (!ln) { blk = 0; continue; }
+                const only = ln.match(ONLY); if (only) { blk = Number(only[1]); continue; }
+                const em = ln.match(WIKI_END_RE), lk = ln.match(LK), own = lk ? Number(lk[1]) : blk, ep = own || (kind === 'hist' ? 0 : jobEp);
+                const body = ln.replace(/\{\{[^}]*\}\}/g, '').replace(/^(?:[-・●•]\s*|\*(?!\*)\s*)/, '').replace(/\[\[|\]\]/g, '').trim(); if (!body) continue;
+                if (cur && ep > cur) continue;
+                const o = { ep }; if (em && (!cur || Number(em[1]) <= cur)) { o.end = Number(em[1]); o.endL = (em[2] || '').trim(); }
+                if (kind === 'hist') out.push(Object.assign(o, { k: '職業', v: body, soft: !own }));
+                else if (kind === 'fx') { const m = body.match(/^(.*?)\s*[（(]\s*(継承|新規習得|新規|引き継ぎ|引継ぎ|引継)\s*[）)]$/); for (const nm of wkFxNames(m ? m[1] : body)) out.push(Object.assign({}, o, { k: '\u0001fx', v: nm, tag: m ? m[2] : '', job })); }
+                else out.push(Object.assign(o, { k: '\u0001bonus', v: body, job }));
+            }
+            return out;
         }
         // 項目の並び（{k, v, ep, desc}）から、ステータス画面の中身を作る
-        function wkStModel(items) {
-            const md = { name: '', info: new Map(), titles: [], jobs: [], uskills: [], skills: [], traits: [], stats: new Map(), equip: [], eqHist: [], sums: [], lastEp: 0 };
-            const sorted = items.map((x, i) => ({ x, i })).sort((a, b) => ((a.x.ep || 0) - (b.x.ep || 0)) || (a.i - b.i)).map(o => o.x);
-            for (const it of sorted) if ((it.ep || 0) > md.lastEp) md.lastEp = it.ep || 0;
-            // 特性・スキル：名前ごとにまとめる（はじめて出た時点を覚える）
+        function wkStModel(items, opt) {
+            const md = { name: '', info: new Map(), infoHist: new Map(), titles: [], titleNone: null, jobs: [], jobFx: [], jobBonus: [], posts: [], uskills: [], skills: [], traits: [], stats: new Map(), equip: [], eqHist: [], bag: [], cat: new Map(), sums: [], lastEp: 0 };
+            const sorted = items.map((x, i) => ({ x, i })).sort((a, b) => ((a.x.form ? 1 : 0) - (b.x.form ? 1 : 0)) || ((a.x.ep || 0) - (b.x.ep || 0)) || (a.i - b.i)).map(o => o.x);
+            for (const it of sorted) { if ((it.ep || 0) > md.lastEp) md.lastEp = it.ep || 0; if ((it.end || 0) > md.lastEp) md.lastEp = it.end; }
+            // 増えていくもの（称号・職業で得たもの・特性・スキル・所持品）：名前ごとに1つ。「{{N話で 喪失}}」で、前のものへ
+            const lose = (x, it, word) => { if (it.end) x.lost = { ep: it.end, label: it.endL || word }; };
+            const back = (x, it) => { if (x.lost && !it.endOnly && (it.ep || 0) >= x.lost.ep) { x.lost = null; x.ep = it.ep || 0; } };
+            // 特性・スキル：名前ごとにまとめる（はじめて出た時点を覚える。等級が変わったら、前の等級を並べて残す）
             const addTr = (list, v, it, k) => {
                 if (wkNone(v)) return;
-                const nr = wkNameRank(v), have = list.find(t => t.name === nr.name);
-                if (have) { if (it.desc) have.desc = it.desc; if (nr.rank && nr.rank !== have.rank) { have.prev = have.rank; have.rank = nr.rank; have.ep = it.ep || 0; } }
-                else list.push({ name: nr.name, rank: nr.rank, desc: it.desc || '', ep: it.ep || 0, k });
+                const nr = wkNameRank(v); let have = list.find(t => t.name === nr.name);
+                if (have) { if (!it.endOnly) { back(have, it); if (it.desc) have.desc = it.desc; if (nr.rank && nr.rank !== have.rank) { if (have.rank) (have.ranks = have.ranks || []).push(have.rank); have.prev = have.rank; have.rank = nr.rank; have.ep = it.ep || 0; } } }
+                else list.push(have = { name: nr.name, rank: nr.rank, desc: it.desc || '', ep: it.ep || 0, k });
+                lose(have, it, '喪失');
             };
             const listOf = k => /^固有スキル$/.test(k) ? md.uskills : /^(スキル|技能)$/.test(k) ? md.skills : md.traits;
+            // アイテムの細かい行（等級・使用制限・説明・効果）は、名前ごとに覚える（装備と所持品のどちらに書いても、同じカードに出す）
+            const catOf = (name, it) => {
+                let c = md.cat.get(name); if (!c) md.cat.set(name, c = { det: [], subs: [], desc: '' });
+                if (it.det) for (const d of it.det) { const i = c.det.findIndex(x => x.k === d.k); if (i >= 0) c.det[i] = d; else c.det.push(d); }
+                if (it.subs) for (const sb of it.subs) { const i = c.subs.findIndex(x => x.t === sb.t); if (i >= 0) c.subs[i] = sb; else c.subs.push(sb); }
+                if (it.desc) c.desc = it.desc;
+                return c;
+            };
+            // 職業：1行が、その時点で持っている職業（「／」「↔」でいくつでも）。次の行に無い職業は、過去の職業へ。同じ名前は1つ
+            const jobParts = v => { const out = []; wkItemSplit(String(v || '').replace(/\[\[|\]\]/g, '')).forEach((g, gi) => { const ps = g.split(/\s*(?:↔|⇔|⇄|<->|＜－＞)\s*/).map(x => x.trim()).filter(Boolean); ps.forEach(p => { const nr = wkItemNR(p); nr.name = nr.name.replace(/\s*(?:です|でした)?[。．]*$/, '') || nr.name; out.push({ name: nr.name, rank: nr.rank, pair: ps.length > 1 ? gi + 1 : 0 }); }); }); return out; };
+            // 本文の「職業変遷」の、時点のない行（soft）：ステータスの行に同じ職業があれば、等級を補うだけ
+            const hardJobs = new Set(); for (const it of sorted) if (WK_ST_JOB.test(String(it.k).trim()) && !it.soft && !it.was && !it.endOnly) for (const p of jobParts(it.v)) hardJobs.add(p.name);
+            for (const v of (opt && opt.jobAll) || []) for (const p of jobParts(v)) hardJobs.add(p.name);   // ステータスの、まだ来ていない時点の行にある職業も
+            const softRank = new Map(); let jobOrd = 0;
+            const setJobs = it => {
+                const ps = jobParts(it.v), ep = it.ep || 0; if (!ps.length) return;
+                const end = j => { j.cur = false; j.pastEp = it.end; j.lostL = it.endL || ''; };
+                if (it.endOnly) { for (const p of ps) { const j = md.jobs.find(x => x.name === p.name); if (j && it.end) end(j); } return; }
+                if (it.soft) { for (const p of ps) if (p.rank) softRank.set(p.name, p.rank); if (ps.some(p => hardJobs.has(p.name))) return; }
+                for (const j of md.jobs) if (j.cur && !ps.some(p => p.name === j.name)) { j.cur = false; if (it.form && !j.form) j.gone = true; else j.pastEp = ep; }
+                for (const p of ps) {
+                    let j = md.jobs.find(x => x.name === p.name);
+                    if (!j) md.jobs.push(j = { name: p.name, rank: p.rank, ep: it.was ? 0 : ep, since: it.was ? 0 : ep, none: wkNone(p.name) || /^(無職|職業なし|未就職)$/.test(p.name), form: it.form || '' });
+                    else { if (!j.cur && !it.was) j.ep = ep; if (p.rank && p.rank !== j.rank) { if (j.rank) j.prevRank = j.rank; j.rank = p.rank; } }
+                    j.cur = true; j.gone = false; j.pastEp = 0; j.lostL = ''; j.pair = p.pair ? ep + ':' + p.pair : ''; j.ord = jobOrd++;
+                    if (it.end) end(j);
+                }
+            };
+            const fxNT = n => { const m = String(n).match(/^(.*?)\s*[（(]\s*(継承|新規習得|新規|引き継ぎ|引継ぎ|引継)\s*[）)]$/); return m ? { name: m[1].trim(), tag: m[2] } : { name: String(n), tag: '' }; };
             for (const it of sorted) {
                 const k = it.k.replace(/^[・\-*●]\s*/, '').trim(), v = it.v, sec = String(it.sec || '').replace(/[\s　]/g, '');
+                if (k === '\u0001fx') {   // 本文の「職業効果・習得知識」：職業ごと（### 職業の名前）
+                    let x = md.jobFx.find(y => y.name === v && y.job === it.job); if (!x) md.jobFx.push(x = { name: v, tag: it.tag || '', job: it.job || '', ep: it.ep || 0, lost: null, fixed: !!it.job }); else if (it.tag) x.tag = it.tag;
+                    lose(x, it, '喪失'); continue;
+                }
+                if (k === '\u0001bonus') {   // 本文の「職業による能力値補正」
+                    for (const m of wkStZen(v).matchAll(/([^\s、,，・+＋\-−－（(]+?)\s*([+＋\-−－])\s*(\d+(?:\.\d+)?)/g)) { const n = (/[+＋]/.test(m[2]) ? 1 : -1) * Number(m[3]), i = md.jobBonus.findIndex(b => b.job === it.job && b.k === m[1]); if (i >= 0) md.jobBonus[i].n = n; else md.jobBonus.push({ job: it.job || '', k: m[1], n, ep: it.ep || 0 }); }
+                    continue;
+                }
+                if (WK_ST_POST.test(k)) {   // 肩書き：行を足すと増える。「{{N話で 退任}}」で、前の肩書きへ
+                    const sp = t => String(t || '').replace(/\[\[|\]\]/g, '').split(/\s*／\s*|\s+\/\s+|、/).map(x => x.trim()).filter(Boolean), ns = wkNone(v) ? [] : sp(v);
+                    if (it.from != null) for (const o of sp(it.from)) { const f = md.posts.find(y => y.name === o); if (f && !f.lost && !ns.includes(o)) f.lost = { ep: it.ep || 0, label: '' }; }
+                    for (const n of ns) { let x = md.posts.find(y => y.name === n); if (!x) md.posts.push(x = { name: n, ep: it.ep || 0, lost: null }); else if (!it.endOnly) back(x, it); lose(x, it, '退任'); }
+                    continue;
+                }
                 if (/^名前$/.test(k)) { md.name = v; continue; }
                 if (WK_ST_SUM.test(k)) { const t = v + (it.desc ? '\n' + it.desc : ''); if (!md.sums.length || md.sums[md.sums.length - 1].t !== t) md.sums.push({ t, ep: it.ep || 0 }); continue; }
-                if (WK_ST_TITLE.test(k)) { const t = v + (it.desc ? '\n' + it.desc : ''); if (!md.titles.length || md.titles[md.titles.length - 1].t !== t) md.titles.push({ t, ep: it.ep || 0 }); continue; }
-                if (WK_ST_JOB.test(k)) { const nr = wkNameRank(v); nr.name = nr.name.replace(/\s*(?:です|でした)?[。．]*$/, '') || nr.name; const last = md.jobs[md.jobs.length - 1]; if (!last || last.name !== nr.name || last.rank !== nr.rank) md.jobs.push({ name: nr.name, rank: nr.rank, ep: it.ep || 0 }); continue; }
+                if (WK_ST_TITLE.test(k)) {   // 称号：行を足すと増える。「[称号 - A]→[称号 - B]」は入れかえ。「なし」は、持っているものが無いという意味
+                    if (/ありません|^なし|^無し|^ない/.test(v)) { if (!it.endOnly) { for (const x of md.titles) if (!x.lost) x.lost = { ep: it.ep || 0, label: '' }; md.titleNone = { t: v + (it.desc ? '\n' + it.desc : ''), ep: it.ep || 0 }; } continue; }
+                    const nr = wkNameRank(v); let x = md.titles.find(y => y.name === nr.name);
+                    if (it.from != null) { const f = md.titles.find(y => y.name === wkNameRank(it.from).name); if (f && f !== x && !f.lost) f.lost = { ep: it.ep || 0, label: '' }; }
+                    if (!x) md.titles.push(x = { name: nr.name, rank: nr.rank, desc: it.desc || '', ep: it.ep || 0, lost: null });
+                    else if (!it.endOnly) { back(x, it); if (it.desc) x.desc = it.desc; if (nr.rank) x.rank = nr.rank; }
+                    lose(x, it, '喪失'); md.titleNone = null; continue;
+                }
+                if (WK_ST_JOB.test(k)) { setJobs(it); continue; }
+                if (WK_ST_JOBFX.test(k)) {   // 職業で得たもの：前のものは消えずに増える。「→」で書いたときは、右に無いものが前のものへ
+                    const nts = wkFxNames(v).map(fxNT), ns = nts.map(x => x.name);
+                    if (it.from != null) for (const o of wkFxNames(it.from).map(x => fxNT(x).name)) { const f = md.jobFx.find(y => !y.fixed && y.name === o); if (f && !f.lost && !ns.includes(o)) f.lost = { ep: it.ep || 0, label: '' }; }
+                    for (const nt of nts) { let x = md.jobFx.find(y => !y.fixed && y.name === nt.name); if (!x) md.jobFx.push(x = { name: nt.name, tag: nt.tag, job: '', ep: it.ep || 0, lost: null }); else if (!it.endOnly) back(x, it); lose(x, it, '喪失'); }
+                    continue;
+                }
                 if (/^(装備補正|装備効果|補正)$/.test(k)) {   // 装備補正：筋力+1、体力+1 … （装備が変わったら消える）
                     const b = new Map(); for (const x of wkStZen(v).matchAll(/([^\s、,，・+＋\-−－]+?)\s*([+＋\-−－])\s*(\d+(?:\.\d+)?)/g)) b.set(x[1], (/[+＋]/.test(x[2]) ? 1 : -1) * Number(x[3]));
                     md.bonus = b.size ? b : null; md.bonusTxt = v; md.bonusEp = it.ep || 0; continue;
                 }
-                if (WK_ST_EQUIP.test(k)) {   // 装備：いちばん新しい時点の行をまとめて出す（武器・防具…は、名前ごとに最新）
-                    const e0 = it.ep || 0;
-                    if (md.bonus && e0 > (md.bonusEp || 0)) { md.bonus = null; md.bonusTxt = ''; }
-                    { const lh = md.eqHist[md.eqHist.length - 1]; if (!wkNone(v) && !(lh && lh.k === k && lh.v === v)) md.eqHist.push({ k, v, ep: e0 }); }
-                    if (k === '装備') { if (md.eqEp !== e0) { md.equip = md.equip.filter(x => x.k !== '装備'); md.eqEp = e0; } }
-                    else md.equip = md.equip.filter(x => x.k !== k);
-                    md.equip.push({ k, v, ep: e0, desc: it.desc || '' }); continue;
+                if (WK_ST_EQUIP.test(k)) {
+                    const e0 = it.ep || 0, bag = WK_ST_BAG.test(k);
+                    for (const v1 of ((k === '装備' || bag) && !it.card ? wkItemSplit(v) : [v])) {
+                        const nr = wkItemNR(v1), c = catOf(nr.name, it);
+                        if (bag) {   // 所持品：行を足すと増える。「{{N話で 譲渡}}」で、前の所持品へ
+                            if (wkNone(nr.name)) continue;
+                            let x = md.bag.find(y => y.name === nr.name);
+                            if (!x) md.bag.push(x = { name: nr.name, rank: nr.rank, note: nr.note, ep: e0, lost: null });
+                            else if (!it.endOnly) { back(x, it); if (nr.rank) x.rank = nr.rank; if (nr.note) x.note = nr.note; }
+                            lose(x, it, '手放した'); continue;
+                        }
+                        // 装備：いちばん新しい時点の行をまとめて出す（武器・防具…は、名前ごとに最新）。NEW は、はじめて装備した時点だけ
+                        if (it.endOnly) { if (it.end) for (const x of md.equip) if (x.name === nr.name) x.lost = { ep: it.end, label: it.endL || '外した' }; continue; }
+                        if (md.bonus && e0 > (md.bonusEp || 0)) { md.bonus = null; md.bonusTxt = ''; }
+                        if (!wkNone(v1) && !md.eqHist.some(h => h.k === k && h.name === nr.name)) md.eqHist.push({ k, v: v1, name: nr.name, rank: nr.rank, ep: e0 });
+                        if (k === '装備') { if (md.eqEp !== e0) { md.equip = md.equip.filter(x => x.k !== '装備'); md.eqEp = e0; } }
+                        else md.equip = md.equip.filter(x => x.k !== k);
+                        const x = { k, v: v1, name: nr.name, rank: nr.rank, note: nr.note, ep: (md.eqHist.find(h => h.k === k && h.name === nr.name) || { ep: e0 }).ep, desc: c.desc || it.desc || '' }; lose(x, it, '外した'); md.equip.push(x);
+                    }
+                    continue;
                 }
                 if (WK_ST_TRAIT.test(k)) { addTr(listOf(k), v, it, k); continue; }
-                // [特性] [固有スキル] の区切りの下の「[心の目 - 英雄]」
-                if (/^(特性|スキル|固有スキル|技能)$/.test(sec) && !WK_ST_INFO.test(k) && !wkStNum(v)) { addTr(listOf(sec), k + (v ? ' - ' + v : ''), it, sec); continue; }
                 const st = md.stats.get(k), ro = wkStRankOnly(v);
+                // [特性] [固有スキル] の区切りの下の「[心の目 - 英雄]」（能力値の行や、その成長限界値の行は、特性にしない）
+                if (/^(特性|スキル|固有スキル|技能)$/.test(sec) && !WK_ST_INFO.test(k) && !wkStNum(v) && !ro && !st) { addTr(listOf(sec), k + (v ? ' - ' + v : ''), it, sec); continue; }
                 if (ro && !WK_ST_INFO.test(k)) { if (st) st.rank = ro; else md.stats.set(k, { k, s: '', n: null, rank: ro, hist: [] }); continue; }
                 const nv = WK_ST_INFO.test(k) ? null : wkStNum(v);
-                if (nv) { const o = st || { k, hist: [] }; o.s = nv.s; o.n = nv.n; if (nv.rank) o.rank = nv.rank; else if (o.rank == null) o.rank = ''; o.hist.push(nv.n); md.stats.set(k, o); continue; }
-                md.info.set(k, v + (it.desc ? '\n' + it.desc : ''));
+                if (nv) { const o = st || { k, hist: [] }; if (it.form && !o.fm) { o.hist = []; o.fm = 1; } o.s = nv.s; o.n = nv.n; if (nv.rank) o.rank = nv.rank; else if (o.rank == null) o.rank = ''; o.hist.push(nv.n); md.stats.set(k, o); continue; }
+                {
+                    const val = v + (it.desc ? '\n' + it.desc : ''); let hs = md.infoHist.get(k) || [];
+                    if (it.form && !hs.fm) { hs = []; hs.fm = 1; }   // 姿の行は、ふだんの値を「前の値」にしない
+                    if (!hs.length || hs[hs.length - 1].v !== val) hs.push({ v: val, ep: it.was ? 0 : (it.ep || 0) });
+                    md.infoHist.set(k, hs); md.info.set(k, val);
+                }
             }
             md.stats = [...md.stats.values()].filter(x => x.n != null);
+            md.equip = md.equip.filter(x => !x.lost);
+            for (const j of md.jobs) if (!j.rank && softRank.has(j.name)) j.rank = softRank.get(j.name);
+            md.jobs = md.jobs.filter(j => !j.gone);
+            {   // 職業で得たもの：本文に職業ごとに書いたもの（fixed）は、そのまま。かぎかっこの行は、そのとき就いていた職業に結び付ける（本文に同じ名前があれば、本文のほうを使う）
+                const real = md.jobs.filter(x => !x.none), fixedNames = new Set(md.jobFx.filter(f => f.fixed).map(f => f.name)), known = n => real.some(j => j.name === n);
+                md.jobFx = md.jobFx.filter(f => f.fixed || !fixedNames.has(f.name));
+                if (real.length || md.jobs.length || hardJobs.size) { md.jobFx = md.jobFx.filter(f => !f.fixed || known(f.job)); md.jobBonus = md.jobBonus.filter(b => known(b.job)); }   // まだ就いていない職業のものは、出さない
+                else for (const n of [...new Set(md.jobFx.filter(f => f.fixed).map(f => f.job).concat(md.jobBonus.map(b => b.job)))]) if (n) md.jobs.push({ name: n, rank: softRank.get(n) || '', ep: 0, since: 0, none: false, cur: true, form: '', pair: '', ord: jobOrd++ });
+                const real2 = md.jobs.filter(x => !x.none);
+                for (const f of md.jobFx) if (!f.fixed) { const j = real2.filter(x => (x.since || 0) <= (f.ep || 0)).pop() || real2[0]; f.job = j ? j.name : ''; }
+            }
+            // 等級：細かい行の「等級：英雄等級」は、名前に等級が無いときの等級
+            for (const x of md.equip.concat(md.bag, md.eqHist)) { if (x.rank) continue; const c = md.cat.get(x.name), d = c && c.det.find(y => /^(等級|ランク|グレード)$/.test(y.k)); if (d && wkRank(d.v)) x.rank = d.v; }
             // 装備補正を足す（表とレーダーは足した値。差は、書いた値どうしで）
             if (md.bonus) for (const x of md.stats) { const b = md.bonus.get(x.k); if (!b) continue; x.bonus = b; x.n = Math.round((x.n + b) * 100) / 100; x.s = /^0\d/.test(x.s) ? String(x.n).padStart(x.s.length, '0') : String(x.n); }
+            // アイテムの「効果」の中の「知力＋1」：数字には足さない（書いた値にもう入っている）。内訳として出す
+            const held = md.equip.map(x => x.name).concat(md.bag.filter(x => !x.lost).map(x => x.name)), seen = new Set();
+            for (const name of held) {
+                if (seen.has(name)) continue; seen.add(name);
+                const c = md.cat.get(name); if (!c) continue;
+                const ls = c.subs.filter(sb => /効果|補正|ボーナス/.test(sb.t)).flatMap(sb => sb.lines).concat(c.det.filter(d => /^(効果|補正)$/.test(d.k)).map(d => d.v));
+                for (const l of ls) for (const m of wkStZen(l).matchAll(/([^\s、,，・+＋\-−－（(]+?)\s*([+＋\-−－])\s*(\d+(?:\.\d+)?)/g)) {
+                    const st = md.stats.find(x => x.k === m[1]); if (!st) continue;
+                    const n = (/[+＋]/.test(m[2]) ? 1 : -1) * Number(m[3]); st.inc = (st.inc || 0) + n; (st.incBy = st.incBy || []).push({ name, n });
+                }
+            }
+            // 職業の能力値補正（いま持っている職業の分）：これも数字には足さず、内訳として出す
+            for (const b of md.jobBonus) { const j = md.jobs.find(x => x.name === b.job); if (!j || !j.cur) continue; const st = md.stats.find(x => x.k === b.k); if (!st) continue; st.inc = (st.inc || 0) + b.n; (st.incJob = st.incJob || []).push({ name: b.job, n: b.n }); }
             return md;
         }
-        function wkStHtml(bookId, e, md, cur, extra) {
+        const wkStHead = cur => '<div class="wk-stwin"><div class="wk-stwin-t"><span>STATUS WINDOW</span>' + (cur && cur !== Infinity ? '<small>' + wEsc(epLabel(wikiBook(), cur)) + '時点</small>' : '') + '</div>';
+        // 切り替えのボタン（職業・姿）：押したものの中身だけを出す
+        function wkStTab(btn) {
+            const root = btn.closest('.wk-tabs'); if (!root) return; const i = btn.dataset.sttab;
+            root.querySelectorAll('[data-sttab]').forEach(b => { if (b.closest('.wk-tabs') === root) { b.classList.toggle('on', b.dataset.sttab === i); b.setAttribute('aria-pressed', String(b.dataset.sttab === i)); } });
+            root.querySelectorAll('.wk-tabp').forEach(p => { if (p.parentElement && p.parentElement.closest('.wk-tabs') === root) p.hidden = p.dataset.i !== i; });
+        }
+        function wkStHtml(bookId, e, md, cur, extra, opt) {
             if (md.stats.length < 3) return '';
             const L = s => wikiLinkify(bookId, String(s || '').replace(/\[\[|\]\]/g, ''), e.id).replace(/\n/g, '<br>');
             const rankC = wkRankColor, isNew = ep => md.lastEp > 0 && (ep || 0) === md.lastEp, NEW = '<span class="wk-new">NEW</span>';
@@ -7480,33 +7725,89 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const barC = k => /魔力|マナ|MP|魔/.test(k) ? '#b48cf0' : '#79b8ee';
             const sec = t => '<div class="wk-stwin-sh">' + t + '</div>';
             const max = Math.max(...md.stats.map(x => x.n)), top = Math.max(10, Math.floor(max / 5) * 5 + 5);
-            let h = '<div class="wk-stwin"><div class="wk-stwin-t"><span>STATUS WINDOW</span>' + (cur && cur !== Infinity ? '<small>' + wEsc(epLabel(wikiBook(), cur)) + '時点</small>' : '') + '</div><div class="wk-stwin-n">' + L(md.name || e.name) + '</div>';
+            let h = '<div class="wk-stwin-n">' + L(md.name || e.name) + '</div>';
             // 所属（Wikiの「人員」と人の「所属」から）。ステータスに書いた「[所属-Pギルド]」と同じ所属は、上の行に出さない
             const posts = (() => { try { return wikiPosts(bookId, cur).filter(x => x.p === e.id); } catch (x) { return []; } })();
             const orgName = id => { const x = wikiEntries(bookId).find(y => y.id === id); return x ? (wikiHiddenNow(bookId, x) ? '？？？' : x.name) : ''; };
             const postNames = new Set(posts.map(x => orgName(x.org)));
-            const info = [...md.info.entries()].filter(([k, v]) => !WK_ST_JOB.test(k) && !(k === '所属' && postNames.has(String(v || '').replace(/\[\[|\]\]/g, '').trim())));
+            const info = [...md.info.entries()].filter(([k, v]) => !WK_ST_JOB.test(k) && k !== '所属');
+            // ページのない所属先：ステータスの「[所属 - 名前（役職）]」と、本文の「- 所属：名前（役職）」。名前の文字のまま札にする
+            const orgsTxt = [];
+            {
+                const addTxt = (raw, ep, end, skip) => { for (const p of String(raw || '').replace(/\[\[|\]\]/g, '').split(/\s*[／、]\s*(?![^（(]*[）)])/).map(x => x.trim()).filter(Boolean)) {
+                    const m = p.match(/^(.+?)\s*[（(]([^（()）]{1,30})[）)]$/), name = (m ? m[1] : p).trim(), role = m ? m[2].trim() : '';
+                    if (!name || wkNone(name) || postNames.has(name) || (skip && skip.has(name))) continue;
+                    let x = orgsTxt.find(y => y.name === name); if (!x) orgsTxt.push(x = { name, role, ep: ep || 0, left: null }); else if (role) x.role = role;
+                    if (end) x.left = end;
+                } };
+                if (md.info.has('所属')) addTxt(md.info.get('所属'), 0, null, null);
+                try {
+                    const book = state.books.find(b => b.id === bookId), names = new Set(); for (const x of wikiEntries(bookId)) { names.add(x.name); for (const a of x.aliases || []) names.add(a); }
+                    let inSt = false, inOrg = false;   // 「## ▸ 所属」の下は、「- 名前（役職）」だけでも所属
+                    for (const raw of wikiSrcNorm(book, String(e.basic || '')).split('\n')) {
+                        const hm = raw.match(/^\s{0,3}#{1,6}\s+(.*)$/); if (hm) { inSt = /ステータス|能力値/.test(hm[1]); inOrg = /^[▸▶►]?\s*所属\s*$/.test(hm[1].replace(/\{\{[^}]*\}\}/g, '').trim()); continue; } if (inSt) continue;
+                        const m = raw.match(/^\s*(?:[-・●*]\s*)?所属\s*[：:]\s*(.+)$/) || (inOrg && raw.match(/^\s*[-・●*]\s*(?!\|)(.+)$/)); if (!m) continue;
+                        const lk = raw.match(/\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/), ep = lk ? Number(lk[1]) : 0; if (ep && cur && cur !== Infinity && ep > cur) continue;
+                        const em = raw.match(WIKI_END_RE), end = em && (!cur || cur === Infinity || Number(em[1]) <= cur) ? { ep: Number(em[1]), label: (em[2] || '').trim() } : null;
+                        addTxt(m[1].replace(/\{\{[^}]*\}\}/g, ''), ep, end, names);
+                    }
+                } catch (x) {}
+            }
             if (info.length) {
-                const lines = []; for (const [k, v] of info) { const one = '<b>' + wEsc(k) + '：</b>' + L(v), short = (k + v).length <= 10, last = lines[lines.length - 1]; if (short && last && last.short && last.n < 2) { last.h += '　' + one; last.n++; } else lines.push({ h: one, short, n: 1 }); }
+                const lines = []; for (const [k, v] of info) {
+                    // 前の値（種族 人間 → 神、年齢 25 → 27）：短い値だけ。2つまでは横に、それより多ければたたむ
+                    const hs = md.infoHist.get(k) || [], prev = /\n/.test(v) ? [] : hs.slice(0, -1).filter(x => !/\n/.test(x.v) && x.v.length <= 16), lastH = hs[hs.length - 1];
+                    const was = !prev.length ? '' : prev.length <= 2 ? '<small class="wk-stwin-was">元：' + prev.map(x => L(x.v) + (x.ep ? '（' + wEsc(epLabel(wikiBook(), x.ep)) + '〜）' : '')).join('・') + '</small>'
+                        : '<details class="wk-stwin-old"><summary>前の' + wEsc(k) + 'を見る（' + prev.length + '）</summary><div class="wk-stwin-hist">' + hs.map(x => '<span>' + L(x.v) + when(x.ep) + '</span>').join('<span class="ar">→</span>') + '</div></details>';
+                    const one = '<b>' + wEsc(k) + '：</b>' + L(v) + (was && lastH && isNew(lastH.ep) ? NEW : '') + was, short = !was && (k + v).length <= 10, last = lines[lines.length - 1];
+                    if (short && last && last.short && last.n < 2) { last.h += '　' + one; last.n++; } else lines.push({ h: one, short, n: 1 });
+                }
                 h += '<div class="wk-stwin-i">' + lines.map(x => '<div>' + x.h + '</div>').join('') + '</div>';
             }
-            if (md.jobs.length) {   // 職業：名前と等級。変わったら、これまでの遍歴を古い順に
-                const j = md.jobs[md.jobs.length - 1], pj = md.jobs[md.jobs.length - 2];
-                const hist = pj ? '<details class="wk-stwin-old"><summary>職業の遍歴を見る（' + md.jobs.length + '）</summary><div class="wk-stwin-hist">' + md.jobs.map(x => '<span>' + L(x.name) + wkRankChip(x.rank) + '</span>').join('<span class="ar">→</span>') + '</div></details>' : '';
-                h += '<div class="wk-stwin-blk">' + sec('職業') + '<div class="wk-stwin-job" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '"><b>' + L(j.name) + '</b>' + wkRankChip(j.rank) + (pj && isNew(j.ep) ? NEW : '') + '</div>' + hist + '</div>';
+            const lostTag = x => '<small>' + (x.lost.label ? wEsc(x.lost.label) : '') + (x.lost.label && x.lost.ep ? '・' : '') + (x.lost.ep ? wEsc(epLabel(wikiBook(), x.lost.ep)) : '') + '</small>';
+            if (md.jobs.length || md.jobFx.length) {   // 職業：現在の職業（いくつでも）と過去の職業。2つ以上あれば、押して中身を切り替える
+                const real = md.jobs.filter(x => !x.none), nowJ = real.filter(x => x.cur).sort((a, b) => a.ord - b.ord), pastJ = real.filter(x => !x.cur);
+                const since = ep => ep > 0 ? '<small class="wk-stwin-when">' + wEsc(epLabel(wikiBook(), ep)) + '〜</small>' : '';
+                const fxList = n => {
+                    const fx = md.jobFx.filter(f => (f.job || '') === n), fxNow = fx.filter(f => !f.lost), fxOld = fx.filter(f => f.lost), bon = md.jobBonus.filter(b => b.job === n);
+                    return (fxNow.length ? '<div class="wk-stwin-fx"><div class="wk-stwin-fxh">' + (n ? 'この職業で得たもの' : '職業で得たもの') + '</div><div class="wk-stwin-fxl">' + fxNow.map(f => '<span>' + L(f.name) + (f.tag ? '<i class="wk-stwin-tag">' + wEsc(f.tag) + '</i>' : '') + (md.jobFx.length > 1 && isNew(f.ep) && !/継承|引/.test(f.tag || '') ? NEW : '') + '</span>').join('') + '</div></div>' : '')
+                        + (fxOld.length ? '<div class="wk-stwin-prev">前に得たもの：' + fxOld.map(f => L(f.name) + ' ' + lostTag(f)).join('　') + '</div>' : '')
+                        + (bon.length ? '<div class="wk-stwin-fx"><div class="wk-stwin-fxh">能力値補正</div><div class="wk-stwin-fxl">' + bon.map(b => '<span>' + wEsc(b.k) + ' ' + (b.n > 0 ? '+' : '') + b.n + '</span>').join('') + '</div></div>' : '');
+                };
+                const pane = j => '<div class="wk-stwin-job" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '"><b>' + L(j.name) + '</b>' + wkRankChip(j.rank)
+                    + (real.length > 1 ? (j.cur ? '<span class="wk-stwin-now">いま</span>' : '<span class="wk-stwin-now wk-stwin-past">過去</span>') : '') + (j.cur && md.jobs.length > 1 && isNew(j.ep) ? NEW : '') + since(j.ep)
+                    + (!j.cur && (j.pastEp || j.lostL) ? '<small class="wk-stwin-when">' + (j.lostL ? wEsc(j.lostL) + (j.pastEp ? '・' : '') : '〜') + (j.pastEp ? wEsc(epLabel(wikiBook(), j.pastEp)) : '') + '</small>' : '') + '</div>'
+                    + (j.prevRank ? '<div class="wk-stwin-prev">← ' + wEsc(j.prevRank) + '</div>' : '') + fxList(j.name);
+                let body;
+                if (real.length > 1) {
+                    const all = nowJ.concat(pastJ), btn = (j, i) => '<button type="button" class="wk-sttab' + (i ? '' : ' on') + '" data-sttab="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '">' + wEsc(j.name) + '</button>';
+                    body = '<div class="wk-tabs"><div class="wk-sttabbar"><span class="wk-sttabl">現在</span>' + (nowJ.length ? nowJ.map((j, i) => (i && j.pair && j.pair === nowJ[i - 1].pair ? '<span class="wk-stpair">↔</span>' : '') + btn(j, i)).join('') : '<span class="wk-sttabl">なし</span>') + '</div>'
+                        + (pastJ.length ? '<div class="wk-sttabbar wk-sttabpast"><span class="wk-sttabl">過去</span>' + pastJ.map((j, i) => btn(j, nowJ.length + i)).join('') + '</div>' : '')
+                        + all.map((j, i) => '<div class="wk-tabp" data-i="' + i + '"' + (i ? ' hidden' : '') + '>' + pane(j) + '</div>').join('') + '</div>';
+                } else if (real.length) body = pane(real[0]);
+                else body = (md.jobs.length ? '<div class="wk-stwin-job" style="--rk:#5b7aa0"><b style="color:#8fb4da;font-weight:400">' + L(md.jobs[md.jobs.length - 1].name) + '</b></div>' : '') + fxList('');
+                h += '<div class="wk-stwin-blk">' + sec('職業') + body + '</div>';
             }
-            if (posts.length) {   // 所属：所属先と役職の札。役職が変わったら遍歴、抜けた所属は「前の所属」
+            if (posts.length || orgsTxt.length || md.posts.length) {   // 所属：所属先と役職の札。役職が変わったら遍歴、抜けた所属は「前の所属」。所属先のない肩書きも、ここに
                 const now = posts.filter(x => !x.left).sort((a, b) => a.since - b.since || a.firstAt - b.firstAt), past = posts.filter(x => x.left);
-                const role = r => r ? '<span class="wk-stwin-role">' + wEsc(r) + '</span>' : '';
-                h += '<div class="wk-stwin-blk">' + sec('所属') + now.map(x => {
+                const role = r => r ? String(r).split(/\s*[／\/]\s*/).filter(Boolean).map(x => '<span class="wk-stwin-role">' + wEsc(x) + '</span>').join('') : '';
+                const kNow = md.posts.filter(x => !x.lost), kOld = md.posts.filter(x => x.lost), tNow = orgsTxt.filter(x => !x.left), tOld = orgsTxt.filter(x => x.left);
+                h += '<div class="wk-stwin-blk">' + sec((posts.length || orgsTxt.length) && md.posts.length ? '所属・肩書き' : md.posts.length ? '肩書き' : '所属') + now.map(x => {
                     const lr = x.hist[x.hist.length - 1];
                     const hist = x.hist.length > 1 ? '<details class="wk-stwin-old"><summary>役職の遍歴を見る（' + x.hist.length + '）</summary><div class="wk-stwin-hist">' + x.hist.map(y => '<span>' + wEsc(y.role) + (y.ep ? '<small class="wk-stwin-when">' + wEsc(epLabel(wikiBook(), y.ep)) + '</small>' : '') + '</span>').join('<span class="ar">→</span>') + '</div></details>' : '';
                     return '<div class="wk-stwin-job wk-stwin-post"><b>' + L(orgName(x.org)) + '</b>' + role(x.role) + (x.hist.length > 1 && lr && lr.ep > 0 && (isNew(lr.ep) || lr.ep === cur) ? NEW : '') + '</div>' + hist;
-                }).join('') + (past.length ? '<div class="wk-stwin-prev">前の所属：' + past.map(x => L(orgName(x.org)) + (x.role ? '（' + wEsc(x.role) + '）' : '') + ' <small>' + wEsc(x.left.label) + (x.left.ep ? '・' + wEsc(epLabel(wikiBook(), x.left.ep)) : '') + '</small>').join('　') + '</div>' : '') + '</div>';
+                }).join('')
+                    + tNow.map(x => '<div class="wk-stwin-job wk-stwin-post"><b>' + L(x.name) + '</b>' + role(x.role) + '</div>').join('')
+                    + kNow.map(x => '<div class="wk-stwin-job wk-stwin-post wk-stwin-kata"><b>' + L(x.name) + '</b>' + (md.posts.length > 1 && isNew(x.ep) ? NEW : '') + '</div>').join('')
+                    + (past.length || tOld.length ? '<div class="wk-stwin-prev">前の所属：' + past.map(x => L(orgName(x.org)) + (x.role ? '（' + wEsc(x.role) + '）' : '') + ' <small>' + wEsc(x.left.label) + (x.left.ep ? '・' + wEsc(epLabel(wikiBook(), x.left.ep)) : '') + '</small>').concat(tOld.map(x => L(x.name) + (x.role ? '（' + wEsc(x.role) + '）' : '') + ' <small>' + wEsc(x.left.label) + (x.left.ep ? '・' + wEsc(epLabel(wikiBook(), x.left.ep)) : '') + '</small>')).join('　') + '</div>' : '')
+                    + (kOld.length ? '<div class="wk-stwin-prev">前の肩書き：' + kOld.map(x => L(x.name) + ' ' + lostTag(x)).join('　') + '</div>' : '') + '</div>';
             }
-            if (md.titles.length) {   // 称号：枠に入れる。ないという意味の文は、うすく
-                const t = md.titles[md.titles.length - 1], pt = md.titles[md.titles.length - 2], none = /ありません|^なし|^無し|^ない/.test(t.t), nr = wkNameRank(t.t);
-                h += '<div class="wk-stwin-blk">' + sec('称号') + (none ? '<div class="wk-stwin-ti" style="color:#8fb4da">' + L(t.t) + '</div>' : '<div class="wk-stwin-card" style="--rk:' + (nr.rank ? rankC(nr.rank) : '#f3d18b') + '"><div class="wk-stwin-cn"><b>' + L(nr.name) + '</b>' + wkRankChip(nr.rank) + (pt && isNew(t.ep) ? NEW : '') + '</div></div>') + (pt && !none ? '<div class="wk-stwin-prev">← ' + L(pt.t) + '</div>' : '') + '</div>';
+            if (md.titles.length || md.titleNone) {   // 称号：今持っているものを、1つずつ枠に。ないという意味の文は、うすく。なくなったものは「以前の称号」
+                const now = md.titles.filter(x => !x.lost), old = md.titles.filter(x => x.lost).reverse();
+                h += '<div class="wk-stwin-blk">' + sec('称号')
+                    + (now.length ? now.map(t => '<div class="wk-stwin-card" style="--rk:' + (t.rank ? rankC(t.rank) : '#f3d18b') + '"><div class="wk-stwin-cn"><b>' + L(t.name) + '</b>' + wkRankChip(t.rank) + (md.titles.length > 1 && isNew(t.ep) ? NEW : '') + '</div>' + (t.desc ? '<div class="wk-stwin-cd">' + L(t.desc) + '</div>' : '') + '</div>').join('')
+                        : '<div class="wk-stwin-ti" style="color:#8fb4da">' + L(md.titleNone ? md.titleNone.t : 'なし') + '</div>')
+                    + (old.length ? '<details class="wk-stwin-old"><summary>以前の称号を見る（' + old.length + '）</summary>' + old.map(o => '<div class="wk-stwin-oldi">' + lostTag(o) + '<div>' + L(o.name) + wkRankChip(o.rank) + '</div></div>').join('') + '</details>' : '') + '</div>';
             }
             md.stats.forEach(x => { x.pv = null; for (let j = x.hist.length - 2; j >= 0; j--) if (x.hist[j] !== x.n) { x.pv = x.hist[j]; break; } x.d = x.pv == null ? 0 : Math.round((x.n - (x.bonus || 0) - x.pv) * 100) / 100; });
             // 能力値：レーダーチャート（点線は前の値）＋ 数字・差・等級の一覧
@@ -7527,28 +7828,44 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 });
                 return s + '</svg>' + (md.stats.some(x => x.pv != null) ? '<div class="wk-stwin-lg"><span class="a"></span>いま　<span class="b"></span>前の値</div>' : '');
             })();
-            h += '<div class="wk-stwin-blk">' + sec('能力値') + radar + '<div class="wk-stwin-rows">' + md.stats.map(x => '<div class="wk-stwin-r"><span class="wk-stwin-k">' + wEsc(x.k) + '</span><span class="wk-stwin-v">' + wEsc(x.s) + (x.bonus ? '<i class="wk-eqb">（装備' + (x.bonus > 0 ? '+' : '') + x.bonus + '）</i>' : '') + (x.d ? '<i style="color:' + (x.d > 0 ? '#84e5b4' : '#f29b9b') + '">' + (x.d > 0 ? '+' : '') + x.d + '</i>' : '') + '</span><span class="wk-stwin-rk" style="color:' + rankC(x.rank || '') + '" title="' + wEsc(x.rank || '') + '">' + wEsc(x.rank || '') + '</span><span class="wk-stwin-g"><span style="width:' + Math.max(2, Math.min(100, x.n / top * 100)).toFixed(1) + '%;background:' + barC(x.k) + '"></span></span></div>').join('') + '</div></div>';
+            h += '<div class="wk-stwin-blk">' + sec('能力値') + radar + '<div class="wk-stwin-rows">' + md.stats.map(x => '<div class="wk-stwin-r"><span class="wk-stwin-k">' + wEsc(x.k) + '</span><span class="wk-stwin-v">' + wEsc(x.s) + (x.bonus ? '<i class="wk-eqb">（装備' + (x.bonus > 0 ? '+' : '') + x.bonus + '）</i>' : '') + (x.inc ? '<i class="wk-eqb" title="' + wEsc((x.incBy || []).concat(x.incJob || []).map(y => y.name + ' ' + (y.n > 0 ? '+' : '') + y.n).join('、')) + '">（うち' + (x.inc > 0 ? '+' : '') + x.inc + '）</i>' : '') + (x.d ? '<i style="color:' + (x.d > 0 ? '#84e5b4' : '#f29b9b') + '">' + (x.d > 0 ? '+' : '') + x.d + '</i>' : '') + '</span><span class="wk-stwin-rk" style="color:' + rankC(x.rank || '') + '" title="' + wEsc(x.rank || '') + '">' + wEsc(x.rank || '') + '</span><span class="wk-stwin-g"><span style="width:' + Math.max(2, Math.min(100, x.n / top * 100)).toFixed(1) + '%;background:' + barC(x.k) + '"></span></span></div>').join('') + '</div>'
+                + (md.stats.some(x => x.inc) ? '<div class="wk-stwin-inc">'
+                    + [['アイテムの効果', 'incBy'], ['職業の補正', 'incJob']].filter(([, p]) => md.stats.some(x => x[p])).map(([t, p]) => 'うち ' + t + '：' + md.stats.filter(x => x[p]).map(x => wEsc(x.k) + ' ' + x[p].map(y => (y.n > 0 ? '+' : '') + y.n + '（' + L(y.name) + '）').join(' ')).join('　')).join('<br>')
+                    + '<br><small>数字には、もう入っています</small></div>' : '') + '</div>';
             // 固有スキル・スキル・特性：1つずつ枠に入れて、等級の色の帯と札。その時点で増えたものに NEW
-            const cards = (title, list) => list.length ? '<div class="wk-stwin-blk">' + sec(title) + list.map(t => '<div class="wk-stwin-card" style="--rk:' + (t.rank ? rankC(t.rank) : '#79b8ee') + '"><div class="wk-stwin-cn"><b>' + L(t.name) + '</b>' + wkRankChip(t.rank) + (isNew(t.ep) ? NEW : '') + '</div>' + (t.prev ? '<div class="wk-stwin-prev">← ' + wEsc(t.prev) + '</div>' : '') + (t.desc ? '<div class="wk-stwin-cd">' + L(t.desc) + '</div>' : '') + '</div>').join('') + '</div>' : '';
+            const cards = (title, list) => {
+                const now = list.filter(t => !t.lost), old = list.filter(t => t.lost).reverse(); if (!list.length) return '';
+                return '<div class="wk-stwin-blk">' + sec(title) + (now.length ? now.map(t => '<div class="wk-stwin-card" style="--rk:' + (t.rank ? rankC(t.rank) : '#79b8ee') + '"><div class="wk-stwin-cn"><b>' + L(t.name) + '</b>' + wkRankChip(t.rank) + (isNew(t.ep) ? NEW : '') + '</div>' + (t.prev ? '<div class="wk-stwin-prev">← ' + (t.ranks && t.ranks.length > 1 ? t.ranks.map(wEsc).join(' → ') : wEsc(t.prev)) + '</div>' : '') + (t.desc ? '<div class="wk-stwin-cd">' + L(t.desc) + '</div>' : '') + '</div>').join('') : '<div class="wk-stwin-ti" style="color:#8fb4da">なし</div>')
+                    + (old.length ? '<details class="wk-stwin-old"><summary>以前の' + title + 'を見る（' + old.length + '）</summary>' + old.map(o => '<div class="wk-stwin-oldi">' + lostTag(o) + '<div>' + L(o.name) + wkRankChip(o.rank) + '</div></div>').join('') + '</details>' : '') + '</div>';
+            };
             h += cards('固有スキル', md.uskills) + cards('スキル', md.skills) + cards('特性', md.traits);
-            {   // 装備：まだ何も装備していなくても、欄は出す（「なし」）
-                const eq = md.equip.filter(x => !/^(なし|無し|ない|ありません。?|—|-)$/.test(String(x.v).trim()) || md.equip.length === 1);
-                const real = eq.filter(x => !/^(なし|無し|ない|ありません。?|—|-)$/.test(String(x.v).trim()));
-                // スキルと同じ枠：名前・等級の札・NEW・説明・装備補正。前の装備は「前の装備を見る」
+            {   // 装備：まだ何も装備していなくても、欄は出す（「なし」）。所持品は、その下に別の枠で
+                const isNone = x => /^(なし|無し|ない|ありません。?|—|-)$/.test(String(x.name).trim());
+                const eq = md.equip.filter(x => !isNone(x) || md.equip.length === 1), real = eq.filter(x => !isNone(x));
+                // スキルと同じ枠：名前・等級の札・NEW・細かい行・説明・効果・装備補正。前の装備は「前の装備を見る」
                 // 説明の中の「一日に二回…(2/2)」「…使用可能」のような効果の行は、等級の色で目立たせる
-                const bAt = md.bonus ? real.length - 1 : -1, bTot = md.bonus ? [...md.bonus.values()].reduce((a, b) => a + b, 0) : 0;
-                const effRe = /[(（]\s*\d+\s*[/／]\s*\d+\s*[)）]|使用可能|使える|発動|効果[：:]/;
-                const eqCard = (x, i) => {
-                    const nr = wkNameRank(x.v), c = nr.rank ? rankC(nr.rank) : '#8fd0ff';
-                    const ds = String(x.desc || '').split('\n').filter(s => s.trim());
-                    return '<div class="wk-stwin-card" style="--rk:' + (nr.rank ? rankC(nr.rank) : '#79b8ee') + '"><div class="wk-stwin-cn">' + (x.k !== '装備' ? '<small style="color:#acd5ff;margin-right:6px">' + wEsc(x.k) + '</small>' : '') + '<b>' + L(nr.name) + '</b>' + wkRankChip(nr.rank) + (isNew(x.ep) ? NEW : '') + '</div>'
-                        + (i === bAt ? '<div class="wk-stwin-eqb" style="color:' + c + '">' + [...md.bonus].map(([k, b]) => wEsc(k) + ' ' + (b > 0 ? '+' : '') + b).join('　') + '</div>' : '')
-                        + (ds.length ? '<div class="wk-stwin-cd">' + ds.map(s => L(s)).join('<br>') + '</div>' : '')
+                const bAt = md.bonus ? real.length - 1 : -9, bTot = md.bonus ? [...md.bonus.values()].reduce((a, b) => a + b, 0) : 0;
+                const itemCard = (x, i, slot) => {
+                    const c = md.cat.get(x.name) || { det: [], subs: [], desc: '' }, col = x.rank ? rankC(x.rank) : '#8fd0ff';
+                    const ds = String(x.desc || c.desc || '').split('\n').filter(t => t.trim());
+                    const det = c.det.filter(d => !(/^(等級|ランク|グレード)$/.test(d.k) && d.v === x.rank));
+                    const sub = sb => { const fxS = /効果|補正|ボーナス/.test(sb.t), body = sb.lines.map(l => '<div' + (fxS ? ' style="color:' + col + '"' : '') + '>' + (fxS ? '・' : '') + L(l) + '</div>').join(''), long = !fxS && sb.lines.join('').length > 90;
+                        return long ? '<details class="wk-stwin-sub"><summary>' + wEsc(sb.t) + '</summary><div class="wk-stwin-cd">' + body + '</div></details>' : '<div class="wk-stwin-sub"><div class="wk-stwin-subh">' + wEsc(sb.t) + '</div><div class="wk-stwin-cd">' + body + '</div></div>'; };
+                    return '<div class="wk-stwin-card" style="--rk:' + (x.rank ? rankC(x.rank) : '#79b8ee') + '"><div class="wk-stwin-cn">' + (slot && x.k !== '装備' ? '<small style="color:#acd5ff;margin-right:6px">' + wEsc(x.k) + '</small>' : '') + '<b>' + L(x.name) + '</b>' + wkRankChip(x.rank) + (isNew(x.ep) ? NEW : '') + '</div>'
+                        + (x.note ? '<div class="wk-stwin-cd">' + L(x.note) + '</div>' : '')
+                        + (i === bAt ? '<div class="wk-stwin-eqb" style="color:' + col + '">' + [...md.bonus].map(([k, b]) => wEsc(k) + ' ' + (b > 0 ? '+' : '') + b).join('　') + '</div>' : '')
+                        + (det.length ? '<div class="wk-stwin-det">' + det.map(d => '<div><span>' + wEsc(d.k) + '</span>' + L(d.v) + '</div>').join('') + '</div>' : '')
+                        + (ds.length ? '<div class="wk-stwin-cd">' + ds.map(t => L(t)).join('<br>') + '</div>' : '')
+                        + c.subs.map(sub).join('')
                         + (i === bAt && md.bonus.size > 1 ? '<div class="wk-stwin-cd">合計 ' + (bTot > 0 ? '+' : '') + bTot + '（装備補正）</div>' : '') + '</div>';
                 };
-                const shown = new Set(real.map(x => x.k + '\u0001' + x.v)), oldEq = md.eqHist.filter(x => !shown.has(x.k + '\u0001' + x.v)).reverse();
-                h += '<div class="wk-stwin-blk">' + sec('装備') + (real.length ? real.map(eqCard).join('') : '<div class="wk-stwin-ti" style="color:#8fb4da">なし</div>')
-                    + (oldEq.length ? '<details class="wk-stwin-old"><summary>前の装備を見る（' + oldEq.length + '）</summary>' + oldEq.map(o => '<div class="wk-stwin-oldi">' + (when(o.ep) || '<small class="wk-stwin-when">はじめ</small>') + '<div>' + (o.k !== '装備' ? wEsc(o.k) + '：' : '') + L(wkNameRank(o.v).name) + wkRankChip(wkNameRank(o.v).rank) + '</div></div>').join('') + '</details>' : '') + '</div>';
+                const shown = new Set(real.map(x => x.k + '\u0001' + x.name)), oldEq = md.eqHist.filter(x => !shown.has(x.k + '\u0001' + x.name)).reverse();
+                h += '<div class="wk-stwin-blk">' + sec('装備') + (real.length ? real.map((x, i) => itemCard(x, i, true)).join('') : '<div class="wk-stwin-ti" style="color:#8fb4da">なし</div>')
+                    + (oldEq.length ? '<details class="wk-stwin-old"><summary>前の装備を見る（' + oldEq.length + '）</summary>' + oldEq.map(o => '<div class="wk-stwin-oldi">' + (when(o.ep) || '<small class="wk-stwin-when">はじめ</small>') + '<div>' + (o.k !== '装備' ? wEsc(o.k) + '：' : '') + L(o.name) + wkRankChip(o.rank) + '</div></div>').join('') + '</details>' : '') + '</div>';
+                // 所持品：いま装備しているものは、装備の枠に出す。手放したものは「前の所持品」
+                const worn = new Set(real.map(x => x.name)), bagNow = md.bag.filter(x => !x.lost && !worn.has(x.name)), bagOld = md.bag.filter(x => x.lost).reverse();
+                if (bagNow.length || bagOld.length) h += '<div class="wk-stwin-blk">' + sec('所持品') + (bagNow.length ? bagNow.map(x => itemCard(x, -1, false)).join('') : '<div class="wk-stwin-ti" style="color:#8fb4da">なし</div>')
+                    + (bagOld.length ? '<details class="wk-stwin-old"><summary>前の所持品を見る（' + bagOld.length + '）</summary>' + bagOld.map(o => '<div class="wk-stwin-oldi">' + lostTag(o) + '<div>' + L(o.name) + wkRankChip(o.rank) + '</div></div>').join('') + '</details>' : '') + '</div>';
             }
             if (md.sums.length) {   // 総評：いちばん新しいものを目立たせ、前のものはたたむ
                 const t = md.sums[md.sums.length - 1], old = md.sums.slice(0, -1).reverse();
@@ -7556,7 +7873,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     + (old.length ? '<details class="wk-stwin-old"><summary>前の総評を見る（' + old.length + '）</summary>' + old.map(o => '<div class="wk-stwin-oldi">' + (when(o.ep) || '<small class="wk-stwin-when">はじめ</small>') + '<div>' + L(o.t) + '</div></div>').join('') + '</details>' : '') + '</div>';
             }
             if (extra) h += '<div class="wk-stwin-x">' + extra + '</div>';
-            return h + '</div>';
+            return opt && opt.inner ? h : wkStHead(cur) + h + '</div>';
         }
         // 「- 名前：値」の書き方（行の履歴つき）から
         function wikiStatCard(bookId, e, g, cur) {
@@ -7564,12 +7881,21 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const items = []; for (const r of g.rows) { if (r.end) continue; const hs = (r.hist && r.hist.length ? r.hist : [{ v: r.v, ep: r.ep }]); hs.forEach(y => items.push({ k: r.k, v: y.v, ep: y.ep || 0 })); }
             const L = s => wikiLinkify(bookId, String(s || '').replace(/\[\[|\]\]/g, ''), e.id);
             const extra = (g.notes || []).map(x => '<div>' + L(x) + '</div>').join('') + (g.items || []).map(x => /!\[\[/.test(x.v) ? wikiRich(bookId, x.v, e.id, { toc: false }) : '<div>・' + L(x.v) + '</div>').join('');
-            return wkStHtml(bookId, e, wkStModel(items), cur, extra);
+            return wkStHtml(bookId, e, wkStModel(items.concat(wkJobSecItems(bookId, e, cur === Infinity ? 0 : cur))), cur, extra);
         }
         // かぎかっこの書き方（[筋力 - 10] など）から
         function wikiStatCardRaw(bookId, e, title, raw, cur) {
             if (!/ステータス|能力値/.test(title || '')) return '';
-            return wkStHtml(bookId, e, wkStModel(wkStRawItems(raw, cur === Infinity ? 0 : cur)), cur, '');
+            const c = cur === Infinity ? 0 : cur, its = wkStRawItems(raw, c), forms = its.forms || [], all = its.concat(wkJobSecItems(bookId, e, c));
+            const mo = { jobAll: its.jobAll }, mdB = wkStModel(all.filter(x => !x.form), mo);
+            if (!forms.length) return wkStHtml(bookId, e, mdB, cur, '');
+            // 姿（人間｜神｜悪魔）：上のボタンで、画面ごと切り替える。姿に書いていない行は、ふだんの姿と同じ
+            const h0 = wkStHtml(bookId, e, mdB, cur, '', { inner: true }); if (!h0) return '';
+            const sp = String(mdB.info.get('種族') || '').replace(/\[\[|\]\]/g, '').trim(), baseLabel = its.baseName || (sp && sp.length <= 8 && !/\n/.test(sp) && !forms.some(fm => fm.name === sp) ? sp : 'ふだん');
+            const tabs = [{ name: baseLabel, h: h0 }].concat(forms.map(fm => ({ name: fm.name, h: wkStHtml(bookId, e, wkStModel(all.filter(x => !x.form || x.form === fm.name), mo), cur, '', { inner: true }) }))).filter(t => t.h);
+            if (tabs.length < 2) return wkStHead(cur) + h0 + '</div>';
+            return wkStHead(cur) + '<div class="wk-tabs wk-stforms"><div class="wk-sttabbar wk-stformbar"><span class="wk-sttabl">姿</span>' + tabs.map((t, i) => '<button type="button" class="wk-sttab' + (i ? '' : ' on') + '" data-sttab="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + wEsc(t.name) + '</button>').join('') + '</div>'
+                + tabs.map((t, i) => '<div class="wk-tabp" data-i="' + i + '"' + (i ? ' hidden' : '') + '>' + t.h + '</div>').join('') + '</div></div>';
         }
         // いちばん上の説明文：行の頭に {{N話から}} がある行からは、その時点の新しい説明。いちばん新しいものだけ出して、前のものは「前の説明」にたたむ
         function wikiIntroAt(bookId, text, cur) {
@@ -7746,8 +8072,18 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                       histAt.set(k, (histAt.get(k) || '') + '<details class="wk-rowhist"><summary>過去（' + (vs.length - 1) + '）</summary><div class="wk-rowhist-b">' + vs.map((y, j) => (j === vs.length - 1 ? '<b>' + inline(y.v) + '</b>' : inline(y.v)) + labH(y.ep)).join('<span class="wk-hist-a">→</span>') + '</div></details>');
                   });
               };
+              let hidLv = 0;   // 「### 見出し {{9話から}}」（たためない見出し）：その話までは、見出しごと下の行も出さない。来たら、印を外して出す
               lines.forEach((raw, i) => {
                 const ln = raw.replace(/\s+$/, '');
+                {
+                    const hm = ln.match(/^\s{0,3}(#{1,4})\s+(.*)$/);
+                    if (hm) {
+                        const lv = hm[1].length, lk = /^[▸▶►]/.test(hm[2]) ? null : hm[2].match(LOCK_RE);
+                        if (hidLv && lv <= hidLv) hidLv = 0;
+                        if (!hidLv && lk) { if (curL && Number(lk[1]) > curL && !allOn) hidLv = lv; else dispL.set(i, ln.replace(LOCK_RE, '').replace(/\s+$/, '')); }
+                    }
+                    if (hidLv) { if (isHeadL(ln)) { flush(i); seg++; blkEp = 0; lstack.length = 0; } skipL.add(i); return; }
+                }
                 if (isHeadL(ln)) { flush(i); seg++; blkEp = 0; lstack.length = 0; }
                 // 項目のページでは、本文の「関係」は、下の「関連」の欄にまとめて出す（同じ見た目にする）
                 if (tgOn && selfId && !(opt && 'relSlot' in opt)) { const hm = ln.match(/^\s{0,3}(#{1,4})\s+(.*)$/); if (hm) { const lv = hm[1].length; if (relLv && lv <= relLv) relLv = 0; if (!relLv && /関係/.test(hm[2].replace(/^[▸▶►]\s*/, ''))) { relLv = lv; skipL.add(i); return; } } if (relLv) { skipL.add(i); return; } }
@@ -8703,6 +9039,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             c.innerHTML = h; c.hidden = false; c.querySelector('.wkc-body').scrollTop = 0;
         }
         document.addEventListener('click', ev => {
+            const stb = ev.target.closest && ev.target.closest('[data-sttab]');
+            if (stb) { ev.preventDefault(); ev.stopPropagation(); wkStTab(stb); return; }
             const chl = ev.target.closest && ev.target.closest('.wkch');
             if (chl) { ev.preventDefault(); ev.stopPropagation(); wikiCloseQuiet(); sumOpen(chl.dataset.ch); return; }
             const goh = ev.target.closest && ev.target.closest('.wkh-go');
@@ -13222,11 +13560,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // ===== 所属と役職（ギルド・家門・騎士団など）。人のページの「所属：[[P]]（幹部）」と、P のページの「## ▸ 人員」の「- 幹部：[[A]]」のどちらからでも =====
         // 役職が話数で変われば遍歴に。「脱退・除名・引退…」の役職や {{N話で 脱退}} で、抜けた（前の所属）
         // 抜けた・手放した（ギルドの脱退も、アイテムの譲渡・紛失も）
-        const WIKI_LEAVE_RE = /^(脱退|除名|退団|離脱|追放|引退|退会|解雇|退職|除籍|脱会|退役|卒業|OB|OG|元メンバー|手放した|手放す|譲渡|紛失|破壊|消失|喪失|返却|売却|没収|奪われた|盗まれた|失った|封印)$/;
+        const WIKI_LEAVE_RE = /^(脱退|除名|退団|離脱|追放|引退|退会|解雇|退職|除籍|脱会|退役|卒業|退任|辞任|解任|罷免|返上|OB|OG|元メンバー|手放した|手放す|譲渡|紛失|破壊|消失|喪失|返却|売却|没収|奪われた|盗まれた|失った|封印)$/;
         // kind：'user' なら魔法・スキル・アイテムの使用者・持ち主（org がその項目、p が人）
         function wikiPosts(bookId, cur, kind) {
             const all = wikiEntries(bookId), byId = new Map(all.map(x => [x.id, x])), recs = [];
-            const roleOf = s => { const t = String(s || '').replace(/\{\{[^}]*\}\}/g, '').trim(); return t && t.length <= 12 && !/[。、，,]/.test(t) ? t : ''; };
+            const roleOf = s => { const t = String(s || '').replace(/\{\{[^}]*\}\}/g, '').trim(); return t && t.length <= 40 && !/[。、，,]/.test(t) && t.split(/[／\/]/).every(p => p.trim().length <= 12) ? t : ''; };
             if (kind === 'user') for (const o of all) { const kd = wikiUseKind(o), P = o.parent && byId.get(o.parent); if (kd && P && P.id !== o.id && (P.category || '') === '人物') recs.push({ p: P.id, org: o.id, role: kd.who, ep: o.parentEp || 0, end: 0, endL: '', at: recs.length }); }   // 人にまとめた魔法・アイテム
             for (const o of all) for (const r of (o.rels || [])) {
                 if (!byId.has(r.to) || r.to === o.id) continue;
@@ -13247,7 +13585,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 for (const x of vis) {
                     if (WIKI_LEAVE_RE.test(x.role)) { left = { ep: x.ep, label: x.role }; continue; }
                     left = null;
-                    if (x.role && !(hist.length && hist[hist.length - 1].role === x.role)) hist.push({ role: x.role, ep: x.ep });
+                    const lh = hist[hist.length - 1];
+                    if (x.role && lh && lh.staff && x.staff && lh.ep === x.ep && !lh.role.split('／').includes(x.role)) lh.role += '／' + x.role;   // 同じ時点に、人員の行が2つ：役職が2つ
+                    else if (x.role && !(lh && lh.role.split('／').includes(x.role) && (lh.role === x.role || lh.ep === x.ep))) hist.push({ role: x.role, ep: x.ep, staff: !!x.staff });
                     if (x.end && (!cur || cur === Infinity || x.end <= cur)) left = { ep: x.end, label: x.endL || '終わり' };
                 }
                 out.push({ p: g[0].p, org: g[0].org, hist, role: hist.length ? hist[hist.length - 1].role : '', since: (vis.find(x => !WIKI_LEAVE_RE.test(x.role)) || vis[0]).ep, left, firstAt: Math.min(...g.map(x => x.at)) });
@@ -14207,8 +14547,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.21';
-        const APP_BUILD = '20261205234013';
+        const APP_VERSION = '27.22';
+        const APP_BUILD = '20261206021230';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
