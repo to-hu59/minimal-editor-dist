@@ -62,6 +62,7 @@
     opt = opt || {}; blob = await fixType(blob);
     const items = await list(bookId); let nm = cleanName(name);
     const same = items.find(x => x.name === nm);
+    if (same && opt.replace && !opt.keepOrig) await dropOrig(bookId, nm);   // 中身が入れかわるので、前の「元の大きさの絵」は捨てる
     if (same && opt.replace) { same.blob = blob; same.type = blob.type || same.type; same.size = blob.size; same.at = Date.now(); clearUrl(bookId, nm); return putRec(same); }
     if (same) nm = uniqueName(items, nm);
     return putRec({ id: 'img_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), bookId: String(bookId), name: nm, type: blob.type || 'image/png', blob, size: blob.size, at: Date.now() });
@@ -70,14 +71,35 @@
     const rec = await get(id); if (!rec) return null;
     const nm = cleanName(name); if (nm === rec.name) return rec;
     const items = await list(rec.bookId); if (items.some(x => x.id !== id && x.name === nm)) throw new Error('同じ名前の画像があります');
+    const o = await origGet(rec.bookId, rec.name); if (o) { clearUrl(OB(rec.bookId), o.name); o.name = nm; await putRec(o); }
     clearUrl(rec.bookId, rec.name); rec.name = nm; return putRec(rec);
   }
   async function remove(id) {
     const rec = await get(id); if (!rec) return false;
     const d = await db(), t = d.transaction(ST, 'readwrite'); t.objectStore(ST).delete(id); await done(t);
-    clearUrl(rec.bookId, rec.name); return true;
+    clearUrl(rec.bookId, rec.name); await dropOrig(rec.bookId, rec.name); return true;
   }
-  async function removeBook(bookId) { for (const r of await list(bookId)) await remove(r.id); }
+  async function removeBook(bookId) { for (const r of await list(bookId)) await remove(r.id); for (const o of await origList(bookId)) await dropOrig(bookId, o.name); }
+
+  // 元の大きさの絵（地図など）：ほかの端末へ届けるために小さくした絵とは別に、入れた端末にだけ、元のまま残す。
+  // 同じ入れ物の中で、作品の番号に印を付けて分ける（棚の一覧や枚数には出ない）
+  const OB = b => String(b) + String.fromCharCode(1) + 'orig';
+  async function origList(bookId) { const d = await db(); return (await reqP(d.transaction(ST, 'readonly').objectStore(ST).index('book').getAll(OB(bookId)))).map(norm); }
+  async function origGet(bookId, name) { return (await origList(bookId)).find(x => x.name === name) || null; }
+  async function putOrig(bookId, name, blob) {
+    blob = await fixType(blob); const old = await origGet(bookId, name); clearUrl(OB(bookId), name);
+    return putRec({ id: old ? old.id : 'org_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), bookId: OB(bookId), name, type: blob.type || 'image/png', blob, size: blob.size, at: Date.now() });
+  }
+  async function dropOrig(bookId, name) {
+    const o = await origGet(bookId, name); if (!o) return false;
+    const d = await db(), t = d.transaction(ST, 'readwrite'); t.objectStore(ST).delete(o.id); await done(t); clearUrl(OB(bookId), name); return true;
+  }
+  // 表示用のアドレス：元の大きさの絵があればそれ、なければ棚の絵
+  async function urlBest(bookId, name) {
+    const k = key(OB(bookId), name); if (urls.has(k)) return urls.get(k);
+    const o = await origGet(bookId, name); if (!o) return urlOf(bookId, name);
+    const u = URL.createObjectURL(o.blob); urls.set(k, u); return u;
+  }
 
   // 表示用のアドレス（同じ画像は、作り直さない）
   const urls = new Map();
@@ -93,7 +115,7 @@
   const toDataUrl = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob); });
   async function exportBooks(bookIds) {
     const out = [];
-    for (const b of bookIds) for (const r of await list(b)) out.push({ bookId: r.bookId, name: r.name, type: r.type, at: r.at, data: await toDataUrl(r.blob) });
+    for (const b of bookIds) for (const r of await list(b)) { const it = { bookId: r.bookId, name: r.name, type: r.type, at: r.at, data: await toDataUrl(r.blob) }, o = await origGet(b, r.name); if (o) it.orig = await toDataUrl(o.blob); out.push(it); }
     return out;
   }
   async function countBooks(bookIds) { let n = 0; for (const b of bookIds) n += (await list(b)).length; return n; }
@@ -103,10 +125,11 @@
       if (!it || !it.bookId || !it.data) continue;
       if (onlyBooks && !onlyBooks.includes(it.bookId)) continue;
       const blob = await (await fetch(it.data)).blob();
-      await add(it.bookId, it.name, blob, { replace: true }); n++;
+      const rec = await add(it.bookId, it.name, blob, { replace: true }); n++;
+      if (it.orig && rec) { try { await putOrig(it.bookId, rec.name, await (await fetch(it.orig)).blob()); } catch (e) {} }
     }
     return n;
   }
 
-  global.ImgShelf = { sniff, fixType, list, get, add, rename, remove, removeBook, urlOf, exportBooks, countBooks, importItems, cleanName };
+  global.ImgShelf = { sniff, fixType, list, get, add, rename, remove, removeBook, urlOf, exportBooks, countBooks, importItems, cleanName, putOrig, dropOrig, origGet, urlBest };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -158,7 +158,8 @@
       if (!last || last.title !== t) { last = { title: t, lines: [] }; out.memo.push(last); }
       last.lines.push(line);
     };
-    const setKind = (k, t) => { kind = k; title = t; block = null; synCur = null; };
+    let brBlock = null, kindLv = 0;   // 【名前】で始めた項目／いまの欄を始めた見出しの深さ（欄の外は 0）
+    const setKind = (k, t) => { kind = k; title = t; block = null; brBlock = null; synCur = null; };
     const lines = src.split('\n');
     let noteCur = null;   // いま読んでいる追記 { owner, tp, lines }
     let bagOwner = null;  // ステータスの「[所持品]」「[装備]」の下を読んでいる項目
@@ -195,7 +196,16 @@
           if (JOB_SEC.test(tHeadKey(t))) { jobSec = { owner: block, title: t.replace(/^[▸▶►]\s*/, '').replace(/\s*\{\{[^}]*\}\}\s*/g, '').trim(), lines: [] }; (block.jobSecs = block.jobSecs || []).push(jobSec); continue; }
           addLine(block, '## ' + t, blockPri); continue;
         }   // 【名前】の下の「## ▸ ステータス」：その人の見出し
-        if (k) { setKind(k, t); memoTop = null; if (k === 'world') worldFallback = worldFallbackOf(t) || '場所'; continue; }
+        // 【名前】の下の、▸ のない見出し（「## 概要」「### 小見出し」）：文章のときは、その項目の中の見出し（決まった言葉の見出しと、欄を終える深さの見出しは、今までどおり区切り）
+        if (mh && !opt.html && block && brBlock === block && (kind === 'none' || kind === 'wikitext') && lv > kindLv && (!k || (lv >= 3 && !BARE_HEAD.test(t)))) {
+          noteCur = null;
+          if (lv <= 2) {
+            if (JOB_SEC.test(tHeadKey(t))) { jobSec = { owner: block, title: t.replace(/\s*\{\{[^}]*\}\}\s*/g, '').trim(), lines: [] }; (block.jobSecs = block.jobSecs || []).push(jobSec); continue; }
+            addLine(block, '## ▸ ' + t, blockPri); continue;
+          }
+          addLine(block, '**' + t + '**', blockPri); continue;
+        }
+        if (k) { setKind(k, t); kindLv = lv; memoTop = null; if (k === 'world') worldFallback = worldFallbackOf(t) || '場所'; continue; }
         if (kind === 'world') { const wf = worldFallbackOf(t); if (wf) worldFallback = wf; }
         // 決まった言葉でない見出し
         if (lv >= 3 && BLOCK_KINDS.includes(kind)) {
@@ -213,7 +223,7 @@
         if (lv >= 3 && kind === 'progress') { out.progress.push('**' + t + '**'); continue; }
         if (lv >= 3 && (kind === 'foreshadow' || kind === 'highlights' || kind === 'skip')) continue;
         if (lv >= 3 && kind === 'memo' && memoTop) { title = memoTop + '・' + t; block = null; continue; }   // 「感情変化・グロリア」のように、上の見出しを付ける
-        setKind('memo', t); if (lv <= 2) memoTop = t; continue;
+        setKind('memo', t); kindLv = lv; if (lv <= 2) memoTop = t; continue;
       }
       if (kind === 'pre' || kind === 'skip') continue;
       const bm = line.match(/^【([^】]{1,40})】\s*(.*)$/);
@@ -222,7 +232,7 @@
         // まとめの欄のカード（「第1章｜喪失」など）や、項目の名前らしくないものは、メモの小見出しにする
         if (kind === 'memo' || !looksLikeEntity(sp.name)) { block = null; if (kind === 'memo' || kind === 'none') title = (memoTop ? memoTop + '・' : '') + cleanHead(bm[1]); continue; }
         const pri = kind === 'wikitext' ? PRI.wikitext : (opt.html ? PRI.card : PRI.block);
-        block = itemOf(sp.name, catFor(kind, sp.name)); blockPri = pri; bagOwner = null;
+        block = itemOf(sp.name, catFor(kind, sp.name)); blockPri = pri; bagOwner = null; brBlock = block;
         for (const a of sp.aliases) if (!block.aliases.includes(a)) block.aliases.push(a);
         if (pri > block.pri) { block.lines = []; block.pri = pri; }
         continue;
@@ -272,6 +282,12 @@
       for (const n of it.notes || []) (y.notes = y.notes || []).push(n);
       for (const a of it.aliases) if (!y.aliases.includes(a)) y.aliases.push(a);
       out.items.splice(out.items.indexOf(it), 1);
+    }
+    // 能力値のかぎかっこの行（[筋力-82]）が3つ以上ある項目は、人物（「所属」の見出しの下にあっても、組織にしない）
+    for (const it of out.items) {
+      if (it.category === '人物') continue;
+      const n = it.lines.filter(l => { const m = String(l).match(/^\s*[\[［]\s*([^\]］\-－–—:：]{1,12}?)\s*[-－–—:：]\s*\d/); return m && STAT_KEYS.includes(m[1]); }).length;
+      if (n >= 3) it.category = '人物';
     }
     return out;
   }
@@ -350,11 +366,25 @@
       for (const c of n.childNodes) { if (c.nodeType === 3) { const im = String(c.textContent || '').match(/@@IMG\d+/g); if (im) out.push(im.join(' ')); } else walk(c); }
     };
     walk(doc.body);
-    return { text: out.join('\n'), headText, figures, images };
+    // 文章をそのまま <p> に入れただけの HTML（見出しと段落だけで、【名前】だけの段落がある）：書いた文章として読む
+    let plain = null;
+    try {
+      const kids = [...doc.body.children], isP = n => /^(P|DIV)$/.test(n.tagName), ptx = n => { const c = n.cloneNode(true); c.querySelectorAll('br').forEach(b => b.replaceWith(doc.createTextNode('\n'))); return String(c.textContent || '').split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean); };
+      if (kids.length && kids.every(n => /^(H[1-6]|P|DIV|BR|HR)$/.test(n.tagName) && !n.querySelector('p, div, ul, ol, li, table, pre, article, section, details, h1, h2, h3, h4, h5, h6')) && kids.some(n => isP(n) && /^【[^】]{1,40}】$/.test(tx(n)))) {
+        const ls = []; let started = false;
+        for (const n of kids) {
+          if (/^H[1-6]$/.test(n.tagName)) { if (started) ls.push('#'.repeat(Number(n.tagName[1])) + ' ' + tx(n)); continue; }   // はじめの【名前】より前の見出し（文書の題）は読まない
+          if (!isP(n)) continue;
+          for (const l of ptx(n)) { if (/^【[^】]{1,40}】$/.test(l)) started = true; ls.push(l); }
+        }
+        plain = ls.join('\n');
+      }
+    } catch (e) { plain = null; }
+    return { text: out.join('\n'), headText, figures, images, plain };
   }
   function parseHtml(html) {
-    const { text, headText, figures, images } = htmlToLines(html);
-    let p = parseText(text, { html: true, headText });
+    const { text, headText, figures, images, plain } = htmlToLines(html);
+    let p = plain != null ? parseText(plain, { headText }) : parseText(text, { html: true, headText });
     if (!p.items.length && !p.relations.length && !p.synopsis.story.length && !p.synopses.length) p = parseText(text, { headText });
     p.figures = figures; p.images = images || [];
     return p;
@@ -517,6 +547,7 @@
   const ABIL_W = /管理|交渉|社交|能力|スキル|技|術|魔法|剣|知識|経営|会計|財務|財政|戦闘|才能|特技|得意|分析|運営|礼法|武芸|医/;
   // 能力の行か（「財務管理：…」「財務・会計、事業計画、社交…」のような行）。人の名前で始まる行は、ちがう
   function isAbilityLine(line, isName) {
+    if (/^\*\*.+\*\*$/.test(String(line).trim()) || /^[▸▶►]/.test(String(line).trim())) return false;   // 項目の中の見出しは、能力の行にしない
     const t = stripMarks(line).replace(/^[-*・●]\s*/, '');
     const m = t.match(/^([^：:。、\s]{2,10})[：:]\s*\S/);
     if (m) return ABIL_W.test(m[1]) && !(isName && isName(m[1]));
@@ -975,6 +1006,53 @@
   }
 
   // 名だけの呼び方（「マリエンヌ」）を、「マリエンヌ・ドレイク」のような項目に合わせる
+  // 「▸ 人間関係」の下の行を、つながりとして読む
+  //   「恋人：[[イ・ギヨン]]（ひとこと）」→ 関係の名前つき。「[[イ・サンヒ]]：指示を受ける。」「ギヨン：長い説明」→ 相手が項目なら「関連」（説明は、ひとこと）。相手が項目でない行は、文のまま
+  const REL_SEC = /^(人間|人物|対人|交友)?関係(性)?$|^相関$/;
+  function relOfLine(line, selfName, find) {
+    const marks = (String(line).match(/\{\{[^}]*\}\}/g) || []).join(' '), t = noBullet(stripMarks(line));
+    if (!t || /^\|/.test(t) || /^\*\*/.test(t)) return null;
+    const clean = x => String(x || '').replace(/\[\[|\]\]/g, '').replace(/→/g, '⇒').trim();
+    const mk = (tos, label, note) => { const out = [...new Set(tos)].filter(n => n !== selfName).map(n => ({ label, other: n, note: clean(note), marks })); return out.length ? out : null; };
+    let m = t.match(/^([^：:\[\]（()）。、]{1,12})[：:]\s*((?:\[\[[^\]]+\]\][、，・\s]*)+)\s*(?:[（(](.*)[）)])?\s*。?$/);
+    if (m && !find(m[1].trim())) {
+      const tos = [...m[2].matchAll(/\[\[([^\]]+)\]\]/g)].map(x => find(x[1].trim()));
+      if (tos.length && tos.every(Boolean)) return mk(tos, m[1].trim(), m[3] || '');
+    }
+    m = t.match(/^(\[\[[^\]]+\]\]|[^：:\[\]（()）。]{1,20})\s*[：:]\s*(.+)$/);
+    if (!m) return null;
+    const head = m[1].replace(/\[\[|\]\]/g, '').trim(); let tos = find(head) ? [find(head)] : null;
+    if (!tos) { const ps = head.split(/[、，・／\/]/).map(x => x.trim()).filter(Boolean); if (ps.length > 1 && ps.every(p => find(p))) tos = ps.map(p => find(p)); }
+    if (!tos) return null;
+    const txt = m[2].trim(), pm = txt.match(/^([^（(。、]{1,12})[（(](.*)[）)]。?$/);
+    const isLabel = x => x.length <= 12 && !/[。、をがは]/.test(x);   // 関係の名前らしいか（文は、ひとことへ）
+    if (pm && isLabel(pm[1].trim())) return mk(tos, pm[1].trim(), pm[2]);
+    if (isLabel(txt)) return mk(tos, txt, '');
+    return mk(tos, '関連', txt);
+  }
+  function pickRelLines(lines, selfName, find) {
+    const rest = [], rels = []; let on = false;
+    for (const raw of lines || []) {
+      const l = String(raw).trim(), hm = l.match(/^(?:#{1,6}\s*)?[▸▶►]\s*(.+)$/);
+      if (hm) { on = REL_SEC.test(tHeadKey(hm[1])); rest.push(raw); continue; }
+      if (/^#{1,6}\s/.test(l)) { on = false; rest.push(raw); continue; }
+      const r = on ? relOfLine(l, selfName, find) : null;
+      if (r) rels.push(...r); else rest.push(raw);
+    }
+    return { rest, rels };
+  }
+  // 本文の「## ▸ 人間関係」へ1行（同じ行がもうあれば入れない）。時点の印は、行に書いてあったもの。なければ、取り込む時点
+  function addRelBody(entry, r, ep) {
+    const basic = String(entry.basic || ''), L = basic.split('\n');
+    const line = '- ' + r.label + '：[[' + r.other + ']]' + noteText(r.note);
+    if (L.some(l => stripMarks(l) === line)) return false;
+    const mark = r.marks || (ep > 0 ? '{{' + ep + '話から}}' : ''), put = mark ? line + ' ' + mark : line;
+    const h = L.findIndex(l => isHead(l) && REL_SEC.test(tHeadKey(l)));
+    if (h < 0) { entry.basic = basic.replace(/\s*$/, '') + (basic.trim() ? '\n\n' : '') + '## ▸ 人間関係\n' + put + '\n'; return true; }
+    let e = h + 1; while (e < L.length && !isHead(L[e])) e++;
+    let ins = e; while (ins > h + 1 && !L[ins - 1].trim()) ins--;
+    L.splice(ins, 0, put); entry.basic = L.join('\n'); return true;
+  }
   function makeResolver(entries) {
     const exact = new Map();
     for (const e of entries) for (const n of [e.name].concat(e.aliases || [])) { const k = String(n || '').trim(); if (k && !exact.has(k)) exact.set(k, e); }
@@ -1000,6 +1078,11 @@
       entries.push(e); created.push(e); cats.add(e.category); return e;
     };
     let resolve = makeResolver(entries);
+    // 関係の相手：今ある項目と、この取り込みで作る項目。「ギヨン」のような名だけでも、1人に決まればその人
+    const relFind = (() => {
+      const all = entries.concat((parsed.items || []).filter(it => !(ov[it.name] || {}).skip && !resolve(it.name)).map(it => ({ name: it.name, aliases: it.aliases || [] }))), rs = makeResolver(all);
+      return name => { const k = String(name || '').trim(); if (!k) return null; const x = rs(k); if (x) return x.name; const hits = all.filter(e => String(e.name || '').split(/[・･\s]/).slice(1).includes(k)); return hits.length === 1 ? hits[0].name : null; };
+    })();
     // 項目（人物・組織・場所・アイテム・用語）
     for (const it of parsed.items) {
       const o = ov[it.name] || {};
@@ -1013,14 +1096,17 @@
         // かぎかっこのステータスの行は、書いたとおりの形でステータスの欄へ（追記・本文には入れない）
         // 人物の表は、見出しごと本文へ（追記に入れると、つながりにならないので）
         const ptb = pickPersonTables(it.lines); for (const tb of ptb.tables) if (addPersonTable(e, tb, ep) && !isNew) updated.add(e);
-        const its = itemLines(ptb.rest);
+        const relPick = pickRelLines(itemLines(ptb.rest), e.name, relFind), its = relPick.rest;   // 「▸ 人間関係」の、相手が項目の行は、本文の「## ▸ 人間関係」へ
         const pk = pickStatBr(its, statKeysOf(e)), brKeys = new Set(pk.groups.map(g => g.key)), hasBr = pk.groups.some(g => STAT_KEYS.includes(g.key));
         if (isNew) for (const g of pk.groups) { g.mark = ''; for (const b of g.body || []) b.mk = ''; }   // 新しい項目：はじめの値（今までの人と同じ形）
         if (addStatAll(e, pk, isNew ? 0 : ep, isNew) && !isNew) updated.add(e);
         if (!isNew && dropNoteLines(e, pk.groups)) updated.add(e);
         if (!isNew && hasBr && dropAbilStats(e, ep)) updated.add(e);
-        const all = pk.rest.map(x => String(x).trim()).filter(x => x && !(x.length <= 2 && !/[。、]/.test(x)));
-        const abil = all.filter(x => isAbilityLine(x, k => !!resolve(k)) && !(hasBr && isStatProse(x))), rest = all.filter(x => !abil.includes(x));
+        const isSubHead = x => x.length > 4 && x.startsWith('**') && x.endsWith('**') && x.indexOf('**', 2) === x.length - 2;   // 項目の中の小見出し（**…**）
+        const markOnly = x => /^(\{\{[^}]*\}\}\s*)+$/.test(x);
+        const all = pk.rest.map(x => String(x).trim()).filter(x => x && !(x.length <= 2 && !/[。、]/.test(x))).filter((x, i, a) => !(markOnly(x) && (i === a.length - 1 || /^[▸▶►]/.test(a[i + 1]) || markOnly(a[i + 1]))));
+        const abil = all.filter(x => isAbilityLine(x, k => !!resolve(k)) && !(hasBr && isStatProse(x)));
+        const rest = all.filter(x => !abil.includes(x)).filter((x, i, a) => !(/^[▸▶►]/.test(x) && (i === a.length - 1 || /^[▸▶►]/.test(a[i + 1]))) || !(abil.length || relPick.rels.length)).filter((x, i, a) => !(isSubHead(x) && (i === a.length - 1 || isSubHead(a[i + 1]) || /^[▸▶►]/.test(a[i + 1]))));   // 能力の行を抜いて空になった「▸ 見出し」は入れない
         if (isNew) {
           // 新しく作る項目：説明は本文へ（今までどおり）
           const r = rest.length ? addImported(e.basic, rest, 0, k => !!resolve(k)) : { changed: false, abil: [] }; if (r.changed) e.basic = r.basic;
@@ -1032,6 +1118,7 @@
           if (abil.length && addSectionLines(e, '能力', abil, ep)) updated.add(e);
         }
         if (addStats(e, statsIn(rest.join('\n'), statKeysOf(e)).filter(s => !brKeys.has(s.key)), isNew ? 0 : ep) && !isNew) updated.add(e);
+        for (const r of relPick.rels) if (addRelBody(e, r, isNew ? 0 : ep) && !isNew) updated.add(e);
       }
       for (const js of it.jobSecs || []) if (js.lines.length && mergeJobSec(e, js.title, js.lines) && !isNew) updated.add(e);
       for (const n of it.notes || []) {
@@ -1137,5 +1224,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { relOfLine, pickRelLines, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);

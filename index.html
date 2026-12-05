@@ -965,6 +965,7 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
         .wk-stwin-hist .wk-rk i { font-size: 9px; padding: 0 3px; }
         .wk-stwin-hist .ar { margin: 0 6px; color: #6f93bb; }
         .wk-stwin-prev { margin-top: 3px; padding-left: 14px; font-size: 11.5px; color: #8fb4da; }
+        .wk-stwin-jnote { margin-top: 6px; padding: 5px 0 0 2px; border-top: 1px dashed rgba(143, 180, 218, .28); font-size: 11.5px; line-height: 1.6; color: #9db4cc; }
         .wk-sttabbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
         .wk-sttabl { font-size: 11px; color: #8fb4da; margin-right: 2px; }
         .wk-sttab { padding: 3px 11px; border-radius: 14px; border: 1px solid rgba(143,208,255,.35); border-left: 3px solid var(--rk, #5b7aa0); background: rgba(255,255,255,.04); color: #c4d8ef; font-size: 12.5px; line-height: 1.5; cursor: pointer; }
@@ -2355,6 +2356,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 28（2026-12-06）</b><br>Wiki に「地図」を足しました。Wikiの一覧の上の「地図」から、絵の上にピンを置いて場所の項目とつなげます。ピンは「〇話から」で出し、持ち主（国や家門）ごとに色が分かれ、持ち主が変わると色も変わります。地図に「どの場所の地図か」を決めると、大陸 → 国 → 領地のようにピンから下の地図へ降りられ、場所のページには「地図で見る」が出ます。地図は Drive の同期でほかの端末にも届きます。<br>取り込み：文章をそのまま入れただけの HTML（ZIP の中の wiki.html など）を、書いた文章として読むようにしました。「【名前】」の下の「## 概要」や「### 小見出し」は、その項目の中に入ります。能力値の行が3つ以上ある項目は、人物として作ります。「▸ 人間関係」の下の、相手が項目の行は、本文の「人間関係」に入り、相関図の線になります。<br>ステータス画面：本文の「職業変遷」「職業効果・習得知識」を文で書いても読みます（補足の文は職業の枠の下に小さく出ます）。いまの職業の枠には、前の職業で得たものも出します。本文のステータス欄では、職業効果・称号・特性の行を「過去」にたたまず、全部ならべます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.22（2026-12-06）</b><br>Wiki：ステータス画面（STATUS WINDOW）を作り直しました。称号・特性・肩書きは増えていき、なくしたものは「以前の〜」に回ります。装備と所持品は別の枠で、アイテムの等級・説明・効果を1枚のカードに出します。アイテムや職業の補正は、数字に足さずに内訳で出します。職業は「現在」と「過去」のボタンに分かれ、押すとその職業で得たものと補正に切り替わります（本文の「職業変遷」「職業効果・習得知識」「職業による能力値補正」の見出しも読みます）。種族や年齢は、変わる前の値を残します。所属は、ページのない所属先や2つの役職も札になり、退任・辞任なども前の所属に回ります。「[姿 - 神]」の区切りを書くと、上のボタンで姿ごとに画面を切り替えられます。本文の「### 見出し {{〇話から}}」は、その話まで見出しごと隠します。取り込みも、所持品のまとまり・職業の見出し・姿の区切りを、書いたとおりの場所に入れます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.21（2026-12-06）</b><br>Wiki取り込み：1行目に「【名前】」がない文は、確かめる画面の「入れるページ」で入れる項目を選べます（人物の表があれば、最後に開いていた項目を初めから選びます）。作品名の項目に入れるときも、表の行は表のままにし、見出しの「▸」を二重にしません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.20（2026-12-06）</b><br>Wiki：本文に「|」で書いた表を、枠と見出しの行のある表として出します（名前は押すとそのページへ）。{{…から}} の付いた行は、表示する時点より先なら隠れます。時点の札はその行の中に出ます。「まだ項目がない名前」も、時点より先の行の名前は出しません。</div>
@@ -3941,7 +3943,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function driveSaveMeta() { try { KV.setItem(DRIVE_META_KEY, JSON.stringify(driveMeta)); } catch (e) {} }
         function driveHash(text) { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + ':' + text.length; }
         function driveWikiAll() { return wJson(WIKI_KEY, {}); }
-        function drivePack(book) { const rec = driveWikiAll()[book.id] || {}, o = { v: 1, book, wiki: rec.entries || [], wikiGroups: rec.groups || [] }; if (Array.isArray(rec.figs)) o.figs = rec.figs; return JSON.stringify(o); }   // 図（SVG）は Wiki の入れ物に写してあるので、一緒に届く
+        function drivePack(book) { const rec = driveWikiAll()[book.id] || {}, o = { v: 1, book, wiki: rec.entries || [], wikiGroups: rec.groups || [] }; if (Array.isArray(rec.figs)) o.figs = rec.figs; if (Array.isArray(rec.maps)) o.maps = rec.maps; return JSON.stringify(o); }   // 図（SVG）は Wiki の入れ物に写してあるので、一緒に届く
         function driveFileName(book) { return (String(book.title || '無題').split(String.fromCharCode(10)).join(' ').split(String.fromCharCode(13)).join('').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60) || '無題') + '.json'; }
 
         function driveSetState(st, text) {
@@ -4134,8 +4136,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const data = JSON.parse(packed), i = state.books.findIndex(b => b.id === data.book.id);
             if (i >= 0) state.books[i] = data.book; else state.books.push(data.book);
             const wiki = driveWikiAll();
-            const id = data.book.id, prev = wiki[id] || {}, hasF = Array.isArray(data.figs), figs = hasF ? data.figs : prev.figs;   // 図の無い中身（前の版の端末から）は、この端末の図をそのまま残す
-            if (data.wiki?.length || (figs && figs.length)) { wiki[id] = { entries: data.wiki || [], groups: data.wikiGroups || [] }; if (figs) wiki[id].figs = figs; } else delete wiki[id];
+            const id = data.book.id, prev = wiki[id] || {}, hasF = Array.isArray(data.figs), figs = hasF ? data.figs : prev.figs, maps = Array.isArray(data.maps) ? data.maps : prev.maps;   // 図の無い中身（前の版の端末から）は、この端末の図をそのまま残す
+            if (data.wiki?.length || (figs && figs.length) || (maps && maps.length)) { wiki[id] = { entries: data.wiki || [], groups: data.wikiGroups || [] }; if (figs) wiki[id].figs = figs; if (maps) wiki[id].maps = maps; } else delete wiki[id];   // 地図の無い中身（前の版の端末から）は、この端末の地図をそのまま残す
             wSave(WIKI_KEY, wiki);
             if (hasF) wikiFigsToShelf(id, prev.figs || [], data.figs);
         }
@@ -7419,6 +7421,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const WK_ST_BAG = /^(所持品|持ち物|アイテム|インベントリ)$/, WK_ST_JOBFX = /^(職業効果|職業スキル|クラス効果|職業特性)$/;
         // 姿の区切り（[姿 - 神]）・所属先のない肩書き（[肩書き - …]）
         const WK_ST_FORM = /^(姿|形態|フォーム)$/, WK_ST_POST = /^(肩書き|肩書|役職|地位)$/;
+        // かぎかっこの行のうち、足すと増えるもの（本文でも、前の行を古い値にしない）
+        const WK_ST_ACCBR = /^(職業効果|職業スキル|クラス効果|職業特性|称号|特性|スキル|固有スキル|技能)$/;
+        const wkBrNone = v => { const m = String(v || '').match(/^\s*\[\s*[^\]\-－–—:：]{1,20}?\s*[-－–—:：]\s*([^\]]*)\]/), x = m ? m[1].trim() : ''; return !x || wkNone(x) || /^(ありません|なし|無し|ない)/.test(x); };
         const WK_ST_HEADS = /^(能力値|ステータス|基本情報|特性|スキル|固有スキル|技能|装備|所持品|持ち物|アイテム|インベントリ|職業|クラス|ジョブ|称号|総評|職業効果|職業スキル)$/;
         const WK_ST_ITEMKEY = /^(等級|ランク|グレード|使用制限|制限|入手経緯|入手|入手元|状態|種類|分類|種別|数|個数|所有者|持ち主|備考|用途)$/;
         // 見出しの下の文（かぎかっこの書き方）を、項目に分ける
@@ -7535,6 +7540,30 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // 職業で得たもの：「基礎魔法知識習得」→「基礎魔法知識」。「A／B」は1つずつ
         const wkFxNames = v => wkNone(v) ? [] : String(v || '').replace(/\[\[|\]\]/g, '').split(/\s*[／\/]\s*|、/).map(x => x.trim().replace(/(?:を)?習得(?:します|しました|済み?)?[。．]*$/, '').trim() || x.trim()).filter(Boolean);
+        // かっこの外の決まった字で分ける（「。」で文に、「、」「／」で1つずつに）
+        const wkOutSplit = (v, re) => { const out = []; let d = 0, b = ''; for (const ch of String(v || '')) { if (/[（(]/.test(ch)) d++; else if (/[）)]/.test(ch)) d = Math.max(0, d - 1); if (!d && re.test(ch)) { if (b.trim()) out.push(b.trim()); b = ''; } else b += ch; } if (b.trim()) out.push(b.trim()); return out; };
+        const wkSents = v => wkOutSplit(v, /[。]/), wkListParts = v => wkOutSplit(v, /[、，／\/]/);
+        const WK_FX_TAGW = /継承|新規|習得|取得|引き?継/, WK_FX_NOTEL = /^(備考|注|注記|補足|メモ|※)/;
+        const WK_FX_GENL = /^(?:現在の?|保有|習得|取得|累積|既得|所持)?(?:する|した|済みの?)?(?:職業)?(?:知識|効果|スキル|技能|能力)(?:一覧)?$|^(?:習得|保有|取得)(?:済み?)?$/;
+        // 文で書いた「職業で得たもの」：「魔法使い：基礎魔法知識。元素魔法使い：基礎魔法知識（継承）、中級魔法知識（新規習得）。前職の知識は…」
+        //   「職業名：」のあとは、その職業のもの。「保有知識：」のような言葉は、いまの職業のまま。得たものの並びでない文は、補足
+        function wkFxProse(body, job0) {
+            const items = [], notes = []; let job = job0 || '';
+            const jobName = x => wkItemNR(String(x || '').replace(/\s*[（(][^（()）]*[）)]\s*$/, '')).name;   // 「聖なる騎士（職業等級不明）」→「聖なる騎士」
+            const one = x => String(x || '').replace(/\[\[|\]\]/g, '').trim().replace(/(?:を)?習得(?:します|しました|済み?)?[。．]*$/, '').trim() || String(x || '').trim();
+            const itemLike = p => p.n && p.n.length <= 16 && !/[はが]/.test(p.n.replace(/[（(][^（()）]*[）)]/g, '')) && !/(未確認|不明|判断|推測|なし|ない|する|した|れる|いる|ある|です|ます|予定|可能|保持|維持)$/.test(p.n);
+            for (const st of wkSents(body)) {
+                let lab = '', list = st; const m = st.match(/^([^：:、，。]{1,24})[：:]\s*(.+)$/);
+                if (m) { lab = m[1].trim(); list = m[2]; }
+                if (lab && WK_FX_NOTEL.test(lab)) { notes.push({ v: st, job }); continue; }
+                const parts = wkListParts(list).map(p => { const pm = p.match(/^(.*?)\s*[（(]([^（()）]*)[）)]$/); return pm && WK_FX_TAGW.test(pm[2]) ? { n: pm[1].trim(), tag: pm[2].trim(), par: '' } : { n: p, tag: '', par: pm ? pm[2] : '' }; });
+                if (!lab && parts.length === 1 && /等級|次職|職業/.test(parts[0].par)) { job = jobName(parts[0].n); continue; }   // 「聖なる騎士（職業等級不明）。」：ここからは、その職業のもの
+                if (!parts.length || !parts.every(itemLike)) { notes.push({ v: st, job }); continue; }
+                if (lab && !WK_FX_GENL.test(lab)) job = jobName(lab);
+                for (const p of parts) if (!wkNone(p.n)) items.push({ v: one(p.n), tag: p.tag, job });
+            }
+            return { items, notes };
+        }
         // 本文の見出し「職業変遷」「職業効果・習得知識」「職業による能力値補正」を、ステータス画面の項目として読む
         function wkJobSecItems(bookId, e, cur) {
             const book = state.books.find(b => b.id === bookId), out = [];
@@ -7555,7 +7584,19 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const body = ln.replace(/\{\{[^}]*\}\}/g, '').replace(/^(?:[-・●•]\s*|\*(?!\*)\s*)/, '').replace(/\[\[|\]\]/g, '').trim(); if (!body) continue;
                 if (cur && ep > cur) continue;
                 const o = { ep }; if (em && (!cur || Number(em[1]) <= cur)) { o.end = Number(em[1]); o.endL = (em[2] || '').trim(); }
-                if (kind === 'hist') out.push(Object.assign(o, { k: '職業', v: body, soft: !own }));
+                if (kind === 'hist') {
+                    // 「無職→魔法使い（一般等級）→元素魔法使い（希少等級、二次職）。二次職の選択は…」：矢印は職業の移り変わり（最後がいまの職業）。「。」のあとは補足
+                    const sents = /。/.test(body) ? wkSents(body) : [body], steps = (sents[0] || '').split(/\s*(?:→|⇒|➡|->|＞)\s*/).map(x => x.trim()).filter(Boolean);
+                    if (steps.length > 1 || sents.length > 1) {
+                        steps.forEach((st, i) => out.push(i < steps.length - 1 ? { ep: 0, k: '職業', v: st, soft: true } : Object.assign({}, o, { k: '職業', v: st, soft: !own })));
+                        if (sents.length > 1 && steps.length) out.push({ ep, k: '\u0001jobnote', v: sents.slice(1).join('。') + '。', job: wkItemNR(steps[steps.length - 1]).name });
+                    } else out.push(Object.assign(o, { k: '職業', v: body, soft: !own }));
+                }
+                else if (kind === 'fx' && (/。/.test(body) || /[（(][^（()）]*(?:継承|新規|習得)[^（()）]*[）)]\s*[、，／\/]/.test(body))) {   // 文で書いた行
+                    const pr = wkFxProse(body, job);
+                    for (const x of pr.items) out.push(Object.assign({}, o, { k: '\u0001fx', v: x.v, tag: x.tag, job: x.job }));
+                    for (const x of pr.notes) out.push({ ep, k: '\u0001jobnote', v: x.v + '。', job: x.job });
+                }
                 else if (kind === 'fx') { const m = body.match(/^(.*?)\s*[（(]\s*(継承|新規習得|新規|引き継ぎ|引継ぎ|引継)\s*[）)]$/); for (const nm of wkFxNames(m ? m[1] : body)) out.push(Object.assign({}, o, { k: '\u0001fx', v: nm, tag: m ? m[2] : '', job })); }
                 else out.push(Object.assign(o, { k: '\u0001bonus', v: body, job }));
             }
@@ -7563,7 +7604,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // 項目の並び（{k, v, ep, desc}）から、ステータス画面の中身を作る
         function wkStModel(items, opt) {
-            const md = { name: '', info: new Map(), infoHist: new Map(), titles: [], titleNone: null, jobs: [], jobFx: [], jobBonus: [], posts: [], uskills: [], skills: [], traits: [], stats: new Map(), equip: [], eqHist: [], bag: [], cat: new Map(), sums: [], lastEp: 0 };
+            const md = { name: '', info: new Map(), infoHist: new Map(), titles: [], titleNone: null, jobs: [], jobFx: [], jobNotes: [], jobBonus: [], posts: [], uskills: [], skills: [], traits: [], stats: new Map(), equip: [], eqHist: [], bag: [], cat: new Map(), sums: [], lastEp: 0 };
             const sorted = items.map((x, i) => ({ x, i })).sort((a, b) => ((a.x.form ? 1 : 0) - (b.x.form ? 1 : 0)) || ((a.x.ep || 0) - (b.x.ep || 0)) || (a.i - b.i)).map(o => o.x);
             for (const it of sorted) { if ((it.ep || 0) > md.lastEp) md.lastEp = it.ep || 0; if ((it.end || 0) > md.lastEp) md.lastEp = it.end; }
             // 増えていくもの（称号・職業で得たもの・特性・スキル・所持品）：名前ごとに1つ。「{{N話で 喪失}}」で、前のものへ
@@ -7613,6 +7654,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     let x = md.jobFx.find(y => y.name === v && y.job === it.job); if (!x) md.jobFx.push(x = { name: v, tag: it.tag || '', job: it.job || '', ep: it.ep || 0, lost: null, fixed: !!it.job }); else if (it.tag) x.tag = it.tag;
                     lose(x, it, '喪失'); continue;
                 }
+                if (k === '\u0001jobnote') { if (!md.jobNotes.some(y => y.t === v)) md.jobNotes.push({ t: v, job: it.job || '', ep: it.ep || 0 }); continue; }   // 本文の職業の欄の、補足の文
                 if (k === '\u0001bonus') {   // 本文の「職業による能力値補正」
                     for (const m of wkStZen(v).matchAll(/([^\s、,，・+＋\-−－（(]+?)\s*([+＋\-−－])\s*(\d+(?:\.\d+)?)/g)) { const n = (/[+＋]/.test(m[2]) ? 1 : -1) * Number(m[3]), i = md.jobBonus.findIndex(b => b.job === it.job && b.k === m[1]); if (i >= 0) md.jobBonus[i].n = n; else md.jobBonus.push({ job: it.job || '', k: m[1], n, ep: it.ep || 0 }); }
                     continue;
@@ -7685,11 +7727,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             md.jobs = md.jobs.filter(j => !j.gone);
             {   // 職業で得たもの：本文に職業ごとに書いたもの（fixed）は、そのまま。かぎかっこの行は、そのとき就いていた職業に結び付ける（本文に同じ名前があれば、本文のほうを使う）
                 const real = md.jobs.filter(x => !x.none), fixedNames = new Set(md.jobFx.filter(f => f.fixed).map(f => f.name)), known = n => real.some(j => j.name === n);
+                for (const f of md.jobFx) if (f.fixed) { const g = md.jobFx.find(y => !y.fixed && y.name === f.name); if (g && (g.ep || 0) < (f.ep || 0)) f.ep = g.ep || 0; }   // 得た時点は、ステータスの行のほうが正しい
                 md.jobFx = md.jobFx.filter(f => f.fixed || !fixedNames.has(f.name));
                 if (real.length || md.jobs.length || hardJobs.size) { md.jobFx = md.jobFx.filter(f => !f.fixed || known(f.job)); md.jobBonus = md.jobBonus.filter(b => known(b.job)); }   // まだ就いていない職業のものは、出さない
                 else for (const n of [...new Set(md.jobFx.filter(f => f.fixed).map(f => f.job).concat(md.jobBonus.map(b => b.job)))]) if (n) md.jobs.push({ name: n, rank: softRank.get(n) || '', ep: 0, since: 0, none: false, cur: true, form: '', pair: '', ord: jobOrd++ });
                 const real2 = md.jobs.filter(x => !x.none);
                 for (const f of md.jobFx) if (!f.fixed) { const j = real2.filter(x => (x.since || 0) <= (f.ep || 0)).pop() || real2[0]; f.job = j ? j.name : ''; }
+                for (const nt of md.jobNotes) if (!nt.job || !real2.some(x => x.name === nt.job)) { const j = real2.filter(x => x.cur && (x.since || 0) <= (nt.ep || 0)).pop() || real2.filter(x => x.cur).pop() || real2[real2.length - 1]; nt.job = j ? j.name : ''; }
             }
             // 等級：細かい行の「等級：英雄等級」は、名前に等級が無いときの等級
             for (const x of md.equip.concat(md.bag, md.eqHist)) { if (x.rank) continue; const c = md.cat.get(x.name), d = c && c.det.find(y => /^(等級|ランク|グレード)$/.test(y.k)); if (d && wkRank(d.v)) x.rank = d.v; }
@@ -7765,19 +7809,23 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '<div class="wk-stwin-i">' + lines.map(x => '<div>' + x.h + '</div>').join('') + '</div>';
             }
             const lostTag = x => '<small>' + (x.lost.label ? wEsc(x.lost.label) : '') + (x.lost.label && x.lost.ep ? '・' : '') + (x.lost.ep ? wEsc(epLabel(wikiBook(), x.lost.ep)) : '') + '</small>';
-            if (md.jobs.length || md.jobFx.length) {   // 職業：現在の職業（いくつでも）と過去の職業。2つ以上あれば、押して中身を切り替える
+            if (md.jobs.length || md.jobFx.length || md.jobNotes.length) {   // 職業：現在の職業（いくつでも）と過去の職業。2つ以上あれば、押して中身を切り替える
                 const real = md.jobs.filter(x => !x.none), nowJ = real.filter(x => x.cur).sort((a, b) => a.ord - b.ord), pastJ = real.filter(x => !x.cur);
                 const since = ep => ep > 0 ? '<small class="wk-stwin-when">' + wEsc(epLabel(wikiBook(), ep)) + '〜</small>' : '';
-                const fxList = n => {
-                    const fx = md.jobFx.filter(f => (f.job || '') === n), fxNow = fx.filter(f => !f.lost), fxOld = fx.filter(f => f.lost), bon = md.jobBonus.filter(b => b.job === n);
-                    return (fxNow.length ? '<div class="wk-stwin-fx"><div class="wk-stwin-fxh">' + (n ? 'この職業で得たもの' : '職業で得たもの') + '</div><div class="wk-stwin-fxl">' + fxNow.map(f => '<span>' + L(f.name) + (f.tag ? '<i class="wk-stwin-tag">' + wEsc(f.tag) + '</i>' : '') + (md.jobFx.length > 1 && isNew(f.ep) && !/継承|引/.test(f.tag || '') ? NEW : '') + '</span>').join('') + '</div></div>' : '')
+                const pastNames = new Set(pastJ.map(j => j.name));
+                const fxList = (n, isCur) => {
+                    const fx = md.jobFx.filter(f => (f.job || '') === n), fxNow = fx.filter(f => !f.lost), fxOld = fx.filter(f => f.lost), bon = md.jobBonus.filter(b => b.job === n), nts = md.jobNotes.filter(x => (x.job || '') === n);
+                    // いまの職業の枠には、前の職業で得たものも（消えないので）。どの職業で得たかを札に。同じ名前がこの職業にあれば（「継承」と書いた行）、そちらだけ
+                    const carry = isCur ? md.jobFx.filter(f => !f.lost && pastNames.has(f.job || '') && !fxNow.some(x => x.name === f.name)).filter((f, i, a) => a.findIndex(x => x.name === f.name) === i) : [];
+                    return (fxNow.length || carry.length ? '<div class="wk-stwin-fx"><div class="wk-stwin-fxh">' + (carry.length ? '職業で得たもの' : n ? 'この職業で得たもの' : '職業で得たもの') + '</div><div class="wk-stwin-fxl">' + carry.map(f => '<span>' + L(f.name) + '<i class="wk-stwin-tag">' + wEsc(f.job) + '</i></span>').join('') + fxNow.map(f => '<span>' + L(f.name) + (f.tag ? '<i class="wk-stwin-tag">' + wEsc(f.tag) + '</i>' : '') + (md.jobFx.length > 1 && isNew(f.ep) && (!f.tag || /^(新規|新規習得)$/.test(f.tag)) ? NEW : '') + '</span>').join('') + '</div></div>' : '')
                         + (fxOld.length ? '<div class="wk-stwin-prev">前に得たもの：' + fxOld.map(f => L(f.name) + ' ' + lostTag(f)).join('　') + '</div>' : '')
-                        + (bon.length ? '<div class="wk-stwin-fx"><div class="wk-stwin-fxh">能力値補正</div><div class="wk-stwin-fxl">' + bon.map(b => '<span>' + wEsc(b.k) + ' ' + (b.n > 0 ? '+' : '') + b.n + '</span>').join('') + '</div></div>' : '');
+                        + (bon.length ? '<div class="wk-stwin-fx"><div class="wk-stwin-fxh">能力値補正</div><div class="wk-stwin-fxl">' + bon.map(b => '<span>' + wEsc(b.k) + ' ' + (b.n > 0 ? '+' : '') + b.n + '</span>').join('') + '</div></div>' : '')
+                        + (nts.length ? '<div class="wk-stwin-jnote">' + nts.map(x => L(x.t)).join('<br>') + '</div>' : '');
                 };
                 const pane = j => '<div class="wk-stwin-job" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '"><b>' + L(j.name) + '</b>' + wkRankChip(j.rank)
                     + (real.length > 1 ? (j.cur ? '<span class="wk-stwin-now">いま</span>' : '<span class="wk-stwin-now wk-stwin-past">過去</span>') : '') + (j.cur && md.jobs.length > 1 && isNew(j.ep) ? NEW : '') + since(j.ep)
                     + (!j.cur && (j.pastEp || j.lostL) ? '<small class="wk-stwin-when">' + (j.lostL ? wEsc(j.lostL) + (j.pastEp ? '・' : '') : '〜') + (j.pastEp ? wEsc(epLabel(wikiBook(), j.pastEp)) : '') + '</small>' : '') + '</div>'
-                    + (j.prevRank ? '<div class="wk-stwin-prev">← ' + wEsc(j.prevRank) + '</div>' : '') + fxList(j.name);
+                    + (j.prevRank ? '<div class="wk-stwin-prev">← ' + wEsc(j.prevRank) + '</div>' : '') + fxList(j.name, j.cur);
                 let body;
                 if (real.length > 1) {
                     const all = nowJ.concat(pastJ), btn = (j, i) => '<button type="button" class="wk-sttab' + (i ? '' : ' on') + '" data-sttab="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '">' + wEsc(j.name) + '</button>';
@@ -8100,6 +8148,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const kv = keyOf(ln.replace(LOCK_RE, '')); if (!kv || /^(共演者?|ゲスト|出演者)$/.test(kv.k)) return;   // 共演の行は、人ごとに別の行（値の変遷にしない）
                 const key = seg + '|' + kv.ind + '|' + parent + '|' + kv.k, f0 = first.get(key);
                 if (!f0) { first.set(key, { i0: i, k: kv.k, seg, hist: [{ ep, v: kv.v.replace(LOCK_RE, '') }] }); return; }
+                if (kv.br && WK_ST_ACCBR.test(kv.k) && !wkBrNone(f0.hist[f0.hist.length - 1].v)) return;   // 職業効果・称号・特性：行を足すと増える（前の行を「過去」にしない）。「なし」の行だけは、次の行で置きかわる
                 if (!ep && !kv.br) return;   // （かぎかっこの行だけは、話数の印がなくても、あとに書いた方が新しい値）話数の印がない行は、同じ名前でも別のもの（「監督した俳優：」が何人もいる、など）
                 f0.hist.push({ ep, v: kv.v.replace(LOCK_RE, '') }); skipL.add(i);
                 dispL.set(f0.i0, ln.replace(LOCK_RE, '').replace(/\s+$/, '')); if (ep) epTag.set(f0.i0, ep); else epTag.delete(f0.i0);
@@ -12235,7 +12284,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 { const desc = book ? ((book.parts || []).map(p => p.summary).find(Boolean) || book.description || '') : '';
                   h += '<div class="wk-portal"><div class="wk-pt"><b>' + wEsc(book && book.title || '') + '</b><span>Wiki</span><small class="wk-muted">項目 ' + entries.length + '</small></div>' + (desc ? '<div class="wk-pd">' + wEsc(String(desc).replace(/\[\[|\]\]|\{\{[^}]*\}\}|\*\*/g, '').replace(/\s+/g, ' ').slice(0, 140)) + (String(desc).length > 140 ? '…' : '') + '</div>' : '') + '</div>';
                   h += '<input type="text" id="wk-q" placeholder="項目をさがす（名前・別の呼び方・本文）" value="' + wEsc(wikiState.q || '') + '">';
-                  h += '<div class="wk-plinks">' + (entries.some(x => (x.rels || []).length) ? '<button type="button" data-w="graph">相関図</button>' : '') + (entries.some(x => x.year || (x.events || []).some(ev => ev.year)) ? '<button type="button" data-w="timeline">年表</button>' : '') + '<button type="button" data-w="groups">カテゴリを整える</button><button type="button" data-w="bulk">まとめて選ぶ</button><button type="button" data-w="images">画像の棚</button><button type="button" data-w="import">外で作ったWikiを取り込む</button><button type="button" data-w="new">＋ 項目を追加</button></div>';
+                  h += '<div class="wk-plinks">' + (entries.some(x => (x.rels || []).length) ? '<button type="button" data-w="graph">相関図</button>' : '') + (entries.some(x => x.year || (x.events || []).some(ev => ev.year)) ? '<button type="button" data-w="timeline">年表</button>' : '') + '<button type="button" data-w="map">地図</button><button type="button" data-w="groups">カテゴリを整える</button><button type="button" data-w="bulk">まとめて選ぶ</button><button type="button" data-w="images">画像の棚</button><button type="button" data-w="import">外で作ったWikiを取り込む</button><button type="button" data-w="new">＋ 項目を追加</button></div>';
                   if (entries.some(x => x.orig || x.loc)) { const mm = (book && book.wikiNameMode) || ''; h += '<div class="wk-row" style="margin-top:6px;gap:6px;align-items:center"><span class="wk-muted" style="font-size:12px">名前の出し方</span><select id="wk-namemode" style="margin-top:0;width:auto;padding:4px 8px;font-size:13px"><option value=""' + (mm === '' ? ' selected' : '') + '>登録した名前</option><option value="orig"' + (mm === 'orig' ? ' selected' : '') + '>原作の名前</option><option value="loc"' + (mm === 'loc' ? ' selected' : '') + '>日本語版の名前</option></select></div>'; }
                   if (book && (book.parts || []).some(p => p.formatType === 'ebook')) { const en = book.ebookNames || {}; h += '<div class="wk-row" style="margin-top:6px;gap:6px;align-items:center;flex-wrap:wrap"><span class="wk-muted" style="font-size:12px">ebook の呼び方</span><input id="wk-ebvol" type="text" value="' + wEsc(en.vol || '') + '" placeholder="巻" style="margin-top:0;width:5em;padding:4px 8px;font-size:13px"><input id="wk-ebchap" type="text" value="' + wEsc(en.chap || '') + '" placeholder="章（例：CHAPTER）" style="margin-top:0;width:9em;padding:4px 8px;font-size:13px"><span class="wk-muted" style="font-size:12px">例：' + wEsc(ebookNameFmt(en.vol || '巻', 1) + ' ' + ebookNameFmt(en.chap || '章', 3)) + '</span></div>'; }
                   { const nSub = entries.filter(x => wikiIsSub(entries, x)).length; if (nSub) h += '<label class="wk-muted" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px"><input type="checkbox" id="wk-showsub"' + (wikiShowSub() ? ' checked' : '') + '> まとめた項目も表示（' + nSub + '）</label>'; }
@@ -12251,6 +12300,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 { const nl = entries.filter(wikiIsLegacy).length; if (nl) h += '<button class="wk-btn" data-w="legacyall" title="前の形（欄・関連を別に入れる形）の項目を、本文の形にそろえます。前の中身は控えとして残ります">古い形の項目（' + nl + '件）を、まとめて新しい形にする</button>'; }
                 if (entries.some(x => (x.rels || []).length)) h += '<button class="wk-btn" data-w="graph"><span>相関図（関連の図）</span><span>›</span></button>';
                 if (entries.some(x => x.year || (x.events || []).some(ev => ev.year))) h += '<button class="wk-btn" data-w="timeline"><span>年表（時期の順に見る）</span><span>›</span></button>';
+                h += '<button class="wk-btn" data-w="map"><span>地図（絵の上に場所を置く）</span><span>›</span></button>';
                 h += '<button class="wk-btn" data-w="groups"><span>カテゴリを整える（重要人物・勢力・第1部…）</span><span>›</span></button>';
                 const tb = termsBook(bookId), dn = Object.keys(tb.dismissed).length;
                 h += '<div class="wk-muted" style="margin-top:14px;font-size:12px">※ Wiki関連の機能は、順次、実装しています（使いながら、少しずつ、足していきます）。</div>';
@@ -12533,6 +12583,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (lk) h += '<div class="wk-sec" style="margin-top:12px">' + lk + '</div>';
                 }
                 if (!e.basic && !(e.sections || []).length && !relV.length && !nVis.length && !(e.events || []).length) h += '<div class="wk-muted" style="margin-top:12px">まだ、書いてあることがありません。右上の鉛筆から、書けます</div>';
+                h += wikiMapLinksHtml(bookId, e, cur);
                 if (relV.length) h += '<button class="wk-btn" data-w="graph" data-id="' + wEsc(e.id) + '" style="margin-top:14px"><span>この項目の相関図</span><span>›</span></button>';
                 h += '<button class="wk-btn wk-accent" data-w="open" data-id="' + wEsc(e.id) + '" style="margin-top:18px">✎ 編集する</button>';
                 }
@@ -13708,6 +13759,443 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             big.onload = () => { if (big.naturalWidth && big.naturalWidth < innerWidth * 0.7) { big.style.width = Math.min(innerWidth - 24, 1400) + 'px'; big.style.height = 'auto'; } };
             ov.appendChild(big); ov.onclick = () => ov.remove(); document.body.appendChild(ov);
         }
+        // ===== 地図 =====
+        // 作品ごとの地図：{ id, name, img（画像の棚の名前）, w, h, place（どの場所の地図か＝項目の id）, ep（〇話から）,
+        //   pins: [{ id, to（項目の id）, name, x, y（絵の中の位置 0〜1）, ep, owners: [{ to, name, ep }] }] }
+        // Wiki の入れ物に入れるので、Drive の同期でほかの端末にも届く（絵は、小さくした絵が図と同じ道で届く）
+        function wikiMaps(bookId) { return ((wJson(WIKI_KEY, {})[bookId]) || {}).maps || []; }
+        function wikiSetMaps(bookId, maps) { const all = wJson(WIKI_KEY, {}); all[bookId] = Object.assign({ entries: [] }, all[bookId], { maps }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
+        const wikiMapId = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        // 話数の鍵：「〇話から」が今の時点より先なら出さない（時点が分からないときは出す。ほかの鍵と同じ）
+        function wikiMapShown(x, cur, all) { return !!all || !x.ep || !cur || Number(x.ep) <= cur; }
+        // 項目の親をたどる（自分 → 親 → その親 …）
+        function wikiMapChain(entries, id) { const out = [], seen = new Set(); let e = entries.find(x => x.id === id); while (e && !seen.has(e.id)) { seen.add(e.id); out.push(e); e = e.parent ? entries.find(x => x.id === e.parent) : null; } return out; }
+        function wikiMapFind(entries, name) {
+            const nm = String(name || '').replace(/^\[\[|\]\]$/g, '').trim(); if (!nm) return null;
+            const eq = v => String(v || '').trim() === nm;
+            return entries.find(x => eq(x.name)) || entries.find(x => (x.aliases || []).some(eq)) || entries.find(x => eq(x.orig) || eq(x.loc)) || null;
+        }
+        // ピンの持ち主（色を分ける相手）。ピンに書いていないときは、項目の親から決める：
+        // 地図に「どの場所の地図か」があれば、そのすぐ下の場所（大陸の地図なら国）。なければ、いちばん上の親
+        function wikiMapAutoOwner(entries, m, pin) {
+            if (!pin.to) return null;
+            const ch = wikiMapChain(entries, pin.to); if (!ch.length) return null;
+            const i = m.place ? ch.findIndex(e => e.id === m.place) : -1;
+            if (i > 0) return ch[i - 1];
+            if (i === 0) return null;
+            return ch.length > 1 ? ch[ch.length - 1] : null;
+        }
+        // その時点の持ち主。ピンに書いた持ち主のうち、その話までのいちばん新しいもの。まだ無ければ、親から決めたもの
+        function wikiMapOwner(entries, m, pin, cur) {
+            const rows = (pin.owners || []).filter(o => (o.to || o.name) && (!o.ep || !cur || Number(o.ep) <= cur));
+            if (rows.length) {
+                let best = rows[0]; for (const o of rows) if ((Number(o.ep) || 0) >= (Number(best.ep) || 0)) best = o;
+                const e = best.to ? entries.find(x => x.id === best.to) : null;
+                return { key: e ? e.id : 'n:' + best.name, id: e ? e.id : '', name: e ? e.name : best.name, ep: Number(best.ep) || 0 };
+            }
+            const a = wikiMapAutoOwner(entries, m, pin);
+            return a ? { key: a.id, id: a.id, name: a.name, ep: 0 } : null;
+        }
+        // 持ち主ごとの色（時点を変えても、同じ持ち主は同じ色になるように、地図に出てくる持ち主を全部ならべて決める）
+        const WIKI_MAP_COLORS = ['#c2410c', '#1d4ed8', '#15803d', '#a21caf', '#b45309', '#0e7490', '#be123c', '#4d7c0f', '#6d28d9', '#475569'];
+        function wikiMapColors(entries, m) {
+            const keys = [], add = k => { if (k && !keys.includes(k)) keys.push(k); };
+            for (const p of m.pins || []) {
+                const a = wikiMapAutoOwner(entries, m, p); add(a && a.id);
+                for (const o of p.owners || []) { const e = o.to ? entries.find(x => x.id === o.to) : null; add(e ? e.id : o.name ? 'n:' + o.name : ''); }
+            }
+            const map = new Map(); keys.forEach((k, i) => map.set(k, WIKI_MAP_COLORS[i % WIKI_MAP_COLORS.length])); return map;
+        }
+        // 画像の棚で名前を変えたら、地図の絵の名前も合わせる
+        function wikiMapImgRename(bookId, from, to) { const ms = wikiMaps(bookId); if (from !== to && ms.some(m => m.img === from)) wikiSetMaps(bookId, ms.map(m => m.img === from ? Object.assign({}, m, { img: to }) : m)); }
+        // 場所のページに出すボタン：「地図で見る」（その場所のピンがある地図）と「この場所の地図」
+        function wikiMapLinksHtml(bookId, e, cur) {
+            let h = '';
+            const btn = (label, mapId, id) => '<button class="wk-btn" data-w="mapsee" data-map="' + wEsc(mapId) + '" data-id="' + wEsc(id) + '" style="margin-top:14px"><span>' + wEsc(label) + '</span><span>›</span></button>';
+            for (const m of wikiMaps(bookId)) {
+                if (!wikiMapShown(m, cur)) continue;
+                if (m.place === e.id) h += btn('この場所の地図（' + (m.name || '地図') + '）', m.id, '');
+                else if ((m.pins || []).some(p => p.to === e.id && wikiMapShown(p, cur))) h += btn('地図で見る（' + (m.name || '地図') + '）', m.id, e.id);
+            }
+            return h;
+        }
+        function wikiMapImgLoad(blob) { return new Promise((res, rej) => { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => res({ im, u }); im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; im.src = u; }); }
+        // ほかの端末へ届けるための小さい絵（長い辺 1400px までの JPEG を SVG に包む。図と同じ道で届く大きさにおさめる）
+        async function wikiMapShrink(blob) {
+            let ld; try { ld = await wikiMapImgLoad(blob); } catch (e) { return null; }
+            try {
+                const W = ld.im.naturalWidth || 0, H = ld.im.naturalHeight || 0; if (!W || !H) return null;
+                for (const side of [1400, 1100, 850]) {
+                    const k = Math.min(1, side / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+                    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(ld.im, 0, 0, w, h);
+                    for (const q of [0.85, 0.7, 0.55, 0.4]) {
+                        const url = cv.toDataURL('image/jpeg', q);
+                        if (url.length <= WIKI_FIG_MAX - 600) return new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '"><image width="' + w + '" height="' + h + '" href="' + url + '"/></svg>'], { type: 'image/svg+xml' });
+                    }
+                }
+            } catch (e) {} finally { try { URL.revokeObjectURL(ld.u); } catch (e) {} }
+            return null;
+        }
+        // 地図の絵を入れる：入れた端末には元の大きさのまま残し、ほかの端末には小さくした絵を届ける
+        async function wikiMapPutImage(bookId, file) {
+            if (!window.ImgShelf || !file) return null;
+            let blob = file; try { if (ImgShelf.fixType) blob = await ImgShelf.fixType(file); } catch (e) {}
+            if (!/^image\//.test(blob.type || '')) return null;
+            const base = String(file.name || '地図').replace(/\.[^.]+$/, '') || '地図';
+            let W = 0, H = 0; try { const ld = await wikiMapImgLoad(blob); W = ld.im.naturalWidth || 0; H = ld.im.naturalHeight || 0; URL.revokeObjectURL(ld.u); } catch (e) {}
+            let rec, kept = false, sent = false;
+            if (/svg/i.test(blob.type || '') && blob.size <= WIKI_FIG_MAX) { rec = await ImgShelf.add(bookId, base, blob); try { wikiFigPut(bookId, rec.name, await blob.text()); sent = true; } catch (e) {} }
+            else {
+                const small = await wikiMapShrink(blob);
+                if (small) { rec = await ImgShelf.add(bookId, base, small); wikiFigPut(bookId, rec.name, await small.text()); await ImgShelf.putOrig(bookId, rec.name, blob); kept = true; sent = true; }
+                else rec = await ImgShelf.add(bookId, base, blob);
+            }
+            return { name: rec.name, w: W, h: H, kept, sent };
+        }
+        function wikiMapCss() {
+            if (document.getElementById('wkm-style')) return;
+            const st = document.createElement('style'); st.id = 'wkm-style';
+            st.textContent = [
+                '#wk-map-ov{position:fixed;inset:0;z-index:9999;background:#fbf7ef;color:#3b332b;font-size:14px;display:flex;flex-direction:column}',
+                '.wkm-head{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}',
+                '.wkm-title{flex:1;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+                '.wkm-b{padding:6px 12px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font:inherit;font-size:13px;color:#3b332b;cursor:pointer;white-space:nowrap}',
+                '.wkm-b.on,.wkm-b.main{background:#23594e;border-color:#23594e;color:#fff;font-weight:700}',
+                '.wkm-b.danger{color:#b42318;border-color:#e3b4ac}',
+                '.wkm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 8px}',
+                '.wkm-sm{font-size:12px;color:#6b5d4d;line-height:1.7}',
+                '.wkm-sel{padding:5px 8px;border:1px solid #c9b88f;border-radius:8px;background:#fff;font:inherit;font-size:13px;color:#3b332b;max-width:46vw}',
+                '.wkm-chk{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#6b5d4d}', '.wkm-chk[hidden]{display:none}',
+                '.wkm-crumb{padding:0 12px 6px;font-size:12px;color:#6b5d4d}',
+                '.wkm-crumb button{background:none;border:0;padding:0;color:#23594e;text-decoration:underline;font:inherit;cursor:pointer}',
+                '.wkm-view{position:relative;flex:1;min-height:0;overflow:hidden;background:#e9e1d0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}',
+                '.wkm-view.put{cursor:crosshair}',
+                '.wkm-stage{position:absolute;left:0;top:0;background:#fff}',
+                '.wkm-stage>img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}',
+                '.wkm-noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;box-sizing:border-box;background:repeating-linear-gradient(45deg,#f6f0e2,#f6f0e2 14px,#efe7d4 14px,#efe7d4 28px);color:#6b5d4d;font-size:13px;line-height:1.8}',
+                '.wkm-pins{position:absolute;inset:0}',
+                '.wkm-pin{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--c,#5b4a3a);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.55);padding:0;cursor:pointer;box-sizing:border-box}',
+                '.wkm-pin::before{content:"";position:absolute;inset:-11px;border-radius:50%}',
+                '.wkm-pin span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font-size:12px;font-weight:700;color:#2b241d;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,0 0 5px #fff;pointer-events:none}',
+                '.wkm-pin.sub{box-shadow:0 0 0 2px var(--c,#5b4a3a),0 1px 4px 2px rgba(0,0,0,.4)}',
+                '.wkm-pin.later{opacity:.6;border-style:dashed}',
+                '.wkm-pin.sel{outline:3px solid #f59e0b;outline-offset:3px}',
+                '.wkm-pin.hit::after{content:"";position:absolute;inset:-2px;border-radius:50%;animation:wkm-hit 1.1s ease-out 3}',
+                '@keyframes wkm-hit{0%{box-shadow:0 0 0 0 rgba(245,158,11,.9)}100%{box-shadow:0 0 0 26px rgba(245,158,11,0)}}',
+                '@media (prefers-reduced-motion:reduce){.wkm-pin.hit::after{animation:none}}',
+                '.wkm-card{position:absolute;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#fffdf8;border:1px solid #d8c9a6;border-radius:12px;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:default;user-select:text;-webkit-user-select:text}',
+                '.wkm-card.top{bottom:auto;top:8px}', '.wkm-card .wkm-x{margin-left:auto;border:0;background:none;font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;color:#6b5d4d}',
+                '.wkm-chip{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.2)}',
+                '.wkm-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}',
+                '.wkm-legend{display:flex;flex-wrap:wrap;gap:2px 14px;padding:6px 12px calc(8px + env(safe-area-inset-bottom));font-size:12px;color:#6b5d4d;min-height:14px}',
+                '.wkm-list{flex:1;min-height:0;overflow:auto;padding:0 12px 20px;-webkit-overflow-scrolling:touch}',
+                '.wkm-item{display:flex;gap:10px;align-items:center;border:1px solid #e3d6bd;border-radius:12px;background:#fff;padding:8px;margin-top:8px;cursor:pointer;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:#3b332b}',
+                '.wkm-th{flex:none;width:76px;height:56px;border-radius:8px;background:#f3ecdc;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:11px;color:#8a7a66}',
+                '.wkm-th img{width:100%;height:100%;object-fit:cover}',
+                '.wkm-dlg{position:fixed;inset:0;z-index:10000;background:rgba(40,30,20,.45);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}',
+                '.wkm-dlgbox{background:#fbf7ef;color:#3b332b;border-radius:16px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:16px;box-sizing:border-box;font-size:14px}',
+                '.wkm-l{display:block;font-size:12px;color:#6b5d4d;margin-top:10px}',
+                '.wkm-in{display:block;width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #c9b88f;border-radius:8px;font:inherit;font-size:14px;background:#fff;color:#3b332b;margin-top:3px}',
+                '.wkm-orow{display:flex;gap:6px;align-items:center;margin-top:4px}',
+                '.wkm-orow .wkm-in{margin-top:0}',
+                '.wkm-orow select.wkm-in{flex:none;width:9.5em}'
+            ].join('');
+            document.head.appendChild(st);
+        }
+        // 地図の画面（全画面）。opt.mapId：開く地図／opt.focus：その項目のピンを真ん中に出す
+        function wikiOpenMap(opt) {
+            opt = opt || {};
+            const bookId = state.currentBookId; if (!bookId) return;
+            wikiMapCss();
+            document.getElementById('wk-map-ov')?.remove(); document.querySelectorAll('.wkm-dlg').forEach(x => x.remove());
+            const ov = document.createElement('div'); ov.id = 'wk-map-ov'; document.body.appendChild(ov);
+            const S = { mapId: null, viewOf: null, put: false, all: false, k: 1, tx: 0, ty: 0, W: 0, H: 0, iw: 4, ih: 3, sel: null, focus: opt.focus || null, tok: 0, dirty: false };
+            const bk = () => state.books.find(b => b.id === bookId) || null;
+            const ents = () => wikiEntries(bookId), maps = () => wikiMaps(bookId), cur = () => wikiState.asOf || wikiEpisode(bookId);
+            const mapNow = () => maps().find(m => m.id === S.mapId) || null;
+            const putMap = m => { S.dirty = true; const ms = maps(); return wikiSetMaps(bookId, ms.some(x => x.id === m.id) ? ms.map(x => x.id === m.id ? m : x) : ms.concat([m])); };
+            const nameOf = e => wikiDispName(bookId, e);
+            const view = () => ov.querySelector('.wkm-view'), stage = () => ov.querySelector('.wkm-stage');
+            const onResize = () => { if (mapNow() && view()) { fit(); apply(); } };
+            window.addEventListener('resize', onResize);
+            function close() {
+                window.removeEventListener('resize', onResize); ov.remove(); document.querySelectorAll('.wkm-dlg').forEach(x => x.remove());
+                try { const sh = document.getElementById('wiki-proto-sheet'); if (S.dirty && sh && sh.classList.contains('open') && (wikiState.view === 'list' || wikiState.view === 'page')) wikiRender(); } catch (e) {}
+            }
+            // 話の一覧（選ぶ欄の中身）。first：いちばん上の「決めない」の名前／tail：話の名前のうしろに付けることば
+            function epOpts(sel, first, tail) {
+                const b = bk(), seen = new Set(); let o = first == null ? '' : '<option value="">' + wEsc(first) + '</option>';
+                if (b) { const fl = getFlatChapters(b), nn = epNumbers(b, fl); nn.forEach(n => { if (!n || seen.has(n)) return; seen.add(n); o += '<option value="' + n + '"' + (n === Number(sel) ? ' selected' : '') + '>' + wEsc(epLabel(b, n)) + (tail || '') + '</option>'; }); }
+                if (Number(sel) > 0 && !seen.has(Number(sel))) o += '<option value="' + Number(sel) + '" selected>' + wEsc(epLabel(b, Number(sel))) + (tail || '') + '</option>';
+                return o;
+            }
+            function barTime() {
+                const c = cur(), c0 = wikiEpisode(bookId);
+                return '<label class="wkm-sm" for="wkm-asof">表示する時点</label><select id="wkm-asof" class="wkm-sel">' + epOpts(c, c ? null : '（まだ読んでいない）', '') + '</select>'
+                    + (wikiState.asOf && wikiState.asOf !== c0 ? '<button type="button" class="wkm-b" data-m="asof-reset">いまの進捗に戻す</button>' : '')
+                    + '<label class="wkm-chk"><input type="checkbox" id="wkm-all"' + (S.all ? ' checked' : '') + '> 先の話も出す</label>';
+            }
+            const entsList = id => '<datalist id="' + id + '">' + ents().slice().sort((a, b) => ((a.category === '場所' ? 0 : 1) - (b.category === '場所' ? 0 : 1)) || String(a.name).localeCompare(String(b.name), 'ja')).map(e => '<option value="' + wEsc(e.name) + '">' + wEsc(e.category || '未分類') + '</option>').join('') + '</datalist>';
+            function makePlace(name, parentId) {
+                const ne = { id: 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), at: Date.now(), name, aliases: [], category: '場所', groups: [], sections: [], basic: '', notes: [], rels: [], events: [] };
+                if (parentId && ents().some(x => x.id === parentId)) ne.parent = parentId;
+                wikiSetEntries(bookId, ents().concat([ne])); S.dirty = true; return ne;
+            }
+            function dlg(html) {
+                const d = document.createElement('div'); d.className = 'wkm-dlg'; d.innerHTML = '<div class="wkm-dlgbox">' + html + '</div>';
+                d.addEventListener('click', e => { if (e.target === d) d.remove(); }); document.body.appendChild(d); return d;
+            }
+
+            function render() { const m = mapNow(); if (m) renderMap(m); else renderList(); }
+
+            // ---- 地図の一覧 ----
+            function renderList() {
+                S.mapId = null; S.viewOf = null; S.sel = null; S.put = false; S.tok++;
+                const E = ents(), c = cur(), all = maps(), shown = all.filter(m => wikiMapShown(m, c, S.all)), b = bk(), SEP = String.fromCharCode(1);
+                const chainOf = m => m.place ? wikiMapChain(E, m.place).reverse() : [];
+                const rows = shown.map(m => { const ch = chainOf(m); return { m, depth: ch.length, key: ch.map(e => e.name).join(SEP), path: ch.map(nameOf).join(' › ') }; })
+                    .sort((x, y) => x.key < y.key ? -1 : x.key > y.key ? 1 : 0);
+                let h = '<div class="wkm-head"><div class="wkm-title">地図' + (b && b.title ? '：' + wEsc(String(b.title).split('\n').join(' ')) : '') + '</div><button type="button" class="wkm-b" data-m="close">閉じる</button></div>';
+                h += '<div class="wkm-bar">' + barTime() + '</div><div class="wkm-list">';
+                if (!all.length) h += '<div class="wkm-sm">地図の絵（PNG・JPEG・SVG・WebP）を入れて、絵の上にピンを置けます。ピンは Wiki の場所の項目とつながります。地図は何枚でも持てます（大陸・国・領地・町など）。</div>';
+                for (const r of rows) {
+                    const m = r.m, n = (m.pins || []).filter(p => wikiMapShown(p, c, S.all)).length;
+                    h += '<button type="button" class="wkm-item" data-m="go" data-map="' + wEsc(m.id) + '" style="margin-left:' + Math.min(4, Math.max(0, r.depth - 1)) * 14 + 'px;width:calc(100% - ' + Math.min(4, Math.max(0, r.depth - 1)) * 14 + 'px)">'
+                        + '<span class="wkm-th"' + (m.img ? ' data-img="' + wEsc(m.img) + '"' : '') + '>' + (m.img ? '' : '絵なし') + '</span>'
+                        + '<span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + wEsc(m.name || '地図') + '</b>'
+                        + '<span class="wkm-sm" style="display:block">' + (r.path ? wEsc(r.path) + '　' : '') + 'ピン ' + n + (m.ep ? '　' + wEsc(epLabel(b, m.ep)) + 'から' : '') + '</span></span><span>›</span></button>';
+                }
+                if (all.length > shown.length) h += '<div class="wkm-sm" style="margin-top:8px">先の話の地図が ' + (all.length - shown.length) + '枚あります（「先の話も出す」で出ます）。</div>';
+                h += '<div class="wkm-row"><button type="button" class="wkm-b main" data-m="add">＋ 地図を足す</button></div></div>';
+                ov.innerHTML = h;
+                if (window.ImgShelf) ov.querySelectorAll('.wkm-th[data-img]').forEach(el => { ImgShelf.urlOf(bookId, el.dataset.img).then(u => { if (!u) { el.textContent = '絵なし'; return; } const im = document.createElement('img'); im.src = u; im.alt = ''; el.textContent = ''; el.appendChild(im); }).catch(() => {}); });
+            }
+
+            // ---- 1枚の地図 ----
+            function fit() { const v = view(); if (!v) return; const s = Math.min(v.clientWidth / S.iw, v.clientHeight / S.ih) || 1; S.W = S.iw * s; S.H = S.ih * s; }
+            function apply() {
+                const v = view(), st = stage(); if (!v || !st) return;
+                const vw = v.clientWidth, vh = v.clientHeight, w = S.W * S.k, h = S.H * S.k;
+                S.tx = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, S.tx));
+                S.ty = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, S.ty));
+                st.style.width = w + 'px'; st.style.height = h + 'px'; st.style.left = S.tx + 'px'; st.style.top = S.ty + 'px';
+            }
+            function zoomAt(px, py, k2) { k2 = Math.max(1, Math.min(16, k2)); const r = k2 / S.k; S.tx = px - (px - S.tx) * r; S.ty = py - (py - S.ty) * r; S.k = k2; apply(); }
+            function zoomBy(f) { const v = view(); if (v) zoomAt(v.clientWidth / 2, v.clientHeight / 2, S.k * f); }
+            const pinEl = id => [...ov.querySelectorAll('.wkm-pin')].find(x => x.dataset.pin === id) || null;
+            function renderMap(m) {
+                const E = ents(), c = cur();
+                if (S.viewOf !== m.id) { S.viewOf = m.id; S.k = 1; S.tx = 0; S.ty = 0; S.sel = null; }
+                S.iw = Number(m.w) > 0 ? Number(m.w) : 4; S.ih = Number(m.h) > 0 ? Number(m.h) : 3;
+                const chain = m.place ? wikiMapChain(E, m.place).reverse() : []; let crumb = '';
+                chain.forEach((e, i) => {
+                    const up = maps().find(x => x.id !== m.id && x.place === e.id && wikiMapShown(x, c, S.all)), last = i === chain.length - 1;
+                    crumb += (i ? ' › ' : '') + (last ? '<b>' + wEsc(nameOf(e)) + '</b>' : up ? '<button type="button" data-m="go" data-map="' + wEsc(up.id) + '">' + wEsc(nameOf(e)) + '</button>' : wEsc(nameOf(e)));
+                });
+                ov.innerHTML = '<div class="wkm-head"><button type="button" class="wkm-b" data-m="list">‹ 一覧</button><div class="wkm-title">' + wEsc(m.name || '地図') + '</div><button type="button" class="wkm-b" data-m="close">閉じる</button></div>'
+                    + (crumb ? '<div class="wkm-crumb">' + crumb + '</div>' : '')
+                    + '<div class="wkm-bar">' + barTime() + '</div>'
+                    + '<div class="wkm-bar"><button type="button" class="wkm-b' + (S.put ? ' on' : '') + '" data-m="put" aria-pressed="' + (S.put ? 'true' : 'false') + '">' + (S.put ? 'ピンを置く：入' : 'ピンを置く') + '</button><button type="button" class="wkm-b" data-m="set">地図の設定</button>'
+                    + '<span style="flex:1"></span><button type="button" class="wkm-b" data-m="zout" aria-label="小さく">－</button><button type="button" class="wkm-b" data-m="zin" aria-label="大きく">＋</button><button type="button" class="wkm-b" data-m="zfit">全体</button></div>'
+                    + '<div class="wkm-view' + (S.put ? ' put' : '') + '"><div class="wkm-stage"><div class="wkm-noimg">' + (m.img ? '絵を読み込んでいます…' : '地図の絵がまだありません。「地図の設定」から入れられます。') + '</div><div class="wkm-pins"></div></div></div>'
+                    + '<div class="wkm-legend"></div>';
+                bindView(); paintPins(); fit(); apply();
+                if (S.focus) {
+                    const p = (m.pins || []).find(x => x.to === S.focus && wikiMapShown(x, c, S.all)), v = view(); S.focus = null;
+                    if (p && v) { S.k = Math.max(S.k, 2.2); S.tx = v.clientWidth / 2 - p.x * S.W * S.k; S.ty = v.clientHeight / 2 - p.y * S.H * S.k; apply(); S.sel = p.id; const el = pinEl(p.id); if (el) el.classList.add('hit'); }
+                }
+                showCard();
+                const tok = ++S.tok, st = stage();
+                const miss = () => { if (tok !== S.tok) return; const n = st.querySelector('.wkm-noimg'); if (n && m.img) n.textContent = 'この端末に、地図の絵「' + m.img + '」がありません。Driveの同期のあとで出ます。ピンは、このまま見られます。'; };
+                if (m.img && window.ImgShelf) ImgShelf.urlBest(bookId, m.img).then(u => {
+                    if (tok !== S.tok) return; if (!u) { miss(); return; }
+                    const im = new Image(); im.alt = m.name || '地図'; im.draggable = false;
+                    im.onload = () => {
+                        if (tok !== S.tok) return; const n = st.querySelector('.wkm-noimg'); if (n) n.remove(); st.insertBefore(im, st.firstChild);
+                        if (!(Number(m.w) > 0) && im.naturalWidth && im.naturalHeight) { S.iw = im.naturalWidth; S.ih = im.naturalHeight; const cm = mapNow(); if (cm) putMap(Object.assign({}, cm, { w: S.iw, h: S.ih })); fit(); apply(); }
+                    };
+                    im.onerror = miss; im.src = u;
+                }).catch(miss);
+            }
+            function paintPins() {
+                const m = mapNow(), L = ov.querySelector('.wkm-pins'), lg = ov.querySelector('.wkm-legend'); if (!m || !L) return;
+                const E = ents(), c = cur(), colors = wikiMapColors(E, m), all = S.all || S.put, ms = maps(), owners = new Map(); let h = '', anySub = false, later = 0;
+                for (const p of m.pins || []) {
+                    const lt = !wikiMapShown(p, c); if (lt && !all) { later++; continue; }
+                    const e = p.to ? E.find(x => x.id === p.to) : null, ow = wikiMapOwner(E, m, p, c), col = ow ? colors.get(ow.key) : '';
+                    if (ow && !owners.has(ow.key)) owners.set(ow.key, { name: ow.id ? nameOf(E.find(x => x.id === ow.id)) : ow.name, col });
+                    const sub = !!(e && ms.some(x => x.id !== m.id && x.place === e.id && wikiMapShown(x, c, S.all))); if (sub) anySub = true;
+                    h += '<button type="button" class="wkm-pin' + (sub ? ' sub' : '') + (lt ? ' later' : '') + (S.sel === p.id ? ' sel' : '') + '" data-pin="' + wEsc(p.id) + '" style="left:' + (p.x * 100).toFixed(3) + '%;top:' + (p.y * 100).toFixed(3) + '%' + (col ? ';--c:' + col : '') + '"><span>' + wEsc(e ? nameOf(e) : (p.name || '')) + '</span></button>';
+                }
+                L.innerHTML = h;
+                let g = [...owners.values()].map(o => '<span><i class="wkm-chip" style="background:' + o.col + '"></i>' + wEsc(o.name) + '</span>').join('');
+                if (anySub) g += '<span>二重の丸：その場所の地図があります</span>';
+                if (S.put) g += '<span>地図を押すとピンを置けます。ピンは引っぱって動かせます。</span>';
+                else if (later) g += '<span>先の話のピンが ' + later + 'つあります</span>';
+                else if (!(m.pins || []).length) g += '<span>「ピンを置く」を押してから、地図の上を押すとピンを置けます。</span>';
+                if (lg) lg.innerHTML = g;
+            }
+            function showCard() {
+                const v = view(); if (!v) return;
+                v.querySelector('.wkm-card')?.remove(); ov.querySelectorAll('.wkm-pin.sel').forEach(x => x.classList.remove('sel'));
+                const m = mapNow(), p = m && (m.pins || []).find(x => x.id === S.sel); if (!p) { S.sel = null; return; }
+                const el = pinEl(p.id); if (el) el.classList.add('sel');
+                const E = ents(), c = cur(), b = bk(), e = p.to ? E.find(x => x.id === p.to) : null, ow = wikiMapOwner(E, m, p, c), col = ow ? wikiMapColors(E, m).get(ow.key) : '';
+                const sub = e ? maps().find(x => x.id !== m.id && x.place === e.id && wikiMapShown(x, c, S.all)) : null;
+                let h = '<div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:15px">' + wEsc(e ? nameOf(e) : (p.name || '')) + '</b><span class="wkm-sm">' + wEsc(e ? (e.category || '未分類') : 'Wikiの項目なし') + (p.ep ? '　' + wEsc(epLabel(b, p.ep)) + 'から' : '') + '</span><button type="button" class="wkm-x" data-m="card-x" aria-label="閉じる">×</button></div>';
+                if (ow) h += '<div class="wkm-sm"><i class="wkm-chip" style="background:' + col + '"></i>' + wEsc(ow.id ? nameOf(E.find(x => x.id === ow.id)) : ow.name) + (ow.ep ? '（' + wEsc(epLabel(b, ow.ep)) + 'から）' : '') + '</div>';
+                if (e) { const one = wikiOneLine(e, 90); if (one) h += '<div style="margin-top:4px;line-height:1.7">' + wEsc(one) + '</div>'; }
+                h += '<div class="wkm-row">' + (e ? '<button type="button" class="wkm-b main" data-m="page" data-id="' + wEsc(e.id) + '">ページを開く</button>' : '') + (sub ? '<button type="button" class="wkm-b" data-m="go" data-map="' + wEsc(sub.id) + '">この場所の地図へ</button>' : '') + '<button type="button" class="wkm-b" data-m="pin-edit">ピンを直す</button></div>';
+                const card = document.createElement('div'); card.className = 'wkm-card'; card.innerHTML = h; v.appendChild(card);
+                // 札が、選んだピンにかぶるときは、上に出す
+                if (el) { const a = el.getBoundingClientRect(), c2 = card.getBoundingClientRect(); if (a.bottom + 22 > c2.top && a.left < c2.right && a.right > c2.left) card.classList.add('top'); }
+            }
+            // 押す・引っぱる・2本指で広げる
+            function bindView() {
+                const v = view(); if (!v) return;
+                const pts = new Map(); let drag = null;
+                const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) || 1;
+                const posOf = e => { const r = stage().getBoundingClientRect(); if (!r.width || !r.height) return null; return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+                const inside = q => q && q.x >= 0 && q.x <= 1 && q.y >= 0 && q.y <= 1;
+                v.addEventListener('pointerdown', e => {
+                    if (e.target.closest('.wkm-card')) return;
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    try { v.setPointerCapture(e.pointerId); } catch (x) {}
+                    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    if (pts.size === 1) { const pe = e.target.closest('.wkm-pin'); drag = { x0: e.clientX, y0: e.clientY, tx: S.tx, ty: S.ty, moved: false, pin: pe ? pe.dataset.pin : null, movePin: !!(pe && S.put), xy: null }; }
+                    else if (pts.size === 2) { const [a, b] = [...pts.values()]; drag = { pinch: true, d0: dist(a, b), k0: S.k }; }
+                });
+                v.addEventListener('pointermove', e => {
+                    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    if (!drag) return;
+                    if (drag.pinch) { if (pts.size < 2) return; const [a, b] = [...pts.values()], r = v.getBoundingClientRect(); zoomAt((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, drag.k0 * dist(a, b) / drag.d0); return; }
+                    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+                    if (!drag.moved && Math.hypot(dx, dy) < 5) return; drag.moved = true;
+                    if (drag.movePin) { const q = posOf(e); if (!q) return; q.x = Math.min(1, Math.max(0, q.x)); q.y = Math.min(1, Math.max(0, q.y)); drag.xy = q; const el = pinEl(drag.pin); if (el) { el.style.left = (q.x * 100).toFixed(3) + '%'; el.style.top = (q.y * 100).toFixed(3) + '%'; } }
+                    else { S.tx = drag.tx + dx; S.ty = drag.ty + dy; apply(); }
+                });
+                const up = e => {
+                    if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+                    const d = drag; drag = null; if (!d || d.pinch || e.type === 'pointercancel') return;
+                    if (d.movePin && d.moved) { const m = mapNow(); if (m && d.xy) { putMap(Object.assign({}, m, { pins: (m.pins || []).map(p => p.id === d.pin ? Object.assign({}, p, { x: Number(d.xy.x.toFixed(4)), y: Number(d.xy.y.toFixed(4)) }) : p) })); } return; }
+                    if (d.moved) return;
+                    if (d.pin) { if (S.put) openPinDlg(d.pin, null); else { S.sel = d.pin; showCard(); } return; }
+                    if (S.put) { const q = posOf(e); if (inside(q)) openPinDlg(null, q); return; }
+                    S.sel = null; showCard();
+                };
+                v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
+                // 枠の大きさが変わったら（下の説明が増えた・画面を回した）、絵をおさめ直す
+                try { let w0 = v.clientWidth, h0 = v.clientHeight; new ResizeObserver(() => { if (v.clientWidth === w0 && v.clientHeight === h0) return; w0 = v.clientWidth; h0 = v.clientHeight; fit(); apply(); }).observe(v); } catch (x) {}
+                v.addEventListener('wheel', e => { e.preventDefault(); const r = v.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, S.k * (e.deltaY < 0 ? 1.2 : 1 / 1.2)); }, { passive: false });
+            }
+
+            // ---- ピンを置く・直す ----
+            function openPinDlg(pinId, pos) {
+                const m = mapNow(); if (!m) return;
+                const E = ents(), old = pinId ? (m.pins || []).find(p => p.id === pinId) : null; if (pinId && !old) return;
+                const e0 = old && old.to ? E.find(x => x.id === old.to) : null, pl = m.place ? E.find(x => x.id === m.place) : null;
+                const oRow = o => { const oe = o && o.to ? E.find(x => x.id === o.to) : null; return '<div class="wkm-orow"><input type="text" class="wkm-in wkm-oname" list="wkm-ents" placeholder="国・家門などの名前" aria-label="持ち主の名前" value="' + wEsc(oe ? oe.name : (o && o.name) || '') + '"><select class="wkm-in wkm-oep" aria-label="いつから">' + epOpts(o && o.ep, 'はじめから', 'から') + '</select><button type="button" class="wkm-b" data-d="owner-del" aria-label="この持ち主を消す">×</button></div>'; };
+                const d = dlg('<b style="font-size:16px">' + (old ? 'ピンを直す' : 'ピンを置く') + '</b>'
+                    + '<label class="wkm-l" for="wkm-pname">場所の名前（Wikiの項目の名前を入れると、つながります）</label><input type="text" id="wkm-pname" class="wkm-in" list="wkm-ents" autocomplete="off" value="' + wEsc(e0 ? e0.name : (old && old.name) || '') + '">'
+                    + '<div class="wkm-sm" id="wkm-phint"></div>'
+                    + '<label class="wkm-chk" id="wkm-pnewl" hidden style="margin-top:4px"><input type="checkbox" id="wkm-pnew"> この名前で場所の項目を作る' + (pl ? '（「' + wEsc(pl.name) + '」の下に入れます）' : '') + '</label>'
+                    + '<label class="wkm-l" for="wkm-pep">いつから出すか</label><select id="wkm-pep" class="wkm-in">' + epOpts(old && old.ep, 'はじめから', 'から') + '</select>'
+                    + '<div class="wkm-l">持ち主（色を分ける相手）</div><div class="wkm-sm">書かなければ、項目の親（国や家門）で色が決まります。持ち主が変わる話があれば、行を足します。</div>'
+                    + '<div id="wkm-owners">' + ((old && old.owners) || []).map(oRow).join('') + '</div>'
+                    + '<div class="wkm-row" style="margin-top:6px"><button type="button" class="wkm-b" data-d="owner-add">＋ 持ち主を足す</button></div>'
+                    + '<div class="wkm-row" style="margin-top:14px"><button type="button" class="wkm-b main" data-d="save">保存</button><button type="button" class="wkm-b" data-d="cancel">やめる</button>' + (old ? '<span style="flex:1"></span><button type="button" class="wkm-b danger" data-d="del">このピンを消す</button>' : '') + '</div>'
+                    + entsList('wkm-ents'));
+                const nameIn = d.querySelector('#wkm-pname'), hintEl = d.querySelector('#wkm-phint'), newL = d.querySelector('#wkm-pnewl');
+                const hint = () => { const nm = nameIn.value.trim(), e = wikiMapFind(ents(), nm); hintEl.textContent = !nm ? '' : e ? 'Wikiの項目「' + e.name + '」（' + (e.category || '未分類') + '）につながります。' : 'この名前の項目はありません。名前だけのピンになります。'; newL.hidden = !nm || !!e; };
+                nameIn.addEventListener('input', hint); hint(); if (!old) setTimeout(() => { try { nameIn.focus(); } catch (e) {} }, 30);
+                d.addEventListener('click', ev => {
+                    const bt = ev.target.closest('[data-d]'); if (!bt) return; const act = bt.dataset.d;
+                    if (act === 'cancel') { d.remove(); return; }
+                    if (act === 'owner-add') { d.querySelector('#wkm-owners').insertAdjacentHTML('beforeend', oRow(null)); return; }
+                    if (act === 'owner-del') { bt.closest('.wkm-orow').remove(); return; }
+                    const cm = mapNow(); if (!cm) { d.remove(); return; }
+                    if (act === 'del') { if (!confirm('このピンを消しますか？（Wikiの項目は残ります）')) return; putMap(Object.assign({}, cm, { pins: (cm.pins || []).filter(p => p.id !== old.id) })); if (S.sel === old.id) S.sel = null; d.remove(); paintPins(); showCard(); return; }
+                    if (act === 'save') {
+                        const nm = nameIn.value.replace(/^\[\[|\]\]$/g, '').trim(); if (!nm) { toast('場所の名前を入れてください'); nameIn.focus(); return; }
+                        let e = wikiMapFind(ents(), nm); if (!e && d.querySelector('#wkm-pnew').checked) e = makePlace(nm, cm.place);
+                        const owners = [...d.querySelectorAll('.wkm-orow')].map(r => { const on = r.querySelector('.wkm-oname').value.replace(/^\[\[|\]\]$/g, '').trim(), oe = wikiMapFind(ents(), on); return on ? { to: oe ? oe.id : '', name: oe ? oe.name : on, ep: Math.floor(Number(r.querySelector('.wkm-oep').value)) || null } : null; }).filter(Boolean);
+                        const pin = Object.assign({}, old || { id: wikiMapId('pin'), x: Number(pos.x.toFixed(4)), y: Number(pos.y.toFixed(4)) }, { to: e ? e.id : '', name: e ? e.name : nm, ep: Math.floor(Number(d.querySelector('#wkm-pep').value)) || null, owners });
+                        putMap(Object.assign({}, cm, { pins: old ? (cm.pins || []).map(p => p.id === old.id ? pin : p) : (cm.pins || []).concat([pin]) }));
+                        d.remove(); S.sel = S.put ? null : pin.id; paintPins(); showCard(); return;
+                    }
+                });
+            }
+
+            // ---- 地図を足す・地図の設定 ----
+            function openMapDlg(mapId) {
+                const E = ents(), old = mapId ? maps().find(m => m.id === mapId) : null; if (mapId && !old) return;
+                const p0 = old && old.place ? E.find(x => x.id === old.place) : null;
+                let img = old ? { name: old.img || '', w: old.w || 0, h: old.h || 0 } : { name: '', w: 0, h: 0 };
+                const d = dlg('<b style="font-size:16px">' + (old ? '地図の設定' : '地図を足す') + '</b>'
+                    + '<label class="wkm-l" for="wkm-mname">地図の名前</label><input type="text" id="wkm-mname" class="wkm-in" autocomplete="off" value="' + wEsc(old ? old.name || '' : '') + '">'
+                    + '<div class="wkm-l">地図の絵</div>'
+                    + '<div class="wkm-row" style="margin-top:3px"><label class="wkm-b main">絵を入れる<input type="file" id="wkm-mfile" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden></label><select id="wkm-mshelf" class="wkm-sel" aria-label="画像の棚から選ぶ"><option value="">画像の棚から選ぶ…</option></select></div>'
+                    + '<div class="wkm-sm" id="wkm-mimg"></div>'
+                    + '<div class="wkm-sm">「絵を入れる」で入れた絵は、この端末には元の大きさのまま残ります。ほかの端末には、小さくした絵が Drive の同期で届きます。</div>'
+                    + '<label class="wkm-l" for="wkm-mplace">どの場所の地図か（大陸・国・領地など。Wikiの項目の名前）</label><input type="text" id="wkm-mplace" class="wkm-in" list="wkm-ents2" autocomplete="off" value="' + wEsc(p0 ? p0.name : '') + '">'
+                    + '<div class="wkm-sm">決めておくと、その場所のピンからこの地図へ降りられます。空のままなら、全体の地図です。</div>'
+                    + '<label class="wkm-l" for="wkm-mep">いつから出すか</label><select id="wkm-mep" class="wkm-in">' + epOpts(old && old.ep, 'はじめから', 'から') + '</select>'
+                    + '<div class="wkm-row" style="margin-top:14px"><button type="button" class="wkm-b main" data-d="save">保存</button><button type="button" class="wkm-b" data-d="cancel">やめる</button>' + (old ? '<span style="flex:1"></span><button type="button" class="wkm-b danger" data-d="del">この地図を消す</button>' : '') + '</div>'
+                    + entsList('wkm-ents2'));
+                const nameIn = d.querySelector('#wkm-mname'), imgEl = d.querySelector('#wkm-mimg'), shelfSel = d.querySelector('#wkm-mshelf');
+                const showImg = () => { imgEl.textContent = img.name ? 'いまの絵：' + img.name : '絵は、まだ選んでいません（絵なしでも、ピンは置けます）。'; };
+                showImg();
+                if (window.ImgShelf) ImgShelf.list(bookId).then(items => { for (const it of items) { const o = document.createElement('option'); o.value = it.name; o.textContent = it.name; shelfSel.appendChild(o); } }).catch(() => {});
+                shelfSel.addEventListener('change', () => { if (!shelfSel.value) return; img = { name: shelfSel.value, w: 0, h: 0 }; if (!nameIn.value.trim()) nameIn.value = img.name; showImg(); });
+                d.querySelector('#wkm-mfile').addEventListener('change', async ev => {
+                    const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+                    imgEl.textContent = '絵を入れています…';
+                    let r = null; try { r = await wikiMapPutImage(bookId, f); } catch (x) {}
+                    if (!r) { toast('この絵は入れられませんでした'); showImg(); return; }
+                    img = { name: r.name, w: r.w, h: r.h }; S.dirty = true; if (!nameIn.value.trim()) nameIn.value = r.name; shelfSel.value = ''; showImg();
+                    toast(r.kept ? '絵を入れました（この端末には元の大きさ、ほかの端末には小さくした絵）' : r.sent ? '絵を入れました' : '絵を入れました（大きいので、この端末だけに置きます）');
+                });
+                d.addEventListener('click', async ev => {
+                    const bt = ev.target.closest('[data-d]'); if (!bt) return; const act = bt.dataset.d;
+                    if (act === 'cancel') { d.remove(); return; }
+                    if (act === 'del') { if (!confirm('地図「' + (old.name || '地図') + '」を消しますか？（ピンも消えます。絵は画像の棚に残ります。Wikiの項目も残ります）')) return; S.dirty = true; wikiSetMaps(bookId, maps().filter(m => m.id !== old.id)); if (S.mapId === old.id) S.mapId = null; d.remove(); render(); return; }
+                    if (act === 'save') {
+                        const pn = d.querySelector('#wkm-mplace').value.replace(/^\[\[|\]\]$/g, '').trim(); let pe = pn ? wikiMapFind(ents(), pn) : null;
+                        if (pn && !pe) { if (!confirm('「' + pn + '」という項目は、まだありません。場所の項目を作りますか？')) return; pe = makePlace(pn, null); }
+                        if (img.name && !(img.w > 0) && window.ImgShelf) { try { const u = await ImgShelf.urlBest(bookId, img.name); if (u) await new Promise(res => { const im = new Image(); im.onload = () => { img.w = im.naturalWidth || 0; img.h = im.naturalHeight || 0; res(); }; im.onerror = () => res(); im.src = u; }); } catch (x) {} }
+                        const m = Object.assign({ id: wikiMapId('map'), pins: [] }, old ? maps().find(x => x.id === old.id) || old : {}, { name: nameIn.value.trim() || img.name || (pe ? pe.name : '') || '地図', img: img.name || '', w: img.w || 0, h: img.h || 0, place: pe ? pe.id : '', ep: Math.floor(Number(d.querySelector('#wkm-mep').value)) || null });
+                        putMap(m); S.mapId = m.id; if (!old) S.viewOf = null; d.remove(); render(); return;
+                    }
+                });
+            }
+
+            ov.addEventListener('click', e => {
+                const bt = e.target.closest('[data-m]'); if (!bt) return; const act = bt.dataset.m;
+                if (act === 'close') { close(); return; }
+                if (act === 'list') { S.mapId = null; render(); return; }
+                if (act === 'go') { S.mapId = bt.dataset.map; render(); return; }
+                if (act === 'add') { openMapDlg(null); return; }
+                if (act === 'set') { openMapDlg(S.mapId); return; }
+                if (act === 'put') { S.put = !S.put; S.sel = null; render(); return; }
+                if (act === 'zin') { zoomBy(1.4); return; }
+                if (act === 'zout') { zoomBy(1 / 1.4); return; }
+                if (act === 'zfit') { S.k = 1; S.tx = 0; S.ty = 0; apply(); return; }
+                if (act === 'card-x') { S.sel = null; showCard(); return; }
+                if (act === 'pin-edit') { openPinDlg(S.sel, null); return; }
+                if (act === 'asof-reset') { wikiState.asOf = null; S.dirty = true; render(); return; }
+                if (act === 'page') { const id = bt.dataset.id; S.dirty = false; close(); wikiAct('page', { dataset: { id } }); return; }
+            });
+            ov.addEventListener('change', e => {
+                if (e.target.id === 'wkm-asof') { const v = Math.floor(Number(e.target.value)) || 0; wikiState.asOf = v > 0 ? v : null; S.dirty = true; render(); }
+                else if (e.target.id === 'wkm-all') { S.all = e.target.checked; render(); }
+            });
+
+            // 開く地図：指定があればそれ。なければ、見られる地図が1枚だけのときはその地図、ほかは一覧
+            const first = maps();
+            if (opt.mapId && first.some(m => m.id === opt.mapId)) S.mapId = opt.mapId;
+            else { const vis = first.filter(m => wikiMapShown(m, cur())); if (first.length === 1 && vis.length === 1) S.mapId = vis[0].id; }
+            render();
+        }
         // 画像の棚（作品ごと）：足す・名前を変える・消す・「![[名前]]」の書き方をコピー
         function wikiOpenImages() {
             const bookId = state.currentBookId; if (!bookId || !window.ImgShelf) return;
@@ -13736,7 +14224,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         + '<div style="display:flex;gap:6px"><button type="button" class="wk-imgs-copy" style="flex:1;padding:5px;border-radius:8px;border:1px solid #c9b88f;background:#fff;font-size:12px">書き方をコピー</button><button type="button" class="wk-imgs-del" style="padding:5px 8px;border-radius:8px;border:1px solid #d8a9a0;background:#fff;color:#b03a2e;font-size:12px">消す</button></div>';
                     if (u) card.querySelector('img').src = u;
                     const nameIn = card.querySelector('.wk-imgs-name'); nameIn.value = it.name;
-                    nameIn.onchange = async () => { try { const r = await ImgShelf.rename(it.id, nameIn.value); if (r && isSvgRec(it)) wikiFigRename(bookId, it.name, r.name); toast('名前を変えました。本文の「![[' + it.name + ']]」は、新しい名前に書きかえてください'); } catch (e) { toast(e.message || '名前を変えられませんでした'); } paint(); };
+                    nameIn.onchange = async () => { try { const r = await ImgShelf.rename(it.id, nameIn.value); if (r && isSvgRec(it)) wikiFigRename(bookId, it.name, r.name); if (r) wikiMapImgRename(bookId, it.name, r.name); toast('名前を変えました。本文の「![[' + it.name + ']]」は、新しい名前に書きかえてください'); } catch (e) { toast(e.message || '名前を変えられませんでした'); } paint(); };
                     card.querySelector('.wk-imgs-copy').onclick = () => { const t = '![[' + it.name + ']]', ok = () => toast('「' + t + '」をコピーしました'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => window.prompt('コピーしてください', t)); else window.prompt('コピーしてください', t); };
                     card.querySelector('.wk-imgs-del').onclick = async () => { if (!confirm('「' + it.name + '」を、画像の棚から消しますか？（元に戻せません）')) return; await ImgShelf.remove(it.id); wikiFigDrop(bookId, it.name); toast('消しました'); paint(); };
                     listEl.appendChild(card);
@@ -13969,6 +14457,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             if (act === 'import') { wikiOpenImport(); return; }
             if (act === 'images') { wikiOpenImages(); return; }
+            if (act === 'map') { wikiOpenMap(); return; }
+            if (act === 'mapsee') { wikiOpenMap({ mapId: el.dataset.map, focus: el.dataset.id || null }); return; }
             if (act === 'bulk') { wikiState.bulkSel = {}; wikiState.view = 'bulk'; wikiRender(); return; }
             if (act === 'bulk-end') { wikiState.bulkSel = {}; wikiState.view = 'list'; wikiRender(); return; }
             if (act === 'bulk-all') { const bookId = state.currentBookId, c = el.dataset.c, sel = wikiState.bulkSel = wikiState.bulkSel || {}, list = wikiEntries(bookId).filter(x => (x.category || '未分類') === c), on = list.every(x => sel[x.id]); list.forEach(x => { if (on) delete sel[x.id]; else sel[x.id] = true; }); const sc = document.getElementById('wiki-body').scrollTop; wikiRender(); document.getElementById('wiki-body').scrollTop = sc; return; }
@@ -14547,8 +15037,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '27.22';
-        const APP_BUILD = '20261206021230';
+        const APP_VERSION = '28';
+        const APP_BUILD = '20261206082538';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
