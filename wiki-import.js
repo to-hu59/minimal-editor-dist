@@ -1067,12 +1067,41 @@
   function addNote(entry, lines, ep, newId) {
     const add = lines.map(x => String(x).trim()).filter(Boolean); if (!add.length) return 0;
     entry.notes = Array.isArray(entry.notes) ? entry.notes : [];
-    const have = new Set(entry.notes.flatMap(n => String(n.text || '').split('\n')).map(normText).filter(Boolean));
-    const fresh = add.filter(x => !have.has(normText(x))); if (!fresh.length) return 0;
+    const isH = x => /^[▸▶►]/.test(x), isSub = x => x.length > 4 && x.startsWith('**') && x.endsWith('**') && x.indexOf('**', 2) === x.length - 2;
+    // 見出しは、重なりを見るときに数えない（ほかの時点の追記に同じ見出しがあっても、この追記の見出しは要る）
+    const have = new Set(entry.notes.flatMap(n => String(n.text || '').split('\n')).map(l => l.trim()).filter(l => !isH(l) && !isSub(l)).map(normText).filter(Boolean));
+    // 見出しごとに分ける：{ h: '▸ 能力', parts: [{ sub: '**小見出し**', lines }] }
+    const secs = []; let cur = { h: '', parts: [{ sub: '', lines: [] }] }; secs.push(cur);
+    for (const x of add) {
+      if (isH(x)) { cur = { h: x, parts: [{ sub: '', lines: [] }] }; secs.push(cur); continue; }
+      if (isSub(x)) { cur.parts.push({ sub: x, lines: [] }); continue; }
+      cur.parts[cur.parts.length - 1].lines.push(x);
+    }
+    // まだ無い行だけ残す。時点の印だけの行は、新しい行のある所だけ残す
+    let count = 0;
+    for (const sc of secs) for (const p of sc.parts) { const body = p.lines.filter(x => !normText(x) || !have.has(normText(x))), c = body.filter(x => normText(x)).length; p.lines = c ? body : []; count += c; }
+    if (!count) return 0;
+    const live = secs.map(sc => ({ h: sc.h, parts: sc.parts.filter(p => p.lines.length) })).filter(sc => sc.parts.length);
+    const flat = sc => sc.parts.flatMap(p => (p.sub ? [p.sub] : []).concat(p.lines));
     const same = entry.notes.find(n => (Number(n.ep) || 0) === (Number(ep) || 0));
-    if (same) same.text = String(same.text || '').replace(/\s*$/, '') + '\n' + fresh.join('\n');
-    else entry.notes.push({ id: newId ? newId('n') : 'n_' + Date.now() + Math.random().toString(36).slice(2, 6), text: fresh.join('\n'), ep: ep || null, at: Date.now() });
-    return fresh.length;
+    if (same) {
+      const L = String(same.text || '').replace(/\s*$/, '').split('\n');
+      for (const sc of live) {
+        if (!sc.h) { let f = L.findIndex(l => isH(l.trim())); if (f < 0) f = L.length; L.splice(f, 0, ...flat(sc)); continue; }   // 見出しのない行は、はじめの見出しの前へ
+        const hi = L.findIndex(l => isH(l.trim()) && normText(l) === normText(sc.h));
+        if (hi < 0) { L.push(sc.h, ...flat(sc)); continue; }
+        for (const p of sc.parts) {   // 同じ見出しがある：その見出しの下へ（同じ小見出しがあれば、その下へ）
+          let e = hi + 1; while (e < L.length && !isH(L[e].trim())) e++;
+          let si = -1; if (p.sub) for (let i = hi + 1; i < e; i++) if (isSub(L[i].trim()) && normText(L[i]) === normText(p.sub)) { si = i; break; }
+          if (si < 0) { L.splice(e, 0, ...(p.sub ? [p.sub] : []), ...p.lines); continue; }
+          let e2 = si + 1; while (e2 < e && !isSub(L[e2].trim())) e2++;
+          L.splice(e2, 0, ...p.lines);
+        }
+      }
+      same.text = L.join('\n');
+    }
+    else entry.notes.push({ id: newId ? newId('n') : 'n_' + Date.now() + Math.random().toString(36).slice(2, 6), text: live.flatMap(sc => (sc.h ? [sc.h] : []).concat(flat(sc))).join('\n'), ep: ep || null, at: Date.now() });
+    return count;
   }
 
   // 関係の行：同じ相手の行が無ければ、そのまま入れる。同じ相手で中身が変わったときは「{{N話から}}」つきで足す
@@ -1316,7 +1345,7 @@
           const ab = abil.concat(r.abil.filter(x => !abil.includes(x))); if (ab.length) addSectionLines(e, '能力', ab, 0);
         } else {
           // すでにある項目：説明は、取り込んだ時点の追記へ（本文の上にためない）。能力の行は「能力」の欄へ
-          const inBody = new Set(String(e.basic || '').split('\n').map(normText).filter(Boolean)), rest2 = rest.filter(x => !inBody.has(normText(x)));   // 本文にもうある文（前に新しく作ったときの説明）は、追記に入れない
+          const inBody = new Set(String(e.basic || '').split('\n').map(normText).filter(Boolean)), rest2 = rest.filter(x => /^[▸▶►]/.test(x) || isSubHead(x) || !inBody.has(normText(x)));   // 本文にもうある文（前に新しく作ったときの説明）は、追記に入れない
           if (rest2.length && addNote(e, rest2, ep, nid)) { updated.add(e); notesAdded.push({ name: e.name, ep }); }
           if (abil.length && addSectionLines(e, '能力', abil, ep)) updated.add(e);
         }
