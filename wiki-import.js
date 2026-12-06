@@ -689,11 +689,17 @@
     if (!sec) { const b = String(entry.basic || '').replace(/\s*$/, ''); L = (b ? b + '\n\n' : '').concat('## ▸ ステータス').split('\n'); sec = statSec(L); }
     const rows = statRows(L, sec), br = rows.some(r => r.kind === 'br') && !rows.some(r => r.kind === 'kv');
     const add = [];
+    // 数の値は、数でくらべる（「8/成長限界値 一般以下」と「8」、「08」と「8」は同じ）
+    const numOf = v => { const m = String(v == null ? '' : v).trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).match(/^(\d+(?:\.\d+)?)(?![\d.])/); return m ? Number(m[1]) : null; };
+    const sameVal = (rv, v) => String(rv).trim() === String(v) || (/^[0-9０-９]+(\.[0-9]+)?$/.test(String(v)) && numOf(rv) !== null && numOf(rv) === numOf(v));
     for (const st of stats) {
-      const mine = rows.filter(r => r.key === st.key && (!ep || !r.ep || r.ep <= ep)).sort((a, b) => (a.ep || 0) - (b.ep || 0));
+      const isNum = /^[0-9０-９]+(\.[0-9]+)?$/.test(String(st.val));
+      const mine0 = rows.filter(r => r.key === st.key && (!ep || !r.ep || r.ep <= ep));
+      // 「[魔力 - 08][魔力 - 成長限界値：…]」のように1行に2つあるときは、数の入ったほうを見る
+      const mine = (isNum && mine0.some(r => numOf(r.val) !== null) ? mine0.filter(r => numOf(r.val) !== null) : mine0).sort((a, b) => (a.ep || 0) - (b.ep || 0));
       const last = mine[mine.length - 1];
-      if (last && String(last.val).trim() === String(st.val)) continue;
-      if (rows.some(r => r.key === st.key && r.ep === ep && String(r.val).trim() === String(st.val))) continue;
+      if (last && sameVal(last.val, st.val)) continue;
+      if (rows.some(r => r.key === st.key && r.ep === ep && sameVal(r.val, st.val))) continue;
       const tmpl = rows.filter(r => r.key === st.key).pop();
       let line;
       if (tmpl && tmpl.kind === 'br') {   // 前の行の形に合わせる（[体力-09/成長限界値 一般以下] → [体力-10/成長限界値 一般以下]）

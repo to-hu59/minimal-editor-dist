@@ -2357,6 +2357,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 29.4（2026-12-06）</b><br>取り込み：文の中の能力値をステータスの欄へ入れるとき、同じ値の行を2回入れなくなりました。数は数でくらべます。前の版で2つ入った行は、手で1つ消してください。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.3（2026-12-06）</b><br>ステータス画面：「## ▸ 所属」の下の文は、所属の札にしなくなりました（名前だけの行と「所属：名前（役職）」は札になります）。時点の印だけの行も見ます。装備は「、」で並べても1つずつ出ます。職業効果は「習得・」で分けます。「使える魔法」「スキル」「持ち物」は、ステータス画面のあるページでは画面の中（特性の下・所持品の下）に出ます。<br>取り込み：新しい章のあとに古い章を取り込んでも、追記の見出しが欠けなくなりました。同じ時点の追記に同じ見出しがあれば、その下へ足します。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.2（2026-12-06）</b><br>Wiki：作品名のページ（名前が作品の題と同じで、種類が未分類）は、「所属」「人員・役職」「持ち主」「使用者」の見出しを関係として読まなくなりました。ギルドや国の人員に作品名が「メンバー」として出る、人の所属に作品名が出る、作品名のページの上に人員の箱が出る、のが直ります。作品名のページの種類を「組織」などにすると、今までどおり読みます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.1（2026-12-06）</b><br>取り込み：「ステータス」の見出しの下は、見出しで読むようにしました。知らない名前のかぎかっこの行や「名前：値」の行も、ステータスの欄に入ります（今までは説明の文に落ちていました）。「【ステータス】」と書いても、「ステータス」という項目はできません。作品名のページに前の取り込みで入っていた行は、各ページへ入れたのと同じ行を消します（人の所属に作品名が出ていたのが直ります。同じファイルを取り込み直すと消えます）。<br>Wiki：追記の時点と「〇話時点の情報」を、巻と章の名前で出します。巻のある作品では、追記の「判明した時点」を名前で選べます。</div>
@@ -15183,8 +15184,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '29.3';
-        const APP_BUILD = '20261206202620';
+        const APP_VERSION = '29.4';
+        const APP_BUILD = '20261206211710';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
