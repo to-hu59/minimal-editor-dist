@@ -1278,6 +1278,126 @@
     if (im.h >= 0) { const n0 = n, blocks = im.blocks.map(b => ({ ep: b.ep, lines: clean(b.lines) })); if (n > n0) entry.basic = writeImported(entry.basic, blocks); }
     return n;
   }
+  // すでにある項目：本文に同じ「## 見出し」がある欄を分ける（その欄は、追記ではなく本文の見出しの下へ入れる）
+  //   lines：「▸ 見出し」「**小見出し**」「▸ 2巻CHAPTER5」（見出しでない区切りの行）と文。realH：もとの原稿で「## …」だった見出しの名前（空なら、▸ の行はぜんぶ見出し）
+  //   → { rest：本文に同じ見出しがない行（今までどおり）, secs：[{ head, mark, parts: [{ sub, kind（''＝見出しのすぐ下・'sub'＝小見出し・'line'＝区切りの行）, lines }] }] }
+  const bkKey = x => String(x || '').replace(/\[\[|\]\]/g, '');
+  const subKey = x => bkKey(tHeadKey(String(x).trim().replace(/^\*\*(.*)\*\*$/, '$1')));
+  const BODY_SKIP = x => REL_SEC.test(x) || MEMB_SEC.test(x) || STAFF_SEC.test(x) || LIST_SEC.test(x) || STAT_HEAD.test(x);   // 関係・所属・人員・魔法の一覧・ステータスは、それぞれの読み方のまま
+  const ITEM_SEC = /^(装備品?|所持品|持ち物|アイテム|インベントリ)([・／\/と](装備品?|所持品|持ち物|アイテム))*$/;
+  const marksIn = x => (String(x).match(/\{\{[^}]*\}\}/g) || []).join(' ');
+  const markLine = x => /^(\{\{[^}]*\}\}\s*)+$/.test(String(x).trim());
+  function pickBodySecs(entry, lines, realH) {
+    const heads = new Set(String(entry.basic || '').split('\n').filter(l => /^\s{0,3}#{1,2}\s/.test(l)).map(l => bkKey(tHeadKey(l))).filter(Boolean));
+    const out = { rest: [], secs: [] }; let cur = null;
+    for (const x of lines) {
+      const hash = /^#{1,6}\s/.test(x);
+      if (hash || /^[▸▶►]/.test(x)) {
+        const k = bkKey(tHeadKey(x));
+        if (hash || !realH.size || realH.has(k)) {   // 見出し
+          cur = k && heads.has(k) && !BODY_SKIP(k) ? { head: k, mark: marksIn(x), parts: [{ sub: '', kind: '', lines: [] }] } : null;
+          if (cur) out.secs.push(cur); else out.rest.push(x);
+          continue;
+        }
+        if (cur) { cur.parts.push({ sub: x, kind: 'line', lines: [] }); continue; }   // 見出しでない区切りの行（「▸ 2巻CHAPTER5」）
+        out.rest.push(x); continue;
+      }
+      if (!cur) { out.rest.push(x); continue; }
+      if (subHeadOf(x) !== null) { cur.parts.push({ sub: x, kind: 'sub', lines: [] }); continue; }
+      cur.parts[cur.parts.length - 1].lines.push(x);
+    }
+    return out;
+  }
+  // 本文の見出しの下へ足す。同じ小見出し・区切りの行があればその下へ、なければ見出しの終わりに作る。同じ行がもうあれば入れない
+  //   → { n：足した行の数, moved：[{ ctx, text }]（本文に入った行・もうあった行。追記に同じ行が残っていたら外すため） }
+  function addBodySec(entry, sec, ep, bul) {
+    const B = new Set(bul || []), L = String(entry.basic || '').split('\n'), res = { n: 0, moved: [] };
+    const isH2 = l => /^\s{0,3}#{1,2}\s/.test(l), isH3 = l => /^\s{0,3}#{3,6}\s/.test(l), isSubB = l => subHeadOf(String(l).trim()) !== null, isLn = l => /^[▸▶►]/.test(String(l).trim()), isCut = l => isH3(l) || isSubB(l) || isLn(l);
+    const kind = t => /^\|/.test(t) ? '|' : /^- /.test(t) ? '-' : 'p';
+    const h = L.findIndex(l => isH2(l) && bkKey(tHeadKey(l)) === sec.head); if (h < 0) return res;
+    const dflt = sec.mark || (ep > 0 ? markOf(ep) : '');
+    const secEnd = () => { let e = h + 1; while (e < L.length && !isH2(L[e])) e++; return e; };
+    const back = (i, lo) => { while (i > lo && !String(L[i - 1]).trim()) i--; return i; };
+    for (const p of sec.parts) {
+      const e = secEnd(), ctx = p.kind === 'sub' ? subKey(p.sub) : p.kind === 'line' ? bkKey(tHeadKey(p.sub)) : sec.head;
+      // 入れる場所：a〜z が、今ある同じ欄（なければ -1）
+      let a = -1, z = -1;
+      if (!p.kind) { a = h + 1; z = a; while (z < e && !isCut(L[z])) z++; }
+      else {
+        for (let i = h + 1; i < e; i++) { if (p.kind === 'sub' ? (isH3(L[i]) || isSubB(L[i])) && subKey(String(L[i]).replace(/^\s*#{1,6}\s*/, '')) === ctx : isLn(L[i]) && bkKey(tHeadKey(L[i])) === ctx) { a = i + 1; break; } }
+        if (a >= 0) { z = a; while (z < e && !isCut(L[z])) z++; }
+      }
+      const have = new Set(a >= 0 ? L.slice(a, z).map(l => normText(noBullet(l))).filter(Boolean) : []);
+      let blk = ''; const put = [];
+      for (const x of p.lines) {
+        if (markLine(x)) { blk = x.trim(); continue; }
+        const k = normText(noBullet(x)); if (!k) continue;
+        res.moved.push({ ctx, text: k });
+        if (have.has(k)) continue;
+        have.add(k);
+        let t = (B.has(x) && !/^(- |\||!\[\[)/.test(x) ? '- ' : '') + x;
+        if (!/\{\{[^}]*\}\}/.test(x) && (blk || dflt) && !/^\|/.test(x)) t += ' ' + (blk || dflt);
+        if (put.length && kind(put[put.length - 1]) !== kind(t)) put.push('');
+        put.push(t);
+      }
+      if (!put.length) continue;
+      res.n += put.filter(Boolean).length;
+      const hm = marksIn(p.sub) || marksIn(put[0]) || dflt;
+      let ins, blockLines;
+      if (a >= 0) {   // 今ある欄の終わりへ
+        ins = back(z, a);
+        const prev = ins > a ? String(L[ins - 1]) : '';
+        blockLines = (prev.trim() && kind(prev.trim()) !== kind(put[0]) ? [''] : []).concat(put);
+      } else {   // 新しい小見出し・区切りの行を、見出しの終わりへ
+        ins = back(e, h + 1);
+        const starStyle = p.kind === 'sub' && !L.slice(h + 1, e).some(isH3) && L.slice(h + 1, e).some(isSubB);
+        const headLine = p.kind === 'line' ? p.sub + (marksIn(p.sub) || !hm ? '' : ' ' + hm) : starStyle ? '**' + stripMarks(p.sub.replace(/^\*\*(.*)\*\*$/, '$1')) + '**' : '### ' + stripMarks(p.sub.replace(/^\*\*(.*)\*\*$/, '$1')) + (hm ? ' ' + hm : '');
+        blockLines = (ins > h + 1 ? [''] : []).concat([headLine, ''], put);
+      }
+      if (ins < L.length && String(L[ins]).trim()) blockLines.push('');   // 次の行（小見出し・見出し）との間を空ける
+      L.splice(ins, 0, ...blockLines);
+    }
+    if (res.n) entry.basic = L.join('\n');
+    return res;
+  }
+  // 本文へ入れた行が、前の取り込みで追記に入っていたら、追記からは外す（同じ見出し・小見出しの下の行だけ）。空になった小見出し・見出し・追記も外す
+  function dropNoteMoved(entry, moved) {
+    if (!moved.length || !Array.isArray(entry.notes)) return 0;
+    const kill = new Set(moved.map(m => m.ctx + '\u0001' + m.text)), isH = x => /^[▸▶►]/.test(x), isS = x => subHeadOf(x) !== null;
+    let n = 0;
+    entry.notes = entry.notes.map(nt => {
+      const ls = String(nt.text || '').split('\n'); let hk = '', sk = '';
+      const keep = ls.filter(l => { const t = l.trim(); if (isH(t)) { hk = bkKey(tHeadKey(t)); sk = ''; return true; } if (isS(t)) { sk = subKey(t); return true; } const k = normText(noBullet(t)); return !(k && (kill.has((sk || hk) + '\u0001' + k))); });
+      if (keep.length === ls.length) return nt;
+      n += ls.length - keep.length;
+      let out = keep;
+      for (const test of [isS, isH]) {   // 空になった小見出し、それから空になった見出し
+        const o2 = [];
+        for (let i = 0; i < out.length; i++) {
+          const t = out[i].trim();
+          if (test(t)) { let j = i + 1; while (j < out.length && (markLine(out[j]) || !out[j].trim())) j++; if (j >= out.length || isH(out[j].trim()) || (test === isS && isS(out[j].trim()))) { i = j - 1; continue; } }
+          o2.push(out[i]);
+        }
+        out = o2;
+      }
+      return Object.assign({}, nt, { text: out.join('\n') });
+    }).filter(nt => String(nt.text || '').trim());
+    return n;
+  }
+  // 「▸ 装備・所持品」の下のアイテムの小見出し（**[[名前]]**）→ { name, rank, mark }
+  function pickItemSubs(lines, realH) {
+    const out = []; let on = false, hmark = '', cur = null;
+    for (const x of lines) {
+      const hash = /^#{1,6}\s/.test(x);
+      if (hash || /^[▸▶►]/.test(x)) { const k = bkKey(tHeadKey(x)); if (hash || !realH.size || realH.has(k)) { on = ITEM_SEC.test(k); hmark = marksIn(x); cur = null; } continue; }
+      if (!on) continue;
+      if (subHeadOf(x) !== null) { const name = subKey(x); cur = name && name.length <= 40 && !/[。、：:]/.test(name) ? { name, rank: '', mark: marksIn(x) || hmark } : null; if (cur) out.push(cur); continue; }
+      if (!cur) continue;
+      if (!cur.mark) cur.mark = marksIn(x);
+      const m = noBullet(stripMarks(x)).match(/^(?:等級|ランク|レア度)\s*[：:]\s*([^。、（(\s]{1,12})/); if (m && !cur.rank) cur.rank = m[1];
+    }
+    return out;
+  }
   function makeResolver(entries) {
     const exact = new Map();
     for (const e of entries) for (const n of [e.name].concat(e.aliases || [])) { const k = String(n || '').trim(); if (k && !exact.has(k)) exact.set(k, e); }
@@ -1342,7 +1462,24 @@
         if (!isNew && hasBr && dropAbilStats(e, ep)) updated.add(e);
         const isSubHead = x => x.length > 4 && x.startsWith('**') && x.endsWith('**') && x.indexOf('**', 2) === x.length - 2;   // 項目の中の小見出し（**…**）
         const markOnly = x => /^(\{\{[^}]*\}\}\s*)+$/.test(x);
-        const all = pk.rest.map(x => String(x).trim()).filter(x => x && !(x.length <= 2 && !/[。、]/.test(x))).filter((x, i, a) => !(markOnly(x) && (i === a.length - 1 || /^[▸▶►]/.test(a[i + 1]) || markOnly(a[i + 1]))));
+        const all0 = pk.rest.map(x => String(x).trim()).filter(x => x && !(x.length <= 2 && !/[。、]/.test(x))).filter((x, i, a) => !(markOnly(x) && (i === a.length - 1 || /^[▸▶►]/.test(a[i + 1]) || markOnly(a[i + 1]))));
+        let all = all0;
+        if (!isNew && !it.digest && (e.category || '') !== 'まとめ' && e.name !== opts.bookTitle) {
+          const realH = new Set(lines0.map(x => String(x).trim()).filter(x => /^#{1,6}\s/.test(x)).map(x => bkKey(tHeadKey(x))).filter(Boolean));
+          // 本文に同じ見出しがある欄は、本文のその見出しの下へ（追記には入れない）
+          const bs = pickBodySecs(e, all0, realH), moved = [];
+          for (const sc of bs.secs) { const r = addBodySec(e, sc, ep, it.bul); if (r.n) updated.add(e); moved.push(...r.moved); }
+          if (dropNoteMoved(e, moved)) updated.add(e);
+          all = bs.rest;
+          // 「装備・所持品」の下のアイテム：ステータスの欄にまだ名前がなければ、所持品の行として足す（装備しているかは、文からは決めない）
+          if ((e.category || '') === '人物' && statKeysOf(e).length) {
+            for (const im of pickItemSubs(all0, realH)) {
+              if (String(e.basic || '').split('\n').some(l => /^\s*[\[［]/.test(l) && l.includes(im.name))) continue;
+              const g = pickStatBr(['[所持品 - ' + im.name + (im.rank ? '-' + im.rank : '') + ']' + (im.mark ? ' ' + im.mark : '')], statKeysOf(e).concat(['所持品']));
+              if (addStatBr(e, g.groups, ep)) updated.add(e);
+            }
+          }
+        }
         const abil = all.filter(x => isAbilityLine(x, k => !!resolve(k)) && !(hasBr && isStatProse(x)));
         const rest = all.filter(x => !abil.includes(x)).filter((x, i, a) => !(/^[▸▶►]/.test(x) && (i === a.length - 1 || /^[▸▶►]/.test(a[i + 1]))) || !(abil.length || relPick.rels.length || postPick.secs.length)).filter((x, i, a) => !(isSubHead(x) && (i === a.length - 1 || isSubHead(a[i + 1]) || /^[▸▶►]/.test(a[i + 1]))));   // 能力の行を抜いて空になった「▸ 見出し」は入れない
         if (isNew) {

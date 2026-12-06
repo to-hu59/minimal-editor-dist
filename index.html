@@ -2357,6 +2357,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 29.6（2026-12-06）</b><br>取り込み：すでにある項目では、本文に同じ見出しがあれば、その見出しの下へ入れるようにしました（今までは、その時点の追記でした）。同じ小見出しがあればその下へ、なければ見出しの終わりに小見出しを作ります。同じ見出しがないものは、今までどおり追記です。前の版で追記に入った行は、取り込み直すと本文へ移ります。<br>「装備・所持品」の下のアイテムは、ステータスの所持品にも入ります（もう装備に書いてあるものは足しません）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.5（2026-12-06）</b><br>取り込み：ZIP の図のうち、Wiki にもあらすじにも出ていないものを、その章のあらすじの終わりに「図」の見出しで並べるようにしました。取り込みの画面のチェックで外せます。もう出ている図は足しません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.4（2026-12-06）</b><br>取り込み：文の中の能力値をステータスの欄へ入れるとき、同じ値の行を2回入れなくなりました。数は数でくらべます。前の版で2つ入った行は、手で1つ消してください。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.3（2026-12-06）</b><br>ステータス画面：「## ▸ 所属」の下の文は、所属の札にしなくなりました（名前だけの行と「所属：名前（役職）」は札になります）。時点の印だけの行も見ます。装備は「、」で並べても1つずつ出ます。職業効果は「習得・」で分けます。「使える魔法」「スキル」「持ち物」は、ステータス画面のあるページでは画面の中（特性の下・所持品の下）に出ます。<br>取り込み：新しい章のあとに古い章を取り込んでも、追記の見出しが欠けなくなりました。同じ時点の追記に同じ見出しがあれば、その下へ足します。</div>
@@ -14526,7 +14527,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         return '<label style="display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #f0e6d2"><input type="checkbox" class="wk-imp-on" data-i="' + i + '" checked><span style="flex:1;min-width:0">' + wEsc(x.name) + ' <small style="opacity:.65">' + (x.rel ? '関係の相手・新しく作る' : x.isNew ? '新しく作る' : '更新') + '</small></span><select class="wk-imp-cat" data-i="' + i + '" style="width:auto;margin:0;padding:3px 6px;font-size:12px"' + (x.isNew ? '' : ' disabled') + '>' + opts + '</select></label>';
                     }).join('') + '</div>';
                 { const ns = pv.filter(x => (x.notes || []).length); if (ns.length) h += '<div style="font-weight:700;margin-top:12px">追記<span style="font-weight:400;font-size:12px;opacity:.75">　「追記　〇時点」の下は、その時点の追記に入れます（能力値は、ステータスの欄にもその時点の値として入れます）</span></div>' + ns.map(x => '<div style="font-size:13px;margin-top:2px">・' + wEsc(x.name) + '（' + x.notes.map(t => wEsc(t || '取り込む時点')).join('・') + '）</div>').join(''); }
-                h += '<div style="font-size:12px;opacity:.75;margin-top:8px">すでにある項目に取り込んだ説明は、本文ではなく、その時点の追記に入れます。</div>';
+                h += '<div style="font-size:12px;opacity:.75;margin-top:8px">すでにある項目に取り込んだ説明は、本文に同じ見出しがあればその見出しの下へ入れます。同じ見出しがなければ、その時点の追記に入れます。</div>';
                 h += '<div style="margin-top:8px;font-size:13px">関係：' + p.relations.length + '件<span style="font-size:12px;opacity:.75">（両方の項目に入れます。変わった関係は、時点の印つきで足します）</span></div>';
                 if (synParts.length) h += '<div style="font-weight:700;margin-top:12px">あらすじ</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-syn" checked> 時点の話・章のあらすじに入れる（' + synParts.join('・') + '）</label><label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-synover"> すでに書いてある欄も、上書きする</label>';
                 if ((p.synopses || []).length) {
@@ -15211,8 +15212,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '29.5';
-        const APP_BUILD = '20261206213939';
+        const APP_VERSION = '29.6';
+        const APP_BUILD = '20261206220146';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
