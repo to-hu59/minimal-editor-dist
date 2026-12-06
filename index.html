@@ -2357,6 +2357,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 29.1（2026-12-06）</b><br>取り込み：「ステータス」の見出しの下は、見出しで読むようにしました。知らない名前のかぎかっこの行や「名前：値」の行も、ステータスの欄に入ります（今までは説明の文に落ちていました）。「【ステータス】」と書いても、「ステータス」という項目はできません。作品名のページに前の取り込みで入っていた行は、各ページへ入れたのと同じ行を消します（人の所属に作品名が出ていたのが直ります。同じファイルを取り込み直すと消えます）。<br>Wiki：追記の時点と「〇話時点の情報」を、巻と章の名前で出します。巻のある作品では、追記の「判明した時点」を名前で選べます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29（2026-12-06）</b><br>Wiki に「まとめ」のページを足しました。種類を「まとめ」にしたページでは、見出し1つが小さい項目になります。魔法・アイテム・モブなど、個別のページを作るほどでないものを1つのページに並べられます。見出しの下に「使用者」「持ち主」を書くと、その人のページの上の欄に「使える魔法」「持ち物」が出ます。項目のない名前は、まとめのページのその見出しへ飛びます。まとめのページの名前そのものは、文の中で自動のリンクにしません。<br>取り込み：ギルドなどの「人員・役職」と、人の「所属」の見出しは、本文の同じ見出しへ入り、人員・所属の欄と相関図に出ます。見出しごとに使用者や説明を書いたページは、まとめのページとして、見出しと箇条書きを残して入ります。人の「使用魔法」の一覧も本文へ入ります。見出しの名前の一部が欠ける、同じ行が2つめから消える、の2つを直しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 28（2026-12-06）</b><br>Wiki に「地図」を足しました。Wikiの一覧の上の「地図」から、絵の上にピンを置いて場所の項目とつなげます。ピンは「〇話から」で出し、持ち主（国や家門）ごとに色が分かれ、持ち主が変わると色も変わります。地図に「どの場所の地図か」を決めると、大陸 → 国 → 領地のようにピンから下の地図へ降りられ、場所のページには「地図で見る」が出ます。地図は Drive の同期でほかの端末にも届きます。<br>取り込み：文章をそのまま入れただけの HTML（ZIP の中の wiki.html など）を、書いた文章として読むようにしました。「【名前】」の下の「## 概要」や「### 小見出し」は、その項目の中に入ります。能力値の行が3つ以上ある項目は、人物として作ります。「▸ 人間関係」の下の、相手が項目の行は、本文の「人間関係」に入り、相関図の線になります。<br>ステータス画面：本文の「職業変遷」「職業効果・習得知識」を文で書いても読みます（補足の文は職業の枠の下に小さく出ます）。いまの職業の枠には、前の職業で得たものも出します。本文のステータス欄では、職業効果・称号・特性の行を「過去」にたたまず、全部ならべます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.22（2026-12-06）</b><br>Wiki：ステータス画面（STATUS WINDOW）を作り直しました。称号・特性・肩書きは増えていき、なくしたものは「以前の〜」に回ります。装備と所持品は別の枠で、アイテムの等級・説明・効果を1枚のカードに出します。アイテムや職業の補正は、数字に足さずに内訳で出します。職業は「現在」と「過去」のボタンに分かれ、押すとその職業で得たものと補正に切り替わります（本文の「職業変遷」「職業効果・習得知識」「職業による能力値補正」の見出しも読みます）。種族や年齢は、変わる前の値を残します。所属は、ページのない所属先や2つの役職も札になり、退任・辞任なども前の所属に回ります。「[姿 - 神]」の区切りを書くと、上のボタンで姿ごとに画面を切り替えられます。本文の「### 見出し {{〇話から}}」は、その話まで見出しごと隠します。取り込みも、所持品のまとまり・職業の見出し・姿の区切りを、書いたとおりの場所に入れます。</div>
@@ -12213,6 +12214,17 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return Object.values(termsBook(bookId).pending).map(p => ({ name: p.name, count: p.count, category: p.cat || '未分類' })).sort((a, b) => b.count - a.count);
         }
         function wikiBook() { return state.books.find(b => b.id === state.currentBookId) || null; }
+        // 通し番号を、その本の呼び方に（単話は「12話」、巻のある本は「2巻 CHAPTER 4」）
+        function wikiEpL(n) { n = Number(n) || 0; return n ? epLabel(wikiBook(), n) : ''; }
+        // 追記の「判明した話数」の欄：巻のある本は、巻と章の名前で選ぶ（持つ値は通し番号のまま）。単話だけの本は、今までどおり数字
+        function wikiEpInputHtml(attr, val, forId) {
+            const book = wikiBook(), fl = book ? getFlatChapters(book) : [], v = Math.floor(Number(val)) || 0, lf = forId ? ' for="' + forId + '"' : '';
+            if (!fl.some(x => x.volId)) return '<label' + lf + '>判明した話数</label><input type="number" ' + attr + ' min="1" value="' + (v || '') + '" placeholder="話数" style="margin-top:0;width:90px">';
+            const nn = epNumbers(book, fl), seen = new Set(); let o = '<option value="">（時点なし）</option>', has = false;
+            nn.forEach(n => { if (seen.has(n)) return; seen.add(n); if (n === v) has = true; o += '<option value="' + n + '"' + (n === v ? ' selected' : '') + '>' + wEsc(epLabel(book, n)) + '</option>'; });
+            if (v && !has) o += '<option value="' + v + '" selected>' + v + '番目（この本にない番号）</option>';
+            return '<label' + lf + '>判明した時点</label><select ' + attr + ' style="margin-top:0;width:auto;max-width:70%">' + o + '</select>';
+        }
         // 現在の話数（最後に開いた話の通し番号）。0 = 不明
         function wikiEpisode(bookId) {
             const book = state.books.find(b => b.id === bookId); if (!book) return 0;
@@ -12495,7 +12507,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const opts = wikiEntries(bookId).map(e => `<option value="w:${wEsc(e.id)}">${wEsc(e.name)}</option>`).concat(wikiPending(bookId).map(p => `<option value="p:${wEsc(p.name)}">${wEsc(p.name)}（仮）</option>`)).join('');
                     h += '<div class="wk-sub">ステータス</div>';
                     for (const s of inbox.statuses) {
-                        h += `<div class="wk-ep"><div class="wk-ep-label">${s.ep ? s.ep + '話' : ''}</div><div class="wk-note">${wEsc(s.text)}</div>`;
+                        h += `<div class="wk-ep"><div class="wk-ep-label">${s.ep ? wEsc(wikiEpL(s.ep)) : ''}</div><div class="wk-note">${wEsc(s.text)}</div>`;
                         h += opts ? `<div class="wk-row"><select data-sel="${wEsc(s.id)}" aria-label="誰のステータスか" style="margin-top:0">${opts}</select><button class="wk-btn" style="margin-top:0;width:auto;white-space:nowrap" data-w="status-add" data-sid="${wEsc(s.id)}">追記する</button></div>` : '<div class="wk-muted">先に人物をWikiか仮登録に入れると、ここで選べます。</div>';
                         h += '</div>';
                     }
@@ -12578,7 +12590,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                             for (const k of order) {
                                 const rs = by.get(k).slice().sort((p, q) => (p.ep || 0) - (q.ep || 0)), last = rs[rs.length - 1], before = rs.slice(0, -1);
                                 b2 += prow(k, last.v, last.ep);
-                                if (before.length) b2 += '<details style="margin:0 12px 4px 18px"><summary class="wk-muted" style="cursor:pointer;font-size:12px">前の値（' + before.length + '）</summary>' + before.slice().reverse().map(r => '<div class="wk-muted" style="font-size:12px">' + wEsc(r.v) + (r.ep ? '（' + r.ep + '話〜）' : '') + '</div>').join('') + '</details>';
+                                if (before.length) b2 += '<details style="margin:0 12px 4px 18px"><summary class="wk-muted" style="cursor:pointer;font-size:12px">前の値（' + before.length + '）</summary>' + before.slice().reverse().map(r => '<div class="wk-muted" style="font-size:12px">' + wEsc(r.v) + (r.ep ? '（' + wEsc(wikiEpL(r.ep)) + '〜）' : '') + '</div>').join('') + '</details>';
                             }
                         }
                         x.body = b2;
@@ -12648,8 +12660,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const hasTg = /(^|\n)\s*(#{1,4}\s+)?[▸▶►]/.test(wikiStripSubSec(e.basic || ''));
                     if (items.length || hasTg) {
                         const P = wikiState.panels = wikiState.panels || {}, open = P[e.id] = P[e.id] || {}, allMode = !!(wikiState.panelsAll || {})[e.id];
-                        ph += '<div class="wk-tgbar"><span>' + (cur ? cur + '話時点の情報' : '') + '</span><button type="button" data-w="panels-all" data-id="' + wEsc(e.id) + '" class="' + (allMode ? 'on' : '') + '">' + (allMode ? '全部開いています（最新）・戻す' : '全部開く（最新）') + '</button></div>';
-                        for (const x of items) ph += '<details class="wk-tg wk-ptg" data-pid="' + wEsc(e.id) + '" data-p="' + wEsc(x.t) + '"' + (open[x.t] || allMode ? ' open' : '') + '><summary>' + wEsc(x.t) + (cur && x.kind !== 'rel' ? '<small>（' + cur + '話時点）</small>' : '') + '</summary><div class="wk-tg-b"><div class="wk-panel ' + x.kind + '">' + x.body + '</div></div></details>';
+                        ph += '<div class="wk-tgbar"><span>' + (cur ? wEsc(wikiEpL(cur)) + '時点の情報' : '') + '</span><button type="button" data-w="panels-all" data-id="' + wEsc(e.id) + '" class="' + (allMode ? 'on' : '') + '">' + (allMode ? '全部開いています（最新）・戻す' : '全部開く（最新）') + '</button></div>';
+                        for (const x of items) ph += '<details class="wk-tg wk-ptg" data-pid="' + wEsc(e.id) + '" data-p="' + wEsc(x.t) + '"' + (open[x.t] || allMode ? ' open' : '') + '><summary>' + wEsc(x.t) + (cur && x.kind !== 'rel' ? '<small>（' + wEsc(wikiEpL(cur)) + '時点）</small>' : '') + '</summary><div class="wk-tg-b"><div class="wk-panel ' + x.kind + '">' + x.body + '</div></div></details>';
                     }
                     h = h.replace('\uE070WKP\uE071', () => ph);
                 }
@@ -12659,7 +12671,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const np = [];
                     for (const n of notes) {
                         const hb4 = h.length, future = wikiNoteLocked(n, cur), shown = !future || wikiShowKey(e.id, 'n:' + n.id);
-                        if (!shown) { h += '<div class="wk-ep wk-ep-future"><div class="wk-ep-label">' + (n.ep ? n.ep + '話 判明予定' : '話数なし') + '</div>' + wikiLockBox(e.id, 'n:' + n.id, '現在の進捗(' + cur + '話)より先の設定です。') + '</div>'; }
+                        if (!shown) { h += '<div class="wk-ep wk-ep-future"><div class="wk-ep-label">' + (n.ep ? wEsc(wikiEpL(n.ep)) + ' 判明予定' : '話数なし') + '</div>' + wikiLockBox(e.id, 'n:' + n.id, '現在の進捗(' + wikiEpL(cur) + ')より先の設定です。') + '</div>'; }
                         else h += '<div class="wk-ep' + (future ? ' wk-ep-future' : '') + '"><div class="wk-ep-label">' + (n.ep ? wEsc(epLabel(wikiBook(), n.ep)) + ' 判明' + (future ? '予定' : '') : '話数なし') + '</div><div class="wk-note" style="white-space:normal">' + wikiRich(bookId, n.text, e.id, { toc: false }) + '</div></div>';
                         np.push({ ep: n.ep || 0, now: !future, html: h.slice(hb4) }); h = h.slice(0, hb4);
                     }
@@ -12677,7 +12689,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     wikiState.lockKeys = wikiState.lockKeys || {}; wikiState.lockKeys[e.id] = keys;
                     const allOn = !!wikiState.revealed['P:' + e.id + ':all'];
                     let lk = '';
-                    if (lockedRows && !rowsOpen) lk += wikiLockBox(e.id, 'rows', '現在の進捗(' + cur + '話)より先の項目があります。');
+                    if (lockedRows && !rowsOpen) lk += wikiLockBox(e.id, 'rows', '現在の進捗(' + wikiEpL(cur) + ')より先の項目があります。');
                     if (lk || keys.length > 1) lk += '<div style="display:flex;justify-content:flex-end;margin-top:8px"><button type="button" class="wk-chip" data-w="reveal-k" data-id="' + wEsc(e.id) + '" data-k="all">' + (allOn ? '全部閉じる' : '🔓 ネタバレを全部見る') + '</button></div>';
                     if (lk) h += '<div class="wk-sec" style="margin-top:12px">' + lk + '</div>';
                 }
@@ -12768,26 +12780,26 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '</details>';
                 const cur = wikiEpisode(bookId);
                 h += '<details class="wk-more"' + (d.notes.length || (d.pendingNote && d.pendingNote.text) ? ' open' : '') + '><summary>話数ごとの追記（進行度別情報 ' + d.notes.length + '）</summary>';
-                h += `<div class="wk-row" style="justify-content:space-between"><div class="wk-label" style="margin-top:14px">進行度別情報</div><span class="wk-chip">現在進捗: ${cur ? cur + '話' : '不明'}</span></div>`;
+                h += `<div class="wk-row" style="justify-content:space-between"><div class="wk-label" style="margin-top:14px">進行度別情報</div><span class="wk-chip">現在進捗: ${cur ? wEsc(wikiEpL(cur)) : '不明'}</span></div>`;
                 const sorted = d.notes.slice().sort((a, b) => (b.ep || 0) - (a.ep || 0) || (b.at || 0) - (a.at || 0)), noteItems = [];   // 新しい話が上
                 for (const n of sorted) {
                     if (!n.ep && n.spoiler === true) continue; // 旧試作のネタバレ追記は詳細には出さない（データは残す）
                     const hb4 = h.length;
                     const locked = wikiNoteLocked(n, cur) && !wikiState.revealed[n.id];
                     const future = wikiNoteLocked(n, cur);
-                    const label = n.ep ? `${n.ep}話 判明${future ? '予定' : ''}` : '話数なし';
+                    const label = n.ep ? `${wikiEpL(n.ep)} 判明${future ? '予定' : ''}` : '話数なし';
                     const editing = wikiState.editNote === n.id && !locked;
                     h += `<div class="wk-ep${future ? ' wk-ep-future' : ''}"><div class="wk-ep-label" style="display:flex;align-items:center;justify-content:space-between"><span>${wEsc(label)}</span>${locked || editing ? '' : `<button type="button" class="wk-pen" data-w="note-edit" data-nid="${wEsc(n.id)}" aria-label="この追記を直す" title="直す" style="background:none;border:0;padding:4px 6px;cursor:pointer;color:inherit;opacity:.7"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>`}</div>`;
-                    if (locked) h += `<button class="wk-lock" data-w="reveal" data-nid="${wEsc(n.id)}">🔒 ${n.ep ? `現在の進捗(${cur}話)より先の設定です。` : 'ネタバレとして保存された追記です。'}<br>タップでネタバレを表示</button>`;
+                    if (locked) h += `<button class="wk-lock" data-w="reveal" data-nid="${wEsc(n.id)}">🔒 ${n.ep ? `現在の進捗(${wEsc(wikiEpL(cur))})より先の設定です。` : 'ネタバレとして保存された追記です。'}<br>タップでネタバレを表示</button>`;
                     else if (!editing) h += `<div class="wk-note">${wEsc(n.text)}</div>`;
-                    else h += wikiNoteEditorHtml(n.text, n.id) + `<div class="wk-row"><label>判明した話数</label><input type="number" class="wk-ne" data-n="${wEsc(n.id)}" min="1" value="${n.ep || ''}" placeholder="話数" style="margin-top:0;width:90px"></div><div class="wk-row"><button type="button" class="wk-mini wk-danger" data-w="note-del" data-nid="${wEsc(n.id)}">この追記を消す</button><button type="button" class="wk-mini" data-w="note-done">直し終わり</button></div>`;
+                    else h += wikiNoteEditorHtml(n.text, n.id) + `<div class="wk-row">${wikiEpInputHtml('class="wk-ne" data-n="' + wEsc(n.id) + '"', n.ep)}</div><div class="wk-row"><button type="button" class="wk-mini wk-danger" data-w="note-del" data-nid="${wEsc(n.id)}">この追記を消す</button><button type="button" class="wk-mini" data-w="note-done">直し終わり</button></div>`;
                     h += '</div>';
                     noteItems.push({ ep: n.ep || 0, edit: editing, html: h.slice(hb4) }); h = h.slice(0, hb4);
                 }
                 const pendingNote = d.pendingNote || (d.pendingNote = { text: '', ep: String(cur || '') });
                 h += wikiNoteEditorHtml(pendingNote.text);
                 h += '<div class="wk-muted" style="font-size:12px">文章に合わせて入力欄が広がります。長文は欄の中でスクロールできます。</div>';
-                h += `<div class="wk-row"><label for="wk-ep">判明した話数</label><input type="number" id="wk-ep" min="1" value="${wEsc(pendingNote.ep)}" placeholder="話数" style="margin-top:0;width:90px"></div>`;
+                h += '<div class="wk-row">' + wikiEpInputHtml('id="wk-ep"', pendingNote.ep, 'wk-ep') + '</div>';
                 h += '<button class="wk-btn" data-w="addnote" style="background:#b8923f;color:#fff;border-color:#b8923f;font-weight:700">＋ この内容を、追記に入れる</button><div class="wk-muted" style="margin-top:4px">書いたら、このボタンで追記に入ります（押さずに保存しても、いっしょに入ります）</div>';
                 // これまでの追記は、入力欄の下に（新しい話が上）。9件からは、8件ずつの折りたたみ。いちばん新しい所と、直している追記の所だけ開く
                 h += noteItems.length ? '<div class="wk-label" style="margin-top:14px">これまでの追記（新しい話から）</div>' + wikiNoteFolds(noteItems, (c, ci) => ci === 0 || c.some(x => x.edit)) : '<div class="wk-muted" style="margin-top:10px">まだ追記はありません</div>';
@@ -14777,7 +14789,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const note = { id: 'n_' + Date.now(), text: t, ep, at: Date.now() };
                 if (window.WikiImport && ep) {
                     const tmp = { basic: String(wikiState.draft.basic || '') }, st = WikiImport.statsIn(t, WikiImport.statKeysOf(tmp));
-                    if (st.length && WikiImport.addStats(tmp, st, ep) && confirm('追記に能力値があります（' + st.map(x => x.key + x.val).join('・') + '）。\nステータスの欄にも、' + ep + '話からの値として入れますか？')) { wikiState.draft.basic = tmp.basic; }
+                    if (st.length && WikiImport.addStats(tmp, st, ep) && confirm('追記に能力値があります（' + st.map(x => x.key + x.val).join('・') + '）。\nステータスの欄にも、' + wikiEpL(ep) + 'からの値として入れますか？')) { wikiState.draft.basic = tmp.basic; }
                 }
                 wikiState.draft.notes.push(note); wikiState.draft.pendingNote = { text: '', ep: String(ep || '') }; wikiState.revealed[note.id] = true; wikiRender(); return;
             }
@@ -15137,8 +15149,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '29';
-        const APP_BUILD = '20261206112006';
+        const APP_VERSION = '29.1';
+        const APP_BUILD = '20261206132106';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
