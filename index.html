@@ -467,6 +467,7 @@ details.wk-cur > summary::after { content: ' ▾'; font-size: 11px; color: #8a7a
         .wiki-sheet .wk-blk:hover { text-decoration: underline; }
         /* リンク：Notion のように、下線。話のリンクには📖 */
         .wiki-sheet .wkw { background: none; border-bottom: 1px solid rgba(90, 69, 36, .45); border-radius: 0; font-weight: 600; }
+        .wiki-sheet .wkw.wkw-sub { border-bottom-style: dotted; font-weight: 500; cursor: pointer; }
         .wiki-sheet .wkch::before { content: '📖'; margin-right: 2px; font-size: .9em; }
         /* 欄のボタン（基本情報の下）。押すと開く */
         .wiki-sheet .wk-pbar { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
@@ -2356,6 +2357,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 29（2026-12-06）</b><br>Wiki に「まとめ」のページを足しました。種類を「まとめ」にしたページでは、見出し1つが小さい項目になります。魔法・アイテム・モブなど、個別のページを作るほどでないものを1つのページに並べられます。見出しの下に「使用者」「持ち主」を書くと、その人のページの上の欄に「使える魔法」「持ち物」が出ます。項目のない名前は、まとめのページのその見出しへ飛びます。まとめのページの名前そのものは、文の中で自動のリンクにしません。<br>取り込み：ギルドなどの「人員・役職」と、人の「所属」の見出しは、本文の同じ見出しへ入り、人員・所属の欄と相関図に出ます。見出しごとに使用者や説明を書いたページは、まとめのページとして、見出しと箇条書きを残して入ります。人の「使用魔法」の一覧も本文へ入ります。見出しの名前の一部が欠ける、同じ行が2つめから消える、の2つを直しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 28（2026-12-06）</b><br>Wiki に「地図」を足しました。Wikiの一覧の上の「地図」から、絵の上にピンを置いて場所の項目とつなげます。ピンは「〇話から」で出し、持ち主（国や家門）ごとに色が分かれ、持ち主が変わると色も変わります。地図に「どの場所の地図か」を決めると、大陸 → 国 → 領地のようにピンから下の地図へ降りられ、場所のページには「地図で見る」が出ます。地図は Drive の同期でほかの端末にも届きます。<br>取り込み：文章をそのまま入れただけの HTML（ZIP の中の wiki.html など）を、書いた文章として読むようにしました。「【名前】」の下の「## 概要」や「### 小見出し」は、その項目の中に入ります。能力値の行が3つ以上ある項目は、人物として作ります。「▸ 人間関係」の下の、相手が項目の行は、本文の「人間関係」に入り、相関図の線になります。<br>ステータス画面：本文の「職業変遷」「職業効果・習得知識」を文で書いても読みます（補足の文は職業の枠の下に小さく出ます）。いまの職業の枠には、前の職業で得たものも出します。本文のステータス欄では、職業効果・称号・特性の行を「過去」にたたまず、全部ならべます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.22（2026-12-06）</b><br>Wiki：ステータス画面（STATUS WINDOW）を作り直しました。称号・特性・肩書きは増えていき、なくしたものは「以前の〜」に回ります。装備と所持品は別の枠で、アイテムの等級・説明・効果を1枚のカードに出します。アイテムや職業の補正は、数字に足さずに内訳で出します。職業は「現在」と「過去」のボタンに分かれ、押すとその職業で得たものと補正に切り替わります（本文の「職業変遷」「職業効果・習得知識」「職業による能力値補正」の見出しも読みます）。種族や年齢は、変わる前の値を残します。所属は、ページのない所属先や2つの役職も札になり、退任・辞任なども前の所属に回ります。「[姿 - 神]」の区切りを書くと、上のボタンで姿ごとに画面を切り替えられます。本文の「### 見出し {{〇話から}}」は、その話まで見出しごと隠します。取り込みも、所持品のまとまり・職業の見出し・姿の区切りを、書いたとおりの場所に入れます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 27.21（2026-12-06）</b><br>Wiki取り込み：1行目に「【名前】」がない文は、確かめる画面の「入れるページ」で入れる項目を選べます（人物の表があれば、最後に開いていた項目を初めから選びます）。作品名の項目に入れるときも、表の行は表のままにし、見出しの「▸」を二重にしません。</div>
@@ -6920,9 +6922,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // ウィキに登録した言葉を、本文の中で、うっすら色づけ。押すと、小さなカードが出る
         let wkHlCache = { key: '', re: null, map: null }, wkRenderedKey = null;
         function wikiHlRegex(bookId) {
-            const es = wikiEntries(bookId).filter(e => e.name && e.name.trim().length >= 2), key = bookId + '|' + wikiEntries(bookId).map(e => e.id + ':' + e.name + ':' + (e.aliases || []).join('/')).join('|');
+            const es = wikiEntries(bookId).filter(e => e.name && e.name.trim().length >= 2), key = bookId + '|' + wikiEntries(bookId).map(e => e.id + ':' + e.name + ':' + (e.aliases || []).join('/') + ((e.category || '') === 'まとめ' ? ':dg' : '')).join('|');
             if (wkHlCache.key !== key) {
-                const map = {}; for (const e of wikiEntries(bookId)) for (const nm of [e.name].concat(e.aliases || [])) { const t = String(nm || '').trim(); if (t.length >= 2 && !map[wEsc(t)]) map[wEsc(t)] = e.id; }
+                // まとめのページの名前（「魔法」「アイテム」のような、ふつうの言葉）は、自動のリンクにしない（[[魔法]] と書けば、つながる）
+                const map = {}; for (const e of wikiEntries(bookId)) { if ((e.category || '') === 'まとめ') continue; for (const nm of [e.name].concat(e.aliases || [])) { const t = String(nm || '').trim(); if (t.length >= 2 && !map[wEsc(t)]) map[wEsc(t)] = e.id; } }
                 const names = Object.keys(map).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
                 wkHlCache = { key, re: names.length ? new RegExp(names.join('|'), 'g') : null, map };
             }
@@ -7083,6 +7086,97 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (/アイテム|装備|武器|防具|道具|遺物|宝|指輪|アクセサリ/.test(c)) return { who: '持ち主', mine: '持ち物' };
             return null;
         }
+        // ===== まとめのページ（種類が「まとめ」）：魔法・アイテム・モブなどを、見出しで並べたページ。見出し1つが、小さい項目 =====
+        //   「## ▸ 風爆弾」の下の「- 使用者：[[A]]」「- 持ち主：[[A]]」で、A のページの「使える魔法」「持ち物」に出る。項目のない名前（風爆弾）は、このページのその見出しへ飛ぶ
+        const WIKI_DIGEST_CAT = 'まとめ';
+        const WIKI_DG_SKIP = /^(概要|説明|取り込んだ説明|関連|関連項目|備考|メモ|一覧|目次|分類|その他|補足|注意|凡例)$/;
+        const WIKI_DG_USER = /^(使用者|使い手|持ち主|所有者|所持者)\s*[：:]\s*(.+)$/;
+        // 人のページの一覧の見出し（「使用魔法」など。名前を「- 」で並べる）
+        const WIKI_LIST_HEAD = /^(使用|使える|習得|保有|使用可能|習得済み?)?(魔法|呪文|魔術)(一覧|リスト)?$/;
+        // 名前や見出しの言葉から：使う人の呼び方と、人のページでの呼び方
+        function wikiUseKindOf(str) {
+            const c = String(str || '');
+            if (/魔法|呪文|魔術|術式/.test(c)) return { who: '使用者', mine: '使える魔法' };
+            if (/スキル|能力|技|特性|異能/.test(c)) return { who: '使用者', mine: 'スキル' };
+            if (/アイテム|装備|武器|防具|道具|遺物|宝|指輪|アクセサリ|持ち物|所持品/.test(c)) return { who: '持ち主', mine: '持ち物' };
+            return null;
+        }
+        let wkDgCache = { key: '', v: null };
+        function wikiDigest(bookId) {
+            const ents = wikiEntries(bookId), pages = ents.filter(e => (e.category || '') === WIKI_DIGEST_CAT);
+            const key = bookId + '|' + ents.map(e => e.id + ':' + e.name + ':' + (e.aliases || []).join('/')).join('|') + '\u0001' + pages.map(e => e.id + ':' + (e.basic || '')).join('\u0001');
+            if (wkDgCache.key === key) return wkDgCache.v;
+            const bk = state.books.find(b => b.id === bookId), byName = new Map(); ents.forEach(x => [x.name].concat(x.aliases || []).forEach(n => { const k = String(n || '').trim(); if (k && !byName.has(k)) byName.set(k, x.id); }));
+            const LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, subs = new Map(), list = [];
+            for (const pg of pages) {
+                const kd = wikiUseKindOf(pg.name); let cur = null;
+                for (const raw of wikiSrcNorm(bk, String(pg.basic || '')).split('\n')) {
+                    const hm = raw.match(/^\s{0,3}#{1,4}\s+(.*)$/);
+                    if (hm) {
+                        const lk = hm[1].match(LK), name = wikiPlainMarks(hm[1]).replace(/\{\{[^}]*\}\}/g, '').replace(/^[▸▶►]\s*/, '').replace(/\[\[|\]\]/g, '').replace(/\*\*/g, '').trim();
+                        cur = null; if (!name || WIKI_DG_SKIP.test(name)) continue;
+                        cur = { name, page: pg.id, head: name, ep: lk ? Number(lk[1]) : 0, blockEp: 0, ent: byName.get(name) || null, kind: kd, users: [], desc: '', n: 0 };
+                        if (cur.ent === pg.id) { cur = null; continue; }
+                        list.push(cur); if (!cur.ent && name.length >= 2 && !subs.has(name)) subs.set(name, cur);
+                        continue;
+                    }
+                    if (!cur || !raw.trim()) continue;
+                    const only = raw.trim().match(/^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/);
+                    if (only) { if (!cur.n && !cur.ep) cur.ep = Number(only[1]); else cur.blockEp = Number(only[1]); continue; }   // 見出しのすぐ下の時点の印：その見出しの時点
+                    cur.n++;
+                    const lm = raw.match(/^\s*[-*・●]\s+(.*)$/); if (!lm) continue;
+                    const em = lm[1].match(WIKI_END_RE), lk = lm[1].match(LK), t = wikiPlainMarks(lm[1].replace(WIKI_END_RE, '')).replace(/\{\{[^}]*\}\}/g, '').trim();
+                    const um = t.match(WIKI_DG_USER);
+                    if (um) {
+                        const b2 = um[2].replace(/[（(][^）)]*[）)]\s*$/, '');
+                        let nms = [...b2.matchAll(/\[\[([^\]]+)\]\]/g)].map(x => x[1].trim()); if (!nms.length) nms = b2.split(/[、,，／\/]/).map(x => x.trim()).filter(Boolean);
+                        for (const n of nms) { const to = byName.get(n); if (to && to !== cur.ent) cur.users.push({ p: to, role: /持ち主|所有者|所持者/.test(um[1]) ? '持ち主' : '使用者', ep: lk ? Number(lk[1]) : cur.blockEp, end: em ? Number(em[1]) : 0, endL: em ? (em[2] || '終わり') : '' }); }
+                        continue;
+                    }
+                    const dm = t.match(/^(説明|効果|概要)\s*[：:]\s*(.+)$/); if (dm && !cur.desc) cur.desc = dm[2].replace(/\[\[|\]\]/g, '');
+                }
+            }
+            // 文の中の名前を見つける正規表現：項目の名前と、小さい項目の名前を、長い順に（「元素爆弾」の中の「爆弾」を先に取らない）
+            const R = wikiHlRegex(bookId), subEsc = new Map([...subs].map(([n, v]) => [wEsc(n), v]));
+            const names = (R ? Object.keys(R.map) : []).concat([...subEsc.keys()].filter(n => !(R && R.map[n]))).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&'));
+            wkDgCache = { key, v: { subs, subEsc, list, re: subEsc.size && names.length ? new RegExp(names.join('|'), 'g') : null } };
+            return wkDgCache.v;
+        }
+        // 小さい項目へのリンク（まとめのページの、その見出しへ飛ぶ）
+        function wikiSubLink(bookId, sb, labelHtml) {
+            const pg = wikiEntries(bookId).find(x => x.id === sb.page);
+            return '<span class="wkw wkw-sub" data-wk="' + wEsc(sb.page) + '" data-wka="' + wEsc(sb.head) + '" title="' + wEsc((pg ? pg.name : '') + 'のページの「' + sb.head + '」へ' + (sb.desc ? '：' + sb.desc : '')) + '">' + labelHtml + '</span>';
+        }
+        // 上の欄：まとめのページに「使用者」「持ち主」で書いてあるものと、自分のページの「## ▸ 使用魔法」の一覧を、「使える魔法」「スキル」「持ち物」の行に
+        function wikiDigestRows(bookId, e, cur) {
+            const DG = wikiDigest(bookId), ents = wikiEntries(bookId), byId = new Map(ents.map(x => [x.id, x])), bk = state.books.find(b => b.id === bookId);
+            const late = n => !!(n && cur && cur !== Infinity && n > cur), rows = new Map(), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
+            const add = (label, it) => { if (!rows.has(label)) rows.set(label, []); const a = rows.get(label); if (!a.some(x => x.name === it.name)) a.push(it); };
+            for (const sb of DG.list) {
+                const pg = byId.get(sb.page); if (late(sb.ep) || !pg || wikiHiddenNow(bookId, pg)) continue;
+                const u = sb.users.find(x => x.p === e.id && !late(x.ep) && !(x.end && !late(x.end))); if (!u) continue;
+                add(sb.kind ? sb.kind.mine : u.role === '持ち主' ? '持ち物' : '使えるもの', { name: sb.name, ent: sb.ent, sub: sb.ent ? null : sb });
+            }
+            if ((e.category || '') !== WIKI_DIGEST_CAT) {
+                const byName = new Map(); ents.forEach(x => [x.name].concat(x.aliases || []).forEach(n => { const k = String(n || '').trim(); if (k && !byName.has(k)) byName.set(k, x.id); }));
+                let lab = '', blockEp = 0;
+                for (const raw of wikiSrcNorm(bk, String(e.basic || '')).split('\n')) {
+                    const hm = raw.match(/^\s{0,3}#{1,4}\s+(.*)$/);
+                    if (hm) { const t = wikiPlainMarks(hm[1]).replace(/\{\{[^}]*\}\}/g, '').replace(/^[▸▶►]\s*/, '').replace(/\s+/g, ''), kd = WIKI_LIST_HEAD.test(t) ? wikiUseKindOf(t) : null; lab = kd ? kd.mine : ''; blockEp = 0; continue; }
+                    if (!lab) continue;
+                    const only = raw.trim().match(/^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/); if (only) { blockEp = Number(only[1]); continue; }
+                    const lm = raw.match(/^\s*[-*・●]\s+(.*)$/); if (!lm) continue;
+                    const em = lm[1].match(WIKI_END_RE), lk = lm[1].match(LK), ep = lk ? Number(lk[1]) : blockEp; if (late(ep) || (em && !late(Number(em[1])))) continue;
+                    const nm = wikiPlainMarks(lm[1].replace(WIKI_END_RE, '')).replace(/\{\{[^}]*\}\}/g, '').replace(/\[\[|\]\]/g, '').replace(/\s*[（(：:].*$/, '').trim();
+                    if (!nm || nm.length > 24 || /[。]/.test(nm)) continue;
+                    const id = byName.get(nm), sb = !id && DG.subs.get(nm);
+                    add(lab, { name: nm, ent: id && id !== e.id ? id : null, sub: sb && !late(sb.ep) ? sb : null });
+                }
+            }
+            const link = it => it.ent ? (wikiHiddenNow(bookId, byId.get(it.ent)) ? '<span class="wk-hidname">？？？</span>' : '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(it.ent) + '">' + wEsc(it.name) + '</button>') : it.sub ? wikiSubLink(bookId, it.sub, wEsc(it.name)) : wEsc(it.name);
+            let h = ''; for (const [k, xs] of rows) h += '<div class="wk-prow wk-post wk-dgrow"><span class="wk-pk">' + wEsc(k) + '</span><span class="wk-pv">' + xs.map(link).join('<span class="wk-muted">・</span>') + '</span></div>';
+            return h;
+        }
         function wikiRelBack(label) { const k = String(label || '').trim(); return WIKI_REL_REVERSE[k] || (k ? k + '（相手から見て）' : '関連'); }
         // 家族を自動でつなぐ：だれかのページに「父・母・妻・弟…」と書けば、家族全員の続き柄を見当をつけて出す
         // 男女は、続き柄の言葉（父・兄・息子…／母・姉・娘…）、名前や説明の「令嬢・夫人・王子…」、「性別：女」から
@@ -7240,11 +7334,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const ents = wikiEntries(bookId), R = wikiHlRegex(bookId), hid = new Set(ents.filter(e => wikiHiddenNow(bookId, e)).map(e => e.id));
             const norm = x => String(x || '').trim();
             const find = nm => ents.find(e => [e.name].concat(e.aliases || []).some(x => norm(x) === nm));
+            const DG = wikiDigest(bookId), curNow = wikiState.asOf || wikiEpisode(bookId) || 0;
+            const subOK = sb => !hid.has(sb.page) && !(sb.ep && curNow && sb.ep > curNow && !(wikiState.panelsAll || {})[sb.page]);   // まだ出ていない見出しへは、つながない
             const plain = seg => {
                 const esc = wEsc(seg).split(String.fromCharCode(10)).join('<br>');
-                if (!R) return esc;
-                let inTag = false;
-                return esc.split(/(<[^>]*>)/).map(p => { if (!p) return p; if (p[0] === '<') return p; return p.replace(R.re, m => { const id = R.map[m]; return (id && id !== selfId && !hid.has(id)) ? '<span class="wkw" data-wk="' + id + '">' + m + '</span>' : m; }); }).join('');
+                const re = DG.re || (R && R.re); if (!re) return esc;
+                // 項目の名前は、そのページへ。項目のない名前で、まとめのページの見出しと同じものは、その見出しへ
+                return esc.split(/(<[^>]*>)/).map(p => { if (!p) return p; if (p[0] === '<') return p; return p.replace(re, m => { const id = R && R.map[m]; if (id) return (id !== selfId && !hid.has(id)) ? '<span class="wkw" data-wk="' + id + '">' + m + '</span>' : m; const sb = DG.subEsc.get(m); return sb && sb.page !== selfId && subOK(sb) ? wikiSubLink(bookId, sb, m) : m; }); }).join('');
             };
             const src = String(text || ''), re = /\[\[([^\[\]\n]{1,200})\]\]/g;
             let out = '', last = 0, m;
@@ -7252,6 +7348,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 out += plain(src.slice(last, m.index));
                 const nm = norm(m[1]), hit = find(nm), am = !hit && nm.match(/^([^#＃]+)[#＃](.+)$/), ah = am && find(norm(am[1]));
                 if (ah) { out += hid.has(ah.id) ? wEsc(am[2].trim()) : '<span class="wkw" data-wk="' + ah.id + '" data-wka="' + wEsc(am[2].trim()) + '" title="' + wEsc(ah.name) + 'のページの「' + wEsc(am[2].trim()) + '」へ">' + wEsc(am[2].trim()) + '</span>'; last = m.index + m[0].length; continue; }
+                const sb = !hit && DG.subs.get(nm);   // [[風爆弾]]：項目はないが、まとめのページの見出しにある
+                if (sb) { out += subOK(sb) ? wikiSubLink(bookId, sb, wEsc(nm)) : wEsc(nm); last = m.index + m[0].length; continue; }
                 const gm = !hit && wikiGroupLink(nm);
                 if (gm) { out += '<span class="wkgrp" data-names="' + wEsc(gm.names.join('\u0001')) + '" title="押すと、だれか出ます">' + wEsc(gm.label) + '</span>'; last = m.index + m[0].length; continue; }
                 out += hit && hid.has(hit.id) ? '<span class="wk-hidname" title="まだ登場していません">？？？</span>' : hit ? (hit.id === selfId ? wEsc(nm) : '<span class="wkw" data-wk="' + hit.id + '">' + wEsc(nm) + '</span>') : '<span class="wkr" data-wkn="' + wEsc(nm) + '" title="まだ項目がありません。押すと、作れます">' + wEsc(nm) + '</span>';
@@ -7264,7 +7362,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             setTimeout(() => {
                 const body = document.getElementById('wiki-body'); if (!body) return;
                 const has = el => (el.textContent || '').includes(t) && !el.closest('[hidden]');
-                let el = [...body.querySelectorAll('.wk-h1,.wk-h2,.wk-h3,.wk-h4,details.wk-tg>summary')].find(has);
+                const hs = [...body.querySelectorAll('.wk-h1,.wk-h2,.wk-h3,.wk-h4,details.wk-tg>summary')], ht = x => { const c = x.cloneNode(true); c.querySelectorAll('.wk-num,small').forEach(y => y.remove()); return (c.textContent || '').trim(); };
+                let el = hs.find(x => !x.closest('[hidden]') && ht(x) === t) || hs.find(has);
                 if (!el) { const ds = [...body.querySelectorAll('div,summary,p,li')].filter(has); el = ds.find(d => ![...d.children].some(c => has(c))) || ds[ds.length - 1]; }
                 if (!el) { if ((n || 0) < 3) wikiScrollTo(t, (n || 0) + 1); return; }
                 for (let d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
@@ -8079,7 +8178,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const tgOn = !!(opt && opt.toggles), tgKey = t => (selfId || '') + ':h:' + t, cur = tgOn ? (wikiState.asOf || wikiEpisode(bookId)) : 0, allOn = tgOn && !!((wikiState.panelsAll || {})[selfId]);
             const LOCK_RE = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, cur0 = tgOn ? wikiEpisode(bookId) : 0;
             // 見出しの番号（## ＝ 1. 、### ＝ 1.1. …）。目次にも入れる
-            const numHead = (lv, text) => { if (!tgOn || lv < 2) return { id: '', num: '' }; cnt[lv]++; for (let k = lv + 1; k < cnt.length; k++) cnt[k] = 0; const num = cnt.slice(2, lv + 1).map(x => x || 1).join('.') + '.', id = 'wkh' + (hid++); toc.push({ id, num, lv, li: curLi, text: String(text).replace(LOCK_RE, '').replace(/\{\{[^}]*\}\}|\*\*|\[\*[^\]]*\]|［＊[^］]*］/g, '').trim() }); return { id, num }; };
+            const numHead = (lv, text) => { if (!tgOn || lv < 2) return { id: '', num: '' }; cnt[lv]++; for (let k = lv + 1; k < cnt.length; k++) cnt[k] = 0; const num = cnt.slice(2, lv + 1).map(x => x || 1).join('.') + '.', id = 'wkh' + (hid++); toc.push({ id, num, lv, li: curLi, text: String(text).replace(/\[\[|\]\]/g, '').replace(LOCK_RE, '').replace(/\{\{[^}]*\}\}|\*\*|\[\*[^\]]*\]|［＊[^］]*］/g, '').trim() }); return { id, num }; };
             const headHtml = (lv, text) => { const nh = numHead(lv, text); return '<div class="wk-h' + lv + '"' + (nh.id ? ' id="' + nh.id + '"' : '') + '>' + (nh.num ? '<span class="wk-num">' + nh.num + '</span>' : '') + inline(text) + '</div>'; };
             const closeTo = lv => { while (stack.length) { const top = stack[stack.length - 1]; if (top === 99) { if (lv <= lockL) { stack.pop(); h += '</div>'; lockL = 0; continue; } break; } if (top >= lv) { stack.pop(); h += '</div></details>'; } else break; } };
             const openTg = (lv, text, cls) => {
@@ -11961,7 +12060,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const ASSIST_KEY = 'yomimono_assist_proto_v1';
         const WIKI_KEY = 'yomimono_wiki_proto_v1';
         const WIKI_CATS_KEY = 'yomimono_wiki_cats_proto_v1';
-        const WIKI_BASE_CATS = ['人物', '場所', 'アイテム', '組織', 'スキル', '用語', '未分類'];
+        const WIKI_BASE_CATS = ['人物', '場所', 'アイテム', '組織', 'スキル', '用語', 'まとめ', '未分類'];   // まとめ：魔法・アイテム・モブなどを、見出しで並べたページ（wikiDigest）
         let assistState = { view: 'menu', entryId: null, spoiler: false, msg: '' };
         let wikiState = { view: 'list', editId: null, draft: null, pendingName: null, revealed: {}, confirmDel: false, filter: 'all', q: '', closed: {} };
 
@@ -12524,7 +12623,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 }
                 {
                     const INFO = ['プロフィール', '家族構成'], infoSecs = wkp.secs.filter(x => INFO.includes(x.sec.title));
-                    const crumbRow = wikiCrumbRow(bookId, entries, e) + wikiPostRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur) + wikiUserRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur);
+                    const crumbRow = wikiCrumbRow(bookId, entries, e) + wikiPostRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur) + wikiUserRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur) + wikiDigestRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur);
                     h = h.replace('\uE070WKINFO\uE071', () => (infoSecs.length || profBox || crumbRow) ? '<div class="wk-info"><div class="wk-info-h">' + wEsc(e.name) + '</div>' + crumbRow + infoSecs.map(x => (infoSecs.length > 1 || x.sec.title !== 'プロフィール' ? '<div class="wk-info-sh">' + wEsc(x.sec.title) + '</div>' : '') + x.body).join('') + (profBox ? (() => { const profG = profBox; const chain = (r, link) => { const vs = []; r.hist.forEach(x => { if (!vs.length || vs[vs.length - 1].v !== x.v) vs.push(x); }); const fmt = x => link ? wikiLinkify(bookId, String(x.v || '').replace(/\[\[|\]\]/g, ''), e.id) : wEsc(x.v); if (vs.length < 2) return fmt(vs[0] || r); const sh = vs.length > 4 ? vs.slice(-3) : vs; return (vs.length > 4 ? '<span class="wk-pv-old">…</span><span class="wk-hist-a">→</span>' : '') + sh.map((x, j) => j === sh.length - 1 ? '<b>' + fmt(x) + '</b>' : '<span class="wk-pv-old">' + fmt(x) + '</span>').join('<span class="wk-hist-a">→</span>'); }, lb = n => wEsc(epLabel(wikiBook(), n));
                             return profG.map((g, gi) => {
                               const ch = g.rows.filter(r => new Set(r.hist.map(x => x.v)).size > 1);
@@ -13616,6 +13715,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiPosts(bookId, cur, kind) {
             const all = wikiEntries(bookId), byId = new Map(all.map(x => [x.id, x])), recs = [];
             const roleOf = s => { const t = String(s || '').replace(/\{\{[^}]*\}\}/g, '').trim(); return t && t.length <= 40 && !/[。、，,]/.test(t) && t.split(/[／\/]/).every(p => p.trim().length <= 12) ? t : ''; };
+            if (kind === 'user') for (const sb of wikiDigest(bookId).list) if (sb.ent && byId.has(sb.ent)) for (const u of sb.users) if (byId.has(u.p)) recs.push({ p: u.p, org: sb.ent, role: (wikiUseKind(byId.get(sb.ent)) || {}).who || u.role, ep: u.ep || sb.ep || 0, end: u.end || 0, endL: u.endL || '', staff: true, at: recs.length });
             if (kind === 'user') for (const o of all) { const kd = wikiUseKind(o), P = o.parent && byId.get(o.parent); if (kd && P && P.id !== o.id && (P.category || '') === '人物') recs.push({ p: P.id, org: o.id, role: kd.who, ep: o.parentEp || 0, end: 0, endL: '', at: recs.length }); }   // 人にまとめた魔法・アイテム
             for (const o of all) for (const r of (o.rels || [])) {
                 if (!byId.has(r.to) || r.to === o.id) continue;
@@ -15037,8 +15137,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '28';
-        const APP_BUILD = '20261206082538';
+        const APP_VERSION = '29';
+        const APP_BUILD = '20261206112006';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
