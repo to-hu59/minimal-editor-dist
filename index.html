@@ -2357,6 +2357,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 29.5（2026-12-06）</b><br>取り込み：ZIP の図のうち、Wiki にもあらすじにも出ていないものを、その章のあらすじの終わりに「図」の見出しで並べるようにしました。取り込みの画面のチェックで外せます。もう出ている図は足しません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.4（2026-12-06）</b><br>取り込み：文の中の能力値をステータスの欄へ入れるとき、同じ値の行を2回入れなくなりました。数は数でくらべます。前の版で2つ入った行は、手で1つ消してください。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.3（2026-12-06）</b><br>ステータス画面：「## ▸ 所属」の下の文は、所属の札にしなくなりました（名前だけの行と「所属：名前（役職）」は札になります）。時点の印だけの行も見ます。装備は「、」で並べても1つずつ出ます。職業効果は「習得・」で分けます。「使える魔法」「スキル」「持ち物」は、ステータス画面のあるページでは画面の中（特性の下・所持品の下）に出ます。<br>取り込み：新しい章のあとに古い章を取り込んでも、追記の見出しが欠けなくなりました。同じ時点の追記に同じ見出しがあれば、その下へ足します。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.2（2026-12-06）</b><br>Wiki：作品名のページ（名前が作品の題と同じで、種類が未分類）は、「所属」「人員・役職」「持ち主」「使用者」の見出しを関係として読まなくなりました。ギルドや国の人員に作品名が「メンバー」として出る、人の所属に作品名が出る、作品名のページの上に人員の箱が出る、のが直ります。作品名のページの種類を「組織」などにすると、今までどおり読みます。</div>
@@ -8655,6 +8656,26 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             for (const it of parsed.items) { it.st = {}; for (const k in it.f) { const old = sumBulkOld(book, it, k); const s = !old ? 'new' : old === it.f[k] ? 'same' : over ? 'over' : 'keep'; it.st[k] = s; if (s === 'new') nNew++; else if (s === 'over') nOver++; else if (s === 'keep') nKeep++; } }
             return { nNew, nOver, nKeep };
         }
+        // Wiki とあらすじのどこかに「![[名前]]」で出ている画像の名前
+        function imgNamesUsed(bookId, book) {
+            const used = new Set(), eat = t => { for (const m of String(t || '').matchAll(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)) used.add(m[1].trim()); };
+            const walk = o => { if (typeof o === 'string') eat(o); else if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') for (const k in o) walk(o[k]); };
+            try { walk(wikiEntries(bookId)); } catch (e) {}
+            for (const p of book.parts || []) { walk(p.summary); for (const v of p.volumes || []) walk(v.summary); }
+            for (const x of getFlatChapters(book)) walk(x.chap.summary);
+            walk(book.rangeSummaries);
+            return used;
+        }
+        // どこにも出ていない図を、その章のあらすじの終わりの「## 図」に並べる。足した数を返す
+        function sumAddFigs(bookId, book, chap, names) {
+            const used = imgNamesUsed(bookId, book), add = [...new Set(names)].filter(n => n && !used.has(n));
+            if (!chap || !add.length) return 0;
+            const sm = Object.assign({}, chap.summary || {}), story = String(sm.story || '').replace(/\s+$/, ''), L = story.split('\n');
+            let h = -1; for (let i = L.length - 1; i >= 0; i--) if (/^#{1,4}\s/.test(L[i])) { h = i; break; }
+            const inFig = h >= 0 && /^#{1,4}\s+図\s*$/.test(L[h]);   // 終わりがもう「## 図」なら、その下へ
+            sm.story = (story ? story + (inFig ? '\n' : '\n\n## 図\n') : '## 図\n') + add.map(n => '![[' + n + ']]').join('\n');
+            chap.summary = sm; return add.length;
+        }
         function sumBulkApply(book, parsed) {
             let n = 0;
             for (const it of parsed.items) for (const k in it.f) {
@@ -14437,10 +14458,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         try { const rec = await ImgShelf.add(bookId, lb ? f.name + '（' + lb + '）' : f.name, new Blob([f.svg], { type: 'image/svg+xml' }), { replace: true }); figNames.push(rec.name); wikiFigPut(bookId, rec.name, f.svg); } catch (e) {}
                     }
                 }
-                let nImg = 0, nZsum = 0;
-                if ((parsed.zipImgs || []).length && out.querySelector('#wk-imp-zimg')?.checked) for (const im of parsed.zipImgs) { try { if (await shelfPutImage(bookId, im.name, im.blob, { replace: true })) nImg++; } catch (e) {} }
+                let nImg = 0, nZsum = 0, zChap = null; const zPut = [];
+                if ((parsed.zipImgs || []).length && out.querySelector('#wk-imp-zimg')?.checked) for (const im of parsed.zipImgs) { try { if (await shelfPutImage(bookId, im.name, im.blob, { replace: true })) { nImg++; zPut.push(im.name); } } catch (e) {} }
                 { const zov = !!out.querySelector('#wk-imp-zsumover')?.checked;
-                  for (const cb of out.querySelectorAll('.wk-imp-zsum')) { if (!cb.checked) continue; const z = (parsed.zipSums || [])[Number(cb.dataset.i)]; if (!z) continue; const r = sumBulkParse(bk, z.text); sumBulkPlan(bk, r, zov); nZsum += sumBulkApply(bk, r); }
+                  for (const cb of out.querySelectorAll('.wk-imp-zsum')) { if (!cb.checked) continue; const z = (parsed.zipSums || [])[Number(cb.dataset.i)]; if (!z) continue; const r = sumBulkParse(bk, z.text); sumBulkPlan(bk, r, zov); nZsum += sumBulkApply(bk, r); if (!zChap) { const c = r.items.find(it => it.kind === 'chap'); if (c) zChap = c.chap; } }
                   if (nZsum) { save(); try { renderDetailAccordion(); } catch (e) {} } }
                 if ((parsed.images || []).length) { const r = await importImagesTo(bookId, { items: parsed.items, synopsis: parsed.synopsis, synopses: parsed.synopses, memo: parsed.memo }, parsed.images, (parsed.srcName || '取り込み').replace(/\.[^.]+$/, '')); parsed = Object.assign({}, parsed, r.obj); nImg = r.n; }
                 const pv = WikiImport.previewItems(parsed, wikiEntries(bookId)), overrides = {};
@@ -14478,9 +14499,15 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (synN) { synDone = true; save(); try { renderDetailAccordion(); } catch (e) {} }
                     if (synMiss.length) setTimeout(() => toast('あらすじの時点が見つかりませんでした：' + synMiss.join('・')), 2600);
                 }
+                // ZIP の図：Wiki にもあらすじにも出ていない図を、その章（ZIP のあらすじの章。なければ時点の章）のあらすじの終わりに並べる
+                let nZfig = 0;
+                if (zPut.length && out.querySelector('#wk-imp-zfig')?.checked) {
+                    const tgt = zChap || (atId ? (getFlatChapters(bk).find(x => x.chap.id === atId) || {}).chap : null);
+                    if (tgt) { nZfig = sumAddFigs(bookId, bk, tgt, zPut); if (nZfig) { save(); try { renderDetailAccordion(); } catch (e) {} } }
+                }
                 close();
                 if ((res.warnings || []).length) setTimeout(() => toast(res.warnings[0] + (res.warnings.length > 1 ? '（ほか ' + (res.warnings.length - 1) + '件）' : '')), 2600);
-                toast('取り込みました（新しい項目 ' + res.created.length + '件・更新 ' + res.updated.length + '件' + ((res.notes || []).length ? '・追記 ' + res.notes.length + '件' : '') + (figNames.length ? '・図 ' + figNames.length + '枚' : '') + (synDone || nZsum ? '・あらすじ' + (synN > 1 ? ' ' + synN + '章' : '') : '') + (nImg ? '・画像 ' + nImg + '枚' : '') + '）');
+                toast('取り込みました（新しい項目 ' + res.created.length + '件・更新 ' + res.updated.length + '件' + ((res.notes || []).length ? '・追記 ' + res.notes.length + '件' : '') + (figNames.length ? '・図 ' + figNames.length + '枚' : '') + (synDone || nZsum ? '・あらすじ' + (synN > 1 ? ' ' + synN + '章' : '') : '') + (nImg ? '・画像 ' + nImg + '枚' : '') + (nZfig ? '・あらすじに図 ' + nZfig + '枚' : '') + '）');
                 wikiRender();
             };
             const show = (p) => {
@@ -14521,7 +14548,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 }
                 if (memo.length) h += '<div style="font-weight:700;margin-top:12px">' + (toSel ? '入れる見出し' : '作品名の項目に入れるもの<span style="font-weight:400;font-size:12px;opacity:.75">　（' + wEsc(bk.title || '作品') + '）</span>') + '</div>' + memo.map(m => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-memo" data-t="' + wEsc(m[0]) + '" checked> ' + wEsc(m[0]) + '（' + m[1] + '行）</label>').join('');
                 if ((p.figures || []).length) h += '<div style="font-weight:700;margin-top:12px">図（' + p.figures.length + '）<span style="font-weight:400;font-size:12px;opacity:.75">　画像の棚に入れて、作品名の項目の「図」に並べます（図は、Driveの同期でほかの端末にも届きます）</span></div>' + p.figures.map((f, i) => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-fig" data-i="' + i + '" checked> ' + wEsc(f.name) + '</label>').join('');
-                if ((p.zipImgs || []).length) h += '<div style="font-weight:700;margin-top:12px">ZIPの図・画像（' + p.zipImgs.length + '）</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-zimg" checked> 画像の棚に入れる（ファイルの名前のまま。同じ名前があれば入れかえます。本文の「![[名前]]」で出ます）</label><div id="wk-imp-zthumbs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px"></div>';
+                if ((p.zipImgs || []).length) h += '<div style="font-weight:700;margin-top:12px">ZIPの図・画像（' + p.zipImgs.length + '）</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-zimg" checked> 画像の棚に入れる（ファイルの名前のまま。同じ名前があれば入れかえます。本文の「![[名前]]」で出ます）</label><label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-zfig" checked> どこにも出ていない図は、あらすじの終わりに並べる（ZIPのあらすじの章。なければ時点の章）</label><div id="wk-imp-zthumbs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px"></div>';
                 const zs = (p.zipSums || []).map(z => { const r = sumBulkParse(bk, z.text); return { z, r }; });
                 if (zs.length) h += '<div style="font-weight:700;margin-top:12px">ZIPのあらすじ</div>' + zs.map((x, i) => '<label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" class="wk-imp-zsum" data-i="' + i + '"' + (x.r.items.length ? ' checked' : ' disabled') + '> ' + wEsc(x.z.name) + '：' + (x.r.items.length ? wEsc(x.r.items.map(it => it.label).join('・')) + ' のあらすじに入れる' : '<span style="color:#a33">入れる話・章が見つかりません（先頭に「■1巻 4章」のような見出しが要ります）</span>') + '</label>').join('') + '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-zsumover"> すでに書いてあるあらすじも、上書きする</label>';
                 h += '<button type="button" id="wk-imp-go" style="margin-top:14px;' + BTN('#b8923f', '#b8923f', '#fff') + ';padding:10px 16px">この内容で取り込む</button>';
@@ -15184,8 +15211,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '29.4';
-        const APP_BUILD = '20261206211710';
+        const APP_VERSION = '29.5';
+        const APP_BUILD = '20261206213939';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
