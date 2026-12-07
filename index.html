@@ -1082,7 +1082,27 @@ textarea.sum-ta-big { position:fixed !important; left:8px; right:8px; top:64px; 
 .wk-stwin-x { margin-top:8px; color:#aac6e4; font-size:12.5px; line-height:1.7; }
 .wk-stwin-x .wk-img { margin:6px 0; }
 /* 30.3：1列でせまく（最大 660px）。上に名前といまの姿、まん中にグラフ（数値・差・成長限界値つき）、下は押して切りかえる */
-.wk-stwin { max-width:660px; margin-inline:auto; }
+/* 30.4：左に寄せる。置き場所が広いとき（1060px 以上）は、左に名前〜グラフ（470px）、右に切りかえる欄（ウィンドウは 1120px まで）。
+   とても広いとき（1640px 以上）は、右に欄を全部ならべる（2列。切りかえの帯と「全表示」は出さない。ウィンドウは 1720px まで） */
+.wk-stwrap { container:stwrap / inline-size; }
+.wk-stwin { max-width:660px; }
+@container stwrap (max-width: 699px) { .wk-stwin { margin-inline:0; } }
+@container stwrap (min-width: 1060px) {
+  .wk-stwin { max-width:1120px; }
+  .wk-stwin-2 { display:grid; grid-template-columns:minmax(0,470px) minmax(0,1fr); column-gap:30px; align-items:start; }
+  .wk-stwin-2a, .wk-stwin-2b { min-width:0; }
+  .wk-stwin-2b .wk-stdbar { margin-top:12px; }
+}
+@container stwrap (min-width: 1640px) {
+  .wk-stwin { max-width:1720px; }
+  .wk-stwin-2b { columns:2; column-gap:28px; }
+  .wk-stwin-2b .wk-stdbar, .wk-stallb { display:none; }
+  .wk-stwin-2b .wk-stdp[hidden] { display:block; }
+  .wk-stwin-2b .wk-stwin-blk, .wk-stwin-2b .wk-stwin-card { break-inside:avoid; }
+  .wk-stwin-2b .wk-stdp > .wk-stwin-blk:first-child { margin-top:12px; padding-top:8px; border-top:1px solid #45668c; }
+  .wk-stwin-2b .wk-stdbar + .wk-stdp > .wk-stwin-blk:first-child { border-top:0; padding-top:0; margin-top:14px; }
+  .wk-stwin-2b .wk-stdp.wk-stdp-plain, .wk-stwin-2b .wk-stdp.wk-stdp-plain[hidden] { display:none; }
+}
 .wk-stwin-t > span:first-child { white-space:nowrap; }
 .wk-stwin-tr { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; gap:2px 10px; white-space:nowrap; }
 .wk-stallb { padding:1px 9px; border:1px solid #45668c; border-radius:5px; background:rgba(255,255,255,.05); color:#aac6e4; font-size:11px; font-weight:400; letter-spacing:0; line-height:1.6; cursor:pointer; }
@@ -2436,6 +2456,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 30.4（2026-12-07）</b><br>ステータス画面：PCなどの広い画面では、ウィンドウを左に寄せ、左に名前からグラフまで、右に「スキル・特性」などの切りかえる欄を並べるようにしました。もっと広い画面では、右に欄を全部（2列で）並べます（グラフと同じ中身の「能力値の表」は出しません）。せまい画面は、今までどおり1列です。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.3（2026-12-07）</b><br>ステータス画面の形を変えました。PCでも幅をせまくして1列にしました（30.2 の2列はやめました）。名前の下に、いまの職業・所属・称号を短い行で出します。グラフの軸の外に、名前・数値と差・成長限界値をまとめて出すので、グラフの下の表はなくなりました（表は「能力値の表」の欄にあります）。その下は「スキル・特性」「職業・所属」「称号」「装備・所持品」「総評」「能力値の表」を押して切りかえます。右上の「全表示」を押すと、全部を縦に並べます（端末ごとに覚えます）。称号が5つ以上のときは、上の行は新しいもの4つと「ほか」の数だけです。職業が2つ以上あるときは「前の職業 → いまの職業」の1行になり、押すと中身が切りかわります。説明のないスキルや称号は、小さい札で横に並びます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.2（2026-12-07）</b><br>ステータス画面で、「[筋力-41→05]」のように矢印で書いた値を読むようにしました（矢印の右がいまの値。下がった分は赤い字、点線で前の値）。職業のすぐ下の文だけのかぎかっこは、職業の下に「⚠」つきで出ます。「[称号 - A、B]」は称号2つに分かれます。特殊演出の「最近使った演出」に、メーカーで入れたものも入るようになり、行の「×」で消せます。この作品のテンプレートは、登録があれば特殊演出のいちばん上に出ます（🎬のパネルでも、いちばん上）。PC の広い画面では、ステータス画面が2列になります（右にグラフと数値）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.1（2026-12-07）</b><br>新聞で、書いていないところは出さなくなりました（題字・見出しも。札も見出しもサブ見出しも無ければ、下の線ごと出ません）。文を選んで「新聞を作る」を押したときは、見本の字や写真の枠を入れず、選んだ文だけで組みます（[ ] で閉じた頭の行は見出しとサブ見出し、終わりの「―」で始まる短い行は署名、ほかは本文）。見た目は近くの新聞に合わせます。[ ] で閉じた行だけを選んだときは、見出しが並ぶ紙面になります（行の中の「―」のあとは小さい字）。紙面の余白と行間を詰めて、ページをまたぎにくくしました。続きのページでは頭文字を大きくしません。</div>
@@ -8135,7 +8156,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const on = !wkStAll(); try { KV.setItem('yomimono_st_all', on ? '1' : '0'); } catch (e) {}
             document.querySelectorAll('.wk-stwin').forEach(w => { w.classList.toggle('wk-stall', on); const b = w.querySelector('.wk-stallb'); if (b) b.textContent = on ? 'タブ' : '全表示'; });
         }
-        const wkStHead = cur => '<div class="wk-stwin' + (wkStAll() ? ' wk-stall' : '') + '"><div class="wk-stwin-t"><span>STATUS WINDOW</span><span class="wk-stwin-tr">' + (cur && cur !== Infinity ? '<small>' + wEsc(epLabel(wikiBook(), cur)) + '時点</small>' : '') + '<button type="button" class="wk-stallb" data-stall="1" title="下の欄を、押して切りかえるか、全部ならべるか">' + (wkStAll() ? 'タブ' : '全表示') + '</button></span></div>';
+        const wkStHead = cur => '<div class="wk-stwrap"><div class="wk-stwin' + (wkStAll() ? ' wk-stall' : '') + '"><div class="wk-stwin-t"><span>STATUS WINDOW</span><span class="wk-stwin-tr">' + (cur && cur !== Infinity ? '<small>' + wEsc(epLabel(wikiBook(), cur)) + '時点</small>' : '') + '<button type="button" class="wk-stallb" data-stall="1" title="下の欄を、押して切りかえるか、全部ならべるか">' + (wkStAll() ? 'タブ' : '全表示') + '</button></span></div>';
         // 切り替えのボタン（職業・姿）：押したものの中身だけを出す
         function wkStTab(btn) {
             const root = btn.closest('.wk-tabs'); if (!root) return; const i = btn.dataset.sttab; if (btn.dataset.stdl) wkStDSel = btn.dataset.stdl;
@@ -8152,7 +8173,6 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             // 目もりの上は、前の値も入るように（下がったときに、点線の「前の値」がはみ出さない）
             const pvOf = x => { for (let j = x.hist.length - 2; j >= 0; j--) if (x.hist[j] !== x.n) return x.hist[j]; return x.n; };
             const max = Math.max(...md.stats.map(x => Math.max(x.n, pvOf(x)))), top = Math.max(10, Math.floor(max / 5) * 5 + 5);
-            // 30.2：3つのまとまり（ca＝名前〜称号／cb＝能力値／cc＝特性〜総評）。広い画面では、cb を右の列に（.wk-stwin-cols）
             const SEP = '\u0002'; let h = '<div class="wk-stwin-n">' + L(md.name || e.name) + '</div>';
             // 所属（Wikiの「人員」と人の「所属」から）。ステータスに書いた「[所属-Pギルド]」と同じ所属は、上の行に出さない
             const posts = (() => { try { return wikiPosts(bookId, cur).filter(x => x.p === e.id); } catch (x) { return []; } })();
@@ -8348,13 +8368,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const prof = rows.length ? '<dl class="wk-stp">' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('') + '</dl>' : '';
                 // 称号の欄：上の行で全部わかるとき（説明も前の称号も無く、4つまで）は出さない
                 const tTab = tNow.some(t => t.desc) || md.titles.some(t => t.lost) || tNow.length > tMax ? q[3] : '';
-                const tabs = [['スキル・特性', q[5]], ['職業・所属', q[1] + q[2]], ['称号', tTab], ['装備・所持品', q[6]], ['総評', q[7] + q[8]], ['能力値の表', q[4]]].filter(x => x[1]);
+                const tabs = [['スキル・特性', q[5]], ['職業・所属', q[1] + q[2]], ['称号', tTab], ['装備・所持品', q[6]], ['総評', q[7] + q[8]], ['能力値の表', q[4], md.stats.length <= 10 && !md.stats.some(x => x.bonus || x.inc || String(x.rank || '').length > 7) ? 'wk-stdp-plain' : '']].filter(x => x[1]);   // グラフと同じ中身だけの表は、欄を全部ならべる広い画面では出さない
                 let sel = tabs.findIndex(x => x[0] === wkStDSel); if (sel < 0) sel = 0;
-                h = q[0] + prof + '<div class="wk-stwin-blk wk-stwin-chart">' + sec('能力値') + radar + '</div>'
-                    + '<div class="wk-tabs wk-stdt"><div class="wk-stdbar">' + tabs.map((x, i) => '<button type="button" class="wk-sttab wk-stdb' + (i === sel ? ' on' : '') + '" data-sttab="' + i + '" data-stdl="' + x[0] + '" aria-pressed="' + (i === sel) + '">' + x[0] + '</button>').join('') + '</div>'
-                    + tabs.map((x, i) => '<div class="wk-tabp wk-stdp" data-i="' + i + '"' + (i === sel ? '' : ' hidden') + '>' + x[1] + '</div>').join('') + '</div>';
+                h = '<div class="wk-stwin-2"><div class="wk-stwin-2a">' + q[0] + prof + '<div class="wk-stwin-blk wk-stwin-chart">' + sec('能力値') + radar + '</div></div>'
+                    + '<div class="wk-tabs wk-stdt wk-stwin-2b"><div class="wk-stdbar">' + tabs.map((x, i) => '<button type="button" class="wk-sttab wk-stdb' + (i === sel ? ' on' : '') + '" data-sttab="' + i + '" data-stdl="' + x[0] + '" aria-pressed="' + (i === sel) + '">' + x[0] + '</button>').join('') + '</div>'
+                    + tabs.map((x, i) => '<div class="wk-tabp wk-stdp' + (x[2] ? ' ' + x[2] : '') + '" data-i="' + i + '"' + (i === sel ? '' : ' hidden') + '>' + x[1] + '</div>').join('') + '</div></div>';
             }
-            return opt && opt.inner ? h : wkStHead(cur) + h + '</div>';
+            return opt && opt.inner ? h : wkStHead(cur) + h + '</div></div>';
         }
         // 「- 名前：値」の書き方（行の履歴つき）から
         function wikiStatCard(bookId, e, g, cur) {
@@ -8374,9 +8394,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const h0 = wkStHtml(bookId, e, mdB, cur, '', { inner: true }); if (!h0) return '';
             const sp = String(mdB.info.get('種族') || '').replace(/\[\[|\]\]/g, '').trim(), baseLabel = its.baseName || (sp && sp.length <= 8 && !/\n/.test(sp) && !forms.some(fm => fm.name === sp) ? sp : 'ふだん');
             const tabs = [{ name: baseLabel, h: h0 }].concat(forms.map(fm => ({ name: fm.name, h: wkStHtml(bookId, e, wkStModel(all.filter(x => !x.form || x.form === fm.name), mo), cur, '', { inner: true }) }))).filter(t => t.h);
-            if (tabs.length < 2) return wkStHead(cur) + h0 + '</div>';
+            if (tabs.length < 2) return wkStHead(cur) + h0 + '</div></div>';
             return wkStHead(cur) + '<div class="wk-tabs wk-stforms"><div class="wk-sttabbar wk-stformbar"><span class="wk-sttabl">姿</span>' + tabs.map((t, i) => '<button type="button" class="wk-sttab' + (i ? '' : ' on') + '" data-sttab="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + wEsc(t.name) + '</button>').join('') + '</div>'
-                + tabs.map((t, i) => '<div class="wk-tabp" data-i="' + i + '"' + (i ? ' hidden' : '') + '>' + t.h + '</div>').join('') + '</div></div>';
+                + tabs.map((t, i) => '<div class="wk-tabp" data-i="' + i + '"' + (i ? ' hidden' : '') + '>' + t.h + '</div>').join('') + '</div></div></div>';
         }
         // いちばん上の説明文：行の頭に {{N話から}} がある行からは、その時点の新しい説明。いちばん新しいものだけ出して、前のものは「前の説明」にたたむ
         function wikiIntroAt(bookId, text, cur) {
@@ -15721,8 +15741,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '30.3';
-        const APP_BUILD = '20261207212717';
+        const APP_VERSION = '30.4';
+        const APP_BUILD = '20261207220423';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
