@@ -1010,6 +1010,7 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
         .wk-stwin-hist .wk-rk i { font-size: 9px; padding: 0 3px; }
         .wk-stwin-hist .ar { margin: 0 6px; color: #6f93bb; }
         .wk-stwin-prev { margin-top: 3px; padding-left: 14px; font-size: 11.5px; color: #8fb4da; }
+        .wk-stwin-warn { color: #f5c27a; font-size: 12.5px; font-weight: 700; }
         .wk-stwin-jnote { margin-top: 6px; padding: 5px 0 0 2px; border-top: 1px dashed rgba(143, 180, 218, .28); font-size: 11.5px; line-height: 1.6; color: #9db4cc; }
         .wk-sttabbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
         .wk-sttabl { font-size: 11px; color: #8fb4da; margin-right: 2px; }
@@ -1046,6 +1047,15 @@ textarea.sum-ta-big { position:fixed !important; left:8px; right:8px; top:64px; 
 #sum-big-close { position:fixed; top:72px; right:18px; z-index:71; padding:6px 12px; font-size:13px; border-radius:10px; border:1px solid #23594e; background:#23594e; color:#fff; font-weight:700; }
 /* ステータス画面（ステータスの欄を、STATUS WINDOW の見た目で） */
 .wk-stwin { margin:8px; padding:18px 18px 14px; border-radius:14px; background:#172b48; color:#e0efff; font-family:'Noto Sans JP','Yu Gothic','Meiryo',sans-serif; box-shadow:0 2px 8px rgba(0,0,0,.18); text-align:left; }
+/* 30.2：広い画面（PC）では2列。左＝名前・職業・所属・称号・特性・装備・総評、右＝能力値のグラフと数値。全体は 1240px まで */
+.wk-stwin { container-type:inline-size; max-width:1240px; margin-inline:auto; }
+@container (min-width: 900px) {
+  .wk-stwin-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(340px,430px); grid-template-rows:auto 1fr; column-gap:30px; }
+  .wk-stwin-ca { grid-column:1; grid-row:1; min-width:0; }
+  .wk-stwin-cb { grid-column:2; grid-row:1 / span 2; min-width:0; }
+  .wk-stwin-cc { grid-column:1; grid-row:2; min-width:0; }
+  .wk-stwin-cb > .wk-stwin-blk:first-child { border-top:0; margin-top:4px; }
+}
 .wk-stwin-t { display:flex; justify-content:space-between; align-items:baseline; gap:8px; color:#acd5ff; font-weight:700; font-size:19px; letter-spacing:.04em; padding-bottom:10px; border-bottom:1px solid #45668c; }
 .wk-stwin-t small { font-size:11.5px; font-weight:400; color:#aac6e4; letter-spacing:0; }
 .wk-stwin-n { margin-top:12px; color:#fff; font-size:21px; font-weight:800; }
@@ -2401,6 +2411,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 30.2（2026-12-07）</b><br>ステータス画面で、「[筋力-41→05]」のように矢印で書いた値を読むようにしました（矢印の右がいまの値。下がった分は赤い字、点線で前の値）。職業のすぐ下の文だけのかぎかっこは、職業の下に「⚠」つきで出ます。「[称号 - A、B]」は称号2つに分かれます。特殊演出の「最近使った演出」に、メーカーで入れたものも入るようになり、行の「×」で消せます。この作品のテンプレートは、登録があれば特殊演出のいちばん上に出ます（🎬のパネルでも、いちばん上）。PC の広い画面では、ステータス画面が2列になります（右にグラフと数値）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.1（2026-12-07）</b><br>新聞で、書いていないところは出さなくなりました（題字・見出しも。札も見出しもサブ見出しも無ければ、下の線ごと出ません）。文を選んで「新聞を作る」を押したときは、見本の字や写真の枠を入れず、選んだ文だけで組みます（[ ] で閉じた頭の行は見出しとサブ見出し、終わりの「―」で始まる短い行は署名、ほかは本文）。見た目は近くの新聞に合わせます。[ ] で閉じた行だけを選んだときは、見出しが並ぶ紙面になります（行の中の「―」のあとは小さい字）。紙面の余白と行間を詰めて、ページをまたぎにくくしました。続きのページでは頭文字を大きくしません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30（2026-12-07）</b><br>特殊演出に「新聞」を足しました。紙の新聞の紙面（題字・見出し・本文・署名・写真の枠）を本文の中にそのまま出せます。見た目は「リアル新聞」と「ファンタジー新聞（号外）」の2つです。特殊演出の「メーカー」の「新聞を作る」から作れて、文を選んでから押すと選んだ文が本文になります。「最新版にする」で読み込み直したあとは、押したときの画面（読む画面・作品の画面・Wikiのページ・あらすじ・編集中の書きかけ）に戻ります。ステータス画面の装備は同じ種類だけが入れかわり、種類のちがう装備は「前の装備」に入らなくなりました。「まとめて作る」で巻を選ぶと、前の章の形と続きの番号が入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.11（2026-12-07）</b><br>アプリ全体を軽くしました（画面を切りかえるたびの調べ直し・本棚・Driveの同期・Wikiの保存）。Wikiで足した種類は作品ごとになり、ほかの作品の種類は「カテゴリを整える」から借りられます。「持ち物」「作ったもの」は、ステータス画面の中ではなくページの上の欄に出ます。Wikiのカテゴリは「主人公」がいつも一番上、「ヒロイン」「相手役」がそのすぐ下に出て、表紙の行も「カテゴリを整える」の順になりました。あらすじの巻の画面に「前の巻」「次の巻」を付けました。</div>
@@ -7663,12 +7674,17 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const wkStZen = s => String(s == null ? '' : s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
         // 値から数字と等級を取る（「11（希少以下）」「19/成長限界値 伝説以上」「10」）。数字でなければ null
         function wkStNum(v) {
-            const s = wkStZen(v).trim(), m = s.match(/^([+-]?\d{1,6}(?:\.\d+)?)(?![\d.])\s*([\s\S]*)$/); if (!m) return null;
+            // 30.2：「41→05/成長限界値 英雄以上」（上がった・下がったを矢印で書いた値）。矢印の右がいまの値、すぐ左が前の値
+            let s = wkStZen(v).trim(), from = null;
+            for (let am; (am = s.match(/^([+-]?\d{1,6}(?:\.\d+)?)\s*(?:→|⇒|➡|->|＞)\s*(?=[+-]?\d)([\s\S]*)$/));) { from = Number(am[1]); s = am[2]; }
+            const m = s.match(/^([+-]?\d{1,6}(?:\.\d+)?)(?![\d.])\s*([\s\S]*)$/); if (!m) return null;
             let rest = m[2].trim(), rank = '';
             const pm = rest.match(/^[（(]\s*([^）)]{1,20})\s*[）)]\s*$/); if (pm) rank = pm[1];
             else if (rest) { const lm = rest.match(/^[\/／,、]?\s*(?:成長限界値|限界値|潜在能力|潜在値|等級|ランク)?\s*[：:]?\s*(.{1,12})$/); if (!lm) return null; rank = lm[1]; }
-            return { n: Number(m[1]), s: m[1], rank: rank.trim() };
+            return { n: Number(m[1]), s: m[1], rank: rank.trim(), from };
         }
+        // 30.2：「[称号 - A、B]」は、称号が2つ（かっこの中の「、」では分けない。長い文は分けない）
+        const wkTitleSplit = v => { const p = String(v || '').split(/、\s*(?![^（(「『【]*[）)」』】])/).map(x => x.trim()).filter(Boolean); return p.length > 1 && p.every(x => x.length <= 24) ? p : [v]; };
         const wkStRankOnly = v => { const m = wkStZen(v).trim().match(/^(?:成長限界値|限界値|潜在能力|潜在値|等級|ランク)\s*[：:\s]\s*(.{1,12})$/); return m ? m[1].trim() : ''; };
         // 等級を読む（「希少等級」「英雄以上」「準神話」「固有伝説」「ユニーク英雄」など）→ { t: 0〜4, semi, uniq } か null
         const WK_RANKS = [[/神話|ミシック|ミシカル/, 4], [/伝説|レジェンド/, 3], [/英雄|英傑|エピック|ヒーロー/, 2], [/希少|稀少|レア/, 1], [/一般|ノーマル|普通|コモン|ノーマル/, 0]];
@@ -7753,7 +7769,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     // 「[特性]」「[スキル]」の下の「[自己洗脳]」：等級のない名前だけでも1つ
                     if (br && /^(特性|スキル|固有スキル|技能)$/.test(sk) && t.length <= 20 && !/[。、]/.test(t) && !wkNone(t)) return add({ k: sk, v: t, ep, sec }, end, own);
                     if (wkNone(t)) return null;
-                    if (t.length <= 12 && !/[。、]/.test(t)) { sec = t; item = null; return null; } const last = out[out.length - 1]; if (last) last.desc = (last.desc ? last.desc + '\n' : '') + t; return null; }
+                    if (t.length <= 12 && !/[。、]/.test(t)) { sec = t; item = null; return null; } const last = out[out.length - 1];
+                    // 30.2：職業・職業効果のすぐ下の、文だけのかぎかっこ（[習得した知識を使用できない状態です。]）は、職業の下に「状態」として出す
+                    if (br && last && (WK_ST_JOBFX.test(last.k) || WK_ST_JOB.test(last.k) || (last.k === '\u0001jobnote' && last.warn)) && /(。|です|ます|状態|不能|不可)$/.test(t)) return add({ k: '\u0001jobnote', v: t, ep, sec, warn: true }, end, own);
+                    if (last) last.desc = (last.desc ? last.desc + '\n' : '') + t; return null; }
                 {   // 「[装備]」「[職業]」「[称号]」の下の「[神聖な治癒-希少等級]」は、名前と等級（知っている項目の名前や数の行は、そのまま）
                     const sk = secKey(), k0 = m[1].trim(), v0 = m[2].trim();
                     if (/^(装備|所持品|職業|クラス|ジョブ|称号|職業効果|職業スキル)$/.test(sk) && !WK_ST_SUM.test(k0) && !WK_ST_TITLE.test(k0) && !WK_ST_TRAIT.test(k0) && !WK_ST_JOB.test(k0) && !WK_ST_JOBFX.test(k0) && !WK_ST_EQUIP.test(k0) && !WK_ST_INFO.test(k0) && !WK_ST_POST.test(k0) && !/^(名前|能力値|ステータス|装備補正|装備効果|補正)$/.test(k0) && !wkStNum(v0)) return add({ k: sk, v: k0 + (v0 ? '-' + v0 : ''), ep, sec }, end, own);
@@ -7964,7 +7983,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     let x = md.jobFx.find(y => y.name === v && y.job === it.job); if (!x) md.jobFx.push(x = { name: v, tag: it.tag || '', job: it.job || '', ep: it.ep || 0, lost: null, fixed: !!it.job }); else if (it.tag) x.tag = it.tag;
                     lose(x, it, '喪失'); continue;
                 }
-                if (k === '\u0001jobnote') { if (!md.jobNotes.some(y => y.t === v)) md.jobNotes.push({ t: v, job: it.job || '', ep: it.ep || 0 }); continue; }   // 本文の職業の欄の、補足の文
+                if (k === '\u0001jobnote') { if (!md.jobNotes.some(y => y.t === v)) md.jobNotes.push({ t: v, job: it.job || '', ep: it.ep || 0, warn: !!it.warn }); continue; }   // 本文の職業の欄の、補足の文
                 if (k === '\u0001bonus') {   // 本文の「職業による能力値補正」
                     for (const m of wkStZen(v).matchAll(/([^\s、,，・+＋\-−－（(]+?)\s*([+＋\-−－])\s*(\d+(?:\.\d+)?)/g)) { const n = (/[+＋]/.test(m[2]) ? 1 : -1) * Number(m[3]), i = md.jobBonus.findIndex(b => b.job === it.job && b.k === m[1]); if (i >= 0) md.jobBonus[i].n = n; else md.jobBonus.push({ job: it.job || '', k: m[1], n, ep: it.ep || 0 }); }
                     continue;
@@ -7979,11 +7998,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (WK_ST_SUM.test(k)) { const t = v + (it.desc ? '\n' + it.desc : ''); if (!md.sums.length || md.sums[md.sums.length - 1].t !== t) md.sums.push({ t, ep: it.ep || 0 }); continue; }
                 if (WK_ST_TITLE.test(k)) {   // 称号：行を足すと増える。「[称号 - A]→[称号 - B]」は入れかえ。「なし」は、持っているものが無いという意味
                     if (/ありません|^なし|^無し|^ない/.test(v)) { if (!it.endOnly) { for (const x of md.titles) if (!x.lost) x.lost = { ep: it.ep || 0, label: '' }; md.titleNone = { t: v + (it.desc ? '\n' + it.desc : ''), ep: it.ep || 0 }; } continue; }
-                    const nr = wkNameRank(v); let x = md.titles.find(y => y.name === nr.name);
+                    for (const tv of (it.desc || it.from != null ? [v] : wkTitleSplit(v))) {
+                    const nr = wkNameRank(tv); let x = md.titles.find(y => y.name === nr.name);
                     if (it.from != null) { const f = md.titles.find(y => y.name === wkNameRank(it.from).name); if (f && f !== x && !f.lost) f.lost = { ep: it.ep || 0, label: '' }; }
                     if (!x) md.titles.push(x = { name: nr.name, rank: nr.rank, desc: it.desc || '', ep: it.ep || 0, lost: null });
                     else if (!it.endOnly) { back(x, it); if (it.desc) x.desc = it.desc; if (nr.rank) x.rank = nr.rank; }
-                    lose(x, it, '喪失'); md.titleNone = null; continue;
+                    lose(x, it, '喪失'); }
+                    md.titleNone = null; continue;
                 }
                 if (WK_ST_JOB.test(k)) { setJobs(it); continue; }
                 if (WK_ST_JOBFX.test(k)) {   // 職業で得たもの：前のものは消えずに増える。「→」で書いたときは、右に無いものが前のものへ
@@ -8040,7 +8061,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (/^(特性|スキル|固有スキル|技能)$/.test(sec) && !WK_ST_INFO.test(k) && !wkStNum(v) && !ro && !st) { addTr(listOf(sec), k + (v ? ' - ' + v : ''), it, sec); continue; }
                 if (ro && !WK_ST_INFO.test(k)) { if (st) st.rank = ro; else md.stats.set(k, { k, s: '', n: null, rank: ro, hist: [] }); continue; }
                 const nv = WK_ST_INFO.test(k) ? null : wkStNum(v);
-                if (nv) { const o = st || { k, hist: [] }; if (it.form && !o.fm) { o.hist = []; o.fm = 1; } o.s = nv.s; o.n = nv.n; if (nv.rank) o.rank = nv.rank; else if (o.rank == null) o.rank = ''; o.hist.push(nv.n); md.stats.set(k, o); continue; }
+                if (nv) { const o = st || { k, hist: [] }; if (it.form && !o.fm) { o.hist = []; o.fm = 1; } o.s = nv.s; o.n = nv.n; if (nv.rank) o.rank = nv.rank; else if (o.rank == null) o.rank = ''; if (nv.from != null && o.hist[o.hist.length - 1] !== nv.from) o.hist.push(nv.from); o.hist.push(nv.n); md.stats.set(k, o); continue; }
                 {
                     const val = v + (it.desc ? '\n' + it.desc : ''); let hs = md.infoHist.get(k) || [];
                     if (it.form && !hs.fm) { hs = []; hs.fm = 1; }   // 姿の行は、ふだんの値を「前の値」にしない
@@ -8095,8 +8116,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const when = ep => ep > 0 ? '<small class="wk-stwin-when">' + wEsc(epLabel(wikiBook(), ep)) + '</small>' : '';
             const barC = k => /魔力|マナ|MP|魔/.test(k) ? '#b48cf0' : '#79b8ee';
             const sec = t => '<div class="wk-stwin-sh">' + t + '</div>';
-            const max = Math.max(...md.stats.map(x => x.n)), top = Math.max(10, Math.floor(max / 5) * 5 + 5);
-            let h = '<div class="wk-stwin-n">' + L(md.name || e.name) + '</div>';
+            // 目もりの上は、前の値も入るように（下がったときに、点線の「前の値」がはみ出さない）
+            const pvOf = x => { for (let j = x.hist.length - 2; j >= 0; j--) if (x.hist[j] !== x.n) return x.hist[j]; return x.n; };
+            const max = Math.max(...md.stats.map(x => Math.max(x.n, pvOf(x)))), top = Math.max(10, Math.floor(max / 5) * 5 + 5);
+            // 30.2：3つのまとまり（ca＝名前〜称号／cb＝能力値／cc＝特性〜総評）。広い画面では、cb を右の列に（.wk-stwin-cols）
+            let h = '<div class="wk-stwin-cols"><div class="wk-stwin-ca"><div class="wk-stwin-n">' + L(md.name || e.name) + '</div>';
             // 所属（Wikiの「人員」と人の「所属」から）。ステータスに書いた「[所属-Pギルド]」と同じ所属は、上の行に出さない
             const posts = (() => { try { return wikiPosts(bookId, cur).filter(x => x.p === e.id); } catch (x) { return []; } })();
             const orgName = id => { const x = wikiEntries(bookId).find(y => y.id === id); return x ? (wikiHiddenNow(bookId, x) ? '？？？' : x.name) : ''; };
@@ -8150,7 +8174,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     return (fxNow.length || carry.length ? '<div class="wk-stwin-fx"><div class="wk-stwin-fxh">' + (carry.length ? '職業で得たもの' : n ? 'この職業で得たもの' : '職業で得たもの') + '</div><div class="wk-stwin-fxl">' + carry.map(f => '<span>' + L(f.name) + '<i class="wk-stwin-tag">' + wEsc(f.job) + '</i></span>').join('') + fxNow.map(f => '<span>' + L(f.name) + (f.tag ? '<i class="wk-stwin-tag">' + wEsc(f.tag) + '</i>' : '') + (md.jobFx.length > 1 && isNew(f.ep) && (!f.tag || /^(新規|新規習得)$/.test(f.tag)) ? NEW : '') + '</span>').join('') + '</div></div>' : '')
                         + (fxOld.length ? '<div class="wk-stwin-prev">前に得たもの：' + fxOld.map(f => L(f.name) + ' ' + lostTag(f)).join('　') + '</div>' : '')
                         + (bon.length ? '<div class="wk-stwin-fx"><div class="wk-stwin-fxh">能力値補正</div><div class="wk-stwin-fxl">' + bon.map(b => '<span>' + wEsc(b.k) + ' ' + (b.n > 0 ? '+' : '') + b.n + '</span>').join('') + '</div></div>' : '')
-                        + (nts.length ? '<div class="wk-stwin-jnote">' + nts.map(x => L(x.t)).join('<br>') + '</div>' : '');
+                        + (nts.length ? '<div class="wk-stwin-jnote">' + nts.map(x => x.warn ? '<span class="wk-stwin-warn">⚠ ' + L(x.t) + '</span>' : L(x.t)).join('<br>') + '</div>' : '');
                 };
                 const pane = j => '<div class="wk-stwin-job" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '"><b>' + L(j.name) + '</b>' + wkRankChip(j.rank)
                     + (real.length > 1 ? (j.cur ? '<span class="wk-stwin-now">いま</span>' : '<span class="wk-stwin-now wk-stwin-past">過去</span>') : '') + (j.cur && md.jobs.length > 1 && isNew(j.ep) ? NEW : '') + since(j.ep)
@@ -8206,10 +8230,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 });
                 return s + '</svg>' + (md.stats.some(x => x.pv != null) ? '<div class="wk-stwin-lg"><span class="a"></span>いま　<span class="b"></span>前の値</div>' : '');
             })();
-            h += '<div class="wk-stwin-blk">' + sec('能力値') + radar + '<div class="wk-stwin-rows">' + md.stats.map(x => '<div class="wk-stwin-r"><span class="wk-stwin-k">' + wEsc(x.k) + '</span><span class="wk-stwin-v">' + wEsc(x.s) + (x.bonus ? '<i class="wk-eqb">（装備' + (x.bonus > 0 ? '+' : '') + x.bonus + '）</i>' : '') + (x.inc ? '<i class="wk-eqb" title="' + wEsc((x.incBy || []).concat(x.incJob || []).map(y => y.name + ' ' + (y.n > 0 ? '+' : '') + y.n).join('、')) + '">（うち' + (x.inc > 0 ? '+' : '') + x.inc + '）</i>' : '') + (x.d ? '<i style="color:' + (x.d > 0 ? '#84e5b4' : '#f29b9b') + '">' + (x.d > 0 ? '+' : '') + x.d + '</i>' : '') + '</span><span class="wk-stwin-rk" style="color:' + rankC(x.rank || '') + '" title="' + wEsc(x.rank || '') + '">' + wEsc(x.rank || '') + '</span><span class="wk-stwin-g"><span style="width:' + Math.max(2, Math.min(100, x.n / top * 100)).toFixed(1) + '%;background:' + barC(x.k) + '"></span></span></div>').join('') + '</div>'
+            h += '</div><div class="wk-stwin-cb"><div class="wk-stwin-blk">' + sec('能力値') + radar + '<div class="wk-stwin-rows">' + md.stats.map(x => '<div class="wk-stwin-r"><span class="wk-stwin-k">' + wEsc(x.k) + '</span><span class="wk-stwin-v">' + wEsc(x.s) + (x.bonus ? '<i class="wk-eqb">（装備' + (x.bonus > 0 ? '+' : '') + x.bonus + '）</i>' : '') + (x.inc ? '<i class="wk-eqb" title="' + wEsc((x.incBy || []).concat(x.incJob || []).map(y => y.name + ' ' + (y.n > 0 ? '+' : '') + y.n).join('、')) + '">（うち' + (x.inc > 0 ? '+' : '') + x.inc + '）</i>' : '') + (x.d ? '<i style="color:' + (x.d > 0 ? '#84e5b4' : '#f29b9b') + '">' + (x.d > 0 ? '+' : '') + x.d + '</i>' : '') + '</span><span class="wk-stwin-rk" style="color:' + rankC(x.rank || '') + '" title="' + wEsc(x.rank || '') + '">' + wEsc(x.rank || '') + '</span><span class="wk-stwin-g"><span style="width:' + Math.max(2, Math.min(100, x.n / top * 100)).toFixed(1) + '%;background:' + barC(x.k) + '"></span></span></div>').join('') + '</div>'
                 + (md.stats.some(x => x.inc) ? '<div class="wk-stwin-inc">'
                     + [['アイテムの効果', 'incBy'], ['職業の補正', 'incJob']].filter(([, p]) => md.stats.some(x => x[p])).map(([t, p]) => 'うち ' + t + '：' + md.stats.filter(x => x[p]).map(x => wEsc(x.k) + ' ' + x[p].map(y => (y.n > 0 ? '+' : '') + y.n + '（' + L(y.name) + '）').join(' ')).join('　')).join('<br>')
-                    + '<br><small>数字には、もう入っています</small></div>' : '') + '</div>';
+                    + '<br><small>数字には、もう入っています</small></div>' : '') + '</div></div><div class="wk-stwin-cc">';
             // 固有スキル・スキル・特性：1つずつ枠に入れて、等級の色の帯と札。その時点で増えたものに NEW
             const cards = (title, list) => {
                 const now = list.filter(t => !t.lost), old = list.filter(t => t.lost).reverse(); if (!list.length) return '';
@@ -8255,6 +8279,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     + (old.length ? '<details class="wk-stwin-old"><summary>前の総評を見る（' + old.length + '）</summary>' + old.map(o => '<div class="wk-stwin-oldi">' + (when(o.ep) || '<small class="wk-stwin-when">はじめ</small>') + '<div>' + L(o.t) + '</div></div>').join('') + '</details>' : '') + '</div>';
             }
             if (extra) h += '<div class="wk-stwin-x">' + extra + '</div>';
+            h += '</div></div>';
             return opt && opt.inner ? h : wkStHead(cur) + h + '</div>';
         }
         // 「- 名前：値」の書き方（行の履歴つき）から
@@ -10700,14 +10725,30 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         function fxRecentUse(r, sel) {
             if (!r) return; if (visualDraft.mode !== 'visual') { toast('本文をタップしてから押してください'); return; }
+            fxMkPend = null;
             sel = sel || fxSelection(); if (!(sel.end > sel.start)) { const s2 = fxSelection(); if (s2.end > s2.start) sel = s2; } fxRecentAdd(r);
             if (r.t === 'k') { framePickCtx = { start: sel.start, end: sel.end }; insertFrame(r.id, r.look); return; }
             if (r.t === 'conv') { fxConvertSelection(r.kind, sel); return; }
+            if (r.t === 'mk') { fxMakerStart(r.kind, '', sel, sel.end > sel.start); return; }   // メーカーをもう一度開く（もう一番上に入れてあるので、名前は渡さない）
             if (r.t === 'tpl') fxTplUse({ name: r.name, src: r.src }, sel);
+        }
+        // 30.2：メーカーで入れたものも「最近使った演出」に。メーカーを押してから本文に入るまで、ここに持っておく（入れずに閉じたら捨てる）
+        let fxMkPend = null;
+        const fxMkDone = () => { if (fxMkPend) { const r = fxMkPend; fxMkPend = null; fxRecentAdd(r); } };
+        function fxMakerStart(kind, name, sel, has) {
+            fxPickCtx = {start:sel.start,end:sel.end,block:fxBlockAt(draftSource(),sel.start)};
+            fxMkPend = name ? { t: 'mk', kind, name } : null;
+            if (has && fxMakerFromSel(kind, sel)) { if (kind === 'line' || kind === 'timeline' || kind === 'news-video' || kind === 'news-column') fxMkDone(); return; }
+            if(kind==='line'){openLineEditor();return;}
+            if(kind==='timeline'){const old=fxPickCtx.block,reuse=old&&TL_MAKER_RE.test(old.text);fxOpenMaker({src:reuse?old.text:'',tl:true,title:'タイムライン',replace:reuse?{start:old.start,end:old.end}:undefined});return;}
+            if(kind==='news-trend'||kind==='news-article'||kind==='news-video'||kind==='news-column'||kind==='news-paper'){const old=fxPickCtx.block,reuse=old&&NEWS_MAKER_RE.test(old.text)&&!TL_MAKER_RE.test(old.text);fxOpenMaker({src:reuse?old.text:NEWS_MAKER_SRC[kind],title:kind==='news-trend'?'トレンド':kind==='news-video'?'動画コメント':kind==='news-column'?'コラム':kind==='news-paper'?'新聞':'ニュース記事',replace:reuse?{start:old.start,end:old.end}:undefined});return;}
+            const tag=kind==='letter'?'手紙':kind==='report'?'書類':kind==='email'?'メール':'トーク';
+            const old=fxPickCtx.block, reuse=old && old.text.startsWith('［'+tag+' ') && (kind==='line'||old.text.includes('見た目=提供版'));
+            fxOpenMaker({src:reuse?old.text:'［'+tag+(kind==='line'?' 見た目=LINE 相手=友だち 履歴':' 見た目=提供版')+'］\n'+(kind==='line'?'相手：こんにちは\n':'')+'［／'+tag+'］',title:kind==='letter'?'手紙':kind==='report'?'調査票':kind==='email'?'メール':'LINE／カカオ風メーカー',edit:kind==='line',replace:reuse?{start:old.start,end:old.end}:null});
         }
         function fxRecentGroupHtml() {
             const list = fxRecentList(); if (!list.length) return '';
-            return '<details class="fg" data-g="最近使った演出" open><summary>最近使った演出<span class="fgn">押すと、さっきと同じ演出が入ります</span></summary>' + list.map((r, i) => '<button type="button" class="fm" data-recent="' + i + '">' + escapeHtml(r.name) + '<span>' + (r.t === 'conv' ? '選んだ文から作る' : r.t === 'tpl' ? 'テンプレート' : '特殊演出') + '</span></button>').join('') + '</details>';
+            return '<details class="fg" data-g="最近使った演出" open><summary>最近使った演出<span class="fgn">押すと、さっきと同じ演出が入ります</span></summary>' + list.map((r, i) => '<div class="fm-tpl"><button type="button" class="fm" data-recent="' + i + '">' + escapeHtml(r.name) + '<span>' + (r.t === 'conv' ? '選んだ文から作る' : r.t === 'tpl' ? 'テンプレート' : r.t === 'mk' ? 'メーカー' : '特殊演出') + '</span></button><button type="button" class="fm-tpl-x del" data-recent-del="' + i + '" aria-label="「' + escapeHtml(r.name) + '」を、最近使った演出から消す">×</button></div>').join('') + '</details>';
         }
         // 本文の右クリック（PC）。Shift を押しながらなら、いつものメニュー。指で長押ししたときは出さない
         let fxCtxPtr = 'mouse';
@@ -10793,14 +10834,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function openFramePicker(only) {
             only = Array.isArray(only) ? only : null;   // 「特殊」のボタンからは、文字の向きだけを出す
             if (visualDraft.mode !== 'visual') { toast('本文をタップしてから押してください'); return; }
-            const sel = fxSelection(); framePickCtx = { start: sel.start, end: sel.end };
+            const sel = fxSelection(); framePickCtx = { start: sel.start, end: sel.end }; fxMkPend = null;
             const old = document.getElementById('modal-frame-menu'); if (old) old.remove();
+            // 30.2：この作品のテンプレートは、登録があれば、いちばん上に（無ければ、前と同じ場所に登録のボタンだけ）
+            const tplN = only ? 0 : fxStyles(ttsBook()).length, tplHtml = only ? '' : fxTplGroupHtml(sel.end > sel.start, fxBlockAt(draftSource(), sel.start));
             const m = document.createElement('div'); m.id = 'modal-frame-menu';
             const has = sel.end > sel.start;
             m.innerHTML = '<div><h4>' + (only ? '特殊な文字' : '特殊演出') + '</h4><small>' + (only ? (has ? '選んだ文字に、かけます。' : '文字を選んでいないので、いまの行の、次の1行にかけます。') : (has ? '選んだ文を、枠で囲みます。' : '文字を選んでいないので、空の枠を入れます。（あとで、中に打ち込めます）')) + '</small>'
-                + (only ? '' : fxRecentGroupHtml())
+                + (only ? '' : (tplN ? tplHtml : '') + fxRecentGroupHtml())
                 + (only || !has ? '' : '<details class="fg" data-g="選んだ文から作る" open><summary>選んだ文から作る<span class="fgn">選んだところを読みとって、メーカーで開きます。ちがうところは手で直して入れます</span></summary>' + [['tl-xd', 'X（ダーク）', '―が投稿、└が返信。地の文ははさんだまま'], ['tl-xl', 'X（ライト）', ''], ['tl-ig', 'インスタ', ''], ['tl-fb', 'フェイスブック', ''], ['tl-ys', 'YouTubeショート', '投稿が縦長の動画に。[ ] の題名は1本ずつの動画'], ['tl-ir', 'インスタリール', ''], ['video', '動画コメント', '―がコメント、└が返信'], ['kakao', 'カカオトーク', '―が相手、「」が自分'], ['line', 'LINE', '―が相手、「」が自分'], ['report', '報告書（書き起こし）', '日付の行ごとに録音の枠、「―」の行が会話になります'], ['yt', 'YouTube', '「｜」のある題名は本編の動画、[ ] の題名はショートの棚になります'], ['rf-x', 'おすすめショート一覧（X）', '選んだ題名が、おすすめに次々と回ってくるショートの一覧になります'], ['rf-ig', 'おすすめショート一覧（インスタ）', ''], ['heads', '見出しリスト', '選んだ行を、ニュースの見出しのように並べます。下に行くほど薄くなります'], ['column', 'コラム', '1行目が題、最後の「寄稿：〇〇記者」が署名'], ['drama', 'ドラマのセリフ', '「」や “” だけの行に [ ] を付けて、線で分けます'], ['sfx', 'ドラマの効果音', '「―퍽!」のような短い「―」の行に [ ] を付けます'], ['scene', 'ドラマの場面', '選んだところを［ドラマ］〜［／ドラマ］ではさんで、うすい紫の背景にします'], ['diary', '手書きの日記', '選んだところを［日記］〜［／日記］ではさんで、日記の画面で紙やペンを選べます']].map(([k, n, d]) => '<button type="button" class="fm" data-conv="' + k + '">' + n + (d ? '<span>' + d + '</span>' : '') + '</button>').join('') + '</details>')
-                + (only ? '' : fxTplGroupHtml(has, fxBlockAt(draftSource(), sel.start)))
+                + (only || tplN ? '' : tplHtml)
                 + (only ? '' : '<details class="fg" data-g="メーカー" open><summary>メーカー<span class="fgn">手紙・調査票・メール・LINE／カカオ・ニュース・トレンド・動画コメント・タイムラインを画面で作る</span></summary><button type="button" class="fm" data-maker="letter">手紙を作る<span>便箋の見た目のまま編集し、書いているように再生</span></button><button type="button" class="fm" data-maker="report">調査票を作る<span>項目・本文・印を編集</span></button><button type="button" class="fm" data-maker="email">メールを作る<span>PC・スマホ表示や件名・宛先・本文を編集</span></button><button type="button" class="fm" data-maker="line">LINE／カカオ風メーカー<span>写真・プロフィール・返信・複数のトークを編集</span></button><button type="button" class="fm" data-maker="news-trend">トレンド（SNS）を作る<span>トレンドの順位と、SNSの投稿が並ぶ画面</span></button><button type="button" class="fm" data-maker="news-article">ニュース記事を作る<span>芸能ニュースの見出し・写真・本文・コメント</span></button><button type="button" class="fm" data-maker="news-video">動画コメントを作る<span>動画のコメント欄。返信のツリー・時刻の青字。本文を貼り付けて作れる</span></button><button type="button" class="fm" data-maker="news-column">コラムを作る<span>オピニオン・寄稿のコラム。マガジン・新聞・ダークの3つの見た目</span></button><button type="button" class="fm" data-maker="news-paper">新聞を作る<span>紙の新聞の紙面。題字・見出し・本文・署名・写真の枠。リアル新聞と、ファンタジー新聞（号外）</span></button><button type="button" class="fm" data-maker="timeline">タイムラインを作る<span>X（ダーク・ライト）・インスタ・Facebook風。返信のスレッド・画像の枠。画面を触って作る</span></button></details>')
                 + (() => { const op = frameGroupsOpen(); return FRAME_GROUPS.filter(gr => only ? only.includes(gr.g) : gr.g !== '文字の向き').map(gr => '<details class="fg" data-g="' + escapeHtml(gr.g) + '"' + ((op[gr.g] || only) ? ' open' : '') + '><summary>' + escapeHtml(gr.g) + '<span class="fgn">' + escapeHtml(gr.note) + '</span></summary>' + gr.ids.map(id => FRAME_KINDS.find(k => k.id === id)).filter(Boolean).map(k => '<button type="button" class="fm" data-k="' + k.id + '">' + escapeHtml(k.name) + '<span>' + escapeHtml(k.note) + '</span></button>').join('') + '</details>').join(''); })()
                 + '<button type="button" class="fm" data-k="" style="text-align:center;color:#8a7a68">やめる</button></div>';
@@ -10808,6 +10851,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             m.addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('details.fg')) return; const op = frameGroupsOpen(); op[d.dataset.g] = d.open; try { KV.setItem('yomimono_frame_groups', JSON.stringify(op)); } catch (er) {} }, true);
             m.addEventListener('click', e => {
                 if (e.target === m) { m.remove(); return; }
+                const rd = e.target.closest('button[data-recent-del]'); if (rd) { const l = fxRecentList(); l.splice(Number(rd.dataset.recentDel), 1); try { KV.setItem('yomimono_fx_recent', JSON.stringify(l)); } catch (er) {} m.remove(); openFramePicker(); return; }
                 const rb = e.target.closest('button[data-recent]'); if (rb) { m.remove(); fxRecentUse(fxRecentList()[Number(rb.dataset.recent)], sel); return; }
                 const tb = e.target.closest('button[data-tpl-use],button[data-tpl-add],button[data-tpl-ren],button[data-tpl-del]');
                 if (tb) {
@@ -10832,16 +10876,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (conv) { m.remove(); fxRecentAdd({ t: 'conv', kind: conv.dataset.conv, name: (conv.firstChild && conv.firstChild.textContent || conv.dataset.conv).trim() }); fxConvertSelection(conv.dataset.conv, sel); return; }
                 const maker = e.target.closest('button[data-maker]');
                 if (maker) {
-                    m.remove(); fxPickCtx = {start:sel.start,end:sel.end,block:fxBlockAt(draftSource(),sel.start)};
-                    const kind=maker.dataset.maker;
-                    if (has && fxMakerFromSel(kind, sel)) return;
-                    if(kind==='line'){openLineEditor();return;}
-                    if(kind==='timeline'){const old=fxPickCtx.block,reuse=old&&TL_MAKER_RE.test(old.text);fxOpenMaker({src:reuse?old.text:'',tl:true,title:'タイムライン',replace:reuse?{start:old.start,end:old.end}:undefined});return;}
-                    if(kind==='news-trend'||kind==='news-article'||kind==='news-video'||kind==='news-column'||kind==='news-paper'){const old=fxPickCtx.block,reuse=old&&NEWS_MAKER_RE.test(old.text)&&!TL_MAKER_RE.test(old.text);fxOpenMaker({src:reuse?old.text:NEWS_MAKER_SRC[kind],title:kind==='news-trend'?'トレンド':kind==='news-video'?'動画コメント':kind==='news-column'?'コラム':kind==='news-paper'?'新聞':'ニュース記事',replace:reuse?{start:old.start,end:old.end}:undefined});return;}
-                    const tag=kind==='letter'?'手紙':kind==='report'?'書類':kind==='email'?'メール':'トーク';
-                    const old=fxPickCtx.block, reuse=old && old.text.startsWith('［'+tag+' ') && (kind==='line'||old.text.includes('見た目=提供版'));
-                    fxOpenMaker({src:reuse?old.text:'［'+tag+(kind==='line'?' 見た目=LINE 相手=友だち 履歴':' 見た目=提供版')+'］\n'+(kind==='line'?'相手：こんにちは\n':'')+'［／'+tag+'］',title:kind==='letter'?'手紙':kind==='report'?'調査票':kind==='email'?'メール':'LINE／カカオ風メーカー',edit:kind==='line',replace:reuse?{start:old.start,end:old.end}:null});
-                    return;
+                    m.remove(); fxMakerStart(maker.dataset.maker, (maker.firstChild && maker.firstChild.textContent || maker.dataset.maker).trim(), sel, has); return;
                 }
                 const b = e.target.closest('button[data-k]'); if (!b) return;
                 m.remove(); const kk = FRAME_KINDS.find(x => x.id === b.dataset.k);
@@ -11000,7 +11035,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (fxPickCtx && fxPickCtx.block) h += '<div class="sp-card"><div class="sp-h">この場所の演出</div><div class="sp-note">' + escapeHtml(fxPickCtx.block.text.slice(0, 60).replace(/\n/g, ' ')) + '…</div><button type="button" class="sp-link" style="margin-top:6px" data-fp-act="edit-block">この演出を、画面で直す</button></div>';
             const styles = fxStyles(book);
             if (styles.length) {
-                h += '<div class="sp-card"><div class="sp-h">この作品の演出（保存したもの）</div>' + styles.map((s, i) => '<div class="lp-row"><div class="lp-pair"><span class="lp-s">' + escapeHtml(s.name) + '</span></div><div class="lp-ops"><button type="button" class="cm-main" data-fp-act="use-style" data-i="' + i + '">入れる</button><button type="button" class="cm-sub" data-fp-act="open-style" data-i="' + i + '">直す</button></div></div>').join('') + '</div>';
+                const hRest = h; h = '<div class="sp-card"><div class="sp-h">この作品の演出（保存したもの）</div>' + styles.map((s, i) => '<div class="lp-row"><div class="lp-pair"><span class="lp-s">' + escapeHtml(s.name) + '</span></div><div class="lp-ops"><button type="button" class="cm-main" data-fp-act="use-style" data-i="' + i + '">入れる</button><button type="button" class="cm-sub" data-fp-act="open-style" data-i="' + i + '">直す</button></div></div>').join('') + '</div>';
+                h += hRest;   // 30.2：この作品の演出（テンプレート）を、パネルのいちばん上に
             }
             h += '<input type="search" id="fp-q" class="lp-q" placeholder="見本をさがす（例：掲示板・トーク・システム）"><div id="fp-list"></div>';
             body.innerHTML = h;
@@ -11025,7 +11061,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             try{LineMaker.open({source,isEditing:!!existing,onClose:()=>{if(visualDraft.mode==='visual'&&!visualDraft.composing&&draftSource()===src)setVisualSelection(sel.start,sel.end)},onSave:text=>{
                 if(visualDraft.mode!=='visual'||visualDraft.composing||draftSource()!==src)throw Error('本文が変わりました。閉じてトークを開き直してください。');
                 const before=src.slice(0,ctx.start),after=src.slice(ctx.end),pre=!existing&&before&&!/[\r\n]$/.test(before)?'\n':'',post=!existing&&after&&!/^[\r\n]/.test(after)?'\n':'';
-                const next=before+pre+text+post+after;storeDraftSource(next);renderVisualSource(next);setVisualSelection(before.length+pre.length+text.length);syncVisualDraft(true);fxPickCtx=null;framePickCtx=null;closeFxPicker();toast('トークを下書きに反映しました。本文の保存で確定します');
+                const next=before+pre+text+post+after;storeDraftSource(next);renderVisualSource(next);setVisualSelection(before.length+pre.length+text.length);syncVisualDraft(true);fxPickCtx=null;framePickCtx=null;closeFxPicker();fxMkDone();toast('トークを下書きに反映しました。本文の保存で確定します');
             }});}catch(e){toast(e.message);}
         }
         // 報道メーカー（トレンド・ニュース記事）で開く印と、はじめの見本
@@ -11278,7 +11314,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const wrap = document.createElement('div'); wrap.className = 'fx-viewer'; wrap.id = 'fx-maker';
             const frame = document.createElement('iframe'); frame.src = (opts.tl || TL_MAKER_RE.test(String(opts.src || '').trim())) ? 'fx/timeline-maker.html' : NEWS_MAKER_RE.test(String(opts.src || '').trim()) ? 'fx/news-maker.html' : window.ProvidedEmail?.isSource(opts.src||'') ? 'fx/email-maker.html' : /^［(?:手紙|書類|メール)\s[^］\n]*見た目=提供版(?:[\s］])/m.test(String(opts.src || '').trim()) ? 'fx/document-maker.html' : 'fx/maker.html'; frame.setAttribute('title', '演出をつくる');
             wrap.append(frame); document.body.append(wrap);
-            const close = () => { window.removeEventListener('message', onMsg); wrap.remove(); if (fxMaker && fxMaker.close === close) fxMaker = null; };
+            const close = () => { window.removeEventListener('message', onMsg); wrap.remove(); if (fxMaker && fxMaker.close === close) fxMaker = null; fxMkPend = null; };
             const onMsg = e => {
                 if (e.source !== frame.contentWindow) return;
                 const d = e.data || {};
@@ -11298,6 +11334,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const pre = before && !before.endsWith('\n') ? '\n' : '', post = after && !after.startsWith('\n') ? '\n' : '';
             const next = before + pre + text + post + after, caret = before.length + pre.length + text.length;
             visualDraft.source = next; storeDraftSource(next); renderVisualSource(next); setVisualSelection(caret); syncVisualDraft(true);
+            fxMkDone();
             toast('演出を本文に入れました');
         }
         function fxSaveStyle(src, title) {
@@ -11314,6 +11351,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             body.addEventListener('click', e => {
                 const b = e.target.closest('[data-fp-act]'); if (!b) return;
                 const act = b.dataset.fpAct, book = ttsBook(), i = Number(b.dataset.i);
+                fxMkPend = /^(timeline|news-(?:trend|article|video|column|paper)|document-(?:email|letter|report))$/.test(act) ? { t: 'mk', kind: act.replace(/^document-/, ''), name: b.textContent.trim() } : null;
                 if(act === 'timeline'){fxOpenMaker({src:'',tl:true,title:'タイムライン'});}
                 else if(act === 'news-trend' || act === 'news-article' || act === 'news-video' || act === 'news-column' || act === 'news-paper'){fxOpenMaker({src:NEWS_MAKER_SRC[act],title:act === 'news-trend'?'トレンド':act === 'news-video'?'動画コメント':act === 'news-column'?'コラム':act === 'news-paper'?'新聞':'ニュース記事'});}
                 else if(act === 'document-email'){fxOpenMaker({src:'［メール 見た目=提供版］\n［／メール］',title:'メール'});}
@@ -15607,8 +15645,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '30.1';
-        const APP_BUILD = '20261207190251';
+        const APP_VERSION = '30.2';
+        const APP_BUILD = '20261207200355';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
