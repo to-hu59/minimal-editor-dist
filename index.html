@@ -1047,15 +1047,6 @@ textarea.sum-ta-big { position:fixed !important; left:8px; right:8px; top:64px; 
 #sum-big-close { position:fixed; top:72px; right:18px; z-index:71; padding:6px 12px; font-size:13px; border-radius:10px; border:1px solid #23594e; background:#23594e; color:#fff; font-weight:700; }
 /* ステータス画面（ステータスの欄を、STATUS WINDOW の見た目で） */
 .wk-stwin { margin:8px; padding:18px 18px 14px; border-radius:14px; background:#172b48; color:#e0efff; font-family:'Noto Sans JP','Yu Gothic','Meiryo',sans-serif; box-shadow:0 2px 8px rgba(0,0,0,.18); text-align:left; }
-/* 30.2：広い画面（PC）では2列。左＝名前・職業・所属・称号・特性・装備・総評、右＝能力値のグラフと数値。全体は 1240px まで */
-.wk-stwin { container-type:inline-size; max-width:1240px; margin-inline:auto; }
-@container (min-width: 900px) {
-  .wk-stwin-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(340px,430px); grid-template-rows:auto 1fr; column-gap:30px; }
-  .wk-stwin-ca { grid-column:1; grid-row:1; min-width:0; }
-  .wk-stwin-cb { grid-column:2; grid-row:1 / span 2; min-width:0; }
-  .wk-stwin-cc { grid-column:1; grid-row:2; min-width:0; }
-  .wk-stwin-cb > .wk-stwin-blk:first-child { border-top:0; margin-top:4px; }
-}
 .wk-stwin-t { display:flex; justify-content:space-between; align-items:baseline; gap:8px; color:#acd5ff; font-weight:700; font-size:19px; letter-spacing:.04em; padding-bottom:10px; border-bottom:1px solid #45668c; }
 .wk-stwin-t small { font-size:11.5px; font-weight:400; color:#aac6e4; letter-spacing:0; }
 .wk-stwin-n { margin-top:12px; color:#fff; font-size:21px; font-weight:800; }
@@ -1090,6 +1081,40 @@ textarea.sum-ta-big { position:fixed !important; left:8px; right:8px; top:64px; 
 .wk-stwin-d { color:#aac6e4; font-size:13px; line-height:1.75; margin-top:2px; }
 .wk-stwin-x { margin-top:8px; color:#aac6e4; font-size:12.5px; line-height:1.7; }
 .wk-stwin-x .wk-img { margin:6px 0; }
+/* 30.3：1列でせまく（最大 660px）。上に名前といまの姿、まん中にグラフ（数値・差・成長限界値つき）、下は押して切りかえる */
+.wk-stwin { max-width:660px; margin-inline:auto; }
+.wk-stwin-t > span:first-child { white-space:nowrap; }
+.wk-stwin-tr { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; gap:2px 10px; white-space:nowrap; }
+.wk-stallb { padding:1px 9px; border:1px solid #45668c; border-radius:5px; background:rgba(255,255,255,.05); color:#aac6e4; font-size:11px; font-weight:400; letter-spacing:0; line-height:1.6; cursor:pointer; }
+.wk-stp { display:grid; grid-template-columns:4.2em minmax(0,1fr); gap:5px 8px; margin:10px 0 0; font-size:14px; line-height:1.55; color:#e8f2ff; }
+.wk-stp dt { color:#8fb4da; font-size:12.5px; padding-top:1px; }
+.wk-stp dd { margin:0; min-width:0; }
+.wk-stp dd b { color:#fff; font-weight:700; }
+.wk-stp-prev { color:#8fb4da; font-size:13px; }
+.wk-stp-ar { font-style:normal; color:#6f93bb; margin:0 6px; }
+.wk-stp-it { display:inline-block; margin-right:12px; }
+.wk-stp-role { margin-left:6px; color:#c4d8ef; font-size:12.5px; }
+.wk-stp-more { color:#8fb4da; font-size:12px; white-space:nowrap; }
+.wk-stp .wk-rk { margin-left:6px; padding:0 7px; font-size:11px; }
+.wk-stp .wk-stwin-warn { display:block; margin-top:1px; font-size:12px; }
+.wk-stwin-chart .wk-stwin-radar { max-width:430px; }
+.wk-stdbar { display:grid; grid-template-columns:repeat(auto-fit,minmax(98px,1fr)); gap:4px; margin-top:12px; padding:0 0 7px; border-bottom:1px solid #45668c; }
+.wk-stdb { padding:7px 4px; border-radius:5px; border:1px solid #3a5877; background:#1c304a; color:#9ab4ce; font-size:12px; line-height:1.3; white-space:nowrap; text-align:center; }
+.wk-stdb.on { border-color:#88b9e5; background:#315477; color:#f2f8ff; box-shadow:inset 0 -2px #a5d3f9; font-weight:700; }
+.wk-stdp > .wk-stwin-blk:first-child { margin-top:10px; padding-top:0; border-top:0; }
+.wk-stwin.wk-stall .wk-stdbar { display:none; }
+.wk-stwin.wk-stall .wk-stdp[hidden] { display:block; }
+.wk-stwin.wk-stall .wk-stdp > .wk-stwin-blk:first-child { margin-top:12px; padding-top:8px; border-top:1px solid #45668c; }
+.wk-stwin-cl { display:flex; flex-wrap:wrap; gap:5px 6px; }
+.wk-stwin-cl > .wk-stwin-card { margin-top:0; flex:1 1 100%; }
+.wk-stwin-cl > .wk-stwin-card.sm { flex:0 1 auto; order:2; padding:3px 11px 3px 9px; }
+.wk-stwin-cl > .wk-stwin-card.sm .wk-stwin-cn > b { font-size:14px; }
+.wk-stwin-sh + .wk-stwin-cl { margin-top:6px; }
+.wk-stwin-tbl .wk-stwin-r { grid-template-columns:1fr 9em 7em; align-items:center; padding:3px 0; border-bottom:1px solid #22406a; }
+.wk-stwin-tbl .wk-stwin-g { display:none; }
+.wk-stwin-tbl .wk-stwin-v, .wk-stwin-tbl .wk-stwin-rk { grid-row:1; }
+.wk-stjar { color:#6f93bb; font-size:13px; }
+.wk-stwin-jobm > :first-child { margin-left:0; }
 .wk-stat-past { margin:0 8px 8px; }
 .sum-imgpv { margin-top:6px; padding:8px 10px; border:1px dashed #c9b88f; border-radius:10px; background:#fffdf7; }
 .sum-imgpv-h { font-size:11px; color:#8a7a62; margin-bottom:4px; line-height:1.5; }
@@ -2411,6 +2436,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 30.3（2026-12-07）</b><br>ステータス画面の形を変えました。PCでも幅をせまくして1列にしました（30.2 の2列はやめました）。名前の下に、いまの職業・所属・称号を短い行で出します。グラフの軸の外に、名前・数値と差・成長限界値をまとめて出すので、グラフの下の表はなくなりました（表は「能力値の表」の欄にあります）。その下は「スキル・特性」「職業・所属」「称号」「装備・所持品」「総評」「能力値の表」を押して切りかえます。右上の「全表示」を押すと、全部を縦に並べます（端末ごとに覚えます）。称号が5つ以上のときは、上の行は新しいもの4つと「ほか」の数だけです。職業が2つ以上あるときは「前の職業 → いまの職業」の1行になり、押すと中身が切りかわります。説明のないスキルや称号は、小さい札で横に並びます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.2（2026-12-07）</b><br>ステータス画面で、「[筋力-41→05]」のように矢印で書いた値を読むようにしました（矢印の右がいまの値。下がった分は赤い字、点線で前の値）。職業のすぐ下の文だけのかぎかっこは、職業の下に「⚠」つきで出ます。「[称号 - A、B]」は称号2つに分かれます。特殊演出の「最近使った演出」に、メーカーで入れたものも入るようになり、行の「×」で消せます。この作品のテンプレートは、登録があれば特殊演出のいちばん上に出ます（🎬のパネルでも、いちばん上）。PC の広い画面では、ステータス画面が2列になります（右にグラフと数値）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.1（2026-12-07）</b><br>新聞で、書いていないところは出さなくなりました（題字・見出しも。札も見出しもサブ見出しも無ければ、下の線ごと出ません）。文を選んで「新聞を作る」を押したときは、見本の字や写真の枠を入れず、選んだ文だけで組みます（[ ] で閉じた頭の行は見出しとサブ見出し、終わりの「―」で始まる短い行は署名、ほかは本文）。見た目は近くの新聞に合わせます。[ ] で閉じた行だけを選んだときは、見出しが並ぶ紙面になります（行の中の「―」のあとは小さい字）。紙面の余白と行間を詰めて、ページをまたぎにくくしました。続きのページでは頭文字を大きくしません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30（2026-12-07）</b><br>特殊演出に「新聞」を足しました。紙の新聞の紙面（題字・見出し・本文・署名・写真の枠）を本文の中にそのまま出せます。見た目は「リアル新聞」と「ファンタジー新聞（号外）」の2つです。特殊演出の「メーカー」の「新聞を作る」から作れて、文を選んでから押すと選んだ文が本文になります。「最新版にする」で読み込み直したあとは、押したときの画面（読む画面・作品の画面・Wikiのページ・あらすじ・編集中の書きかけ）に戻ります。ステータス画面の装備は同じ種類だけが入れかわり、種類のちがう装備は「前の装備」に入らなくなりました。「まとめて作る」で巻を選ぶと、前の章の形と続きの番号が入ります。</div>
@@ -7356,7 +7382,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (st === 'rest') { for (const k of [...rows.keys()]) if (!outSt(k)) rows.delete(k); }   // ステータス画面に出さなかった分だけを、上の欄の形で
             else if (st) {
                 const lk2 = it => it.ent ? (wikiHiddenNow(bookId, byId.get(it.ent)) ? '<span class="wk-hidname">？？？</span>' : '<span class="wkw" data-wk="' + wEsc(it.ent) + '">' + wEsc(it.name) + '</span>') : it.sub ? wikiSubLink(bookId, it.sub, wEsc(it.name)) : wEsc(it.name);
-                let hs = ''; for (const [k, xs] of rows) if (st === 'top' && !outSt(k)) hs += '<div class="wk-stwin-blk wk-stwin-dg"><div class="wk-stwin-sh">' + rowLb(k, true) + '</div>' + xs.map(x => '<div class="wk-stwin-card" style="--rk:' + (k === '持ち物' ? '#79b8ee' : '#b48cf0') + '"><div class="wk-stwin-cn"><b>' + lk2(x) + '</b></div>' + (x.sub && x.sub.desc ? '<div class="wk-stwin-cd">' + wEsc(x.sub.desc) + '</div>' : '') + '</div>').join('') + '</div>';
+                let hs = ''; for (const [k, xs] of rows) if (st === 'top' && !outSt(k)) hs += '<div class="wk-stwin-blk wk-stwin-dg"><div class="wk-stwin-sh">' + rowLb(k, true) + '</div><div class="wk-stwin-cl">' + xs.map(x => '<div class="wk-stwin-card' + (x.sub && x.sub.desc ? '' : ' sm') + '" style="--rk:' + (k === '持ち物' ? '#79b8ee' : '#b48cf0') + '"><div class="wk-stwin-cn"><b>' + lk2(x) + '</b></div>' + (x.sub && x.sub.desc ? '<div class="wk-stwin-cd">' + wEsc(x.sub.desc) + '</div>' : '') + '</div>').join('') + '</div>' + '</div>';
                 return hs;
             }
             let h = ''; for (const [k, xs] of rows) h += '<div class="wk-prow wk-post wk-dgrow"><span class="wk-pk">' + rowLb(k, false) + '</span><span class="wk-pv">' + xs.map(link).join('<span class="wk-muted">・</span>') + '</span></div>';
@@ -8102,10 +8128,17 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             for (const b of md.jobBonus) { const j = md.jobs.find(x => x.name === b.job); if (!j || !j.cur) continue; const st = md.stats.find(x => x.k === b.k); if (!st) continue; st.inc = (st.inc || 0) + b.n; (st.incJob = st.incJob || []).push({ name: b.job, n: b.n }); }
             return md;
         }
-        const wkStHead = cur => '<div class="wk-stwin"><div class="wk-stwin-t"><span>STATUS WINDOW</span>' + (cur && cur !== Infinity ? '<small>' + wEsc(epLabel(wikiBook(), cur)) + '時点</small>' : '') + '</div>';
+        // 30.3：下の欄は押して切りかえる。「全部ひらく」にすると、全部を縦に並べる（端末ごとに覚える）
+        const wkStAll = () => { try { return KV.getItem('yomimono_st_all') === '1'; } catch (e) { return false; } };
+        let wkStDSel = '';   // 最後に押した欄の名前（時点を変えても、同じ欄を開いたままに）
+        function wkStAllToggle() {
+            const on = !wkStAll(); try { KV.setItem('yomimono_st_all', on ? '1' : '0'); } catch (e) {}
+            document.querySelectorAll('.wk-stwin').forEach(w => { w.classList.toggle('wk-stall', on); const b = w.querySelector('.wk-stallb'); if (b) b.textContent = on ? 'タブ' : '全表示'; });
+        }
+        const wkStHead = cur => '<div class="wk-stwin' + (wkStAll() ? ' wk-stall' : '') + '"><div class="wk-stwin-t"><span>STATUS WINDOW</span><span class="wk-stwin-tr">' + (cur && cur !== Infinity ? '<small>' + wEsc(epLabel(wikiBook(), cur)) + '時点</small>' : '') + '<button type="button" class="wk-stallb" data-stall="1" title="下の欄を、押して切りかえるか、全部ならべるか">' + (wkStAll() ? 'タブ' : '全表示') + '</button></span></div>';
         // 切り替えのボタン（職業・姿）：押したものの中身だけを出す
         function wkStTab(btn) {
-            const root = btn.closest('.wk-tabs'); if (!root) return; const i = btn.dataset.sttab;
+            const root = btn.closest('.wk-tabs'); if (!root) return; const i = btn.dataset.sttab; if (btn.dataset.stdl) wkStDSel = btn.dataset.stdl;
             root.querySelectorAll('[data-sttab]').forEach(b => { if (b.closest('.wk-tabs') === root) { b.classList.toggle('on', b.dataset.sttab === i); b.setAttribute('aria-pressed', String(b.dataset.sttab === i)); } });
             root.querySelectorAll('.wk-tabp').forEach(p => { if (p.parentElement && p.parentElement.closest('.wk-tabs') === root) p.hidden = p.dataset.i !== i; });
         }
@@ -8120,7 +8153,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const pvOf = x => { for (let j = x.hist.length - 2; j >= 0; j--) if (x.hist[j] !== x.n) return x.hist[j]; return x.n; };
             const max = Math.max(...md.stats.map(x => Math.max(x.n, pvOf(x)))), top = Math.max(10, Math.floor(max / 5) * 5 + 5);
             // 30.2：3つのまとまり（ca＝名前〜称号／cb＝能力値／cc＝特性〜総評）。広い画面では、cb を右の列に（.wk-stwin-cols）
-            let h = '<div class="wk-stwin-cols"><div class="wk-stwin-ca"><div class="wk-stwin-n">' + L(md.name || e.name) + '</div>';
+            const SEP = '\u0002'; let h = '<div class="wk-stwin-n">' + L(md.name || e.name) + '</div>';
             // 所属（Wikiの「人員」と人の「所属」から）。ステータスに書いた「[所属-Pギルド]」と同じ所属は、上の行に出さない
             const posts = (() => { try { return wikiPosts(bookId, cur).filter(x => x.p === e.id); } catch (x) { return []; } })();
             const orgName = id => { const x = wikiEntries(bookId).find(y => y.id === id); return x ? (wikiHiddenNow(bookId, x) ? '？？？' : x.name) : ''; };
@@ -8163,6 +8196,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '<div class="wk-stwin-i">' + lines.map(x => '<div>' + x.h + '</div>').join('') + '</div>';
             }
             const lostTag = x => '<small>' + (x.lost.label ? wEsc(x.lost.label) : '') + (x.lost.label && x.lost.ep ? '・' : '') + (x.lost.ep ? wEsc(epLabel(wikiBook(), x.lost.ep)) : '') + '</small>';
+            h += SEP;
             if (md.jobs.length || md.jobFx.length || md.jobNotes.length) {   // 職業：現在の職業（いくつでも）と過去の職業。2つ以上あれば、押して中身を切り替える
                 const real = md.jobs.filter(x => !x.none), nowJ = real.filter(x => x.cur).sort((a, b) => a.ord - b.ord), pastJ = real.filter(x => !x.cur);
                 const since = ep => ep > 0 ? '<small class="wk-stwin-when">' + wEsc(epLabel(wikiBook(), ep)) + '〜</small>' : '';
@@ -8176,20 +8210,21 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         + (bon.length ? '<div class="wk-stwin-fx"><div class="wk-stwin-fxh">能力値補正</div><div class="wk-stwin-fxl">' + bon.map(b => '<span>' + wEsc(b.k) + ' ' + (b.n > 0 ? '+' : '') + b.n + '</span>').join('') + '</div></div>' : '')
                         + (nts.length ? '<div class="wk-stwin-jnote">' + nts.map(x => x.warn ? '<span class="wk-stwin-warn">⚠ ' + L(x.t) + '</span>' : L(x.t)).join('<br>') + '</div>' : '');
                 };
-                const pane = j => '<div class="wk-stwin-job" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '"><b>' + L(j.name) + '</b>' + wkRankChip(j.rank)
-                    + (real.length > 1 ? (j.cur ? '<span class="wk-stwin-now">いま</span>' : '<span class="wk-stwin-now wk-stwin-past">過去</span>') : '') + (j.cur && md.jobs.length > 1 && isNew(j.ep) ? NEW : '') + since(j.ep)
-                    + (!j.cur && (j.pastEp || j.lostL) ? '<small class="wk-stwin-when">' + (j.lostL ? wEsc(j.lostL) + (j.pastEp ? '・' : '') : '〜') + (j.pastEp ? wEsc(epLabel(wikiBook(), j.pastEp)) : '') + '</small>' : '') + '</div>'
-                    + (j.prevRank ? '<div class="wk-stwin-prev">← ' + wEsc(j.prevRank) + '</div>' : '') + fxList(j.name, j.cur);
+                const pane = j => { const multi = real.length > 1, inner = (multi ? '' : '<b>' + L(j.name) + '</b>') + wkRankChip(j.rank)   // 2つ以上あるとき、名前は上の並びだけに出す
+                    + (multi && !j.cur ? '<span class="wk-stwin-now wk-stwin-past">過去</span>' : '') + (j.cur && md.jobs.length > 1 && isNew(j.ep) ? NEW : '') + since(j.ep)
+                    + (!j.cur && (j.pastEp || j.lostL) ? '<small class="wk-stwin-when">' + (j.lostL ? wEsc(j.lostL) + (j.pastEp ? '・' : '') : '〜') + (j.pastEp ? wEsc(epLabel(wikiBook(), j.pastEp)) : '') + '</small>' : '');
+                    return (inner ? '<div class="wk-stwin-job' + (multi ? ' wk-stwin-jobm' : '') + '" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '">' + inner + '</div>' : '')
+                        + (j.prevRank ? '<div class="wk-stwin-prev">← ' + wEsc(j.prevRank) + '</div>' : '') + fxList(j.name, j.cur); };
                 let body;
                 if (real.length > 1) {
                     const all = nowJ.concat(pastJ), btn = (j, i) => '<button type="button" class="wk-sttab' + (i ? '' : ' on') + '" data-sttab="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" style="--rk:' + (j.rank ? rankC(j.rank) : '#5b7aa0') + '">' + wEsc(j.name) + '</button>';
-                    body = '<div class="wk-tabs"><div class="wk-sttabbar"><span class="wk-sttabl">現在</span>' + (nowJ.length ? nowJ.map((j, i) => (i && j.pair && j.pair === nowJ[i - 1].pair ? '<span class="wk-stpair">↔</span>' : '') + btn(j, i)).join('') : '<span class="wk-sttabl">なし</span>') + '</div>'
-                        + (pastJ.length ? '<div class="wk-sttabbar wk-sttabpast"><span class="wk-sttabl">過去</span>' + pastJ.map((j, i) => btn(j, nowJ.length + i)).join('') + '</div>' : '')
+                    body = '<div class="wk-tabs"><div class="wk-sttabbar wk-stjobbar">' + pastJ.map((j, i) => '<span class="wk-sttabpast">' + btn(j, nowJ.length + i) + '</span><span class="wk-stjar">→</span>').join('') + (nowJ.length ? nowJ.map((j, i) => (i && j.pair && j.pair === nowJ[i - 1].pair ? '<span class="wk-stpair">↔</span>' : '') + btn(j, i)).join('') : '<span class="wk-sttabl">なし</span>') + '</div>'
                         + all.map((j, i) => '<div class="wk-tabp" data-i="' + i + '"' + (i ? ' hidden' : '') + '>' + pane(j) + '</div>').join('') + '</div>';
                 } else if (real.length) body = pane(real[0]);
                 else body = (md.jobs.length ? '<div class="wk-stwin-job" style="--rk:#5b7aa0"><b style="color:#8fb4da;font-weight:400">' + L(md.jobs[md.jobs.length - 1].name) + '</b></div>' : '') + fxList('');
                 h += '<div class="wk-stwin-blk">' + sec('職業') + body + '</div>';
             }
+            h += SEP;
             if (posts.length || orgsTxt.length || md.posts.length) {   // 所属：所属先と役職の札。役職が変わったら遍歴、抜けた所属は「前の所属」。所属先のない肩書きも、ここに
                 const now = posts.filter(x => !x.left).sort((a, b) => a.since - b.since || a.firstAt - b.firstAt), past = posts.filter(x => x.left);
                 const role = r => r ? String(r).split(/\s*[／\/]\s*/).filter(Boolean).map(x => '<span class="wk-stwin-role">' + wEsc(x) + '</span>').join('') : '';
@@ -8204,45 +8239,54 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     + (past.length || tOld.length ? '<div class="wk-stwin-prev">前の所属：' + past.map(x => L(orgName(x.org)) + (x.role ? '（' + wEsc(x.role) + '）' : '') + ' <small>' + wEsc(x.left.label) + (x.left.ep ? '・' + wEsc(epLabel(wikiBook(), x.left.ep)) : '') + '</small>').concat(tOld.map(x => L(x.name) + (x.role ? '（' + wEsc(x.role) + '）' : '') + ' <small>' + wEsc(x.left.label) + (x.left.ep ? '・' + wEsc(epLabel(wikiBook(), x.left.ep)) : '') + '</small>')).join('　') + '</div>' : '')
                     + (kOld.length ? '<div class="wk-stwin-prev">前の肩書き：' + kOld.map(x => L(x.name) + ' ' + lostTag(x)).join('　') + '</div>' : '') + '</div>';
             }
+            h += SEP;
             if (md.titles.length || md.titleNone) {   // 称号：今持っているものを、1つずつ枠に。ないという意味の文は、うすく。なくなったものは「以前の称号」
                 const now = md.titles.filter(x => !x.lost), old = md.titles.filter(x => x.lost).reverse();
                 h += '<div class="wk-stwin-blk">' + sec('称号')
-                    + (now.length ? now.map(t => '<div class="wk-stwin-card" style="--rk:' + (t.rank ? rankC(t.rank) : '#f3d18b') + '"><div class="wk-stwin-cn"><b>' + L(t.name) + '</b>' + wkRankChip(t.rank) + (md.titles.length > 1 && isNew(t.ep) ? NEW : '') + '</div>' + (t.desc ? '<div class="wk-stwin-cd">' + L(t.desc) + '</div>' : '') + '</div>').join('')
+                    + (now.length ? '<div class="wk-stwin-cl">' + now.map(t => '<div class="wk-stwin-card' + (t.desc ? '' : ' sm') + '" style="--rk:' + (t.rank ? rankC(t.rank) : '#f3d18b') + '"><div class="wk-stwin-cn"><b>' + L(t.name) + '</b>' + wkRankChip(t.rank) + (md.titles.length > 1 && isNew(t.ep) ? NEW : '') + '</div>' + (t.desc ? '<div class="wk-stwin-cd">' + L(t.desc) + '</div>' : '') + '</div>').join('') + '</div>'
                         : '<div class="wk-stwin-ti" style="color:#8fb4da">' + L(md.titleNone ? md.titleNone.t : 'なし') + '</div>')
                     + (old.length ? '<details class="wk-stwin-old"><summary>以前の称号を見る（' + old.length + '）</summary>' + old.map(o => '<div class="wk-stwin-oldi">' + lostTag(o) + '<div>' + L(o.name) + wkRankChip(o.rank) + '</div></div>').join('') + '</details>' : '') + '</div>';
             }
             md.stats.forEach(x => { x.pv = null; for (let j = x.hist.length - 2; j >= 0; j--) if (x.hist[j] !== x.n) { x.pv = x.hist[j]; break; } x.d = x.pv == null ? 0 : Math.round((x.n - (x.bonus || 0) - x.pv) * 100) / 100; });
             // 能力値：レーダーチャート（点線は前の値）＋ 数字・差・等級の一覧
             const radar = (() => {
-                const n = md.stats.length, W = 380, H = 330, cx = W / 2, cy = 168, R = 112, ang = i => (-90 + 360 * i / n) * Math.PI / 180;
+                const n = md.stats.length, big = n <= 10, W = big ? 420 : 380, H = big ? 318 : 330, cx = W / 2, cy = big ? 161 : 168, R = big ? 92 : 112, ang = i => (-90 + 360 * i / n) * Math.PI / 180;
                 const pt = (i, v) => { const r = R * Math.max(0, Math.min(1, v / top)); return [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))]; };
                 const poly = vs => vs.map((v, i) => pt(i, v).map(z => z.toFixed(1)).join(',')).join(' ');
                 let s = '<svg class="wk-stwin-radar" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="能力値のレーダーチャート">';
                 for (let l = 1; l <= 5; l++) s += '<polygon points="' + poly(md.stats.map(() => top * l / 5)) + '" fill="none" stroke="#3a5a80" stroke-width="1"/>';
                 md.stats.forEach((x, i) => { const [ex, ey] = pt(i, top); s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="#3a5a80" stroke-width="1"/>'; });
-                s += '<text x="' + (cx + 4) + '" y="' + (cy - R - 3) + '" font-size="10" fill="#6f8fb5">' + top + '</text>';
+                s += '<text x="' + (cx + 4) + '" y="' + (cy - R + (big ? 12 : -3)) + '" font-size="10" fill="#6f8fb5">' + top + '</text>';
                 if (md.stats.some(x => x.pv != null)) s += '<polygon points="' + poly(md.stats.map(x => x.pv != null ? x.pv : x.n)) + '" fill="none" stroke="#aac6e4" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>';
                 s += '<polygon points="' + poly(md.stats.map(x => x.n)) + '" fill="rgba(121,184,238,.28)" stroke="#79b8ee" stroke-width="2.5" stroke-linejoin="round"/>';
                 md.stats.forEach((x, i) => { const [px, py] = pt(i, x.n); s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" fill="' + barC(x.k) + '" stroke="#172b48" stroke-width="1.5"/>'; });
                 md.stats.forEach((x, i) => {
+                    if (big) {   // 10個までは、名前・数値と差・成長限界値を3段で
+                        const a3 = ang(i), c3 = Math.cos(a3), s3 = Math.sin(a3), bx = (cx + (R + 12) * c3 + c3 * 33).toFixed(1), by = cy + (R + 12) * s3 + s3 * 24, rk = String(x.rank || ''), rs = rk.length > 7 ? rk.slice(0, 6) + '…' : rk;
+                        s += '<g class="lb3" text-anchor="middle"><text x="' + bx + '" y="' + (by - 13).toFixed(1) + '" font-size="12.5" font-weight="600" fill="#c4d9ed">' + wEsc(x.k) + '</text>'
+                            + '<text x="' + bx + '" y="' + (by + 7).toFixed(1) + '" font-size="20" font-weight="700" fill="#fff">' + wEsc(x.s) + (x.d ? '<tspan fill="' + (x.d > 0 ? '#84e5b4' : '#f29b9b') + '" font-size="11" font-weight="600"> ' + (x.d > 0 ? '+' : '') + x.d + '</tspan>' : '') + '</text>'
+                            + (rs ? '<text x="' + bx + '" y="' + (by + 21).toFixed(1) + '" font-size="10.5" fill="' + rankC(rk) + '">' + wEsc(rs) + '</text>' : '') + '</g>';
+                        return;
+                    }
                     const a = ang(i), lx = cx + (R + 18) * Math.cos(a), ly = cy + (R + 18) * Math.sin(a), c = Math.cos(a), anc = Math.abs(c) < 0.25 ? 'middle' : c > 0 ? 'start' : 'end', dy = Math.sin(a) < -0.5 ? -4 : Math.sin(a) > 0.5 ? 12 : 4;
                     s += '<text x="' + lx.toFixed(1) + '" y="' + (ly + dy).toFixed(1) + '" text-anchor="' + anc + '" font-size="13" fill="#e0efff">' + wEsc(x.k) + ' <tspan fill="#fff" font-weight="700">' + wEsc(x.s) + '</tspan>' + (x.d ? '<tspan fill="' + (x.d > 0 ? '#84e5b4' : '#f29b9b') + '" font-size="11"> ' + (x.d > 0 ? '+' : '') + x.d + '</tspan>' : '') + '</text>';
                 });
                 return s + '</svg>' + (md.stats.some(x => x.pv != null) ? '<div class="wk-stwin-lg"><span class="a"></span>いま　<span class="b"></span>前の値</div>' : '');
             })();
-            h += '</div><div class="wk-stwin-cb"><div class="wk-stwin-blk">' + sec('能力値') + radar + '<div class="wk-stwin-rows">' + md.stats.map(x => '<div class="wk-stwin-r"><span class="wk-stwin-k">' + wEsc(x.k) + '</span><span class="wk-stwin-v">' + wEsc(x.s) + (x.bonus ? '<i class="wk-eqb">（装備' + (x.bonus > 0 ? '+' : '') + x.bonus + '）</i>' : '') + (x.inc ? '<i class="wk-eqb" title="' + wEsc((x.incBy || []).concat(x.incJob || []).map(y => y.name + ' ' + (y.n > 0 ? '+' : '') + y.n).join('、')) + '">（うち' + (x.inc > 0 ? '+' : '') + x.inc + '）</i>' : '') + (x.d ? '<i style="color:' + (x.d > 0 ? '#84e5b4' : '#f29b9b') + '">' + (x.d > 0 ? '+' : '') + x.d + '</i>' : '') + '</span><span class="wk-stwin-rk" style="color:' + rankC(x.rank || '') + '" title="' + wEsc(x.rank || '') + '">' + wEsc(x.rank || '') + '</span><span class="wk-stwin-g"><span style="width:' + Math.max(2, Math.min(100, x.n / top * 100)).toFixed(1) + '%;background:' + barC(x.k) + '"></span></span></div>').join('') + '</div>'
+            h += SEP + '<div class="wk-stwin-blk">' + sec('能力値の表') + '<div class="wk-stwin-rows wk-stwin-tbl">' + md.stats.map(x => '<div class="wk-stwin-r"><span class="wk-stwin-k">' + wEsc(x.k) + '</span><span class="wk-stwin-v">' + wEsc(x.s) + (x.bonus ? '<i class="wk-eqb">（装備' + (x.bonus > 0 ? '+' : '') + x.bonus + '）</i>' : '') + (x.inc ? '<i class="wk-eqb" title="' + wEsc((x.incBy || []).concat(x.incJob || []).map(y => y.name + ' ' + (y.n > 0 ? '+' : '') + y.n).join('、')) + '">（うち' + (x.inc > 0 ? '+' : '') + x.inc + '）</i>' : '') + (x.d ? '<i style="color:' + (x.d > 0 ? '#84e5b4' : '#f29b9b') + '">' + (x.d > 0 ? '+' : '') + x.d + '</i>' : '') + '</span><span class="wk-stwin-rk" style="color:' + rankC(x.rank || '') + '" title="' + wEsc(x.rank || '') + '">' + wEsc(x.rank || '') + '</span><span class="wk-stwin-g"><span style="width:' + Math.max(2, Math.min(100, x.n / top * 100)).toFixed(1) + '%;background:' + barC(x.k) + '"></span></span></div>').join('') + '</div>'
                 + (md.stats.some(x => x.inc) ? '<div class="wk-stwin-inc">'
                     + [['アイテムの効果', 'incBy'], ['職業の補正', 'incJob']].filter(([, p]) => md.stats.some(x => x[p])).map(([t, p]) => 'うち ' + t + '：' + md.stats.filter(x => x[p]).map(x => wEsc(x.k) + ' ' + x[p].map(y => (y.n > 0 ? '+' : '') + y.n + '（' + L(y.name) + '）').join(' ')).join('　')).join('<br>')
-                    + '<br><small>数字には、もう入っています</small></div>' : '') + '</div></div><div class="wk-stwin-cc">';
+                    + '<br><small>数字には、もう入っています</small></div>' : '') + '</div>' + SEP;
             // 固有スキル・スキル・特性：1つずつ枠に入れて、等級の色の帯と札。その時点で増えたものに NEW
             const cards = (title, list) => {
                 const now = list.filter(t => !t.lost), old = list.filter(t => t.lost).reverse(); if (!list.length) return '';
-                return '<div class="wk-stwin-blk">' + sec(title) + (now.length ? now.map(t => '<div class="wk-stwin-card" style="--rk:' + (t.rank ? rankC(t.rank) : '#79b8ee') + '"><div class="wk-stwin-cn"><b>' + L(t.name) + '</b>' + wkRankChip(t.rank) + (isNew(t.ep) ? NEW : '') + '</div>' + (t.prev ? '<div class="wk-stwin-prev">← ' + (t.ranks && t.ranks.length > 1 ? t.ranks.map(wEsc).join(' → ') : wEsc(t.prev)) + '</div>' : '') + (t.desc ? '<div class="wk-stwin-cd">' + L(t.desc) + '</div>' : '') + '</div>').join('') : '<div class="wk-stwin-ti" style="color:#8fb4da">なし</div>')
+                return '<div class="wk-stwin-blk">' + sec(title) + (now.length ? '<div class="wk-stwin-cl">' + now.map(t => '<div class="wk-stwin-card' + (t.desc || t.prev ? '' : ' sm') + '" style="--rk:' + (t.rank ? rankC(t.rank) : '#79b8ee') + '"><div class="wk-stwin-cn"><b>' + L(t.name) + '</b>' + wkRankChip(t.rank) + (isNew(t.ep) ? NEW : '') + '</div>' + (t.prev ? '<div class="wk-stwin-prev">← ' + (t.ranks && t.ranks.length > 1 ? t.ranks.map(wEsc).join(' → ') : wEsc(t.prev)) + '</div>' : '') + (t.desc ? '<div class="wk-stwin-cd">' + L(t.desc) + '</div>' : '') + '</div>').join('') + '</div>' : '<div class="wk-stwin-ti" style="color:#8fb4da">なし</div>')
                     + (old.length ? '<details class="wk-stwin-old"><summary>以前の' + title + 'を見る（' + old.length + '）</summary>' + old.map(o => '<div class="wk-stwin-oldi">' + lostTag(o) + '<div>' + L(o.name) + wkRankChip(o.rank) + '</div></div>').join('') + '</details>' : '') + '</div>';
             };
             h += cards('固有スキル', md.uskills) + cards('スキル', md.skills) + cards('特性', md.traits);
             let dgIn = false;   // 使える魔法・スキル（まとめのページや「## ▸ 使用魔法」から）：特性の下に
             try { const d = wikiDigestRows(bookId, e, cur, 'top'); if (d) { h += d; dgIn = true; } } catch (x) {}
+            h += SEP;
             {   // 装備：まだ何も装備していなくても、欄は出す（「なし」）。所持品は、その下に別の枠で
                 const isNone = x => /^(なし|無し|ない|ありません。?|—|-)$/.test(String(x.name).trim());
                 const eq = md.equip.filter(x => !isNone(x) || md.equip.length === 1), real = eq.filter(x => !isNone(x));
@@ -8273,13 +8317,43 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             try { const d = wikiDigestRows(bookId, e, cur, 'bag'); if (d) { h += d; dgIn = true; } } catch (x) {}   // 持ち物（まとめのページから）：所持品の下に
             if (dgIn) wkDgSt = e.id;
+            h += SEP;
             if (md.sums.length) {   // 総評：いちばん新しいものを目立たせ、前のものはたたむ
                 const t = md.sums[md.sums.length - 1], old = md.sums.slice(0, -1).reverse();
                 h += '<div class="wk-stwin-blk">' + sec('総評') + '<div class="wk-stwin-sum">' + ((old.length && isNew(t.ep)) || t.ep ? '<div class="wk-stwin-sumh">' + (old.length && isNew(t.ep) ? NEW : '') + when(t.ep) + '</div>' : '') + '<div>' + L(t.t) + '</div></div>'
                     + (old.length ? '<details class="wk-stwin-old"><summary>前の総評を見る（' + old.length + '）</summary>' + old.map(o => '<div class="wk-stwin-oldi">' + (when(o.ep) || '<small class="wk-stwin-when">はじめ</small>') + '<div>' + L(o.t) + '</div></div>').join('') + '</details>' : '') + '</div>';
             }
+            h += SEP;
             if (extra) h += '<div class="wk-stwin-x">' + extra + '</div>';
-            h += '</div></div>';
+            {   // 30.3：上に「いまの姿」（職業・所属・肩書き・称号を短く）、まん中にグラフ、下は押して切りかえる欄
+                const q = h.split(SEP);   // 0 名前など／1 職業／2 所属／3 称号／4 能力値の表／5 スキル・特性／6 装備・所持品／7 総評／8 メモ
+                const rows = [], it = t => '<span class="wk-stp-it">' + t + '</span>', more = n => n > 0 ? '<span class="wk-stp-more">ほか ' + n + '</span>' : '';
+                {
+                    const real = md.jobs.filter(x => !x.none), nowJ = real.filter(x => x.cur).sort((a, b) => a.ord - b.ord), pastJ = real.filter(x => !x.cur);
+                    const jn = j => '<b>' + L(j.name) + '</b>' + wkRankChip(j.rank) + (md.jobs.length > 1 && isNew(j.ep) ? NEW : '');
+                    const warn = md.jobNotes.filter(x => x.warn).map(x => '<span class="wk-stwin-warn">⚠ ' + L(x.t) + '</span>').join('');
+                    const prev = !pastJ.length ? '' : pastJ.length <= 2 ? '<span class="wk-stp-prev">' + pastJ.map(j => L(j.name)).join('<i class="wk-stp-ar">→</i>') + '</span><i class="wk-stp-ar">→</i>' : '';
+                    if (real.length) rows.push(['職業', prev + (nowJ.length ? nowJ.map((j, i) => (i ? '<i class="wk-stp-ar">' + (j.pair && j.pair === nowJ[i - 1].pair ? '↔' : '・') + '</i>' : '') + jn(j)).join('') : '<span class="wk-stp-prev">なし</span>') + (pastJ.length > 2 ? '　<span class="wk-stp-more">前の職業 ' + pastJ.length + '</span>' : '') + warn]);
+                    else if (md.jobs.length) rows.push(['職業', '<span class="wk-stp-prev">' + L(md.jobs[md.jobs.length - 1].name) + '</span>' + warn]);
+                }
+                {
+                    const now = posts.filter(x => !x.left).sort((a, b) => a.since - b.since || a.firstAt - b.firstAt), role = r => r ? '<span class="wk-stp-role">' + wEsc(String(r).split(/\s*[／\/]\s*/).filter(Boolean).join('／')) + '</span>' : '';
+                    const os = now.map(x => it('<b>' + L(orgName(x.org)) + '</b>' + role(x.role))).concat(orgsTxt.filter(x => !x.left).map(x => it('<b>' + L(x.name) + '</b>' + role(x.role))));
+                    if (os.length) rows.push(['所属', os.join('')]);
+                    const ks = md.posts.filter(x => !x.lost); if (ks.length) rows.push(['肩書き', ks.slice(0, 4).map(x => it(L(x.name) + (md.posts.length > 1 && isNew(x.ep) ? NEW : ''))).join('') + more(ks.length - 4)]);
+                }
+                const tNow = md.titles.filter(x => !x.lost), tMax = 4;
+                if (tNow.length) rows.push(['称号', tNow.slice(-tMax).map(t => it(L(t.name) + wkRankChip(t.rank) + (md.titles.length > 1 && isNew(t.ep) ? NEW : ''))).join('') + more(tNow.length - tMax)]);
+                else if (md.titleNone) rows.push(['称号', '<span class="wk-stp-prev">' + L(md.titleNone.t) + '</span>']);
+                const prof = rows.length ? '<dl class="wk-stp">' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('') + '</dl>' : '';
+                // 称号の欄：上の行で全部わかるとき（説明も前の称号も無く、4つまで）は出さない
+                const tTab = tNow.some(t => t.desc) || md.titles.some(t => t.lost) || tNow.length > tMax ? q[3] : '';
+                const tabs = [['スキル・特性', q[5]], ['職業・所属', q[1] + q[2]], ['称号', tTab], ['装備・所持品', q[6]], ['総評', q[7] + q[8]], ['能力値の表', q[4]]].filter(x => x[1]);
+                let sel = tabs.findIndex(x => x[0] === wkStDSel); if (sel < 0) sel = 0;
+                h = q[0] + prof + '<div class="wk-stwin-blk wk-stwin-chart">' + sec('能力値') + radar + '</div>'
+                    + '<div class="wk-tabs wk-stdt"><div class="wk-stdbar">' + tabs.map((x, i) => '<button type="button" class="wk-sttab wk-stdb' + (i === sel ? ' on' : '') + '" data-sttab="' + i + '" data-stdl="' + x[0] + '" aria-pressed="' + (i === sel) + '">' + x[0] + '</button>').join('') + '</div>'
+                    + tabs.map((x, i) => '<div class="wk-tabp wk-stdp" data-i="' + i + '"' + (i === sel ? '' : ' hidden') + '>' + x[1] + '</div>').join('') + '</div>';
+            }
             return opt && opt.inner ? h : wkStHead(cur) + h + '</div>';
         }
         // 「- 名前：値」の書き方（行の履歴つき）から
@@ -9485,6 +9559,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             c.innerHTML = h; c.hidden = false; c.querySelector('.wkc-body').scrollTop = 0;
         }
         document.addEventListener('click', ev => {
+            const sta = ev.target.closest && ev.target.closest('[data-stall]');
+            if (sta) { ev.preventDefault(); ev.stopPropagation(); wkStAllToggle(); return; }
             const stb = ev.target.closest && ev.target.closest('[data-sttab]');
             if (stb) { ev.preventDefault(); ev.stopPropagation(); wkStTab(stb); return; }
             const chl = ev.target.closest && ev.target.closest('.wkch');
@@ -15645,8 +15721,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '30.2';
-        const APP_BUILD = '20261207200355';
+        const APP_VERSION = '30.3';
+        const APP_BUILD = '20261207212717';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
