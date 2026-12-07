@@ -299,6 +299,7 @@
         .wiki-sheet .wk-nav-k { background: #efe6d3; padding: 7px 10px; font-size: 13px; font-weight: 700; color: #5c4b2e; display: flex; align-items: center; }
         .wiki-sheet .wk-nav-v { padding: 6px 10px; line-height: 2; font-size: 14px; }
         .wiki-sheet .wk-nl { border: 0; background: none; padding: 0 2px; color: #1f5f9e; cursor: pointer; font: inherit; }
+        .wiki-sheet .wk-pk .wk-dgpg { padding: 0; color: inherit; font-weight: inherit; text-decoration: underline dotted; text-underline-offset: 3px; text-align: left; }
         .wiki-sheet .wk-nl:hover { text-decoration: underline; }
         .wiki-sheet .wk-catbar { border: 1px solid #c9b88f; background: #fbf7ef; border-radius: 8px; padding: 6px 10px; font-size: 13px; line-height: 1.9; }
         .wiki-sheet .wk-catbar b { color: #5a4524; }
@@ -2357,6 +2358,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 29.9（2026-12-07）</b><br>Wikiのまとめのページ：見出しの下に「作成者」（製作者・作った人）を書くと、その人のページに「作ったもの」の行が出るようにしました。まとめのページの名前に「製作」「錬金」などが入っていれば、その名前の行になり、押すとまとめのページが開きます。持ち主・使用者とは別に数えます。<br>個別のページにも「製作者」を書けます。上の欄に「製作者」の行が出ます。<br>まとめのページの「関連事件」に書いた項目のページに、「関わったもの」の行が出ます。すぐ下にもっと小さい見出しが続く見出しは、小分けの名前として読みます。<br>「章・巻をまとめて作る」に「いまある巻に、章を足す（まとめて）」を足しました。巻の範囲と番号を選ぶと、もうある番号は飛ばして、足りない章だけを番号の順に入れます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.8（2026-12-07）</b><br>Wikiの項目の編集：新しい項目を保存すると、作った項目のページが開くようにしました（今までは、Wikiの最初の画面でした）。「‹」で、元いたページの元の場所に戻ります。一覧から作ったときは、一覧の元の場所に戻ります。<br>「カテゴリ（いくつでも）」の「追加」を押しても、欄が閉じなくなりました。続けて足せます。Enter でも足せます。<br>本文の上のボタンに「＋ [ ]」を足しました。「＋ リンク」は、名前を「＋ [[ ]]」に変えました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.7（2026-12-07）</b><br>取り込み：ZIP の図を、地図にも入れられるようにしました。取り込みの画面で、図ごとに「地図にも」にチェックを入れます（名前に「配置図」「間取り」「地図」などが入っている図は、最初からチェックが入っています）。<br>ピンも自動で置きます。SVG の図は、箱の文字が項目の名前と合う箱に置きます。絵（PNG など）は、ZIP に「pins.txt」（ピンの場所を書いたファイル）を入れると、その場所に置きます。同じ図をもう一度取り込んでも、地図は増えません。ピンのある地図は変えません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.6（2026-12-06）</b><br>取り込み：すでにある項目では、本文に同じ見出しがあれば、その見出しの下へ入れるようにしました（今までは、その時点の追記でした）。同じ小見出しがあればその下へ、なければ見出しの終わりに小見出しを作ります。同じ見出しがないものは、今までどおり追記です。前の版で追記に入った行は、取り込み直すと本文へ移ります。<br>「装備・所持品」の下のアイテムは、ステータスの所持品にも入ります（もう装備に書いてあるものは足しません）。</div>
@@ -5405,7 +5407,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (p) {
                     const vols = p.volumes || [], vi = vols.length ? Math.min(Math.max(selV < 0 ? vols.length - 1 : selV, 0), vols.length - 1) : -1;
                     if (fmt === 'ebook' && vi >= 0) rows.push(['この巻に、章を追加（' + vols[vi].title + '）', 'openAddItemToVolume(' + sel + ', ' + JSON.stringify(vols[vi].id).split('"').join("'") + ')'], ['この巻に、章をまとめて作る（箱だけ）', 'openBulkAdd(' + sel + ", 'ebook', " + JSON.stringify(vols[vi].id).split('"').join("'") + ')']);
-                    if (fmt === 'ebook') rows.push(['章・巻を追加', "openAddItemModalForPart(" + sel + ", 'ebook')"], ['巻・章をまとめて作る（箱だけ）', "openBulkAdd(" + sel + ", 'ebook')"]);
+                    if (fmt === 'ebook') rows.push(['章・巻を追加', "openAddItemModalForPart(" + sel + ", 'ebook')"], ['巻・章をまとめて作る（箱だけ）', "openBulkAdd(" + sel + ", 'ebook')"]); if (fmt === 'ebook' && vols.length > 1) rows.push(['いまある巻に、章を足す（まとめて）', "openBulkAdd(" + sel + ", 'ebook', '__all')"]);
                     else rows.push(['話を追加', "openAddItemModalForPart(" + sel + ", 'chapter')"], ['話をまとめて作る（箱だけ）', "openBulkAdd(" + sel + ", 'simple')"]);
                     rows.push(['貼り付けて追加', 'pasteQuickAddChapter(' + sel + ')'], ['ファイルから', 'importFileForPart(' + sel + ')']);
                     if (mixedD && empty) rows.push(fmt === 'ebook' ? ['話を追加（この部を単話にする）', "switchEmptyPart(" + sel + ", 'simple')"] : ['巻を追加（この部をebookにする）', "switchEmptyPart(" + sel + ", 'ebook')"], fmt === 'ebook' ? ['話をまとめて作る（この部を単話にする）', "switchEmptyPart(" + sel + ", 'simple', true)"] : ['巻をまとめて作る（この部をebookにする）', "switchEmptyPart(" + sel + ", 'ebook', true)"]);
@@ -6964,10 +6966,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiTextRels(bookId, e, ents) {
             const out = [], lines = wikiSrcNorm(state.books.find(b => b.id === bookId), String(e.basic || '')).split('\n'), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
             const byName = new Map(); (ents || wikiEntries(bookId)).forEach(x => [x.name].concat(x.aliases || []).forEach(n => { const k = String(n || '').trim(); if (k && !byName.has(k)) byName.set(k, x.id); }));
-            let inRel = false, inFam = false, inWork = false, inStaff = false, inMemb = false, inUser = false, userRole = '', userBack = '', tbl = null, curHead = '', prevItem = '', prevInd = -1, lastRel = null, tgItem = null;
+            let inRel = false, inFam = false, inWork = false, inStaff = false, inMemb = false, inUser = false, userRole = '', userBack = '', userMaker = false, tbl = null, curHead = '', prevItem = '', prevInd = -1, lastRel = null, tgItem = null;
             const LKA = /\{\{\s*第?\s*(\d{1,4})\s*話(?:\s*から)?\s*\}\}/;
             const catOf = new Map((ents || wikiEntries(bookId)).map(x => [x.id, x.category || '']));
-            const isTitle = wikiIsTitlePage(bookId, e);
+            const isTitle = wikiIsTitlePage(bookId, e), mkOk = !isTitle && (e.category || '') !== '人物' && (e.category || '') !== 'まとめ';
             for (const raw of lines) {
                 for (const gm0 of raw.matchAll(/\[\[([^\[\]\n]{1,200})\]\]/g)) {
                     const g = byName.has(gm0[1].trim()) ? null : wikiGroupLink(gm0[1]); if (!g) continue; const lk = raw.match(LK), ep = lk ? Number(lk[1]) : null;
@@ -6990,7 +6992,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     continue;
                 }
                 tbl = null;
-                const hm = raw.match(/^\s{0,3}#{1,4}\s+(.*)$/); if (hm) { curHead = hm[1]; lastRel = null; prevItem = ''; prevInd = -1; tgItem = null; inFam = /家族/.test(hm[1]); const skipT = isTitle && !inFam && (WIKI_STAFF_HEAD.test(hm[1]) || /所属/.test(hm[1]) || WIKI_USER_HEAD.test(hm[1])); inStaff = !skipT && !inFam && (e.category || '') !== '人物' && WIKI_STAFF_HEAD.test(hm[1]); inMemb = !skipT && !inFam && !inStaff && /所属/.test(hm[1]); inUser = !skipT && !inFam && !inStaff && WIKI_USER_HEAD.test(hm[1]); if (inUser) { const kd = wikiUseKind(e), own = /持ち主|所有者|所持者/.test(hm[1]); userRole = own ? '持ち主' : '使用者'; userBack = kd ? kd.mine : own ? '持ち物' : '使えるもの'; } inRel = !skipT && (inFam || inStaff || inUser || /関係|領地|爵位|当主|所属/.test(hm[1])); inWork = !skipT && !inRel && /お仕事|出演|フィルモ|作品/.test(hm[1]); prevItem = ''; continue; }
+                const hm = raw.match(/^\s{0,3}#{1,4}\s+(.*)$/); if (hm) { curHead = hm[1]; lastRel = null; prevItem = ''; prevInd = -1; tgItem = null; inFam = /家族/.test(hm[1]); const skipT = isTitle && !inFam && (WIKI_STAFF_HEAD.test(hm[1]) || /所属/.test(hm[1]) || WIKI_USER_HEAD.test(hm[1])); inStaff = !skipT && !inFam && (e.category || '') !== '人物' && WIKI_STAFF_HEAD.test(hm[1]); inMemb = !skipT && !inFam && !inStaff && /所属/.test(hm[1]); inUser = !skipT && !inFam && !inStaff && WIKI_USER_HEAD.test(hm[1]); if (inUser) { const kd = wikiUseKind(e), own = /持ち主|所有者|所持者/.test(hm[1]); userMaker = !own && WIKI_MAKER_RE.test(hm[1]); userRole = userMaker ? '製作者' : own ? '持ち主' : '使用者'; userBack = userMaker ? WIKI_MADE : kd ? kd.mine : own ? '持ち物' : '使えるもの'; } inRel = !skipT && (inFam || inStaff || inUser || /関係|領地|爵位|当主|所属/.test(hm[1])); inWork = !skipT && !inRel && /お仕事|出演|フィルモ|作品/.test(hm[1]); prevItem = ''; continue; }
                 if (inWork && /^\s*[-*・●]\s+/.test(raw) && !/^\s*[-*・●]\s+(共演者?|ゲスト|出演者)\s*[：:]/.test(raw)) {
                     const lk = raw.match(LK), ep = lk ? Number(lk[1]) : null, body = wikiPlainMarks(raw.replace(/^\s*[-*・●]\s+/, '')).replace(LK, '');
                     const cands = [...body.matchAll(/\[\[([^\]]+)\]\]/g)].map(x => x[1].trim()).concat([...body.matchAll(/[『「]([^』」\[\]]+)[』」]/g)].map(x => x[1].trim()));
@@ -7000,6 +7002,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     for (const n of cands) { const to = byName.get(n); if (!to || to === e.id || done.has(to) || catOf.get(to) === '人物') continue; done.add(to); out.push({ id: 'tr_' + to + '_' + out.length, to, label: '出演', back: '', note: role, ep, src: 'text' }); }
                 }
                 if (!inRel) {
+                    if (mkOk && /[：:]/.test(raw)) {
+                        const mT = wikiPlainMarks(raw.replace(WIKI_END_RE, '')).match(WIKI_MAKER_LINE);
+                        if (mT) {
+                            const lkM = mT[1].match(LK), epM = lkM ? Number(lkM[1]) : null; let b2 = mT[1].replace(new RegExp(LK.source, 'g'), '').trim(), noteM = '', nMade = 0;
+                            const pM = b2.match(/[（(]([^）)]*)[）)]\s*$/); if (pM) { noteM = pM[1].trim(); b2 = b2.slice(0, pM.index); }
+                            let nms = [...b2.matchAll(/\[\[([^\]]+)\]\]/g)].map(x => x[1].trim()); if (!nms.length) nms = b2.split(/[、,，／\/]/).map(x => x.trim()).filter(Boolean);
+                            for (const n of nms) { const to = byName.get(n); if (to && to !== e.id && !out.some(r => r.maker && r.to === to)) { out.push({ id: 'tr_' + to + '_' + out.length, to, label: '製作者', back: WIKI_MADE, note: noteM, ep: epM, src: 'text', user: true, maker: true }); nMade++; } }
+                            if (nMade) { lastRel = null; continue; }
+                        }
+                    }
                     const indN = (raw.match(/^(\s*)/)[1] || '').replace(/\t/g, '  ').length;
                     if (lastRel && indN > lastRel.ind && /^\s*[-*・●]\s+\S/.test(raw)) {   // 「共演：」の行の下の字下げは、いきさつ
                         const t0 = raw.replace(/^\s*[-*・●]\s+/, ''), lk0 = t0.match(LKA), it = { t: t0.replace(LKA, '').replace(/\s+$/, ''), ep: lk0 ? Number(lk0[1]) : null };
@@ -7039,7 +7051,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const cU = b2.match(/^([^：:\[]{1,12})[：:]\s*(.+)$/); if (cU) { lab = cU[1].trim(); b2 = cU[2]; }
                     const pU = b2.match(/[（(]([^）)]*)[）)]\s*$/); if (pU) { noteU = pU[1].trim(); b2 = b2.slice(0, pU.index); }
                     let nms = [...b2.matchAll(/\[\[([^\]]+)\]\]/g)].map(x => x[1].trim()); if (!nms.length) nms = b2.split(/[、,，／\/]/).map(x => x.trim()).filter(Boolean);
-                    const madeU = []; for (const n of nms) { const to = byName.get(n); if (to && to !== e.id) { const r = { id: 'tr_' + to + '_' + out.length, to, label: lab || userRole, back: userBack, note: noteU, ep: epU, src: 'text', user: true, endEp: emU ? Number(emU[1]) : undefined, endLabel: emU ? (emU[2] || '終わり') : undefined }; out.push(r); madeU.push(r); } }
+                    const madeU = []; for (const n of nms) { const to = byName.get(n); if (to && to !== e.id) { const r = { id: 'tr_' + to + '_' + out.length, to, label: lab || userRole, back: userBack, note: noteU, ep: epU, src: 'text', user: true, endEp: emU ? Number(emU[1]) : undefined, endLabel: emU ? (emU[2] || '終わり') : undefined }; if (userMaker) r.maker = true; out.push(r); madeU.push(r); } }
                     if (madeU.length) lastRel = { ind: ind0, rels: madeU };
                     continue;
                 }
@@ -7076,7 +7088,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const next = ents.map(e => {
                 const manual = (e.rels || []).filter(r => r.src !== 'text'), had = (e.rels || []).filter(r => r.src === 'text');
                 const made = wikiTextRels(bookId, e, ents).filter(r => !manual.some(m => m.to === r.to && (m.label || '関連') === r.label));
-                const sig = r => [r.to, r.label, r.back || '', r.staff ? 1 : 0, r.user ? 1 : 0, r.tbl ? JSON.stringify(r.attrs || 0) : 0, r.note, r.ep, r.struck || 0, r.endEp || 0, r.endLabel || '', r.fam || 0, JSON.stringify(r.stages || 0), JSON.stringify(r.story || 0)];
+                const sig = r => [r.to, r.label, r.back || '', r.staff ? 1 : 0, r.user ? 1 : 0, r.maker ? 1 : 0, r.tbl ? JSON.stringify(r.attrs || 0) : 0, r.note, r.ep, r.struck || 0, r.endEp || 0, r.endLabel || '', r.fam || 0, JSON.stringify(r.stages || 0), JSON.stringify(r.story || 0)];
                 if (JSON.stringify(had.map(sig)) === JSON.stringify(made.map(sig))) return e;
                 changed = true; return { ...e, rels: manual.concat(made) };
             });
@@ -7086,7 +7098,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 人員の見出し（ギルド・家門・騎士団・グループなどのページ。人物のページでは読まない）
         const WIKI_STAFF_HEAD = /人員|メンバー|構成員|役職|団員|ギルメン|幹部/;
         // 使用者の見出し（魔法・スキル・アイテムなどのページ。同じものを何人でも）
-        const WIKI_USER_HEAD = /使用者|使い手|持ち主|所有者|所持者/;
+        // 作った人の言葉（錬金術・鍛冶などで作ったもの）。人のページでは「作ったもの」
+        const WIKI_MAKER_W = '製作者|制作者|作成者|製造者|作製者|作った人|作り手|開発者|発明者|考案者|調合者|錬成者';
+        const WIKI_MAKER_RE = new RegExp(WIKI_MAKER_W), WIKI_MAKER_LINE = new RegExp('^\\s*[-*・●]\\s+(?:' + WIKI_MAKER_W + ')\\s*[：:]\\s*(.+)$');
+        const WIKI_MADE = '作ったもの', WIKI_MADE_PAGE = /製作|作成|制作|製造|作製|作った|作品|錬金|調合|鍛冶|発明|製品|錬成/;
+        const WIKI_USER_HEAD = new RegExp('使用者|使い手|持ち主|所有者|所持者|' + WIKI_MAKER_W);
         // 関係として読む表の1列目
         const WIKI_TBL_WHO = /^(人物|名前|相手|キャラ|キャラクター|対象|人)$/;
         // 種類から：使う人の呼び方と、人のページでの呼び方。人のものではない種類は null
@@ -7098,10 +7114,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return null;
         }
         // ===== まとめのページ（種類が「まとめ」）：魔法・アイテム・モブなどを、見出しで並べたページ。見出し1つが、小さい項目 =====
+        //   「- 作成者：[[A]]」（製作者・作った人）なら、A のページの「作ったもの」に出る（持ち主・使用者とは別）
         //   「## ▸ 風爆弾」の下の「- 使用者：[[A]]」「- 持ち主：[[A]]」で、A のページの「使える魔法」「持ち物」に出る。項目のない名前（風爆弾）は、このページのその見出しへ飛ぶ
         const WIKI_DIGEST_CAT = 'まとめ';
         const WIKI_DG_SKIP = /^(概要|説明|取り込んだ説明|関連|関連項目|備考|メモ|一覧|目次|分類|その他|補足|注意|凡例)$/;
-        const WIKI_DG_USER = /^(使用者|使い手|持ち主|所有者|所持者)\s*[：:]\s*(.+)$/;
+        const WIKI_DG_USER = new RegExp('^(使用者|使い手|持ち主|所有者|所持者|' + WIKI_MAKER_W + ')\\s*[：:]\\s*(.+)$');
+        // 出来事の行：「- 関連事件：[[毒殺未遂]]」。書いた項目（人以外）のページに「関わったもの」として出る。「- 関連事件：」だけの行の下に、字下げして並べてもよい
+        const WIKI_DG_EV = /^(関連事件|関連する事件|関連する出来事|関連出来事|出来事|事件|騒動|影響|結果|使用実績)\s*[：:]\s*(.*)$/;
         // 人のページの一覧の見出し（「使用魔法」など。名前を「- 」で並べる）
         const WIKI_LIST_HEAD = /^(使用|使える|習得|保有|使用可能|習得済み?)?(魔法|呪文|魔術)(一覧|リスト)?$/;
         // 名前や見出しの言葉から：使う人の呼び方と、人のページでの呼び方
@@ -7120,13 +7139,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const bk = state.books.find(b => b.id === bookId), byName = new Map(); ents.forEach(x => [x.name].concat(x.aliases || []).forEach(n => { const k = String(n || '').trim(); if (k && !byName.has(k)) byName.set(k, x.id); }));
             const LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, subs = new Map(), list = [];
             for (const pg of pages) {
-                const kd = wikiUseKindOf(pg.name); let cur = null;
+                const kd = wikiUseKindOf(pg.name); let cur = null, evInd = -1;
                 for (const raw of wikiSrcNorm(bk, String(pg.basic || '')).split('\n')) {
                     const hm = raw.match(/^\s{0,3}#{1,4}\s+(.*)$/);
                     if (hm) {
+                        const lvl = raw.match(/^\s{0,3}(#{1,4})/)[1].length; evInd = -1;
+                        // すぐ下に、もっと小さい見出しが続く見出し（「# 基本的なポーション」）は、小分けの名前。小さい項目にしない
+                        if (cur && !cur.n && lvl > cur.lvl) { if (list[list.length - 1] === cur) list.pop(); if (subs.get(cur.name) === cur) subs.delete(cur.name); }
                         const lk = hm[1].match(LK), name = wikiPlainMarks(hm[1]).replace(/\{\{[^}]*\}\}/g, '').replace(/^[▸▶►]\s*/, '').replace(/\[\[|\]\]/g, '').replace(/\*\*/g, '').trim();
                         cur = null; if (!name || WIKI_DG_SKIP.test(name)) continue;
-                        cur = { name, page: pg.id, head: name, ep: lk ? Number(lk[1]) : 0, blockEp: 0, ent: byName.get(name) || null, kind: kd, users: [], desc: '', n: 0 };
+                        cur = { name, page: pg.id, head: name, ep: lk ? Number(lk[1]) : 0, blockEp: 0, ent: byName.get(name) || null, kind: kd, users: [], evs: [], desc: '', n: 0, lvl };
                         if (cur.ent === pg.id) { cur = null; continue; }
                         list.push(cur); if (!cur.ent && name.length >= 2 && !subs.has(name)) subs.set(name, cur);
                         continue;
@@ -7135,13 +7157,20 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const only = raw.trim().match(/^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/);
                     if (only) { if (!cur.n && !cur.ep) cur.ep = Number(only[1]); else cur.blockEp = Number(only[1]); continue; }   // 見出しのすぐ下の時点の印：その見出しの時点
                     cur.n++;
-                    const lm = raw.match(/^\s*[-*・●]\s+(.*)$/); if (!lm) continue;
+                    const lm = raw.match(/^\s*[-*・●]\s+(.*)$/); if (!lm) { evInd = -1; continue; }
                     const em = lm[1].match(WIKI_END_RE), lk = lm[1].match(LK), t = wikiPlainMarks(lm[1].replace(WIKI_END_RE, '')).replace(/\{\{[^}]*\}\}/g, '').trim();
+                    const indD = (raw.match(/^(\s*)/)[1] || '').replace(/\t/g, '  ').length, vm = t.match(WIKI_DG_EV), evLine = vm ? vm[2] : (evInd >= 0 && indD > evInd ? t : null);
+                    if (evLine != null) {
+                        if (vm) evInd = indD;
+                        for (const x of evLine.matchAll(/\[\[([^\]]+)\]\]/g)) { const to = byName.get(x[1].trim()); if (to && to !== cur.ent && to !== pg.id) cur.evs.push({ to, ep: lk ? Number(lk[1]) : cur.blockEp }); }
+                        continue;
+                    }
+                    evInd = -1;
                     const um = t.match(WIKI_DG_USER);
                     if (um) {
                         const b2 = um[2].replace(/[（(][^）)]*[）)]\s*$/, '');
                         let nms = [...b2.matchAll(/\[\[([^\]]+)\]\]/g)].map(x => x[1].trim()); if (!nms.length) nms = b2.split(/[、,，／\/]/).map(x => x.trim()).filter(Boolean);
-                        for (const n of nms) { const to = byName.get(n); if (to && to !== cur.ent) cur.users.push({ p: to, role: /持ち主|所有者|所持者/.test(um[1]) ? '持ち主' : '使用者', ep: lk ? Number(lk[1]) : cur.blockEp, end: em ? Number(em[1]) : 0, endL: em ? (em[2] || '終わり') : '' }); }
+                        for (const n of nms) { const to = byName.get(n); if (to && to !== cur.ent) cur.users.push({ p: to, role: /持ち主|所有者|所持者/.test(um[1]) ? '持ち主' : WIKI_MAKER_RE.test(um[1]) ? '製作者' : '使用者', ep: lk ? Number(lk[1]) : cur.blockEp, end: em ? Number(em[1]) : 0, endL: em ? (em[2] || '終わり') : '' }); }
                         continue;
                     }
                     const dm = t.match(/^(説明|効果|概要)\s*[：:]\s*(.+)$/); if (dm && !cur.desc) cur.desc = dm[2].replace(/\[\[|\]\]/g, '');
@@ -7164,12 +7193,22 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiDigestRows(bookId, e, cur, st) {
             const DG = wikiDigest(bookId), ents = wikiEntries(bookId), byId = new Map(ents.map(x => [x.id, x])), bk = state.books.find(b => b.id === bookId);
             const late = n => !!(n && cur && cur !== Infinity && n > cur), rows = new Map(), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
-            const add = (label, it) => { if (!rows.has(label)) rows.set(label, []); const a = rows.get(label); if (!a.some(x => x.name === it.name)) a.push(it); };
+            const rowPg = new Map();   // 行の名前 → まとめのページ（行の名前を押すと開く）
+            const add = (label, it, pgId) => { if (!rows.has(label)) rows.set(label, []); const a = rows.get(label); if (!a.some(x => x.name === it.name)) a.push(it); if (pgId && !rowPg.has(label)) rowPg.set(label, pgId); };
+            const notPerson = (e.category || '') !== '人物';
             for (const sb of DG.list) {
                 const pg = byId.get(sb.page); if (late(sb.ep) || !pg || wikiHiddenNow(bookId, pg)) continue;
-                const u = sb.users.find(x => x.p === e.id && !late(x.ep) && !(x.end && !late(x.end))); if (!u) continue;
-                add(sb.kind ? sb.kind.mine : u.role === '持ち主' ? '持ち物' : '使えるもの', { name: sb.name, ent: sb.ent, sub: sb.ent ? null : sb });
+                const it = { name: sb.name, ent: sb.ent, sub: sb.ent ? null : sb };
+                const us = sb.users.filter(x => x.p === e.id && !late(x.ep) && !(x.end && !late(x.end)));
+                if (us.some(x => x.role === '製作者')) { const nm = String(pg.name || '').trim(), own = WIKI_MADE_PAGE.test(nm) && nm.length <= 14; add(own ? nm : WIKI_MADE, it, own ? pg.id : ''); }
+                const u = us.find(x => x.role !== '製作者'); if (u) add(sb.kind ? sb.kind.mine : u.role === '持ち主' ? '持ち物' : '使えるもの', it);
+                if (notPerson && sb.evs.some(x => x.to === e.id && !late(x.ep))) add('関わったもの', it);
             }
+            // 個別のページに「製作者」と書いたもの
+            for (const o of ents) { if (o.id === e.id || wikiHiddenNow(bookId, o)) continue; for (const r of (o.rels || [])) if (r.maker && r.to === e.id && !late(r.ep)) { add(WIKI_MADE, { name: o.name, ent: o.id, sub: null }); break; } }
+            // 「作ったもの」と、まとめのページの名前の行（「錬金術製作品」）が両方あれば、1つの行に
+            if (rows.has(WIKI_MADE) && rowPg.size) { const [lb] = [...rowPg.keys()], a = rows.get(lb); for (const x of rows.get(WIKI_MADE)) if (!a.some(y => y.name === x.name)) a.push(x); rows.delete(WIKI_MADE); }
+            const rowLb = (k, st) => { const id = rowPg.get(k); return id ? (st ? '<span class="wkw" data-wk="' + wEsc(id) + '">' + wEsc(k) + '</span>' : '<button type="button" class="wk-nl wk-dgpg" data-w="page" data-id="' + wEsc(id) + '" title="「' + wEsc(k) + '」のページを開く">' + wEsc(k) + '</button>') : wEsc(k); };
             if ((e.category || '') !== WIKI_DIGEST_CAT) {
                 const byName = new Map(); ents.forEach(x => [x.name].concat(x.aliases || []).forEach(n => { const k = String(n || '').trim(); if (k && !byName.has(k)) byName.set(k, x.id); }));
                 let lab = '', blockEp = 0;
@@ -7189,10 +7228,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const link = it => it.ent ? (wikiHiddenNow(bookId, byId.get(it.ent)) ? '<span class="wk-hidname">？？？</span>' : '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(it.ent) + '">' + wEsc(it.name) + '</button>') : it.sub ? wikiSubLink(bookId, it.sub, wEsc(it.name)) : wEsc(it.name);
             if (st) {
                 const lk2 = it => it.ent ? (wikiHiddenNow(bookId, byId.get(it.ent)) ? '<span class="wk-hidname">？？？</span>' : '<span class="wkw" data-wk="' + wEsc(it.ent) + '">' + wEsc(it.name) + '</span>') : it.sub ? wikiSubLink(bookId, it.sub, wEsc(it.name)) : wEsc(it.name);
-                let hs = ''; for (const [k, xs] of rows) if ((k === '持ち物') === (st === 'bag')) hs += '<div class="wk-stwin-blk wk-stwin-dg"><div class="wk-stwin-sh">' + wEsc(k) + '</div>' + xs.map(x => '<div class="wk-stwin-card" style="--rk:' + (k === '持ち物' ? '#79b8ee' : '#b48cf0') + '"><div class="wk-stwin-cn"><b>' + lk2(x) + '</b></div>' + (x.sub && x.sub.desc ? '<div class="wk-stwin-cd">' + wEsc(x.sub.desc) + '</div>' : '') + '</div>').join('') + '</div>';
+                let hs = ''; for (const [k, xs] of rows) if ((k === '持ち物') === (st === 'bag')) hs += '<div class="wk-stwin-blk wk-stwin-dg"><div class="wk-stwin-sh">' + rowLb(k, true) + '</div>' + xs.map(x => '<div class="wk-stwin-card" style="--rk:' + (k === '持ち物' ? '#79b8ee' : '#b48cf0') + '"><div class="wk-stwin-cn"><b>' + lk2(x) + '</b></div>' + (x.sub && x.sub.desc ? '<div class="wk-stwin-cd">' + wEsc(x.sub.desc) + '</div>' : '') + '</div>').join('') + '</div>';
                 return hs;
             }
-            let h = ''; for (const [k, xs] of rows) h += '<div class="wk-prow wk-post wk-dgrow"><span class="wk-pk">' + wEsc(k) + '</span><span class="wk-pv">' + xs.map(link).join('<span class="wk-muted">・</span>') + '</span></div>';
+            let h = ''; for (const [k, xs] of rows) h += '<div class="wk-prow wk-post wk-dgrow"><span class="wk-pk">' + rowLb(k, false) + '</span><span class="wk-pv">' + xs.map(link).join('<span class="wk-muted">・</span>') + '</span></div>';
             return h;
         }
         function wikiRelBack(label) { const k = String(label || '').trim(); return WIKI_REL_REVERSE[k] || (k ? k + '（相手から見て）' : '関連'); }
@@ -7254,7 +7293,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const nowC = cur === undefined ? wikiEpisode(bookId) : cur, showAll = wikiShowKey(id, 'rows');
             const okEp = x => !x || !nowC || x <= nowC || showAll;
             // 同じ相手への、話数のちがう関係（ラベルもちがう）は、ひとつの移り変わりにまとめる
-            const mergeRels = list => { const by = new Map(), outL = []; for (const r of list) { if (r.stages || r.fam) { outL.push(r); continue; } const k = r.to; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+            const mergeRels = list => { const by = new Map(), outL = []; for (const r of list) { if (r.stages || r.fam || r.maker) { outL.push(r); continue; } const k = r.to; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
                 for (const [, g] of by) { const eps = new Set(g.map(r => r.ep || 0)), labs = new Set(g.map(r => String(r.label || '関連').trim())); if (g.length < 2 || eps.size < g.length) { outL.push(...g); continue; }   // 話数がちがえば、関係の名前が同じでも、移り変わりにまとめる
                     const so = g.slice().sort((a, b) => (a.ep || 0) - (b.ep || 0)); outL.push(Object.assign({}, so[so.length - 1], { stages: so.map(r => ({ label: r.label || '関連', note: r.note || '', ep: r.ep || null })), story: [].concat(...so.map(r => r.story || [])), endEp: so[so.length - 1].endEp, ep: so[0].ep })); }
                 return outL; };
@@ -7278,7 +7317,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (me) for (const r of mergeRels((me.rels || []).filter(r => !(skipText && r.src === 'text') && !famHide(r, r.to) && !r.tbl))) { const s0 = stageOf(r, false); if (s0) add(s0.label, r.to, s0.ep, s0.note, s0.rel, true); }
             // 相手の側からの関係：自分のページでその人との関係を付けていれば、重ねない（自分で付けたほうを使う）
             const mineTo = new Set(((me && me.rels) || []).map(r => r.to));
-            for (const e of all) if (e.id !== id && !mineTo.has(e.id)) for (const r of mergeRels((e.rels || []).filter(r => r.to === id && !famHide(r, e.id)))) { const s0 = stageOf(r, true); if (s0) add(s0.label, e.id, s0.ep, s0.note, s0.rel, false); }
+            for (const e of all) if (e.id !== id && !mineTo.has(e.id)) for (const r of mergeRels((e.rels || []).filter(r => r.to === id && !famHide(r, e.id) && !r.maker))) { const s0 = stageOf(r, true); if (s0) add(s0.label, e.id, s0.ep, s0.note, s0.rel, false); }
             // 家族を自動でつなぐ：書いていない家族を「（自動）」で足す。相手から見た「子」「（相手から見て）」だけのときは、「娘」「息子」などに置きかえる
             if (!skipText) try {
                 for (const f of wikiFamilyInfer(all, id, nowC)) {
@@ -13789,19 +13828,19 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiPosts(bookId, cur, kind) {
             const all = wikiEntries(bookId), byId = new Map(all.map(x => [x.id, x])), recs = [];
             const roleOf = s => { const t = String(s || '').replace(/\{\{[^}]*\}\}/g, '').trim(); return t && t.length <= 40 && !/[。、，,]/.test(t) && t.split(/[／\/]/).every(p => p.trim().length <= 12) ? t : ''; };
-            if (kind === 'user') for (const sb of wikiDigest(bookId).list) if (sb.ent && byId.has(sb.ent)) for (const u of sb.users) if (byId.has(u.p)) recs.push({ p: u.p, org: sb.ent, role: (wikiUseKind(byId.get(sb.ent)) || {}).who || u.role, ep: u.ep || sb.ep || 0, end: u.end || 0, endL: u.endL || '', staff: true, at: recs.length });
+            if (kind === 'user') for (const sb of wikiDigest(bookId).list) if (sb.ent && byId.has(sb.ent)) for (const u of sb.users) if (byId.has(u.p)) recs.push({ p: u.p, org: sb.ent, role: u.role === '製作者' ? '製作者' : (wikiUseKind(byId.get(sb.ent)) || {}).who || u.role, maker: u.role === '製作者', ep: u.ep || sb.ep || 0, end: u.end || 0, endL: u.endL || '', staff: true, at: recs.length });
             if (kind === 'user') for (const o of all) { const kd = wikiUseKind(o), P = o.parent && byId.get(o.parent); if (kd && P && P.id !== o.id && (P.category || '') === '人物') recs.push({ p: P.id, org: o.id, role: kd.who, ep: o.parentEp || 0, end: 0, endL: '', at: recs.length }); }   // 人にまとめた魔法・アイテム
             for (const o of all) { if (wikiIsTitlePage(bookId, o)) continue; for (const r of (o.rels || [])) {
                 if (!byId.has(r.to) || r.to === o.id) continue;
                 const end = r.struck ? (r.ep || 1) : (Number(r.endEp) || 0), endL = r.struck ? '終わり' : (r.endLabel || '');
-                if (kind === 'user') { if (r.user) recs.push({ p: r.to, org: o.id, role: String(r.label || '').trim(), ep: r.ep || 0, end, endL, staff: true, at: recs.length }); continue; }
+                if (kind === 'user') { if (r.user) recs.push({ p: r.to, org: o.id, role: String(r.label || '').trim(), maker: !!r.maker, ep: r.ep || 0, end, endL, staff: true, at: recs.length }); continue; }
                 if (r.staff) recs.push({ p: r.to, org: o.id, role: String(r.label || '').trim(), ep: r.ep || 0, end, endL, staff: true, at: recs.length });
                 else if (String(r.label || '').trim() === '所属') {
                     if (r.stages && r.stages.length > 1) r.stages.forEach(s => recs.push({ p: o.id, org: r.to, role: roleOf(s.note) || (s.label !== '所属' ? roleOf(s.label) : ''), ep: s.ep || 0, end: 0, endL: '', at: recs.length }));
                     else recs.push({ p: o.id, org: r.to, role: roleOf(r.note), ep: r.ep || 0, end, endL, at: recs.length });
                 }
             } }
-            const by = new Map(); for (const x of recs) { const k = x.p + '|' + x.org; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
+            const by = new Map(); for (const x of recs) { const k = x.p + '|' + x.org + (x.maker ? '|m' : ''); if (!by.has(k)) by.set(k, []); by.get(k).push(x); }   // 作った人は、持ち主・使用者の移り変わりと別に数える
             const out = [];
             for (const [, g] of by) {
                 // 同じ時点に両方のページの役職があれば、ギルドなどのページ（人員）のほうを使う
@@ -13815,7 +13854,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     else if (x.role && !(lh && lh.role.split('／').includes(x.role) && (lh.role === x.role || lh.ep === x.ep))) hist.push({ role: x.role, ep: x.ep, staff: !!x.staff });
                     if (x.end && (!cur || cur === Infinity || x.end <= cur)) left = { ep: x.end, label: x.endL || '終わり' };
                 }
-                out.push({ p: g[0].p, org: g[0].org, hist, role: hist.length ? hist[hist.length - 1].role : '', since: (vis.find(x => !WIKI_LEAVE_RE.test(x.role)) || vis[0]).ep, left, firstAt: Math.min(...g.map(x => x.at)) });
+                out.push({ p: g[0].p, org: g[0].org, maker: !!g[0].maker, hist, role: hist.length ? hist[hist.length - 1].role : '', since: (vis.find(x => !WIKI_LEAVE_RE.test(x.role)) || vis[0]).ep, left, firstAt: Math.min(...g.map(x => x.at)) });
             }
             return out;
         }
@@ -13854,7 +13893,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const nm = id => { const x = byId.get(id); return x ? (wikiHiddenNow(bookId, x) ? '？？？' : x.name) : ''; };
             const link = id => '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(id) + '">' + wEsc(nm(id)) + '</button>';
             const epS = n => n ? '<small class="wk-muted">（' + wEsc(epLabel(bk, n)) + '〜）</small>' : '';
-            const now = us.filter(x => !x.left).sort((a, b) => a.since - b.since || a.firstAt - b.firstAt), past = us.filter(x => x.left), order = [], g = new Map();
+            const now = us.filter(x => !x.left).sort((a, b) => (b.maker ? 1 : 0) - (a.maker ? 1 : 0) || a.since - b.since || a.firstAt - b.firstAt), past = us.filter(x => x.left), order = [], g = new Map();
             for (const x of now) { const k = x.role || (kd ? kd.who : '使用者'); if (!g.has(k)) { g.set(k, []); order.push(k); } g.get(k).push(x); }
             let h = '';
             for (const k of order) h += '<div class="wk-prow wk-post"><span class="wk-pk">' + wEsc(k) + '</span><span class="wk-pv">' + g.get(k).map(x => link(x.p) + epS(x.since)).join('<span class="wk-muted">・</span>') + '</span></div>';
@@ -15263,8 +15302,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '29.8';
-        const APP_BUILD = '20261207122416';
+        const APP_VERSION = '29.9';
+        const APP_BUILD = '20261207131249';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -19272,6 +19311,43 @@ function setupPaging(){
             return plan;
         }
 
+        // 章の名前から、番号の形の例と番号（「CH3」→ 例「CH1」・3、「CHAPTER.3」「第3章」「3章」も）
+        function chapFormGuess(title) {
+            const h = titleHead(title); if (h && !isNaN(h.n)) return { ex: numFormMake(h.form, 1).trim(), n: h.n };
+            const m = String(title || '').trim().match(/^(\D{1,16}?)([0-9０-９]+)\s*(話|章|巻|回|部|節|幕)?/); if (!m) return null;
+            return { ex: m[1] + numW(1, /[０-９]/.test(m[2])) + (m[3] || ''), n: numInt(m[2]) };
+        }
+        // その形の章の番号（形がちがう名前は NaN）
+        function chapNumIn(f, title) {
+            const t = String(title || '').trim(), pre = String(f.pre || '').trim();
+            if (pre && !t.toLowerCase().startsWith(pre.toLowerCase())) return NaN;
+            const m = t.slice(pre.length).match(/^\s*([0-9０-９]+)/); return m ? numInt(m[1]) : NaN;
+        }
+        // まとめて作る：いまある巻に、章を足す（まだ何も変えない）。もうある番号・同じ名前は作らない
+        function bulkAllPlan(vols, v) {
+            const plan = { error: '', skipped: 0, count: 0, lines: [], vols: [], f: null };
+            const f = numFormOf(v.fmt);
+            if (!f) { plan.error = '章の形に、数字を入れてください（例：1章）'; return plan; }
+            const a = numInt(v.from), b = numInt(v.to);
+            if (isNaN(a) || isNaN(b) || b < a) { plan.error = '番号を、小さい数から大きい数の順に入れてください'; return plan; }
+            const i0 = Math.max(0, Math.min(Number(v.vi0) || 0, Number(v.vi1) || 0)), i1 = Math.max(Number(v.vi0) || 0, Number(v.vi1) || 0), list = (vols || []).slice(i0, i1 + 1);
+            if (!list.length) { plan.error = '巻がありません'; return plan; }
+            if (list.length * (b - a + 1) > BULK_MAX) { plan.error = `一度に作れるのは ${BULK_MAX} までです`; return plan; }
+            plan.f = f;
+            for (const vol of list) {
+                const chs = vol.chapters || [], have = new Set(chs.map(c => String(c.title).trim())), nums = new Set(chs.map(c => chapNumIn(f, c.title)).filter(n => !isNaN(n))), add = [];
+                for (let n = a; n <= b; n++) { const t = numFormMake(f, n).trim(); if (have.has(t) || nums.has(n)) plan.skipped++; else add.push({ t, n }); }
+                if (add.length) { plan.vols.push({ id: vol.id, title: vol.title, chapters: add }); plan.lines.push(vol.title + '：' + add.map(x => x.t).join('・')); }
+            }
+            plan.count = plan.vols.reduce((t, x) => t + x.chapters.length, 0);
+            return plan;
+        }
+        // 番号の順に入れる：自分より小さい番号の章のすぐあと。なければ、大きい番号の章の前。番号の章がなければ、終わりに
+        function bulkInsertByNum(chs, box, n, f) {
+            let after = -1, before = -1;
+            chs.forEach((c, i) => { const k = chapNumIn(f, c.title); if (isNaN(k)) return; if (k < n) after = i; else if (k > n && before < 0) before = i; });
+            if (after >= 0) chs.splice(after + 1, 0, box); else if (before >= 0) chs.splice(before, 0, box); else chs.push(box);
+        }
         function bulkPartOf(partIdx) { const book = state.books.find(b => b.id === state.currentBookId); return book && book.parts[partIdx] ? { book, part: book.parts[partIdx] } : null; }
 
         function bulkUndoBar(msg, undo) {
@@ -19302,7 +19378,7 @@ function setupPaging(){
             const chip = 'bulk-chip px-2 py-1 bg-white border border-woodBorder rounded-lg text-[10px] font-bold text-softMuted active:scale-95';
             const chips = (id, list) => `<div class="flex flex-wrap gap-1 mt-1">${[...new Set(list)].map(t => `<button type="button" class="${chip}" data-fill="${id}" data-v="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')}</div>`;
             const unitEx = format === 'simple' ? '1話' : '1章';
-            const where0 = format === 'ebook' ? ((volId && vols.some(v => v.id === volId)) ? volId : (vols.length ? vols[vols.length - 1].id : '__new')) : '';
+            const where0 = format === 'ebook' ? (volId === '__all' && vols.length ? '__all' : (volId && vols.some(v => v.id === volId)) ? volId : (vols.length ? vols[vols.length - 1].id : '__new')) : '';
             const chapListOf = w => format === 'simple' ? (part.chapters || []) : ((vols.find(v => v.id === w) || {}).chapters || []);
             // 巻が空のときは、前の巻の章の形を使い、番号は1から
             const guessFor = w => { const list = chapListOf(w); if (list.length || format === 'simple') return bulkGuess(list, unitEx); const vi = vols.findIndex(v => v.id === w), prev = vols.slice(0, vi).reverse().find(v => (v.chapters || []).length); return { ex: prev ? bulkGuess(prev.chapters, unitEx).ex : unitEx, next: 1 }; };
@@ -19325,12 +19401,24 @@ function setupPaging(){
                     ${chips('bulk-cfmt', ['1章', '第1章', '1．', '1話'])}
                     <div class="flex items-center gap-2 mt-1.5"><input type="text" inputmode="numeric" id="bulk-cfrom" class="${num}" value="1"><span>〜</span><input type="text" inputmode="numeric" id="bulk-cto" class="${num}" value="3"><span class="text-softMuted">の章</span></div>
                     <label class="flex items-center gap-1.5 mt-1.5 text-softMuted"><input type="checkbox" id="bulk-through"> 章の番号を、巻をまたいで続ける（1巻が1〜3章、2巻が4〜6章…）</label></div></div>`;
-            const whereSel = format === 'simple' ? '' : `<div><label class="block font-bold text-softText mb-1">どこに作る</label><select id="bulk-where" class="${inp}">${vols.map(v => `<option value="${escapeHtml(v.id)}"${v.id === where0 ? ' selected' : ''}>${escapeHtml(v.title)} に、章を作る</option>`).join('')}<option value="__new"${where0 === '__new' ? ' selected' : ''}>新しい巻をまとめて作る</option></select></div>`;
+            const whereSel = format === 'simple' ? '' : `<div><label class="block font-bold text-softText mb-1">どこに作る</label><select id="bulk-where" class="${inp}">${vols.map(v => `<option value="${escapeHtml(v.id)}"${v.id === where0 ? ' selected' : ''}>${escapeHtml(v.title)} に、章を作る</option>`).join('')}${vols.length ? `<option value="__all"${where0 === '__all' ? ' selected' : ''}>いまある巻に、章を足す（まとめて）</option>` : ''}<option value="__new"${where0 === '__new' ? ' selected' : ''}>新しい巻をまとめて作る</option></select></div>`;
+            // いまある巻に、章を足す：章の形と番号は、今ある章の続きから（CH3 まであれば 4〜6）
+            const allG = (() => { let ex = '', next = Infinity; for (const v of vols) { const cs = v.chapters || []; let mx = 0; for (const c of cs) { const gq = chapFormGuess(c.title); if (gq && !isNaN(gq.n)) { if (!ex) ex = gq.ex; mx = Math.max(mx, gq.n); } } if (mx) next = Math.min(next, mx + 1); } return { ex: ex || '1章', next: next === Infinity ? 1 : next }; })();
+            const volOpts = sel => vols.map((v, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${escapeHtml(v.title)}</option>`).join('');
+            const selC = 'flex-1 min-w-0 bg-white border border-woodBorder rounded-xl px-2 py-2 text-xs text-softText outline-none';
+            const allSec = format === 'simple' || !vols.length ? '' : `<div id="bulk-sec-all" class="space-y-3 hidden">
+                <div><label class="block font-bold text-softText mb-1">どの巻に足す</label>
+                    <div class="flex items-center gap-2"><select id="bulk-avfrom" class="${selC}">${volOpts(0)}</select><span>〜</span><select id="bulk-avto" class="${selC}">${volOpts(vols.length - 1)}</select></div></div>
+                <div><label class="block font-bold text-softText mb-1">章の形（例のとおりに書く）</label>
+                    <input type="text" id="bulk-afmt" class="${inp}" value="${escapeHtml(allG.ex)}">
+                    ${chips('bulk-afmt', [allG.ex, '1章', '第1章', '1．', '1話'])}</div>
+                <div class="flex items-center gap-2"><input type="text" inputmode="numeric" id="bulk-afrom" class="${num}" value="${allG.next}"><span>〜</span><input type="text" inputmode="numeric" id="bulk-ato" class="${num}" value="${allG.next + 2}"><span class="text-softMuted">の番号</span></div>
+                <div class="text-[10px] text-softMuted leading-relaxed">同じ番号の章が もうある巻には、その章は作りません。足した章は、番号の順に入ります。</div></div>`;
             m.innerHTML = `<div class="bg-kinari rounded-3xl w-full max-w-sm overflow-hidden border border-woodBorder shadow-2xl flex flex-col max-h-[90vh]">
                 <div class="px-5 py-3.5 bg-kinariDark border-b border-woodBorder flex items-center justify-between"><h3 class="text-xs font-bold text-softText">${format === 'simple' ? '話をまとめて作る（箱だけ）' : '章・巻をまとめて作る（箱だけ）'}</h3><button type="button" id="bulk-close" class="text-softMuted p-1"><i class="fa-solid fa-xmark"></i></button></div>
                 <div class="p-5 space-y-3 overflow-y-auto text-xs">
                     ${part.hidden ? '' : `<div class="px-3 py-1.5 rounded-xl bg-kinariDark border border-woodBorder text-softText font-bold">対象: ${escapeHtml(part.partName || '')}</div>`}
-                    ${whereSel}${chapSec}${volSec}
+                    ${whereSel}${chapSec}${allSec}${volSec}
                     <div id="bulk-preview" class="p-2.5 rounded-xl bg-white border border-woodBorder/70 text-[11px] text-softText leading-relaxed"></div>
                 </div>
                 <div class="p-4 bg-kinariDark border-t border-woodBorder flex justify-end space-x-2"><button type="button" id="bulk-cancel" class="px-4 py-2 rounded-xl text-xs font-bold text-softMuted bg-white border border-woodBorder">やめる</button><button type="button" id="bulk-ok" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-woodAccent active:scale-95 disabled:opacity-40">作る</button></div></div>`;
@@ -19338,7 +19426,7 @@ function setupPaging(){
             const q = id => m.querySelector('#' + id), g = id => { const e = q(id); return e ? e.value : ''; };
             const where = () => format === 'ebook' ? g('bulk-where') : '';
             let plan = null, titlesBy = {};   // 打った題名は、番号ごとに覚える（範囲を変えても消えない）
-            const useTitle = () => !!(q('bulk-usetitle') || {}).checked && where() !== '__new';
+            const useTitle = () => !!(q('bulk-usetitle') || {}).checked && where() !== '__new' && where() !== '__all';
             const drawRows = () => {
                 const box = q('bulk-rows'), on = useTitle(); box.classList.toggle('hidden', !on); q('bulk-rows-help').classList.toggle('hidden', !on);
                 if (!on) { box.innerHTML = ''; return; }
@@ -19350,15 +19438,15 @@ function setupPaging(){
             };
             const rowTitles = () => { if (!useTitle()) return []; const a = numInt(g('bulk-from')), b = numInt(g('bulk-to')), out = []; if (isNaN(a) || isNaN(b) || b < a || b - a >= BULK_MAX) return out; for (let n = a; n <= b; n++) out.push(titlesBy[n] || ''); return out; };
             const refresh = () => {
-                const w = where(), isNew = w === '__new';
-                q('bulk-sec-chap').classList.toggle('hidden', isNew); if (q('bulk-sec-vol')) q('bulk-sec-vol').classList.toggle('hidden', !isNew);
-                plan = isNew ? bulkVolPlan(part, { vfmt: g('bulk-vfmt'), vfrom: g('bulk-vfrom'), vto: g('bulk-vto'), cfmt: g('bulk-cfmt'), cfrom: g('bulk-cfrom'), cto: g('bulk-cto'), through: !!(q('bulk-through') || {}).checked })
+                const w = where(), isNew = w === '__new', isAll = w === '__all';
+                q('bulk-sec-chap').classList.toggle('hidden', isNew || isAll); if (q('bulk-sec-vol')) q('bulk-sec-vol').classList.toggle('hidden', !isNew); if (q('bulk-sec-all')) q('bulk-sec-all').classList.toggle('hidden', !isAll);
+                plan = isAll ? bulkAllPlan(vols, { vi0: g('bulk-avfrom'), vi1: g('bulk-avto'), fmt: g('bulk-afmt'), from: g('bulk-afrom'), to: g('bulk-ato') }) : isNew ? bulkVolPlan(part, { vfmt: g('bulk-vfmt'), vfrom: g('bulk-vfrom'), vto: g('bulk-vto'), cfmt: g('bulk-cfmt'), cfrom: g('bulk-cfrom'), cto: g('bulk-cto'), through: !!(q('bulk-through') || {}).checked })
                     : bulkChapPlan(chapListOf(w), { fmt: g('bulk-fmt'), from: g('bulk-from'), to: g('bulk-to'), titles: rowTitles() });
                 const pv = q('bulk-preview'), ok = q('bulk-ok');
                 if (plan.error) { pv.innerHTML = `<span class="text-red-700">${escapeHtml(plan.error)}</span>`; ok.disabled = true; return; }
-                const Ls = plan.lines, show = Ls.length > 8 ? Ls.slice(0, 6).concat(['…'], Ls.slice(-1)) : Ls;
+                const Ls = plan.lines, show = isAll ? (Ls.length > 14 ? Ls.slice(0, 12).concat(['…'], Ls.slice(-1)) : Ls) : Ls.length > 8 ? Ls.slice(0, 6).concat(['…'], Ls.slice(-1)) : Ls;
                 const unit = format === 'simple' ? '話' : (isNew ? '件（巻と章）' : '章');
-                pv.innerHTML = `<b>${plan.count}${unit}</b>ができます${plan.extended ? `（題名が多いので、${plan.extended}までにしました）` : ''}${plan.skipped ? `（同じ名前が すでにある ${plan.skipped} 件は、作りません）` : ''}${useTitle() && !isNew ? '' : `<div class="mt-1 text-softMuted">${show.map(escapeHtml).join('<br>')}</div>`}`;
+                pv.innerHTML = `<b>${plan.count}${unit}</b>ができます${plan.extended ? `（題名が多いので、${plan.extended}までにしました）` : ''}${plan.skipped ? (isAll ? `（もうある ${plan.skipped} 件は、作りません）` : `（同じ名前が すでにある ${plan.skipped} 件は、作りません）`) : ''}${useTitle() && !isNew ? '' : `<div class="mt-1 text-softMuted">${show.map(escapeHtml).join('<br>')}</div>`}`;
                 ok.disabled = plan.count === 0;
             };
             m.addEventListener('input', e => {
@@ -19368,7 +19456,7 @@ function setupPaging(){
                 refresh();
             });
             q('bulk-usetitle').addEventListener('change', () => { drawRows(); refresh(); const f = m.querySelector('.bulk-title'); if (f && q('bulk-usetitle').checked) setTimeout(() => { try { f.focus(); } catch (x) {} }, 30); });
-            if (q('bulk-where')) q('bulk-where').addEventListener('change', () => { const w = where(); titlesBy = {}; if (w !== '__new') { const gg = guessFor(w); q('bulk-fmt').value = gg.ex; q('bulk-from').value = gg.next; q('bulk-to').value = gg.next + 9; } drawRows(); refresh(); });
+            if (q('bulk-where')) q('bulk-where').addEventListener('change', () => { const w = where(); titlesBy = {}; if (w !== '__new' && w !== '__all') { const gg = guessFor(w); q('bulk-fmt').value = gg.ex; q('bulk-from').value = gg.next; q('bulk-to').value = gg.next + 9; } drawRows(); refresh(); });
             m.addEventListener('click', e => {
                 const c = e.target.closest('.bulk-chip'); if (c) { q(c.dataset.fill).value = c.dataset.v; drawRows(); refresh(); return; }
                 // ↓続き：上の行の続き（再会① → 再会②）
@@ -19386,6 +19474,7 @@ function setupPaging(){
                 const snap = JSON.stringify({ chapters: part.chapters, volumes: part.volumes }), w = where();
                 const box = t => ({ id: bulkNewId('chap'), title: t, favorite: false, content: '' });
                 if (format === 'simple') { if (!part.chapters) part.chapters = []; plan.chapters.forEach(t => part.chapters.push(box(t))); }
+                else if (w === '__all') { plan.vols.forEach(x => { const vol = vols.find(v => v.id === x.id); if (!vol) return; if (!vol.chapters) vol.chapters = []; x.chapters.forEach(c => bulkInsertByNum(vol.chapters, box(c.t), c.n, plan.f)); }); }
                 else if (w !== '__new') { const vol = vols.find(v => v.id === w); if (!vol) return; if (!vol.chapters) vol.chapters = []; plan.chapters.forEach(t => vol.chapters.push(box(t))); }
                 else {
                     if (!part.volumes) part.volumes = [];

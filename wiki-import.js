@@ -65,7 +65,7 @@
     return fallback || '人物';
   }
 
-  const DIGEST_LINE = /^(使用者|使い手|持ち主|所有者|所持者|説明)\s*[：:]/;
+  const DIGEST_LINE = /^(使用者|使い手|持ち主|所有者|所持者|製作者|制作者|作成者|製造者|作製者|作った人|作り手|開発者|発明者|考案者|調合者|錬成者|説明)\s*[：:]/;
   function cleanHead(s) {
     return String(s || '')
       .replace(/^\s*(#{1,6}\s*|[■◆◇▼▲★☆]\s*|【|\[(?!\[))/, '')
