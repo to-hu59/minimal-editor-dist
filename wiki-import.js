@@ -737,7 +737,7 @@
   }
   // ===== かぎかっこのステータスの行（[体力-09/…]→[体力-10/…] {{1巻CHAPTER4から}}） =====
   const ST_INFO_KEYS = ['名前', '称号', '年齢', '性向', '属性', '職業', '装備', '特性', 'スキル', '総評', '所属', '種族', '性別', '能力値', 'ステータス', '所持品', '持ち物', 'アイテム', 'インベントリ', '職業効果', '職業スキル', 'クラス効果', '職業特性', '姿', '形態', 'フォーム', '肩書き', '肩書', '役職', '地位'];
-  const JOB_SEC = /(職業|クラス|ジョブ).*(補正|ボーナス)|職業効果|習得知識|職業スキル|クラス効果|^(職業|クラス|ジョブ)の?(変遷|遍歴|履歴)$|^転職(の?履歴|歴)?$/;
+  const JOB_SEC = /(職業|クラス|ジョブ).*(補正|ボーナス)|職業効果|習得知識|職業スキル|クラス効果|^(職業|クラス|ジョブ)の?(変遷|遍歴|履歴)$|^転職(の?履歴|歴)?$|^(職業|クラス|ジョブ)$/;   // 30.5：ただの「職業」も
   // 区切りの行（[所持品] [装備] [特性] …）：下の行も、ひとまとまりで運ぶ
   const BAG_KEYS = /^(所持品|持ち物|アイテム|インベントリ)$/, BAG_HEAD = /^[\[［【]\s*(所持品|持ち物|アイテム|インベントリ|装備)\s*[\]］】]\s*(?:\{\{[^}]*\}\}\s*)*$/;
   const SECT_KEYS = /^(所持品|持ち物|アイテム|インベントリ|装備|特性|スキル|称号|職業効果|職業スキル)$/;
@@ -854,7 +854,14 @@
       }
       s1 = s0 + 1; while (s1 < e && !isH(L[s1])) s1++;
       const have = new Set(L.slice(s0 + 1, s1).map(lineKey).filter(Boolean)); let at = s1; while (at > s0 + 1 && !L[at - 1].trim()) at--;
-      for (const l of x.lines) { const k = lineKey(l); if (!k || have.has(k)) continue; L.splice(at, 0, l); at++; e++; have.add(k); n++; }
+      // 時点の印だけの行（{{4巻CHAPTER3から}}）：その下の行を足すときに、印も一緒に入れる（印のない行が、前の時点の続きにならないように）
+      let mkL = '', mkPut = false;
+      for (const l of x.lines) {
+        if (/^\{\{[^}]*から\s*\}\}$/.test(String(l).trim())) { mkL = String(l).trim(); mkPut = false; continue; }
+        const k = lineKey(l); if (!k || have.has(k)) continue;
+        if (mkL && !mkPut && !/\{\{[^}]*から\s*\}\}/.test(l)) { if (at > s0 + 1 && L[at - 1].trim()) { L.splice(at, 0, ''); at++; e++; } L.splice(at, 0, mkL); at++; e++; mkPut = true; }
+        L.splice(at, 0, l); at++; e++; have.add(k); n++;
+      }
     }
     if (n) entry.basic = L.join('\n').replace(/\s+$/, '') + '\n';
     return n;
