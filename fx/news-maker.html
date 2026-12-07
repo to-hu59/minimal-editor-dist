@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>報道メーカー</title>
-<!-- 報道メーカー：［報道 形=炎上］（トレンド）と［報道 形=ニュース］（芸能ニュース）と［報道 形=動画］［報道 形=コラム］を、入力欄で作る。
+<!-- 報道メーカー：［報道 形=炎上］（トレンド）と［報道 形=ニュース］（芸能ニュース）と［報道 形=動画］［報道 形=コラム］［報道 形=新聞］を、入力欄で作る。
    親 → ここ  { type:'fx-make', src, title, edit }
    ここ → 親  { type:'fx-ready' } / { type:'fx-insert', src } / { type:'fx-save', src } / { type:'fx-close' }
    見た目の確認は、中に「演出をつくる」画面（maker.html）を開いて、本物の表示で見る。 -->
@@ -20,14 +20,14 @@ header button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid
 .pv{scroll-margin-top:64px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
 .card h2{margin:0 0 8px;font-size:14px}
-.kind{display:flex;gap:8px}
-.kind button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--ink)}
+.kind{display:flex;flex-wrap:wrap;gap:8px}
+.kind button{flex:1 1 28%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--ink)}
 .kind button[aria-pressed="true"]{background:var(--acc2);border-color:var(--acc2);color:#fff}
 label.f{display:block;margin:6px 0}
 label.f span{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
 input,textarea,select{width:100%;min-height:38px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}
 textarea{min-height:84px;resize:vertical}
-textarea[data-p="column.body"],textarea[data-p="news.body"]{min-height:55vh;line-height:1.8}
+textarea[data-p="column.body"],textarea[data-p="news.body"],textarea[data-p="paper.body"]{min-height:55vh;line-height:1.8}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .item{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;background:#fffaf0}
@@ -57,7 +57,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px}
   <div>
     <div class="card">
       <h2>画面の種類</h2>
-      <div class="kind"><button type="button" data-kind="炎上" aria-pressed="true">トレンド（SNS）</button><button type="button" data-kind="ニュース" aria-pressed="false">ニュース記事</button><button type="button" data-kind="動画" aria-pressed="false">動画コメント</button><button type="button" data-kind="コラム" aria-pressed="false">コラム</button></div>
+      <div class="kind"><button type="button" data-kind="炎上" aria-pressed="true">トレンド（SNS）</button><button type="button" data-kind="ニュース" aria-pressed="false">ニュース記事</button><button type="button" data-kind="動画" aria-pressed="false">動画コメント</button><button type="button" data-kind="コラム" aria-pressed="false">コラム</button><button type="button" data-kind="新聞" aria-pressed="false">新聞</button></div>
       <p class="note" id="kindNote"></p>
     </div>
     <div id="form"></div>
@@ -100,6 +100,15 @@ const S = {
 S.extraRows.動画 = []; S.extraRows.コラム = [];
 S.column = { 見た目: '', 分類: 'オピニオン／芸能コラム', 題: '【コラム】題を入れます', 署名: 'コラム／寄稿：OOO記者', body: '段落を1行ずつ入れます。\n**ここ** のように書くと、蛍光ペンになります。' };
 
+// 新聞：見た目ごとの、はじめの字（見た目を切りかえたとき、まだ直していない欄だけ入れかえる）
+const PAPER_DEF = {
+  '': { 題字: '日刊東都新聞', 日付: '20XX年X月X日 朝刊', 号: '第48291号・社会面', 飾り: '', 印: '独自スクープ', 署名: '（文化部・OOO 記）', 札: '【報道写真】' },
+  号外: { 題字: '王都クロニクル号外', 日付: '星暦842年 霜月14日 発行', 号: '定価：銅貨2枚', 飾り: '✦ 王立情報局 認可 ✦', 印: '緊急号外・第一報', 署名: '――王都情報局 特派員OOO 記', 札: '【銅版画・現地スケッチ】' }
+};
+S.extraRows.新聞 = [];
+S.paper = Object.assign({ 見た目: '', 見出し: '見出しを入れます', 副題: 'サブ見出しを入れます', 署名位置: '', 写真: '枠', 説明: '写真の説明を入れます', body: '本文を1行ずつ入れます。\n1行が1段落です。' }, PAPER_DEF['']);
+const npFan = v => /^(号外|ファンタジー|瓦版)/.test(v || '');
+
 // ---------- 印 → 中身 ----------
 function parseAttrs(s) { const a = {}; s.trim().split(/[ \t]+/).filter(Boolean).forEach(t => { const i = t.indexOf('='); if (i > 0) a[t.slice(0, i)] = t.slice(i + 1); }); return a; }
 function rowsOf(lines) {   // fx.js の mdL と同じ読み方
@@ -109,12 +118,22 @@ const unA = s => String(s || '').replace(/／/g, '\n');
 function load(src) {
   const m = String(src || '').trim().match(/^［報道([^］]*)］\n?([\s\S]*?)\n?［／報道］\s*$/);
   if (!m) return;
-  const a = parseAttrs(m[1]), kind = a.形 === 'ニュース' ? 'ニュース' : a.形 === '動画' ? '動画' : a.形 === 'コラム' ? 'コラム' : '炎上', R = rowsOf(m[2].split('\n'));
+  const a = parseAttrs(m[1]), kind = a.形 === 'ニュース' ? 'ニュース' : a.形 === '動画' ? '動画' : a.形 === 'コラム' ? 'コラム' : a.形 === '新聞' ? '新聞' : '炎上', R = rowsOf(m[2].split('\n'));
   S.kind = kind; S.extra = {};
-  const known = kind === 'コラム' ? ['形', '見た目', '分類', '題', '署名'] : kind === '炎上' ? ['形', 'タグ', '件数', '開始', '順位'] : kind === '動画' ? ['形', '題', '件数', '見た目'] : ['形', '媒体', '分類', '印', '見出し', '副題', '日時', '記者', '閲覧', '写真ほか', '部分', '大きさ', 'コメント数'];
+  const known = kind === '新聞' ? ['形', '見た目', '題字', '日付', '号', '飾り', '印', '見出し', '副題', '署名', '署名位置'] : kind === 'コラム' ? ['形', '見た目', '分類', '題', '署名'] : kind === '炎上' ? ['形', 'タグ', '件数', '開始', '順位'] : kind === '動画' ? ['形', '題', '件数', '見た目'] : ['形', '媒体', '分類', '印', '見出し', '副題', '日時', '記者', '閲覧', '写真ほか', '部分', '大きさ', 'コメント数'];
   for (const k in a) if (!known.includes(k)) S.extra[k] = a[k];
   S.extraRows[kind] = [];
-  if (kind === 'コラム') {
+  if (kind === '新聞') {
+    const p = S.paper; p.見た目 = npFan(a.見た目) ? '号外' : '';
+    ['題字', '日付', '号', '飾り', '印', '見出し', '副題', '署名'].forEach(k => p[k] = unA(a[k] || ''));
+    p.署名位置 = a.署名位置 === '文末' ? '文末' : ''; p.写真 = ''; p.説明 = ''; p.札 = ''; const body = []; let got = false;
+    for (const r of R) {
+      if (r.k === '写真' && !got) { got = true; p.写真 = r.v[0] || '枠'; p.説明 = unA(r.v.slice(1).join('｜')); p.札 = r.o.札 || ''; }
+      else if (r.k === '写真') S.extraRows.新聞.push(r.raw);
+      else body.push(r.raw.trim());
+    }
+    p.body = body.join('\n');
+  } else if (kind === 'コラム') {
     const c = S.column; c.見た目 = a.見た目 || ''; c.分類 = a.分類 || ''; c.題 = unA(a.題 || ''); c.署名 = a.署名 || ''; c.body = R.map(r => r.raw.trim()).join('\n');
   } else if (kind === '動画') {
     const v = S.video; v.題 = unA(a.題 || ''); v.件数 = a.件数 || ''; v.見た目 = a.見た目 || ''; v.vc = [];
@@ -158,7 +177,12 @@ function build() {
   const ex = Object.entries(S.extra), rows = [];
   let head;
   const uid = s => { let id = optVal(s) || 'user'; return id.startsWith('@') ? id : '@' + id; };
-  if (S.kind === 'コラム') {
+  if (S.kind === '新聞') {
+    const p = S.paper;
+    head = attrs([['形', '新聞'], ['見た目', p.見た目], ['題字', p.題字], ['日付', p.日付], ['号', p.号], ['飾り', p.見た目 ? p.飾り : ''], ['印', p.印], ['見出し', p.見出し], ['副題', p.副題], ['署名', p.署名], ['署名位置', String(p.署名 || '').trim() ? p.署名位置 : ''], ...ex]);
+    if (p.写真) rows.push('写真：' + p.写真 + (String(p.説明 || '').trim() ? '｜' + V(p.説明) : '') + (p.写真 === '枠' && String(p.札 || '').trim() ? '｜札=' + V(p.札) : ''));
+    String(p.body || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => rows.push(l.replace(/［/g, '[').replace(/］/g, ']').replace(/^写真：/, '写真:')));
+  } else if (S.kind === 'コラム') {
     const c = S.column;
     head = attrs([['形', 'コラム'], ['見た目', c.見た目], ['分類', c.分類], ['題', c.題], ['署名', c.署名], ...ex]);
     String(c.body || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => rows.push(l.replace(/［/g, '[').replace(/］/g, ']')));
@@ -207,9 +231,15 @@ const fld = (label, path, val, opt = {}) => opt.area ? `<label class="f"><span>$
 const itemHead = (title, list, i, n) => `<div class="ih"><b>${title}</b><button type="button" data-mv="${list}" data-i="${i}" data-d="-1"${i === 0 ? ' disabled' : ''} aria-label="上へ">↑</button><button type="button" data-mv="${list}" data-i="${i}" data-d="1"${i === n - 1 ? ' disabled' : ''} aria-label="下へ">↓</button><button type="button" class="del" data-rm="${list}" data-i="${i}" aria-label="消す">×</button></div>`;
 function render() {
   document.querySelectorAll('.kind button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === S.kind)));
-  $('#kindNote').textContent = S.kind === 'コラム' ? 'オピニオン・寄稿のコラムです。分類・題・段落・署名が並び、段落が上から順に出ます。' : S.kind === '炎上' ? 'トレンドの順位と、SNSの投稿が並ぶ画面です。順位の数字が上がっていき、件数が増えていきます。' : S.kind === '動画' ? '動画のコメント欄です。コメントと、その下の返信（└）が、順にポンポンと出ます。0:47 のような時刻は青い字になります。' : '芸能ニュースの記事の画面です。見出し・写真・本文・関連記事・コメントが並びます。';
+  $('#kindNote').textContent = S.kind === '新聞' ? '新聞の紙面です。題字・見出し・本文・署名・写真の枠が並びます。紙をめくる音がして、上から順に出ます。札・サブ見出し・署名は、空にすると出ません。' : S.kind === 'コラム' ? 'オピニオン・寄稿のコラムです。分類・題・段落・署名が並び、段落が上から順に出ます。' : S.kind === '炎上' ? 'トレンドの順位と、SNSの投稿が並ぶ画面です。順位の数字が上がっていき、件数が増えていきます。' : S.kind === '動画' ? '動画のコメント欄です。コメントと、その下の返信（└）が、順にポンポンと出ます。0:47 のような時刻は青い字になります。' : '芸能ニュースの記事の画面です。見出し・写真・本文・関連記事・コメントが並びます。';
   let h = '';
-  if (S.kind === 'コラム') {
+  if (S.kind === '新聞') {
+    const p = S.paper, own = isOwn(p.写真);
+    h += `<div class="card"><h2>紙面</h2>${fld('見た目', 'paper.見た目', p.見た目, { sel: [['', 'リアル新聞（現代の紙面）'], ['号外', 'ファンタジー新聞（王都の号外）']] })}${fld('題字（新聞の名前）', 'paper.題字', p.題字)}<div class="row2">${fld('日付', 'paper.日付', p.日付)}${fld(p.見た目 ? '右に出る字（定価など）' : '号・面', 'paper.号', p.号)}</div>${p.見た目 ? fld('題字の上の飾り（なくてもよい）', 'paper.飾り', p.飾り) : ''}</div>`;
+    h += `<div class="card"><h2>見出し</h2>${fld('札（独自スクープ・号外など。空にすると出ない）', 'paper.印', p.印)}${fld('見出し', 'paper.見出し', p.見出し, { area: 1 })}${fld('サブ見出し（空にすると出ない）', 'paper.副題', p.副題)}</div>`;
+    h += `<div class="card"><h2>本文</h2>${fld('段落（1行が1段落）', 'paper.body', p.body, { area: 1 })}<div class="row2">${fld('書いた人（署名。空にすると出ない）', 'paper.署名', p.署名)}${fld('署名の位置', 'paper.署名位置', p.署名位置, { sel: [['', '記事の右下'], ['文末', '最後の段落の終わり']] })}</div></div>`;
+    h += `<div class="card"><h2>写真・挿絵</h2><div class="row2">${fld('写真', 'paper.写真', own ? '__own' : p.写真, { sel: [['', 'なし（出さない）']].concat(own ? PHOTOS.map(([v, t]) => v === '__own' ? [v, '自分の画像（選んだもの）'] : [v, t]) : PHOTOS) })}${p.写真 === '枠' ? fld('枠の中の字', 'paper.札', p.札, { ph: p.見た目 ? '【銅版画・現地スケッチ】' : '【報道写真】' }) : ''}</div>${p.写真 ? fld('説明（なくてもよい）', 'paper.説明', p.説明) : ''}${own ? `<div class="ownph"><img src="${esc(p.写真)}" alt=""><button type="button" class="add" data-pick="paper">別の画像にする</button></div>` : ''}<p class="note">リアル新聞では白黒に、ファンタジー新聞ではセピアになります。</p></div>`;
+  } else if (S.kind === 'コラム') {
     const c = S.column;
     h += `<div class="card"><h2>コラム</h2>${fld('見た目', 'column.見た目', c.見た目, { sel: [['', 'マガジン（Webマガジン風）'], ['新聞', '新聞・社説風'], ['ダーク', 'ダークメディア']] })}${fld('分類（上に小さく出る）', 'column.分類', c.分類, { ph: 'オピニオン／芸能コラム' })}${fld('題', 'column.題', c.題, { area: 1 })}${fld('署名（下に出る）', 'column.署名', c.署名, { ph: 'コラム／寄稿：OOO記者' })}</div>`;
     h += `<div class="card"><h2>本文</h2>${fld('段落（1行が1段落。**ここ** で蛍光ペン）', 'column.body', c.body, { area: 1 })}</div>`;
@@ -254,6 +284,11 @@ function setPath(path, val) {
   const ps = path.split('.');
   if (ps[0] === 'video') { S.video[ps[1]] = val; return; }
   if (ps[0] === 'column') { S.column[ps[1]] = val; return; }
+  if (ps[0] === 'paper') {
+    const p = S.paper;
+    if (ps[1] === '見た目' && val !== p.見た目) { const o = PAPER_DEF[p.見た目] || PAPER_DEF[''], n = PAPER_DEF[val] || PAPER_DEF['']; for (const k in n) if (p[k] === o[k]) p[k] = n[k]; }
+    p[ps[1]] = val; return;
+  }
   if (ps[0] === 'vr') { S.video.vc[+ps[1]].replies[+ps[2]][ps[3]] = val; return; }
   if (ps[0] === 'cr') { S.news.comments[+ps[1]].replies[+ps[2]][ps[3]] = val; return; }
   if (ps[0] === 'trend') { S.trend[ps[1]] = val; return; }
@@ -261,8 +296,10 @@ function setPath(path, val) {
   const list = listOf(ps[0]); if (!list) return;
   if (ps.length === 2) list[+ps[1]] = val; else list[+ps[1]][ps[2]] = val;
 }
-document.addEventListener('input', e => { const p = e.target.dataset && e.target.dataset.p; if (!p || (/^photos\.\d+\.name$/.test(p) && e.target.value === '__own')) return; setPath(p, e.target.type === 'checkbox' ? e.target.checked : e.target.value); if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') render(); soon(); });
+document.addEventListener('input', e => { const p = e.target.dataset && e.target.dataset.p; if (!p || ((/^photos\.\d+\.name$/.test(p) || p === 'paper.写真') && e.target.value === '__own')) return; setPath(p, e.target.type === 'checkbox' ? e.target.checked : e.target.value); if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') render(); soon(); });
 document.addEventListener('change', e => {
+  if (e.target.id === 'photoFile' && pickIndex === 'paper') { const file = e.target.files && e.target.files[0]; e.target.value = ''; if (file) shrinkPhoto(file).then(url => { S.paper.写真 = url; render(); soon(0); }).catch(() => alert('この画像は読み込めませんでした')); return; }
+  if (e.target.tagName === 'SELECT' && e.target.dataset.p === 'paper.写真' && e.target.value === '__own') { pickIndex = 'paper'; $('#photoFile').click(); render(); return; }
   if (e.target.id === 'photoFile') { const file = e.target.files && e.target.files[0], i = pickIndex; e.target.value = ''; if (file && S.news.photos[i]) shrinkPhoto(file).then(url => { S.news.photos[i].name = url; render(); soon(0); }).catch(() => alert('この画像は読み込めませんでした')); return; }
   if (e.target.tagName === 'SELECT' && /^photos\.\d+\.name$/.test(e.target.dataset.p || '') && e.target.value === '__own') { pickIndex = +e.target.dataset.p.split('.')[1]; $('#photoFile').click(); render(); return; }
   if (e.target.tagName === 'SELECT' && e.target.dataset.p) { setPath(e.target.dataset.p, e.target.value); render(); soon(); }
@@ -272,7 +309,7 @@ let pickIndex = 0;
 function shrinkPhoto(file) { return new Promise((ok, ng) => { const r = new FileReader(); r.onerror = ng; r.onload = () => { const im = new Image(); im.onerror = ng; im.onload = () => { const w = Math.min(720, im.naturalWidth), h = Math.round(im.naturalHeight * w / im.naturalWidth), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h); ok(c.toDataURL('image/jpeg', 0.78)); }; im.src = r.result; }; r.readAsDataURL(file); }); }
 document.addEventListener('click', e => {
   const k = e.target.closest('[data-kind]'); if (k) { S.kind = k.dataset.kind; render(); soon(0); return; }
-  const pk = e.target.closest('[data-pick]'); if (pk) { pickIndex = +pk.dataset.pick; $('#photoFile').click(); return; }
+  const pk = e.target.closest('[data-pick]'); if (pk) { pickIndex = pk.dataset.pick === 'paper' ? 'paper' : +pk.dataset.pick; $('#photoFile').click(); return; }
   if (e.target.id === 'btnNewsPasteAdd' || e.target.id === 'btnNewsPasteSet') { const list = fromText($('#newsPaste').value).map(c => ({ name: c.id.replace(/^@/, ''), time: '', text: c.text, agree: '', nar: '', hmm: '', replies: c.replies.map(r => ({ name: r.id.replace(/^@/, ''), time: '', text: r.text })) })); if (!list.length) { alert('貼り付けた文がありません'); return; } if (e.target.id === 'btnNewsPasteSet') { if (S.news.comments.length && !confirm('今のコメントを消して、貼り付けた文から作ります。よいですか？')) return; S.news.comments = list; } else S.news.comments.push(...list); render(); soon(0); return; }
   if (e.target.id === 'btnPasteAdd' || e.target.id === 'btnPasteSet') { const list = fromText($('#pasteBox').value); if (!list.length) { alert('貼り付けた文がありません'); return; } if (e.target.id === 'btnPasteSet') { if (S.video.vc.length && !confirm('今のコメントを消して、貼り付けた文から作ります。よいですか？')) return; S.video.vc = list; } else S.video.vc.push(...list); render(); soon(0); return; }
   const add = e.target.closest('[data-add]'); if (add) { const l = listOf(add.dataset.add); if (add.dataset.add === 'photos' && l.length >= 3) return; l.push(blankOf(add.dataset.add)); render(); soon(); const its = add.parentElement.querySelectorAll(':scope > .item'); its[its.length - 1]?.querySelector('input,textarea')?.focus(); return; }

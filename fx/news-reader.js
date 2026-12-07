@@ -3,7 +3,7 @@
    NewsReader.isSource(src) / html(src,{base}) / plain(src) / scan(root,settings,key) / play(el,{sound}) */
 (function (global) {
 'use strict';
-const KINDS = ['炎上', 'ニュース', '動画', 'コラム', 'タイムライン', '見出し', 'おすすめ', 'YouTube', '報告書'];
+const KINDS = ['炎上', 'ニュース', '動画', 'コラム', 'タイムライン', '見出し', 'おすすめ', 'YouTube', '報告書', '新聞'];
 const RE = /^［報道[ \t]([^］\n]*)］\n?([\s\S]*?)\n?［／報道］\s*$/;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function attrs(s) { const a = {}; String(s || '').trim().split(/[ \t]+/).filter(Boolean).forEach(t => { const i = t.indexOf('='); if (i > 0) a[t.slice(0, i)] = t.slice(i + 1); else if (t === '続き') a.続き = '1'; }); return a; }
@@ -215,8 +215,34 @@ function report(a, R) {
   }
   return h + '</div>';
 }
+// 新聞（形=新聞）：紙面そのもの。題字・日付・札・見出し・サブ見出し・本文・署名・写真の枠。見た目＝リアル（ふつう）／号外（ファンタジー新聞）
+// 写真：枠｜説明｜札=【報道写真】（1枚。枠＝写真の枠。見本の名前や自分の画像も入る）　ほかの行は本文（1行＝1段落）
+// 札・サブ見出し・署名・写真は、書かなければ出ない。署名位置=文末 で、署名が最後の段落の終わりに続く
+const NP_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>';
+const NP_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>';
+const npFan = a => /^(号外|ファンタジー|瓦版)/.test(a.見た目 || '');
+function paper(a, R, base) {
+  const fan = npFan(a), ph = R.find(r => r.k === '写真'), body = R.filter(r => r.k !== '写真');
+  const img = n => /^(md_|ph_|sc_|hs_|sn_)[a-z_]+$/.test(n || '') ? `${base}a/${n}.jpg` : /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(n || '') || /^https?:\/\/[^\s"'<>]+$/.test(n || '') ? n : '';
+  const inl = a.署名位置 === '文末' && a.署名 && body.length;
+  const by = cls => `<span class="np-by${cls}" data-e="a:署名">${esc(a.署名)}</span>`;
+  const ps = body.map((r, i) => i === body.length - 1 && inl
+    ? `<p class="np-p"><span data-e="r:${r.i}:raw">${tx(String(r.raw || '').trim())}</span>${by(' in')}</p>`
+    : `<p class="np-p" data-e="r:${r.i}:raw">${tx(String(r.raw || '').trim())}</p>`).join('');
+  let fig = '';
+  if (ph) {
+    const u = img(ph.v[0]), cap = ph.v.slice(1).join('｜'), lab = ph.o.札 || (fan ? '【銅版画・現地スケッチ】' : '【報道写真】');
+    fig = `<figure class="np-ph nr-in">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<div class="np-pv">${fan ? NP_BOOK : NP_CAM}<span data-e="r:${ph.i}:o:札">${esc(lab)}</span></div>`}${cap ? `<figcaption data-e="r:${ph.i}:cap">${tx(cap)}</figcaption>` : ''}</figure>`;
+  }
+  return `<div class="nr nr-np t-${fan ? 'fan' : 'real'}">`
+    + `<div class="np-mast nr-in">${fan && a.飾り ? `<div class="np-orn" data-e="a:飾り">${esc(a.飾り)}</div>` : ''}<div class="np-name" data-e="a:題字">${esc(a.題字 || (fan ? '王都クロニクル号外' : '日刊新聞'))}</div>`
+    + (a.日付 || a.号 ? `<div class="np-meta">${a.日付 ? `<span data-e="a:日付">${esc(a.日付)}</span>` : ''}${a.号 ? `<span data-e="a:号">${esc(a.号)}</span>` : ''}</div>` : '') + `</div>`
+    + `<div class="np-hl nr-in">${a.印 ? `<div><span class="np-kick" data-e="a:印">${esc(a.印)}</span></div>` : ''}<h3 class="np-main" data-e="a:見出し">${tx(a.見出し || '見出しを入れます')}</h3>${a.副題 ? `<div class="np-sub" data-e="a:副題">${tx(a.副題)}</div>` : ''}</div>`
+    + `<div class="np-grid${ph ? ' has-ph' : ''}"><div class="np-col">${ps ? `<div class="np-body nr-in">${ps}</div>` : ''}${a.署名 && !inl ? `<div class="np-byw nr-in">${by('')}</div>` : ''}</div>${fig}</div>`
+    + `</div>`;
+}
 // 読む画面は改行をそのまま空白として出すので、部品の HTML の改行は取り除く
-function html(src, opt = {}) { const d = parse(src); if (!d) return ''; const base = opt.base == null ? 'fx/' : opt.base; return (d.a.形 === 'ニュース' ? news(d.a, d.R, base) : d.a.形 === '動画' ? video(d.a, d.R) : d.a.形 === 'コラム' ? column(d.a, d.R) : d.a.形 === 'タイムライン' ? timeline(d.a, d.R, base, !!opt.edit) : d.a.形 === '見出し' ? heads(d.a, d.R) : d.a.形 === 'おすすめ' ? recfeed(d.a, d.R) : d.a.形 === 'YouTube' ? ytube(d.a, d.R) : d.a.形 === '報告書' ? report(d.a, d.R) : trend(d.a, d.R)).replace(/>\s*\n\s*</g, '><').replace(/\n\s*/g, ''); }
+function html(src, opt = {}) { const d = parse(src); if (!d) return ''; const base = opt.base == null ? 'fx/' : opt.base; return (d.a.形 === 'ニュース' ? news(d.a, d.R, base) : d.a.形 === '動画' ? video(d.a, d.R) : d.a.形 === 'コラム' ? column(d.a, d.R) : d.a.形 === 'タイムライン' ? timeline(d.a, d.R, base, !!opt.edit) : d.a.形 === '見出し' ? heads(d.a, d.R) : d.a.形 === 'おすすめ' ? recfeed(d.a, d.R) : d.a.形 === 'YouTube' ? ytube(d.a, d.R) : d.a.形 === '報告書' ? report(d.a, d.R) : d.a.形 === '新聞' ? paper(d.a, d.R, base) : trend(d.a, d.R)).replace(/>\s*\n\s*</g, '><').replace(/\n\s*/g, ''); }
 // 読み上げ・文字数用の、ふつうの文
 function plain(src) {
   const d = parse(src); if (!d) return ''; const a = d.a, out = [];
@@ -227,6 +253,7 @@ function plain(src) {
   else if (a.形 === 'おすすめ') d.R.forEach(r => out.push(r.k ? (r.v[0] || '') : r.raw.trim().replace(/^[\[［]\s*|\s*[\]］]$/g, '')));
   else if (a.形 === '見出し') d.R.forEach(r => out.push(r.raw.trim().replace(/^[\[［]\s*|\s*[\]］]$/g, '')));
   else if (a.形 === 'タイムライン') { if (a.タグ) out.push(a.タグ); d.R.forEach(r => { if (r.k === '投稿' || r.k === '返信' || r.k === '返信の返信') out.push(r.v[2] || ''); else if (r.k === '画像') out.push(r.v.slice(0, 2).join(' ')); else if (r.k === 'ショート') out.push(r.v[0] || ''); else if (r.k === '動画') out.push(r.v.slice(0, 2).join(' ')); }); }
+  else if (a.形 === '新聞') { const ph = d.R.find(r => r.k === '写真'); out.push(a.題字 || ''); if (a.印) out.push(a.印); out.push(a.見出し || ''); if (a.副題) out.push(a.副題); d.R.forEach(r => { if (r.k !== '写真') out.push(String(r.raw || '').trim()); }); if (a.署名) out.push(a.署名); if (ph && ph.v.length > 1) out.push(ph.v.slice(1).join('｜')); }
   else if (a.形 === 'コラム') { if (a.分類) out.push(a.分類); out.push(a.題 || ''); d.R.forEach(r => out.push(String(r.raw || '').trim().replace(/\*\*/g, ''))); if (a.署名) out.push(a.署名); }
   else { if (!a.続き) out.push(a.題 || '動画のコメント欄'); d.R.forEach(r => out.push(r.v.length >= 2 ? r.v.slice(1).join('｜') : String(r.v[0] || '').replace(/^\s*[―—─－]{1,3}\s*/, ''))); }
   return out.map(s => String(s).replace(/／/g, ' ').trim()).filter(Boolean).join('\n') || '​';
@@ -235,6 +262,17 @@ function plain(src) {
 // ---------- 動き：見えたら、上から順にポンポン出る。数字は増えていく。順位は上がっていく ----------
 let actx = null;
 function pop(sound, i) { if (!sound) return; try { actx = actx || new (global.AudioContext || global.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.type = 'sine'; o.frequency.value = 784 + (i % 3) * 60; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.16); } catch (e) {} }
+function rustle(sound) {
+  if (!sound) return;
+  try {
+    actx = actx || new (global.AudioContext || global.webkitAudioContext)();
+    const sr = actx.sampleRate, n = Math.floor(sr * 0.26), buf = actx.createBuffer(1, n, sr), d = buf.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.25; }
+    const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(), t = actx.currentTime;
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 900; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.4, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    src.connect(f); f.connect(g); g.connect(actx.destination); src.start(t); src.stop(t + 0.26);
+  } catch (e) {}
+}
 const fmt = (n, k) => k ? (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : n.toLocaleString()) : n.toLocaleString();
 function finish(el) { el.querySelectorAll('.nr-in').forEach(x => x.classList.add('on')); el.querySelectorAll('.nr-cnt').forEach(c => { if (c.dataset.final) c.textContent = c.dataset.final; }); el.querySelectorAll('.nr-rk').forEach(r => r.textContent = r.dataset.to); el.classList.remove('nr-playing'); }
 function play(el, opt = {}) {
@@ -251,6 +289,13 @@ function play(el, opt = {}) {
     items.forEach((x, i) => { const n = Math.max(4, Math.min(160, (x.textContent || '').length)), d = n * 12; x.style.setProperty('--n', n); x.style.setProperty('--d', d + 'ms'); timers.push(setTimeout(() => { if (!root.isConnected) { stop(); return; } x.classList.add('on'); pop(opt.sound, i); }, t)); t += d + 60; });
     timers.push(setTimeout(() => { if (done) return; if (stamp) stamp.classList.add('on'); pop(opt.sound, items.length); }, t + 200));
     timers.push(setTimeout(tell, t + 500)); timers.push(setTimeout(stop, t + 1600));
+    root.addEventListener('click', stop, { once: true });
+    return { cancel: stop };
+  }
+  if (root.classList.contains('nr-np')) {   // 新聞：紙をめくる音が1回。題字 → 見出し → 本文 → 署名 → 写真の順に出る
+    rustle(opt.sound);
+    items.forEach((x, i) => timers.push(setTimeout(() => { if (!root.isConnected) { stop(); return; } x.classList.add('on'); }, 100 + i * 180)));
+    timers.push(setTimeout(tell, 100 + items.length * 180 + 250)); timers.push(setTimeout(stop, 100 + items.length * 180 + 1600));
     root.addEventListener('click', stop, { once: true });
     return { cancel: stop };
   }

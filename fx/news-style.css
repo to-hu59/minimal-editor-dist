@@ -486,3 +486,63 @@
 .nr-rp.rp-cont .rp-box:first-of-type { margin-top: 14px; }
 @media (max-width: 600px) { .nr-rp .rp-dl { font-size: .88em; line-height: 1.55; margin-bottom: 7px; } .nr-rp .rp-box { padding: 20px 12px 8px; } .nr-rp .rp-sp { width: 4.6em; } .nr-rp .rp-title { font-size: 1.2em; letter-spacing: .15em; text-indent: .15em; } .nr-rp .rp-head { margin-bottom: 14px; } .nr-rp .rp-info { margin-bottom: 14px; } }
 @media (max-width: 600px) { .nr-rp .rp-sp { width: auto; min-width: 6em; margin-right: .3em; white-space: nowrap; } }
+
+/* 30：新聞（形=新聞）。リアル新聞（t-real・現代の紙面）と、ファンタジー新聞（t-fan・羊皮紙の号外） */
+.nr.nr-np { max-width: 720px; border-radius: 0; word-break: break-word; position: relative; font-family: "Yu Mincho", "游明朝", "MS Mincho", "Hiragino Mincho ProN", serif !important; }
+.nr-np .nr-in { transition: opacity .3s ease-out, transform .3s ease-out; }
+.nr-np.nr-playing .nr-in:not(.on) { transform: translateY(10px); }
+.nr-np .nr-tg, .nr-np .nr-ts { color: inherit; font-weight: inherit; }
+.nr-np .np-name { font-weight: 900; line-height: 1.15; }
+.nr-np .np-kick { display: inline-block; font-weight: 900; font-size: 12.5px; margin-bottom: 8px; }
+.nr-np .np-main { margin: 0 0 6px; font-size: 25px; font-weight: 900; line-height: 1.4; }
+.nr-np .np-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.nr-np .np-col { flex: 1.35 1 260px; min-width: 0; }
+.nr-np .np-ph { flex: 1 1 200px; min-width: 0; margin: 0; display: flex; flex-direction: column; }
+.nr-np .np-p { margin: 0 0 .75em; text-indent: 1em; text-align: justify; line-height: inherit; }
+.nr-np .np-pv { width: 100%; aspect-ratio: 4 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.nr-np .np-pv svg { width: 40px; height: 40px; margin-bottom: 4px; opacity: .75; }
+.nr-np .np-ph img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.nr-np .np-ph figcaption { margin-top: 6px; line-height: 1.4; }
+.nr-np .np-byw { margin-top: 10px; text-align: right; }
+.nr-np .np-by { font-weight: 700; }
+.nr-np .np-by.in { margin-left: .5em; }
+/* リアル新聞 */
+.nr.nr-np.t-real { background: #f4f3ef; color: #18181b; border: 1px solid #d4d4d8; box-shadow: 0 10px 30px rgba(0, 0, 0, .12), inset 0 0 40px rgba(0, 0, 0, .03); padding: 28px 32px; }
+.nr-np.t-real .np-mast { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; border-bottom: 3px double #18181b; padding-bottom: 9px; margin-bottom: 18px; }
+.nr-np.t-real .np-name { font-size: 28px; letter-spacing: .25em; border: 2px solid #18181b; padding: 5px 4px 5px 11px; background: #faf9f6; }
+.nr-np.t-real .np-meta { text-align: right; font-size: 12px; color: #3f3f46; line-height: 1.4; }
+.nr-np.t-real .np-meta span { display: block; }
+.nr-np.t-real .np-hl { border-bottom: 1px solid #a1a1aa; padding-bottom: 14px; margin-bottom: 18px; }
+.nr-np.t-real .np-kick { background: #18181b; color: #faf9f6; padding: 2px 9px; letter-spacing: .15em; }
+.nr-np.t-real .np-main { letter-spacing: -.01em; }
+.nr-np.t-real .np-sub { font-size: 16px; font-weight: 700; color: #3f3f46; border-left: 4px solid #18181b; padding-left: 9px; }
+.nr-np.t-real .np-body { font-size: 15px; line-height: 1.85; }
+.nr-np.t-real .np-ph { border: 1px solid #71717a; background: #e4e4e7; padding: 6px; }
+.nr-np.t-real .np-pv { background: repeating-linear-gradient(45deg, #d4d4d8, #d4d4d8 6px, #c4c4c8 6px, #c4c4c8 12px); color: #3f3f46; border: 1px solid #a1a1aa; filter: grayscale(100%) contrast(115%); }
+.nr-np.t-real .np-ph img { border: 1px solid #a1a1aa; filter: grayscale(100%) contrast(115%); }
+.nr-np.t-real .np-ph figcaption { font-size: 12px; color: #27272a; }
+.nr-np.t-real .np-by { font-size: 13.5px; color: #3f3f46; letter-spacing: .05em; }
+/* ファンタジー新聞（王都の号外） */
+.nr.nr-np.t-fan { background: #efe2c6; color: #2c1e12; border: 4px double #6b4c2a; border-radius: 4px; box-shadow: 0 12px 35px rgba(44, 30, 18, .25), inset 0 0 60px rgba(139, 98, 52, .25); padding: 34px 30px; font-family: "Yu Mincho", "游明朝", "MS Mincho", Georgia, serif !important; }
+.nr-np.t-fan .np-mast { display: flex; flex-direction: column; align-items: center; text-align: center; border-bottom: 3px double #5c3d1e; padding-bottom: 13px; margin-bottom: 18px; }
+.nr-np.t-fan .np-orn { font-size: 12.5px; letter-spacing: .3em; color: #785530; margin-bottom: 4px; }
+.nr-np.t-fan .np-name { font-size: 30px; letter-spacing: .2em; color: #3b230e; text-shadow: 1px 1px 0 rgba(255, 255, 255, .4); }
+.nr-np.t-fan .np-meta { width: 100%; display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #5c3d1e; border-top: 1px solid #9c7a54; margin-top: 8px; padding-top: 5px; }
+.nr-np.t-fan .np-hl { border-bottom: 2px solid #6b4c2a; padding-bottom: 14px; margin-bottom: 18px; text-align: center; }
+.nr-np.t-fan .np-kick { background: #7f1d1d; color: #fef3c7; padding: 2px 14px; border: 1px solid #450a0a; letter-spacing: .2em; }
+.nr-np.t-fan .np-main { color: #241409; }
+.nr-np.t-fan .np-sub { font-size: 15.5px; font-weight: 700; color: #5c3d1e; font-style: italic; }
+.nr-np.t-fan .np-body { font-size: 15.5px; line-height: 1.9; }
+.nr-np.t-fan .np-body .np-p:first-child::first-letter { font-size: 2.2em; font-weight: 900; float: left; line-height: 1; margin-right: .15em; color: #7f1d1d; }
+.nr-np.t-fan .np-ph { border: 2px solid #6b4c2a; background: #e3d1ae; padding: 8px; }
+.nr-np.t-fan .np-pv { background: radial-gradient(circle, #d6c199 0%, #bfa373 100%); color: #4a3219; border: 1px dashed #6b4c2a; }
+.nr-np.t-fan .np-ph img { border: 1px dashed #6b4c2a; filter: sepia(55%) contrast(105%); }
+.nr-np.t-fan .np-ph figcaption { font-size: 12.5px; color: #4a3219; text-align: center; }
+.nr-np.t-fan .np-by { font-size: 14px; color: #5c3d1e; font-style: italic; }
+@media (max-width: 600px) {
+  .nr.nr-np.t-real { padding: 18px 16px; } .nr.nr-np.t-fan { padding: 22px 16px; }
+  .nr-np.t-real .np-name { font-size: 21px; letter-spacing: .15em; padding: 4px 3px 4px 8px; } .nr-np.t-fan .np-name { font-size: 23px; letter-spacing: .12em; }
+  .nr-np .np-main { font-size: 20px; }
+}
+.fxnews .nr-np [data-e] { border-radius: 0; }
+.nr-np.t-fan .np-body .np-p:first-child { text-indent: 0; }
