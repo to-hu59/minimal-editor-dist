@@ -235,9 +235,9 @@ function render() {
   let h = '';
   if (S.kind === '新聞') {
     const p = S.paper, own = isOwn(p.写真);
-    h += `<div class="card"><h2>紙面</h2>${fld('見た目', 'paper.見た目', p.見た目, { sel: [['', 'リアル新聞（現代の紙面）'], ['号外', 'ファンタジー新聞（王都の号外）']] })}${fld('題字（新聞の名前）', 'paper.題字', p.題字)}<div class="row2">${fld('日付', 'paper.日付', p.日付)}${fld(p.見た目 ? '右に出る字（定価など）' : '号・面', 'paper.号', p.号)}</div>${p.見た目 ? fld('題字の上の飾り（なくてもよい）', 'paper.飾り', p.飾り) : ''}</div>`;
-    h += `<div class="card"><h2>見出し</h2>${fld('札（独自スクープ・号外など。空にすると出ない）', 'paper.印', p.印)}${fld('見出し', 'paper.見出し', p.見出し, { area: 1 })}${fld('サブ見出し（空にすると出ない）', 'paper.副題', p.副題)}</div>`;
-    h += `<div class="card"><h2>本文</h2>${fld('段落（1行が1段落）', 'paper.body', p.body, { area: 1 })}<div class="row2">${fld('書いた人（署名。空にすると出ない）', 'paper.署名', p.署名)}${fld('署名の位置', 'paper.署名位置', p.署名位置, { sel: [['', '記事の右下'], ['文末', '最後の段落の終わり']] })}</div></div>`;
+    h += `<div class="card"><h2>紙面</h2>${fld('見た目', 'paper.見た目', p.見た目, { sel: [['', 'リアル新聞（現代の紙面）'], ['号外', 'ファンタジー新聞（王都の号外）']] })}${fld('題字（新聞の名前。空にすると出ない）', 'paper.題字', p.題字)}<div class="row2">${fld('日付', 'paper.日付', p.日付)}${fld(p.見た目 ? '右に出る字（定価など）' : '号・面', 'paper.号', p.号)}</div>${p.見た目 ? fld('題字の上の飾り（なくてもよい）', 'paper.飾り', p.飾り) : ''}</div>`;
+    h += `<div class="card"><h2>見出し</h2>${fld('札（独自スクープ・号外など。空にすると出ない）', 'paper.印', p.印)}${fld('見出し（空にすると出ない）', 'paper.見出し', p.見出し, { area: 1 })}${fld('サブ見出し（空にすると出ない）', 'paper.副題', p.副題)}</div>`;
+    h += `<div class="card"><h2>本文</h2>${fld('段落（1行が1段落。「見出し：」で始まる行は、並ぶ見出しになる。「｜」のあとは小さい字）', 'paper.body', p.body, { area: 1 })}<div class="row2">${fld('書いた人（署名。空にすると出ない）', 'paper.署名', p.署名)}${fld('署名の位置', 'paper.署名位置', p.署名位置, { sel: [['', '記事の右下'], ['文末', '最後の段落の終わり']] })}</div></div>`;
     h += `<div class="card"><h2>写真・挿絵</h2><div class="row2">${fld('写真', 'paper.写真', own ? '__own' : p.写真, { sel: [['', 'なし（出さない）']].concat(own ? PHOTOS.map(([v, t]) => v === '__own' ? [v, '自分の画像（選んだもの）'] : [v, t]) : PHOTOS) })}${p.写真 === '枠' ? fld('枠の中の字', 'paper.札', p.札, { ph: p.見た目 ? '【銅版画・現地スケッチ】' : '【報道写真】' }) : ''}</div>${p.写真 ? fld('説明（なくてもよい）', 'paper.説明', p.説明) : ''}${own ? `<div class="ownph"><img src="${esc(p.写真)}" alt=""><button type="button" class="add" data-pick="paper">別の画像にする</button></div>` : ''}<p class="note">リアル新聞では白黒に、ファンタジー新聞ではセピアになります。</p></div>`;
   } else if (S.kind === 'コラム') {
     const c = S.column;

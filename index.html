@@ -2401,6 +2401,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 30.1（2026-12-07）</b><br>新聞で、書いていないところは出さなくなりました（題字・見出しも。札も見出しもサブ見出しも無ければ、下の線ごと出ません）。文を選んで「新聞を作る」を押したときは、見本の字や写真の枠を入れず、選んだ文だけで組みます（[ ] で閉じた頭の行は見出しとサブ見出し、終わりの「―」で始まる短い行は署名、ほかは本文）。見た目は近くの新聞に合わせます。[ ] で閉じた行だけを選んだときは、見出しが並ぶ紙面になります（行の中の「―」のあとは小さい字）。紙面の余白と行間を詰めて、ページをまたぎにくくしました。続きのページでは頭文字を大きくしません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30（2026-12-07）</b><br>特殊演出に「新聞」を足しました。紙の新聞の紙面（題字・見出し・本文・署名・写真の枠）を本文の中にそのまま出せます。見た目は「リアル新聞」と「ファンタジー新聞（号外）」の2つです。特殊演出の「メーカー」の「新聞を作る」から作れて、文を選んでから押すと選んだ文が本文になります。「最新版にする」で読み込み直したあとは、押したときの画面（読む画面・作品の画面・Wikiのページ・あらすじ・編集中の書きかけ）に戻ります。ステータス画面の装備は同じ種類だけが入れかわり、種類のちがう装備は「前の装備」に入らなくなりました。「まとめて作る」で巻を選ぶと、前の章の形と続きの番号が入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.11（2026-12-07）</b><br>アプリ全体を軽くしました（画面を切りかえるたびの調べ直し・本棚・Driveの同期・Wikiの保存）。Wikiで足した種類は作品ごとになり、ほかの作品の種類は「カテゴリを整える」から借りられます。「持ち物」「作ったもの」は、ステータス画面の中ではなくページの上の欄に出ます。Wikiのカテゴリは「主人公」がいつも一番上、「ヒロイン」「相手役」がそのすぐ下に出て、表紙の行も「カテゴリを整える」の順になりました。あらすじの巻の画面に「前の巻」「次の巻」を付けました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.10（2026-12-07）</b><br>Wikiを軽くしました。項目のページを開くたびに、全部の作品のWikiを何度も読み直していたのをやめました。本文から関係を作り直すのも、中身が変わったときだけにしました。見た目や機能は変わりません。</div>
@@ -11031,6 +11032,25 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const NEWS_MAKER_RE = /^［報道[ \t][^］\n]*形=(?:炎上|ニュース|動画|コラム|タイムライン|新聞)(?:[ \t]|］)/;
         const TL_MAKER_RE = /^［報道[ \t][^］\n]*形=タイムライン(?:[ \t]|］)/;
         // メーカーのボタンを、文を選んで押したとき：選んだ文を中身にして開く（入れると、選んだところと入れかわる）
+        // 30.1：選んだ文から新聞を作る。見本の字や写真の枠は入れず、選んだ文だけで組む。
+        // [ ] で閉じた頭の行＝見出し、その次の [ ] の行＝サブ見出し、終わりの「―〇〇」の行＝署名、ほかは本文（行の頭と終わりの [ ] は取る）。見た目は近くの新聞に合わせる
+        function fxPaperFromLines(lines, before, after) {
+            const A = v => String(v).trim().replace(/[ \t]+/g, '　').replace(/［/g, '[').replace(/］/g, ']');
+            const whole = l => { const m = l.match(/^[\[［]([^\[\]［］]+)[\]］]$/); return m ? m[1].trim() : ''; };
+            let L = lines.map(l => l.trim()).filter(Boolean), hd = '', sub = '', by = '';
+            const re = /［報道[ \t][^］\n]*形=新聞[^］\n]*］/g, lookOf = t => { const k = t.match(/[ \t]見た目=([^ \t］]+)/); return k ? k[1] : ''; };
+            let look = '', m, got = false; while ((m = re.exec(String(before || '')))) { look = lookOf(m[0]); got = true; }
+            if (!got) { re.lastIndex = 0; m = re.exec(String(after || '')); if (m) look = lookOf(m[0]); }
+            // 選んだ行が全部 [ ] で閉じた行（2行以上）＝見出しだけが並ぶ紙面。行の中の「―」のあとは、小さい字（副題・書いた人）
+            if (L.length >= 2 && L.every(whole)) {
+                const c = x => x.trim().replace(/｜/g, '|');
+                return '［報道 形=新聞' + (look ? ' 見た目=' + look : '') + '］\n' + L.map(l => { const t = whole(l), k = t.match(/^(.+?)\s*([―—─]{1,2}\s*\S.*)$/); return '見出し：' + c(k ? k[1] : t) + (k ? '｜' + c(k[2]) : ''); }).join('\n') + '\n［／報道］';
+            }
+            if (L.length && whole(L[0])) { hd = whole(L.shift()); if (L.length && whole(L[0])) sub = whole(L.shift()); }
+            if (L.length > 1 || (L.length === 1 && hd)) { const t = L[L.length - 1].replace(/[\]］]$/, '').replace(/^[\[［]/, '').trim(); if (/^[―—─－–\-]{1,3}\s*\S/.test(t) && t.length <= 30 && !/[。．.！？!?]$/.test(t)) { by = t; L.pop(); } }
+            L = L.map(l => { let x = l; if (/^[\[［]/.test(x) && !/[\]］]/.test(x.slice(1).replace(/[\]］]$/, ''))) x = x.slice(1); if (/[\]］]$/.test(x) && !/[\[［]/.test(x)) x = x.slice(0, -1); return x.trim().replace(/［/g, '[').replace(/］/g, ']').replace(/^(写真|見出し)：/, '$1:'); }).filter(Boolean);
+            return '［報道 形=新聞' + (look ? ' 見た目=' + look : '') + (hd ? ' 見出し=' + A(hd) : '') + (sub ? ' 副題=' + A(sub) : '') + (by ? ' 署名=' + A(by) : '') + '］\n' + L.join('\n') + (L.length ? '\n' : '') + '［／報道］';
+        }
         function fxMakerFromSel(kind, sel) {
             const src = draftSource(), picked = src.slice(sel.start, sel.end).replace(/^\n+|\n+$/g, ''); if (!picked.trim()) return false;
             const conv = { line: 'line', timeline: 'tl-xd', 'news-video': 'video', 'news-column': 'column' }[kind];
@@ -11039,7 +11059,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             let s2 = null, title = '';
             if (kind === 'letter' || kind === 'report' || kind === 'email') { const tag = kind === 'letter' ? '手紙' : kind === 'report' ? '書類' : 'メール'; s2 = '［' + tag + ' 見た目=提供版］\n' + picked + '\n［／' + tag + '］'; title = kind === 'letter' ? '手紙' : kind === 'report' ? '調査票' : 'メール'; }
             else if (kind === 'news-article') { s2 = NEWS_MAKER_SRC[kind].replace('ここに本文が入ります。', lines.join('\n')); title = 'ニュース記事'; }
-            else if (kind === 'news-paper') { s2 = NEWS_MAKER_SRC[kind].replace('ここに本文が入ります。', lines.map(l => l.trim().replace(/［/g, '[').replace(/］/g, ']').replace(/^写真：/, '写真:')).join('\n')); title = '新聞'; }
+            else if (kind === 'news-paper') { s2 = fxPaperFromLines(lines, src.slice(0, sel.start), src.slice(sel.end)); title = '新聞'; }
             else if (kind === 'news-trend') { s2 = NEWS_MAKER_SRC[kind].replace(/\n@news_now｜[^\n]*\n@someone｜[^\n]*/, '\n' + lines.map((l, i) => /^@[^｜]+｜/.test(l.trim()) ? l.trim() : '@user' + (i + 1) + '｜' + l.trim()).join('\n')); title = 'トレンド'; }
             if (!s2) return false;
             fxOpenMaker({ src: s2, title, replace: rp }); return true;
@@ -15587,8 +15607,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '30';
-        const APP_BUILD = '20261207165450';
+        const APP_VERSION = '30.1';
+        const APP_BUILD = '20261207190251';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -17294,7 +17314,7 @@ class ReaderPaginator {
    [...node.childNodes].forEach(visit);
   };visit(this.root);this.length=offset;
   // 枠（fx〜のdiv）の中の文字には、一番外の枠の目印をつける。ページの切れ目が枠の途中にならないように使う
-  for(const u of this.units){let e=u.node.nodeType===3?u.node.parentElement:u.node,fr=null;while(e&&e!==this.root){if((e.tagName==='DIV'&&/(^|\s)fx/.test(e.className||''))||(e.classList&&(e.classList.contains('tx')||e.classList.contains('az-board-view')||e.classList.contains('letter-container')||e.classList.contains('report-container')||e.classList.contains('email-container'))))fr=e;e=e.parentElement;}if(!fr&&u.atomic&&u.node.nodeType===1&&u.node.matches&&u.node.matches('.ym-line-view'))fr=u.node;u.frame=fr;{let g=u.node.nodeType===3?u.node.parentElement:u.node;u.grp=g&&g.closest?g.closest('.fxnews .tl-p,.fxnews .nr-vg,.fxnews .rp-box,.ydiary .dl,.ydiary .dhd'):null;if(u.grp&&!this.root.contains(u.grp))u.grp=null;}}
+  for(const u of this.units){let e=u.node.nodeType===3?u.node.parentElement:u.node,fr=null;while(e&&e!==this.root){if((e.tagName==='DIV'&&/(^|\s)fx/.test(e.className||''))||(e.classList&&(e.classList.contains('tx')||e.classList.contains('az-board-view')||e.classList.contains('letter-container')||e.classList.contains('report-container')||e.classList.contains('email-container'))))fr=e;e=e.parentElement;}if(!fr&&u.atomic&&u.node.nodeType===1&&u.node.matches&&u.node.matches('.ym-line-view'))fr=u.node;u.frame=fr;{let g=u.node.nodeType===3?u.node.parentElement:u.node;u.grp=g&&g.closest?g.closest('.fxnews .tl-p,.fxnews .nr-vg,.fxnews .rp-box,.fxnews .np-hi,.ydiary .dl,.ydiary .dhd'):null;if(u.grp&&!this.root.contains(u.grp))u.grp=null;}}
   // 演出ごとに、番号を付ける（縮めるときに使う）
   this.frameIds=new Map();let frameN=0;
   for(const u of this.units){if(u.frame&&!this.frameIds.has(u.frame)){this.frameIds.set(u.frame,++frameN);u.frame.setAttribute('data-fxpg',String(frameN));}}
@@ -17310,6 +17330,8 @@ class ReaderPaginator {
   let ancestor=range.commonAncestorContainer;if(ancestor.nodeType===3)ancestor=ancestor.parentNode;
   while(ancestor&&ancestor!==this.root){const parent=ancestor.cloneNode(false);while(wrapper.firstChild)parent.append(wrapper.firstChild);wrapper.append(parent);ancestor=ancestor.parentNode;}
   while(wrapper.firstChild)fragment.append(wrapper.firstChild);
+  // 新聞：はじめの段落の途中から始まるページでは、頭文字を大きくしない
+  if(start>0){const pOf=n=>{const e=n.nodeType===3?n.parentElement:n;return e&&e.closest?e.closest('.np-p1'):null;},x=pOf(a.node);if(x&&x===pOf(this.units[start-1].node)){const c=fragment.querySelector('.np-p1');if(c)c.classList.remove('np-p1');}}
   fragment.querySelectorAll('[data-fxpg]').forEach(el=>{const z=this.frameZoom.get(Number(el.getAttribute('data-fxpg')));if(z&&z<1)frameScale(el,z);});
   return fragment;
  }

@@ -493,12 +493,13 @@
 .nr-np.nr-playing .nr-in:not(.on) { transform: translateY(10px); }
 .nr-np .nr-tg, .nr-np .nr-ts { color: inherit; font-weight: inherit; }
 .nr-np .np-name { font-weight: 900; line-height: 1.15; }
-.nr-np .np-kick { display: inline-block; font-weight: 900; font-size: 12.5px; margin-bottom: 8px; }
+.nr-np .np-kick { display: inline-block; font-weight: 900; font-size: 12.5px; }
+.nr-np .np-kw { margin-bottom: 7px; }
 .nr-np .np-main { margin: 0 0 6px; font-size: 25px; font-weight: 900; line-height: 1.4; }
 .nr-np .np-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
 .nr-np .np-col { flex: 1.35 1 260px; min-width: 0; }
 .nr-np .np-ph { flex: 1 1 200px; min-width: 0; margin: 0; display: flex; flex-direction: column; }
-.nr-np .np-p { margin: 0 0 .75em; text-indent: 1em; text-align: justify; line-height: inherit; }
+.nr-np .np-p { margin: 0 0 .5em; text-indent: 1em; text-align: justify; line-height: inherit; }
 .nr-np .np-pv { width: 100%; aspect-ratio: 4 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
 .nr-np .np-pv svg { width: 40px; height: 40px; margin-bottom: 4px; opacity: .75; }
 .nr-np .np-ph img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
@@ -507,33 +508,33 @@
 .nr-np .np-by { font-weight: 700; }
 .nr-np .np-by.in { margin-left: .5em; }
 /* リアル新聞 */
-.nr.nr-np.t-real { background: #f4f3ef; color: #18181b; border: 1px solid #d4d4d8; box-shadow: 0 10px 30px rgba(0, 0, 0, .12), inset 0 0 40px rgba(0, 0, 0, .03); padding: 28px 32px; }
-.nr-np.t-real .np-mast { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; border-bottom: 3px double #18181b; padding-bottom: 9px; margin-bottom: 18px; }
+.nr.nr-np.t-real { background: #f4f3ef; color: #18181b; border: 1px solid #d4d4d8; box-shadow: 0 10px 30px rgba(0, 0, 0, .12), inset 0 0 40px rgba(0, 0, 0, .03); padding: 22px 24px; }
+.nr-np.t-real .np-mast { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; border-bottom: 3px double #18181b; padding-bottom: 8px; margin-bottom: 13px; }
 .nr-np.t-real .np-name { font-size: 28px; letter-spacing: .25em; border: 2px solid #18181b; padding: 5px 4px 5px 11px; background: #faf9f6; }
 .nr-np.t-real .np-meta { text-align: right; font-size: 12px; color: #3f3f46; line-height: 1.4; }
 .nr-np.t-real .np-meta span { display: block; }
-.nr-np.t-real .np-hl { border-bottom: 1px solid #a1a1aa; padding-bottom: 14px; margin-bottom: 18px; }
+.nr-np.t-real .np-hl { border-bottom: 1px solid #a1a1aa; padding-bottom: 10px; margin-bottom: 13px; }
 .nr-np.t-real .np-kick { background: #18181b; color: #faf9f6; padding: 2px 9px; letter-spacing: .15em; }
 .nr-np.t-real .np-main { letter-spacing: -.01em; }
 .nr-np.t-real .np-sub { font-size: 16px; font-weight: 700; color: #3f3f46; border-left: 4px solid #18181b; padding-left: 9px; }
-.nr-np.t-real .np-body { font-size: 15px; line-height: 1.85; }
+.nr-np.t-real .np-body { font-size: 15px; line-height: 1.7; }
 .nr-np.t-real .np-ph { border: 1px solid #71717a; background: #e4e4e7; padding: 6px; }
 .nr-np.t-real .np-pv { background: repeating-linear-gradient(45deg, #d4d4d8, #d4d4d8 6px, #c4c4c8 6px, #c4c4c8 12px); color: #3f3f46; border: 1px solid #a1a1aa; filter: grayscale(100%) contrast(115%); }
 .nr-np.t-real .np-ph img { border: 1px solid #a1a1aa; filter: grayscale(100%) contrast(115%); }
 .nr-np.t-real .np-ph figcaption { font-size: 12px; color: #27272a; }
 .nr-np.t-real .np-by { font-size: 13.5px; color: #3f3f46; letter-spacing: .05em; }
 /* ファンタジー新聞（王都の号外） */
-.nr.nr-np.t-fan { background: #efe2c6; color: #2c1e12; border: 4px double #6b4c2a; border-radius: 4px; box-shadow: 0 12px 35px rgba(44, 30, 18, .25), inset 0 0 60px rgba(139, 98, 52, .25); padding: 34px 30px; font-family: "Yu Mincho", "游明朝", "MS Mincho", Georgia, serif !important; }
-.nr-np.t-fan .np-mast { display: flex; flex-direction: column; align-items: center; text-align: center; border-bottom: 3px double #5c3d1e; padding-bottom: 13px; margin-bottom: 18px; }
+.nr.nr-np.t-fan { background: #efe2c6; color: #2c1e12; border: 4px double #6b4c2a; border-radius: 4px; box-shadow: 0 12px 35px rgba(44, 30, 18, .25), inset 0 0 60px rgba(139, 98, 52, .25); padding: 24px 24px; font-family: "Yu Mincho", "游明朝", "MS Mincho", Georgia, serif !important; }
+.nr-np.t-fan .np-mast { display: flex; flex-direction: column; align-items: center; text-align: center; border-bottom: 3px double #5c3d1e; padding-bottom: 9px; margin-bottom: 13px; }
 .nr-np.t-fan .np-orn { font-size: 12.5px; letter-spacing: .3em; color: #785530; margin-bottom: 4px; }
 .nr-np.t-fan .np-name { font-size: 30px; letter-spacing: .2em; color: #3b230e; text-shadow: 1px 1px 0 rgba(255, 255, 255, .4); }
 .nr-np.t-fan .np-meta { width: 100%; display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #5c3d1e; border-top: 1px solid #9c7a54; margin-top: 8px; padding-top: 5px; }
-.nr-np.t-fan .np-hl { border-bottom: 2px solid #6b4c2a; padding-bottom: 14px; margin-bottom: 18px; text-align: center; }
+.nr-np.t-fan .np-hl { border-bottom: 2px solid #6b4c2a; padding-bottom: 10px; margin-bottom: 13px; text-align: center; }
 .nr-np.t-fan .np-kick { background: #7f1d1d; color: #fef3c7; padding: 2px 14px; border: 1px solid #450a0a; letter-spacing: .2em; }
 .nr-np.t-fan .np-main { color: #241409; }
 .nr-np.t-fan .np-sub { font-size: 15.5px; font-weight: 700; color: #5c3d1e; font-style: italic; }
-.nr-np.t-fan .np-body { font-size: 15.5px; line-height: 1.9; }
-.nr-np.t-fan .np-body .np-p:first-child::first-letter { font-size: 2.2em; font-weight: 900; float: left; line-height: 1; margin-right: .15em; color: #7f1d1d; }
+.nr-np.t-fan .np-body { font-size: 15.5px; line-height: 1.72; }
+.nr-np.t-fan .np-body .np-p1::first-letter { font-size: 2.2em; font-weight: 900; float: left; line-height: 1; margin-right: .15em; color: #7f1d1d; }
 .nr-np.t-fan .np-ph { border: 2px solid #6b4c2a; background: #e3d1ae; padding: 8px; }
 .nr-np.t-fan .np-pv { background: radial-gradient(circle, #d6c199 0%, #bfa373 100%); color: #4a3219; border: 1px dashed #6b4c2a; }
 .nr-np.t-fan .np-ph img { border: 1px dashed #6b4c2a; filter: sepia(55%) contrast(105%); }
@@ -545,4 +546,20 @@
   .nr-np .np-main { font-size: 20px; }
 }
 .fxnews .nr-np [data-e] { border-radius: 0; }
-.nr-np.t-fan .np-body .np-p:first-child { text-indent: 0; }
+.nr-np.t-fan .np-body .np-p1 { text-indent: 0; }
+/* 30.1：書いていない部品は出さない・紙面を詰める（ページをまたぎにくくする）。頭文字は記事のはじめの段落だけ（続きのページでは大きくしない） */
+.nr-np .np-hl > :last-child, .nr-np .np-body .np-p:last-child { margin-bottom: 0; }
+.nr-np.t-real .np-mast.no-name { justify-content: flex-end; }
+.nr-np.t-fan .np-mast.no-name .np-meta { border-top: 0; margin-top: 0; padding-top: 0; }
+.nr-np .np-hl:last-child, .nr-np .np-mast:last-child { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+/* 30.1：紙に並ぶ見出し（「見出し：〜｜小さい字」の行） */
+.nr-np .np-hi { padding: 8px 0; border-bottom: 1px solid rgba(24, 24, 27, .22); text-indent: 0; }
+.nr-np .np-hi:first-child { padding-top: 0; }
+.nr-np .np-hi:last-child { border-bottom: 0; padding-bottom: 0; }
+.nr-np .np-ht { font-size: 17.5px; font-weight: 900; line-height: 1.45; }
+.nr-np .np-hs { font-size: 12.5px; line-height: 1.4; text-align: right; margin-top: 3px; color: #3f3f46; }
+.nr-np .np-hi + .np-p { margin-top: .7em; }
+.nr-np.t-fan .np-hi { border-bottom-color: rgba(107, 76, 42, .5); }
+.nr-np.t-fan .np-ht { color: #241409; }
+.nr-np.t-fan .np-hs { color: #5c3d1e; font-style: italic; }
+@media (max-width: 600px) { .nr-np .np-ht { font-size: 16px; } }

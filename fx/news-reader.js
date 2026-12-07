@@ -223,22 +223,35 @@ const NP_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const npFan = a => /^(号外|ファンタジー|瓦版)/.test(a.見た目 || '');
 function paper(a, R, base) {
   const fan = npFan(a), ph = R.find(r => r.k === '写真'), body = R.filter(r => r.k !== '写真');
+  // 30.1：書いていない部品は出さない（題字・見出しも。空白だけの値も空とみなす）
+  const has = k => String(a[k] || '').replace(/[\s\u3000\u200b]/g, '') !== '';
   const img = n => /^(md_|ph_|sc_|hs_|sn_)[a-z_]+$/.test(n || '') ? `${base}a/${n}.jpg` : /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(n || '') || /^https?:\/\/[^\s"'<>]+$/.test(n || '') ? n : '';
-  const inl = a.署名位置 === '文末' && a.署名 && body.length;
+  // 「見出し：〜｜小さい字」の行は、紙に並ぶ見出し（見出しだけが並ぶ紙面）
+  const hrow = r => { const t = String(r.raw || '').trim().replace(/^見出し：/, ''), k = t.indexOf('｜'); return [(k < 0 ? t : t.slice(0, k)).trim(), (k < 0 ? '' : t.slice(k + 1)).trim()]; };
+  const firstP = body.findIndex(r => r.k !== '見出し');
+  const inl = a.署名位置 === '文末' && has('署名') && body.length && body[body.length - 1].k !== '見出し';
   const by = cls => `<span class="np-by${cls}" data-e="a:署名">${esc(a.署名)}</span>`;
-  const ps = body.map((r, i) => i === body.length - 1 && inl
-    ? `<p class="np-p"><span data-e="r:${r.i}:raw">${tx(String(r.raw || '').trim())}</span>${by(' in')}</p>`
-    : `<p class="np-p" data-e="r:${r.i}:raw">${tx(String(r.raw || '').trim())}</p>`).join('');
+  const ps = body.map((r, i) => r.k === '見出し'
+    ? (([h, s]) => `<div class="np-hi nr-in"><div class="np-ht" data-e="r:${r.i}:h0">${tx(h)}</div>${s ? `<div class="np-hs" data-e="r:${r.i}:h1">${tx(s)}</div>` : ''}</div>`)(hrow(r))
+    : i === body.length - 1 && inl
+    ? `<p class="np-p${i === firstP ? ' np-p1' : ''}"><span data-e="r:${r.i}:raw">${tx(String(r.raw || '').trim())}</span>${by(' in')}</p>`
+    : `<p class="np-p${i === firstP ? ' np-p1' : ''}" data-e="r:${r.i}:raw">${tx(String(r.raw || '').trim())}</p>`).join('');
   let fig = '';
   if (ph) {
     const u = img(ph.v[0]), cap = ph.v.slice(1).join('｜'), lab = ph.o.札 || (fan ? '【銅版画・現地スケッチ】' : '【報道写真】');
     fig = `<figure class="np-ph nr-in">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<div class="np-pv">${fan ? NP_BOOK : NP_CAM}<span data-e="r:${ph.i}:o:札">${esc(lab)}</span></div>`}${cap ? `<figcaption data-e="r:${ph.i}:cap">${tx(cap)}</figcaption>` : ''}</figure>`;
   }
-  return `<div class="nr nr-np t-${fan ? 'fan' : 'real'}">`
-    + `<div class="np-mast nr-in">${fan && a.飾り ? `<div class="np-orn" data-e="a:飾り">${esc(a.飾り)}</div>` : ''}<div class="np-name" data-e="a:題字">${esc(a.題字 || (fan ? '王都クロニクル号外' : '日刊新聞'))}</div>`
-    + (a.日付 || a.号 ? `<div class="np-meta">${a.日付 ? `<span data-e="a:日付">${esc(a.日付)}</span>` : ''}${a.号 ? `<span data-e="a:号">${esc(a.号)}</span>` : ''}</div>` : '') + `</div>`
-    + `<div class="np-hl nr-in">${a.印 ? `<div><span class="np-kick" data-e="a:印">${esc(a.印)}</span></div>` : ''}<h3 class="np-main" data-e="a:見出し">${tx(a.見出し || '見出しを入れます')}</h3>${a.副題 ? `<div class="np-sub" data-e="a:副題">${tx(a.副題)}</div>` : ''}</div>`
-    + `<div class="np-grid${ph ? ' has-ph' : ''}"><div class="np-col">${ps ? `<div class="np-body nr-in">${ps}</div>` : ''}${a.署名 && !inl ? `<div class="np-byw nr-in">${by('')}</div>` : ''}</div>${fig}</div>`
+  const orn = fan && has('飾り'), meta = has('日付') || has('号');
+  const mast = has('題字') || orn || meta
+    ? `<div class="np-mast nr-in${has('題字') ? '' : ' no-name'}">${orn ? `<div class="np-orn" data-e="a:飾り">${esc(a.飾り)}</div>` : ''}${has('題字') ? `<div class="np-name" data-e="a:題字">${esc(a.題字)}</div>` : ''}`
+      + (meta ? `<div class="np-meta">${has('日付') ? `<span data-e="a:日付">${esc(a.日付)}</span>` : ''}${has('号') ? `<span data-e="a:号">${esc(a.号)}</span>` : ''}</div>` : '') + `</div>`
+    : '';
+  const hl = has('印') || has('見出し') || has('副題')
+    ? `<div class="np-hl nr-in">${has('印') ? `<div class="np-kw"><span class="np-kick" data-e="a:印">${esc(a.印)}</span></div>` : ''}${has('見出し') ? `<h3 class="np-main" data-e="a:見出し">${tx(a.見出し)}</h3>` : ''}${has('副題') ? `<div class="np-sub" data-e="a:副題">${tx(a.副題)}</div>` : ''}</div>`
+    : '';
+  const sign = has('署名') && !inl ? `<div class="np-byw nr-in">${by('')}</div>` : '';
+  return `<div class="nr nr-np t-${fan ? 'fan' : 'real'}">` + mast + hl
+    + (ps || sign || fig ? `<div class="np-grid${ph ? ' has-ph' : ''}"><div class="np-col">${ps ? `<div class="np-body nr-in">${ps}</div>` : ''}${sign}</div>${fig}</div>` : '')
     + `</div>`;
 }
 // 読む画面は改行をそのまま空白として出すので、部品の HTML の改行は取り除く
@@ -253,7 +266,7 @@ function plain(src) {
   else if (a.形 === 'おすすめ') d.R.forEach(r => out.push(r.k ? (r.v[0] || '') : r.raw.trim().replace(/^[\[［]\s*|\s*[\]］]$/g, '')));
   else if (a.形 === '見出し') d.R.forEach(r => out.push(r.raw.trim().replace(/^[\[［]\s*|\s*[\]］]$/g, '')));
   else if (a.形 === 'タイムライン') { if (a.タグ) out.push(a.タグ); d.R.forEach(r => { if (r.k === '投稿' || r.k === '返信' || r.k === '返信の返信') out.push(r.v[2] || ''); else if (r.k === '画像') out.push(r.v.slice(0, 2).join(' ')); else if (r.k === 'ショート') out.push(r.v[0] || ''); else if (r.k === '動画') out.push(r.v.slice(0, 2).join(' ')); }); }
-  else if (a.形 === '新聞') { const ph = d.R.find(r => r.k === '写真'); out.push(a.題字 || ''); if (a.印) out.push(a.印); out.push(a.見出し || ''); if (a.副題) out.push(a.副題); d.R.forEach(r => { if (r.k !== '写真') out.push(String(r.raw || '').trim()); }); if (a.署名) out.push(a.署名); if (ph && ph.v.length > 1) out.push(ph.v.slice(1).join('｜')); }
+  else if (a.形 === '新聞') { const ph = d.R.find(r => r.k === '写真'); out.push(a.題字 || ''); if (a.印) out.push(a.印); out.push(a.見出し || ''); if (a.副題) out.push(a.副題); d.R.forEach(r => { if (r.k === '見出し') out.push(String(r.raw || '').trim().replace(/^見出し：/, '').replace(/｜/g, ' ')); else if (r.k !== '写真') out.push(String(r.raw || '').trim()); }); if (a.署名) out.push(a.署名); if (ph && ph.v.length > 1) out.push(ph.v.slice(1).join('｜')); }
   else if (a.形 === 'コラム') { if (a.分類) out.push(a.分類); out.push(a.題 || ''); d.R.forEach(r => out.push(String(r.raw || '').trim().replace(/\*\*/g, ''))); if (a.署名) out.push(a.署名); }
   else { if (!a.続き) out.push(a.題 || '動画のコメント欄'); d.R.forEach(r => out.push(r.v.length >= 2 ? r.v.slice(1).join('｜') : String(r.v[0] || '').replace(/^\s*[―—─－]{1,3}\s*/, ''))); }
   return out.map(s => String(s).replace(/／/g, ' ').trim()).filter(Boolean).join('\n') || '​';
@@ -350,6 +363,8 @@ function edit(src, key, val) {
   const lines = m[4].split('\n'), idx = []; lines.forEach((l, j) => { if (l.trim()) idx.push(j); });
   const j = idx[+a]; if (j == null) return src;
   const raw = lines[j].replace(/\r$/, ''), lead = raw.match(/^\s*/)[0], r = rows(raw)[0];
+  // 新聞の「見出し：〜｜小さい字」の行（h0＝見出し・h1＝小さい字）。見出しを空にすると行ごと消える
+  if (b === 'h0' || b === 'h1') { const t = raw.trim().replace(/^見出し：/, ''), k = t.indexOf('｜'), h = b === 'h0' ? val.replace(/｜/g, '|') : (k < 0 ? t : t.slice(0, k)).trim(), s = b === 'h1' ? val.replace(/｜/g, '|') : (k < 0 ? '' : t.slice(k + 1)).trim(); if (!h) lines.splice(j, 1); else lines[j] = lead + '見出し：' + h + (s ? '｜' + s : ''); return m[1] + m[2] + m[3] + lines.join('\n') + m[5]; }
   if (!val && b !== 'cap' && b !== 'u' && !/^(v\d|o)$/.test(b)) { lines.splice(j, 1); return m[1] + m[2] + m[3] + lines.join('\n') + m[5]; }
   let v = r.v.slice(); const pre = ((v[0] || '').match(/^\s*(└|[―—─－]{1,3})\s*/) || [''])[0];
   if (b === 'o') { const o = Object.assign({}, r.o), w = /^(返信|RP|いいね|表示|時間|色|字|背景|写真|出す|先|フォロー)$/.test(c) ? val.replace(/[｜\s]/g, '') : val.replace(/｜/g, '|').replace(/\s+/g, ' ').trim(); if (w) o[c] = w; else delete o[c]; lines[j] = lead + (r.k ? r.k + '：' : '') + v.concat(Object.entries(o).map(([x, y]) => x + '=' + y)).join('｜'); return m[1] + m[2] + m[3] + lines.join('\n') + m[5]; }
