@@ -2358,6 +2358,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 29.10（2026-12-07）</b><br>Wikiを軽くしました。項目のページを開くたびに、全部の作品のWikiを何度も読み直していたのをやめました。本文から関係を作り直すのも、中身が変わったときだけにしました。見た目や機能は変わりません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.9（2026-12-07）</b><br>Wikiのまとめのページ：見出しの下に「作成者」（製作者・作った人）を書くと、その人のページに「作ったもの」の行が出るようにしました。まとめのページの名前に「製作」「錬金」などが入っていれば、その名前の行になり、押すとまとめのページが開きます。持ち主・使用者とは別に数えます。<br>個別のページにも「製作者」を書けます。上の欄に「製作者」の行が出ます。<br>まとめのページの「関連事件」に書いた項目のページに、「関わったもの」の行が出ます。すぐ下にもっと小さい見出しが続く見出しは、小分けの名前として読みます。<br>「章・巻をまとめて作る」に「いまある巻に、章を足す（まとめて）」を足しました。巻の範囲と番号を選ぶと、もうある番号は飛ばして、足りない章だけを番号の順に入れます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.8（2026-12-07）</b><br>Wikiの項目の編集：新しい項目を保存すると、作った項目のページが開くようにしました（今までは、Wikiの最初の画面でした）。「‹」で、元いたページの元の場所に戻ります。一覧から作ったときは、一覧の元の場所に戻ります。<br>「カテゴリ（いくつでも）」の「追加」を押しても、欄が閉じなくなりました。続けて足せます。Enter でも足せます。<br>本文の上のボタンに「＋ [ ]」を足しました。「＋ リンク」は、名前を「＋ [[ ]]」に変えました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.7（2026-12-07）</b><br>取り込み：ZIP の図を、地図にも入れられるようにしました。取り込みの画面で、図ごとに「地図にも」にチェックを入れます（名前に「配置図」「間取り」「地図」などが入っている図は、最初からチェックが入っています）。<br>ピンも自動で置きます。SVG の図は、箱の文字が項目の名前と合う箱に置きます。絵（PNG など）は、ZIP に「pins.txt」（ピンの場所を書いたファイル）を入れると、その場所に置きます。同じ図をもう一度取り込んでも、地図は増えません。ピンのある地図は変えません。</div>
@@ -6963,12 +6964,19 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 本文の「## 関係」（見出しに「関係」が入っていればよい）の行：「- 父：[[ユ・テホ]]（ひとこと）{{12話から}}」→ つながり。src:'text' の印を付け、保存のたびに作り直す
         // 作品名のページ（名前が本の題と同じで、種類が未分類か「作品」）。ギルドやアイテムではないので、所属・人員・持ち主・使用者の見出しは関係として読まない
         function wikiIsTitlePage(bookId, e) { const b = state.books.find(x => x.id === bookId), t = b ? String(b.title || '').trim() : '', c = e ? String(e.category || '') : ''; return !!(t && e && String(e.name || '').trim() === t && (!c || c === '未分類' || c === '作品')); }
-        function wikiTextRels(bookId, e, ents) {
-            const out = [], lines = wikiSrcNorm(state.books.find(b => b.id === bookId), String(e.basic || '')).split('\n'), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
-            const byName = new Map(); (ents || wikiEntries(bookId)).forEach(x => [x.name].concat(x.aliases || []).forEach(n => { const k = String(n || '').trim(); if (k && !byName.has(k)) byName.set(k, x.id); }));
+        // 名前 → id と、id → 種類 の表。全部の項目を作り直すときは、1回だけ作って使い回す（項目ごとに作ると、項目の数の2乗の手間になる）
+        function wikiRelPre(bookId, ents) {
+            const byName = new Map(), catOf = new Map();
+            for (const x of ents || wikiEntries(bookId)) { catOf.set(x.id, x.category || ''); for (const n of [x.name].concat(x.aliases || [])) { const k = String(n || '').trim(); if (k && !byName.has(k)) byName.set(k, x.id); } }
+            return { byName, catOf, bk: state.books.find(b => b.id === bookId) };
+        }
+        function wikiTextRels(bookId, e, ents, pre) {
+            if (!pre) pre = wikiRelPre(bookId, ents);
+            const out = [], lines = wikiSrcNorm(pre.bk, String(e.basic || '')).split('\n'), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
+            const byName = pre.byName;
             let inRel = false, inFam = false, inWork = false, inStaff = false, inMemb = false, inUser = false, userRole = '', userBack = '', userMaker = false, tbl = null, curHead = '', prevItem = '', prevInd = -1, lastRel = null, tgItem = null;
             const LKA = /\{\{\s*第?\s*(\d{1,4})\s*話(?:\s*から)?\s*\}\}/;
-            const catOf = new Map((ents || wikiEntries(bookId)).map(x => [x.id, x.category || '']));
+            const catOf = pre.catOf;
             const isTitle = wikiIsTitlePage(bookId, e), mkOk = !isTitle && (e.category || '') !== '人物' && (e.category || '') !== 'まとめ';
             for (const raw of lines) {
                 for (const gm0 of raw.matchAll(/\[\[([^\[\]\n]{1,200})\]\]/g)) {
@@ -7083,16 +7091,22 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return out;
         }
         // 全部の項目の「本文から作ったつながり」を作り直す（自分で入れたつながりは、そのまま。同じ相手・同じ関係なら、自分で入れたほうを使う）
+        // 作品の章立ての印（関係の「○巻CHAPTER○から」は章立てで話数に直すので、章立てが変わったら作り直す）
+        function wikiSyncBookSig(bk) { return !bk ? '' : String(bk.title || '') + '\u0001' + JSON.stringify(bk.ebookNames || 0) + '\u0001' + (bk.parts || []).map(p => (p.formatType || '') + ':' + (p.chapters || []).map(c => c.title).join('\u0002') + ':' + (p.volumes || []).map(v => v.title + '\u0003' + (v.chapters || []).map(c => c.title).join('\u0002')).join('\u0004')).join('\u0005'); }
         function wikiSyncTextRels(bookId) {
             const ents = wikiEntries(bookId); let changed = false;
+            // Wiki の中身（どの作品のものでも）も、この作品の章立ても、前に作り直したときと同じなら、何もしない（Wiki を開くたびに全部の項目を読み直さない）
+            const done = wikiSyncTextRels._done || (wikiSyncTextRels._done = {}), pre = wikiRelPre(bookId, ents), sigB = wikiSyncBookSig(pre.bk), last = done[bookId];
+            if (last && last.v === wJson._v && last.sig === sigB) return false;
             const next = ents.map(e => {
                 const manual = (e.rels || []).filter(r => r.src !== 'text'), had = (e.rels || []).filter(r => r.src === 'text');
-                const made = wikiTextRels(bookId, e, ents).filter(r => !manual.some(m => m.to === r.to && (m.label || '関連') === r.label));
+                const made = wikiTextRels(bookId, e, ents, pre).filter(r => !manual.some(m => m.to === r.to && (m.label || '関連') === r.label));
                 const sig = r => [r.to, r.label, r.back || '', r.staff ? 1 : 0, r.user ? 1 : 0, r.maker ? 1 : 0, r.tbl ? JSON.stringify(r.attrs || 0) : 0, r.note, r.ep, r.struck || 0, r.endEp || 0, r.endLabel || '', r.fam || 0, JSON.stringify(r.stages || 0), JSON.stringify(r.story || 0)];
                 if (JSON.stringify(had.map(sig)) === JSON.stringify(made.map(sig))) return e;
                 changed = true; return { ...e, rels: manual.concat(made) };
             });
             if (changed) wikiSetEntries(bookId, next);
+            wikiEntries(bookId); done[bookId] = { v: wJson._v, sig: sigB };   // 保存したあとの中身を読んでから、印を付ける
             return changed;
         }
         // 人員の見出し（ギルド・家門・騎士団・グループなどのページ。人物のページでは読まない）
@@ -12161,22 +12175,42 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         let wikiState = { view: 'list', editId: null, draft: null, pendingName: null, revealed: {}, confirmDel: false, filter: 'all', q: '', closed: {} };
 
         function wEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-        function wJson(key, fallback) { try { const v = JSON.parse(KV.getItem(key) || 'null'); return v == null ? fallback : v; } catch (e) { return fallback; } }
-        function wSave(key, val) { try { KV.setItem(key, JSON.stringify(val)); return true; } catch (e) { toast('保存できませんでした。容量を確認してください'); return false; } }
+        // Wiki（全部の作品が1つの文字）は大きく、1ページで100回ほど読むので、解釈した中身を覚えておく。保存の文字が変わったら、読み直す
+        // 覚えた中身は、保存しないまま書きかえないこと（書きかえるなら、写しを作ってから）。自動テストのとき（navigator.webdriver）は、毎回くらべて、ちがえば知らせる
+        function wJson(key, fallback, forSave) {   // forSave：このあとすぐ保存する読み出し（自動テストのくらべをしない）
+            if (key === 'yomimono_wiki_proto_v1') {
+                const raw = KV.getItem(key), c = wJson._c;
+                if (c && c.raw === raw) {
+                    if (wJson._chk === undefined) wJson._chk = (typeof navigator !== 'undefined' && navigator.webdriver === true);
+                    if (!wJson._chk || forSave || c.val == null) return c.val == null ? fallback : c.val;
+                    const now = JSON.stringify(c.val);
+                    if (now === raw) return c.val;
+                    let i = 0; while (i < now.length && i < raw.length && now[i] === raw[i]) i++;
+                    const msg = 'WIKI CACHE：覚えた中身が、保存しないまま書きかえられました … ' + raw.slice(Math.max(0, i - 60), i + 60) + ' → ' + now.slice(Math.max(0, i - 60), i + 60);
+                    (window.__wkCacheBad = window.__wkCacheBad || []).push(msg + '\n' + (new Error().stack || ''));
+                    setTimeout(() => { throw new Error(msg); }, 0);
+                }
+                let v = null; try { v = JSON.parse(raw || 'null'); } catch (e) { v = null; }
+                wJson._c = { raw, val: v }; wJson._v = (wJson._v || 0) + 1;
+                return v == null ? fallback : v;
+            }
+            try { const v = JSON.parse(KV.getItem(key) || 'null'); return v == null ? fallback : v; } catch (e) { return fallback; }
+        }
+        function wSave(key, val) { try { KV.setItem(key, JSON.stringify(val)); return true; } catch (e) { wJson._c = null; toast('保存できませんでした。容量を確認してください'); return false; } }
         function wikiEntries(bookId) { return ((wJson(WIKI_KEY, {})[bookId]) || {}).entries || []; }
-        function wikiSetEntries(bookId, entries) { const all = wJson(WIKI_KEY, {}); all[bookId] = Object.assign({}, all[bookId], { entries }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
+        function wikiSetEntries(bookId, entries) { const all = wJson(WIKI_KEY, {}, true); all[bookId] = Object.assign({}, all[bookId], { entries }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
         // 自分で作るカテゴリ（重要人物・勢力・第1部…）。1つの項目に複数つけられる。順番は並べ替えできる
         function wikiGroups(bookId) {
             const rec = wJson(WIKI_KEY, {})[bookId] || {}, g = (rec.groups || []).slice();
             for (const e of rec.entries || []) for (const n of e.groups || []) if (!g.includes(n)) g.push(n);
             return g;
         }
-        function wikiSetGroups(bookId, groups) { const all = wJson(WIKI_KEY, {}); all[bookId] = Object.assign({ entries: [] }, all[bookId], { groups }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
+        function wikiSetGroups(bookId, groups) { const all = wJson(WIKI_KEY, {}, true); all[bookId] = Object.assign({ entries: [] }, all[bookId], { groups }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
         // 図（SVG）は文字で小さいので、Wiki の入れ物にも写して、Drive の同期で別の端末へ届ける（写真などの画像は、この端末だけ）
         const WIKI_FIG_MAX = 400000;
         const isSvgRec = r => /svg/i.test((r && r.type) || '');
         function wikiFigs(bookId) { return ((wJson(WIKI_KEY, {})[bookId]) || {}).figs || []; }
-        function wikiSetFigs(bookId, figs) { const all = wJson(WIKI_KEY, {}); all[bookId] = Object.assign({ entries: [] }, all[bookId], { figs }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
+        function wikiSetFigs(bookId, figs) { const all = wJson(WIKI_KEY, {}, true); all[bookId] = Object.assign({ entries: [] }, all[bookId], { figs }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
         function wikiFigPut(bookId, name, svg) { if (!svg || svg.length > WIKI_FIG_MAX) return; const f = wikiFigs(bookId), o = f.find(x => x.name === name); if (o && o.svg === svg) return; wikiSetFigs(bookId, f.filter(x => x.name !== name).concat([{ name, svg }])); }
         function wikiFigDrop(bookId, name) { const f = wikiFigs(bookId); if (f.some(x => x.name === name)) wikiSetFigs(bookId, f.filter(x => x.name !== name)); }
         function wikiFigRename(bookId, from, to) { const f = wikiFigs(bookId); if (from !== to && f.some(x => x.name === from)) wikiSetFigs(bookId, f.filter(x => x.name !== to).map(x => x.name === from ? { name: to, svg: x.svg } : x)); }
@@ -13671,7 +13705,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 .replace(/[\s・･=＝ー\-‐－―_.,。、'"’”()（）「」『』【】\[\]]/g, '');
         }
         function wikiDupIgnore(bookId) { return ((wJson(WIKI_KEY, {})[bookId]) || {}).dupIgnore || []; }
-        function wikiDupIgnoreSet(bookId, list) { const all = wJson(WIKI_KEY, {}); if (!all[bookId]) return; all[bookId] = Object.assign({}, all[bookId], { dupIgnore: list }); wSave(WIKI_KEY, all); driveDirty(); }
+        function wikiDupIgnoreSet(bookId, list) { const all = wJson(WIKI_KEY, {}, true); if (!all[bookId]) return; all[bookId] = Object.assign({}, all[bookId], { dupIgnore: list }); wSave(WIKI_KEY, all); driveDirty(); }
         const wikiDupPairKey = (x, y) => [x, y].sort().join('|');
         function wikiDupPairs(bookId, entries) {
             const ents = entries || wikiEntries(bookId), ign = new Set(wikiDupIgnore(bookId)), by = new Map(), out = [], seen = new Set();
@@ -13977,7 +14011,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         //   pins: [{ id, to（項目の id）, name, x, y（絵の中の位置 0〜1）, ep, owners: [{ to, name, ep }] }] }
         // Wiki の入れ物に入れるので、Drive の同期でほかの端末にも届く（絵は、小さくした絵が図と同じ道で届く）
         function wikiMaps(bookId) { return ((wJson(WIKI_KEY, {})[bookId]) || {}).maps || []; }
-        function wikiSetMaps(bookId, maps) { const all = wJson(WIKI_KEY, {}); all[bookId] = Object.assign({ entries: [] }, all[bookId], { maps }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
+        function wikiSetMaps(bookId, maps) { const all = wJson(WIKI_KEY, {}, true); all[bookId] = Object.assign({ entries: [] }, all[bookId], { maps }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
         const wikiMapId = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         // 話数の鍵：「〇話から」が今の時点より先なら出さない（時点が分からないときは出す。ほかの鍵と同じ）
         function wikiMapShown(x, cur, all) { return !!all || !x.ep || !cur || Number(x.ep) <= cur; }
@@ -15302,8 +15336,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '29.9';
-        const APP_BUILD = '20261207131249';
+        const APP_VERSION = '29.10';
+        const APP_BUILD = '20261207142855';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
