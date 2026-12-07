@@ -1590,8 +1590,171 @@
     return readText(await file.text(), name);
   }
   // ZIP：Wiki の文書（HTML → Word → JSON → そのほかの文章）を読み、図・画像と、あらすじの文書（summary.md など）は別に持つ
+  // ---- SVG の図から、地図のピンを置く場所を読む ----
+  // 図の名前が、配置図・地図らしいか（取り込みの画面で、最初からチェックを入れる）
+  const MAP_NAME = /配置図|間取り|見取り?図|平面図|フロア|地図|マップ|\bmap\b|floor\s*plan/i;
+  function isMapName(name) { return MAP_NAME.test(String(name || '')); }
+  // 「3巻CHAPTER1_パランギルドハウス」→「パランギルドハウス」（前が時点のときだけ外す）
+  function figTitle(name) {
+    const n = String(name || '').trim(), m = n.match(/^(.{1,24}?)[_＿]\s*(.+)$/);
+    return m && /巻|話|章|chapter|ch\.?\s*\d|vol/i.test(m[1]) && /\d|[０-９一二三四五六七八九十]/.test(m[1]) ? m[2].trim() : n;
+  }
+  const svgDec = t => String(t).replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d))).replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  const svgNum = (v, whole) => { const m = String(v == null ? '' : v).trim().match(/^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)\s*(%|px|em)?/i); if (!m) return null; const n = Number(m[1]); return m[2] === '%' ? n / 100 * (whole || 0) : n; };
+  // transform の書き方（translate・scale・matrix）を、行列 [a,b,c,d,e,f] に。回転などは null（その下の文字や箱は、見ない）
+  function svgMat(t) {
+    let M = [1, 0, 0, 1, 0, 0]; const re = /([a-zA-Z]+)\s*\(([^)]*)\)/g; let m;
+    while ((m = re.exec(String(t || '')))) {
+      const a = m[2].split(/[\s,]+/).filter(Boolean).map(Number); if (a.some(x => !isFinite(x))) return null; let N;
+      if (m[1] === 'translate') N = [1, 0, 0, 1, a[0] || 0, a[1] || 0];
+      else if (m[1] === 'scale') N = [a[0], 0, 0, a.length > 1 ? a[1] : a[0], 0, 0];
+      else if (m[1] === 'matrix' && a.length === 6) N = a;
+      else return null;
+      M = svgMul(M, N);
+    }
+    return M;
+  }
+  const svgMul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+  const svgPt = (M, x, y) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]];
+  // SVG の文字 → { w, h, texts: [{ t, x, y, size, anchor }], rects: [{ x, y, w, h }] }（位置は、絵の左上から 0〜1）。読めなければ null
+  function svgLayout(svg) {
+    const src = String(svg || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '').replace(/<\?[\s\S]*?\?>/g, '').replace(/<!DOCTYPE[^>]*>/gi, '');
+    const re = /<(\/?)([A-Za-z][\w:.-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>|([^<]+)/g, SKIP = /^(defs|style|script|symbol|clipPath|mask|pattern|marker|title|desc|metadata|foreignObject|filter|linearGradient|radialGradient)$/;
+    const attrs = a => { const o = {}, r = /([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g; let m; while ((m = r.exec(a))) o[m[1]] = svgDec(m[2] != null ? m[2] : m[3]); return o; };
+    const sizeOf = (a, cur) => { const st = (String(a.style || '').match(/font-size\s*:\s*([^;]+)/) || [])[1]; const v = svgNum(a['font-size'] != null ? a['font-size'] : st); return v != null ? v : cur; };
+    let vb = null, skip = 0, T = null, m;
+    const stack = [{ M: [1, 0, 0, 1, 0, 0], size: 16, anchor: 'start' }], texts = [], rects = [];
+    const top = () => stack[stack.length - 1];
+    const flush = () => { if (!T || !T.cur) return; const t = T.cur.t.replace(/\s+/g, ' ').trim(); if (t && T.cur.M) { const p = svgPt(T.cur.M, T.cur.x, T.cur.y); texts.push({ t, x: p[0], y: p[1], size: T.cur.size * Math.abs(T.cur.M[3] || 1), anchor: T.cur.anchor }); } T.cur = null; };
+    while ((m = re.exec(src))) {
+      if (m[4] != null) { if (!skip && T && T.cur) T.cur.t += svgDec(m[4]); continue; }
+      const close = !!m[1], name = m[2].replace(/^svg:/, ''), self = /\/\s*$/.test(m[3]);
+      if (skip) { if (SKIP.test(name) && !self) skip += close ? -1 : 1; continue; }
+      if (close) {
+        if (name === 'text') { flush(); T = null; }
+        else if (name === 'tspan' && T && T.tsPos) { flush(); T.cur = { t: '', x: T.x, y: T.y, M: T.M, size: T.size, anchor: T.anchor }; T.tsPos = false; }
+        if (name === 'g' || name === 'svg' || name === 'a' || name === 'text') { if (stack.length > 1) stack.pop(); }
+        continue;
+      }
+      if (SKIP.test(name)) { if (!self) skip = 1; continue; }
+      const a = attrs(m[3]), P = top();
+      const own = a.transform != null ? svgMat(a.transform) : [1, 0, 0, 1, 0, 0], M = P.M && own ? svgMul(P.M, own) : null;
+      if (name === 'svg' && !vb) {
+        const v = String(a.viewBox || '').trim().split(/[\s,]+/).map(Number);
+        if (v.length === 4 && v.every(isFinite) && v[2] > 0 && v[3] > 0) vb = { x: v[0], y: v[1], w: v[2], h: v[3] };
+        else { const w = svgNum(a.width), h = svgNum(a.height); if (w > 0 && h > 0 && !/%/.test(String(a.width) + a.height)) vb = { x: 0, y: 0, w, h }; }
+        if (!vb) return null;
+      }
+      if (!vb) continue;
+      const ctx = { M, size: sizeOf(a, P.size), anchor: a['text-anchor'] || (String(a.style || '').match(/text-anchor\s*:\s*(\w+)/) || [])[1] || P.anchor };
+      if (name === 'rect' && M) {
+        const x = svgNum(a.x, vb.w) || 0, y = svgNum(a.y, vb.h) || 0, w = svgNum(a.width, vb.w), h = svgNum(a.height, vb.h);
+        if (w > 0 && h > 0) { const p = svgPt(M, x, y), q = svgPt(M, x + w, y + h); rects.push({ x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(q[0] - p[0]), h: Math.abs(q[1] - p[1]) }); }
+      } else if (name === 'text') {
+        const x = svgNum(String(a.x || '0').split(/[\s,]+/)[0]) || 0, y = svgNum(String(a.y || '0').split(/[\s,]+/)[0]) || 0;
+        T = { x, y, M, size: ctx.size, anchor: ctx.anchor, cur: null };
+        T.cur = { t: '', x, y, M, size: ctx.size, anchor: ctx.anchor };
+        if (self) { T = null; continue; }
+      } else if (name === 'tspan' && T) {
+        // 自分の x・y・dy があれば、別の行。なければ、同じ行の続き
+        const hasPos = a.x != null || a.y != null || a.dy != null; T.tsPos = hasPos;
+        const sz = sizeOf(a, T.size);
+        if (hasPos) {
+          const keep = T.cur && !T.cur.t.trim() ? null : T.cur; if (keep) flush();
+          const dy = a.dy != null ? (/em\s*$/.test(a.dy) ? (svgNum(a.dy) || 0) * sz : (svgNum(a.dy) || 0)) : 0;
+          const nx = a.x != null ? (svgNum(String(a.x).split(/[\s,]+/)[0]) || 0) : T.x, ny = (a.y != null ? (svgNum(String(a.y).split(/[\s,]+/)[0]) || 0) : T.y) + dy;
+          T.x = nx; T.y = ny; T.cur = { t: '', x: nx, y: ny, M: T.M, size: sz, anchor: a['text-anchor'] || T.anchor };
+        } else if (!T.cur) T.cur = { t: '', x: T.x, y: T.y, M: T.M, size: sz, anchor: T.anchor };
+        continue;
+      }
+      if ((name === 'g' || name === 'svg' || name === 'a' || name === 'text') && !self) stack.push(ctx);
+    }
+    if (!vb) return null;
+    const nx = v => (v - vb.x) / vb.w, ny = v => (v - vb.y) / vb.h;
+    return { w: vb.w, h: vb.h, texts: texts.map(t => ({ t: t.t, x: nx(t.x), y: ny(t.y), size: t.size / vb.h, anchor: t.anchor })), rects: rects.map(r => ({ x: nx(r.x), y: ny(r.y), w: r.w / vb.w, h: r.h / vb.h })) };
+  }
+  // 図の中の文字 → 項目（名前・別名がそのまま。人は「・」で分けた片方、場所や組織は名前の終わり、が1つだけ合うとき）
+  function figResolver(entries, opts) {
+    const o = opts || {}, skip = new Set(o.skip || []), K = v => String(v || '').replace(/[\s　]+/g, '').replace(/^[「『【\[［（(]+|[」』】\]］）)]+$/g, '');
+    const es = (entries || []).filter(e => e && e.name && !skip.has(e.id) && e.name !== o.bookTitle && (e.category || '') !== 'まとめ');
+    const exact = new Map(); for (const e of es) for (const n of [e.name].concat(e.aliases || [])) { const k = K(n); if (k && !exact.has(k)) exact.set(k, e); }
+    return text => {
+      const k = K(text); if (!k) return null;
+      if (exact.has(k)) return exact.get(k);
+      if (k.length < 2) return null;
+      const ppl = es.filter(e => (e.category || '') === '人物' && String(e.name).split(/[・･\s　]+/).length > 1 && String(e.name).split(/[・･\s　]+/).some(p => K(p) === k));
+      if (ppl.length === 1) return ppl[0];
+      if (ppl.length || k.length < 3) return null;
+      const tail = es.filter(e => (e.category || '') !== '人物' && K(e.name).length > k.length && K(e.name).endsWith(k));
+      return tail.length === 1 ? tail[0] : null;
+    };
+  }
+  // 図の名前から「どの場所の地図か」（名前に入っている、場所か組織の項目。いちばん長い名前）。なければ null
+  function figPlace(name, entries, bookTitle) {
+    const n = figTitle(name).replace(/[\s　]+/g, ''); let best = null, bl = 0;
+    for (const e of entries || []) {
+      if (!e || !e.name || e.name === bookTitle || !/^(場所|組織)$/.test(e.category || '')) continue;
+      for (const v of [e.name].concat(e.aliases || [])) { const k = String(v || '').replace(/[\s　]+/g, ''); if (k.length >= 2 && n.includes(k) && (k.length > bl || (k.length === bl && best && best.category !== '場所' && e.category === '場所'))) { best = e; bl = k.length; } }
+    }
+    return best;
+  }
+  // 箱の文字が項目の名前と合う箱に、ピンを置く場所 → [{ to, name, x, y }]（x・y は 0〜1。同じ項目は、最初の1つだけ）
+  function svgPins(lay, entries, opts) {
+    if (!lay || !(lay.texts || []).length) return [];
+    const res = figResolver(entries, opts), seen = new Set(), hits = [];
+    const boxOf = t => { let b = null; for (const r of lay.rects) { if (r.w * r.h > 0.5 || r.w < 0.03 || r.h < 0.03) continue; if (t.x >= r.x && t.x <= r.x + r.w && t.y >= r.y && t.y <= r.y + r.h && (!b || r.w * r.h < b.w * b.h)) b = r; } return b; };
+    for (const t of lay.texts) { const e = res(t.t); if (!e || seen.has(e.id)) continue; seen.add(e.id); hits.push({ e, t, box: boxOf(t) }); }
+    const cl = v => Math.min(0.99, Math.max(0.01, v)), r4 = v => Number(cl(v).toFixed(4));
+    return hits.map(h => {
+      const alone = h.box && hits.filter(x => x.box === h.box).length === 1;
+      // 箱に名前が1つなら、箱の下のふち寄りのまん中（文字にかぶらないように）。そうでなければ、その文字の左（まん中そろえなら上）
+      const x = alone ? h.box.x + h.box.w / 2 : h.t.anchor === 'middle' ? h.t.x : h.t.anchor === 'end' ? h.t.x + h.t.size * 0.7 * (lay.h / lay.w) : h.t.x - h.t.size * 0.7 * (lay.h / lay.w);
+      const y = alone ? h.box.y + h.box.h * 0.86 : h.t.anchor === 'middle' ? h.t.y - h.t.size * 1.3 : h.t.y - h.t.size * 0.35;
+      return { to: h.e.id, name: h.e.name, x: r4(x), y: r4(y) };
+    });
+  }
+
+  // ---- ピンの場所のファイル（pins.txt・地図ピン.txt など）----
+  //   1行に「図の名前｜項目の名前｜左から何％｜上から何％」。図の名前を見出し（■・#・【】）に書いて、下に「項目の名前｜左｜上」を並べてもよい
+  const isPinDoc = d => /^(map[-_ ]?)?pins?$|^(地図)?の?ピン(の場所)?$/i.test(String(d.base || '').trim()) && /^(txt|md|markdown)$/.test(d.ext);
+  function parsePinDoc(text) {
+    const out = []; let fig = '';
+    const num = v => { const m = String(v || '').replace(/[０-９．％]/g, c => c === '．' ? '.' : c === '％' ? '%' : String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).match(/(\d+(?:\.\d+)?)\s*(%)?/); if (!m) return null; const n = Number(m[1]); return m[2] || n > 1 ? n / 100 : n; };
+    const clean = v => String(v || '').replace(/^\s*[-・*＊]\s+/, '').replace(/^\[\[|\]\]$/g, '').replace(/^!\[\[|\]\]$/g, '').replace(/\.(svg|png|webp|jpe?g|gif)$/i, '').trim();
+    for (const raw of String(text || '').replace(/\r\n?/g, '\n').split('\n')) {
+      const l = raw.trim(); if (!l) continue;
+      const h = l.match(/^(?:#{1,6}\s+|[■◆●▼▸▶►]\s*|図\s*[:：]\s*)(.+)$/) || l.match(/^【(.+)】$/);
+      if (h && !/[|｜\t]/.test(l)) { fig = clean(h[1]); continue; }
+      const f = l.replace(/^\s*[-・*＊]\s+/, '').split(/\s*[|｜\t]\s*/).map(x => x.trim()).filter(x => x !== '');
+      if (f.length < 3 || /^[-:\s]+$/.test(f.join(''))) continue;
+      const y = num(f[f.length - 1]), x = num(f[f.length - 2]); if (x == null || y == null || x < 0 || x > 1 || y < 0 || y > 1) continue;
+      const name = clean(f[f.length - 3]), fg = f.length >= 4 ? clean(f[f.length - 4]) : fig;
+      if (!name || !fg) continue;
+      out.push({ fig: fg, name, x: Number(x.toFixed(4)), y: Number(y.toFixed(4)) });
+    }
+    return out;
+  }
+  // ピンの行が、どの図のものか（名前がそのまま・時点を外した名前が同じ・片方がもう片方を含む、が1つだけ）
+  function pinFigOf(figName, names) {
+    const K = v => String(v || '').replace(/[\s　]+/g, ''), k = K(figName), kt = K(figTitle(figName)); if (!k) return null;
+    const eq = names.filter(n => K(n) === k); if (eq.length) return eq[0];
+    const tl = names.filter(n => K(figTitle(n)) === kt || K(figTitle(n)) === k || K(n) === kt); if (tl.length === 1) return tl[0];
+    const inc = names.filter(n => kt.length >= 2 && (K(n).includes(kt) || (K(figTitle(n)).length >= 2 && kt.includes(K(figTitle(n)))))); return inc.length === 1 ? inc[0] : null;
+  }
+  // その図のピン → [{ to, name, x, y }]（項目の名前と合えばつなぐ。合わなければ、名前だけのピン。同じ名前は最初の1つ）
+  function docPins(zipPins, figName, names, entries, opts) {
+    const res = figResolver(entries, opts), seen = new Set(), out = [];
+    for (const p of zipPins || []) {
+      if (pinFigOf(p.fig, names) !== figName) continue;
+      const e = res(p.name), key = e ? 'e:' + e.id : 'n:' + p.name; if (seen.has(key)) continue; seen.add(key);
+      out.push({ to: e ? e.id : '', name: e ? e.name : p.name, x: Math.min(0.99, Math.max(0.01, p.x)), y: Math.min(0.99, Math.max(0.01, p.y)) });
+    }
+    return out;
+  }
+
   async function readZip(buf) {
     const z = await zipBundle(buf), td = new TextDecoder('utf-8');
+    const pinDocs = z.docs.filter(isPinDoc); z.docs = z.docs.filter(d => !isPinDoc(d));
     const sums = z.docs.filter(isSumDoc), rest = z.docs.filter(d => !isSumDoc(d));
     const order = ['html', 'htm', 'docx', 'json', 'md', 'markdown', 'txt'];
     rest.sort((a, b) => order.indexOf(a.ext) - order.indexOf(b.ext));
@@ -1603,6 +1766,8 @@
     p.zipMain = main ? main.name : '';
     p.zipImgs = z.imgs;
     p.zipSums = sums.map(d => ({ name: d.name, text: td.decode(d.data) }));
+    p.zipPins = []; p.zipPinDocs = pinDocs.map(d => d.name);
+    for (const d of pinDocs) p.zipPins.push(...parsePinDoc(td.decode(d.data)));
     return p;
   }
   function readText(text, name) {
@@ -1612,5 +1777,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);

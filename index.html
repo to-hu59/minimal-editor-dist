@@ -2357,6 +2357,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 29.7（2026-12-07）</b><br>取り込み：ZIP の図を、地図にも入れられるようにしました。取り込みの画面で、図ごとに「地図にも」にチェックを入れます（名前に「配置図」「間取り」「地図」などが入っている図は、最初からチェックが入っています）。<br>ピンも自動で置きます。SVG の図は、箱の文字が項目の名前と合う箱に置きます。絵（PNG など）は、ZIP に「pins.txt」（ピンの場所を書いたファイル）を入れると、その場所に置きます。同じ図をもう一度取り込んでも、地図は増えません。ピンのある地図は変えません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.6（2026-12-06）</b><br>取り込み：すでにある項目では、本文に同じ見出しがあれば、その見出しの下へ入れるようにしました（今までは、その時点の追記でした）。同じ小見出しがあればその下へ、なければ見出しの終わりに小見出しを作ります。同じ見出しがないものは、今までどおり追記です。前の版で追記に入った行は、取り込み直すと本文へ移ります。<br>「装備・所持品」の下のアイテムは、ステータスの所持品にも入ります（もう装備に書いてあるものは足しません）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.5（2026-12-06）</b><br>取り込み：ZIP の図のうち、Wiki にもあらすじにも出ていないものを、その章のあらすじの終わりに「図」の見出しで並べるようにしました。取り込みの画面のチェックで外せます。もう出ている図は足しません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 29.4（2026-12-06）</b><br>取り込み：文の中の能力値をステータスの欄へ入れるとき、同じ値の行を2回入れなくなりました。数は数でくらべます。前の版で2つ入った行は、手で1つ消してください。</div>
@@ -14005,6 +14006,32 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             } catch (e) {} finally { try { URL.revokeObjectURL(ld.u); } catch (e) {} }
             return null;
         }
+        // 取り込んだ ZIP の図を、地図にも入れる。SVG の図は、箱の文字が項目の名前と合えば、その箱にピンを置く
+        //   imgs: [{ name（画像の棚の名前）, blob }]、ep: 取り込みの時点（地図とピンの「〇話から」）
+        //   zipPins: ZIP の「ピンの場所」のファイルの行（あれば、SVG の箱より先に使う）、figNames: ZIP の図の名前ぜんぶ
+        async function wikiMapsFromFigs(bookId, bk, imgs, ep, zipPins, figNames) {
+            const E = wikiEntries(bookId), ms = wikiMaps(bookId).slice(); let nMap = 0, nPin = 0;
+            for (const im of imgs || []) {
+                let lay = null;
+                if (/svg/i.test((im.blob && im.blob.type) || '') || im.ext === 'svg') { try { lay = WikiImport.svgLayout(await im.blob.text()); } catch (e) {} }
+                let m = ms.find(x => x.img === im.name);
+                if (!m) {
+                    let w = lay ? lay.w : 0, h = lay ? lay.h : 0;
+                    if (!(w > 0 && h > 0)) { try { const ld = await wikiMapImgLoad(im.blob); w = ld.im.naturalWidth || 0; h = ld.im.naturalHeight || 0; URL.revokeObjectURL(ld.u); } catch (e) { w = 0; h = 0; } }
+                    const pe = WikiImport.figPlace(im.name, E, bk.title || '');
+                    m = { id: wikiMapId('map'), pins: [], name: WikiImport.figTitle(im.name) || im.name, img: im.name, w, h, place: pe ? pe.id : '', ep: ep || null };
+                    ms.push(m); nMap++;
+                }
+                if (!(m.pins || []).length) {
+                    const o = { bookTitle: bk.title || '', skip: m.place ? [m.place] : [] };
+                    let ps = (zipPins || []).length ? WikiImport.docPins(zipPins, im.name, figNames || [im.name], E, o) : [];
+                    if (!ps.length && lay) ps = WikiImport.svgPins(lay, E, o);
+                    if (ps.length) { const i = ms.indexOf(m); m = Object.assign({}, m, { pins: ps.map(p => ({ id: wikiMapId('pin'), x: p.x, y: p.y, to: p.to, name: p.name, ep: ep || null, owners: [] })) }); ms[i] = m; nPin += ps.length; }
+                }
+            }
+            if (nMap || nPin) wikiSetMaps(bookId, ms);
+            return { maps: nMap, pins: nPin };
+        }
         // 地図の絵を入れる：入れた端末には元の大きさのまま残し、ほかの端末には小さくした絵を届ける
         async function wikiMapPutImage(bookId, file) {
             if (!window.ImgShelf || !file) return null;
@@ -14506,9 +14533,15 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const tgt = zChap || (atId ? (getFlatChapters(bk).find(x => x.chap.id === atId) || {}).chap : null);
                     if (tgt) { nZfig = sumAddFigs(bookId, bk, tgt, zPut); if (nZfig) { save(); try { renderDetailAccordion(); } catch (e) {} } }
                 }
+                // ZIP の図：「地図にも」の図を、地図の一覧に入れる（画像の棚に入った図だけ）
+                let nZmap = 0, nZpin = 0;
+                if (zPut.length) {
+                    const want = [...out.querySelectorAll('.wk-imp-zmap')].filter(cb => cb.checked).map(cb => (parsed.zipImgs || [])[Number(cb.dataset.i)]).filter(im => im && zPut.includes(im.name));
+                    if (want.length) { try { const r = await wikiMapsFromFigs(bookId, bk, want, ep || (zChap ? epNo(bk, zChap.id) : 0), parsed.zipPins || [], (parsed.zipImgs || []).map(x => x.name)); nZmap = r.maps; nZpin = r.pins; } catch (e) {} }
+                }
                 close();
                 if ((res.warnings || []).length) setTimeout(() => toast(res.warnings[0] + (res.warnings.length > 1 ? '（ほか ' + (res.warnings.length - 1) + '件）' : '')), 2600);
-                toast('取り込みました（新しい項目 ' + res.created.length + '件・更新 ' + res.updated.length + '件' + ((res.notes || []).length ? '・追記 ' + res.notes.length + '件' : '') + (figNames.length ? '・図 ' + figNames.length + '枚' : '') + (synDone || nZsum ? '・あらすじ' + (synN > 1 ? ' ' + synN + '章' : '') : '') + (nImg ? '・画像 ' + nImg + '枚' : '') + (nZfig ? '・あらすじに図 ' + nZfig + '枚' : '') + '）');
+                toast('取り込みました（新しい項目 ' + res.created.length + '件・更新 ' + res.updated.length + '件' + ((res.notes || []).length ? '・追記 ' + res.notes.length + '件' : '') + (figNames.length ? '・図 ' + figNames.length + '枚' : '') + (synDone || nZsum ? '・あらすじ' + (synN > 1 ? ' ' + synN + '章' : '') : '') + (nImg ? '・画像 ' + nImg + '枚' : '') + (nZfig ? '・あらすじに図 ' + nZfig + '枚' : '') + (nZmap ? '・地図 ' + nZmap + '枚' + (nZpin ? '（ピン ' + nZpin + '個）' : '') : nZpin ? '・地図のピン ' + nZpin + '個' : '') + '）');
                 wikiRender();
             };
             const show = (p) => {
@@ -14549,12 +14582,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 }
                 if (memo.length) h += '<div style="font-weight:700;margin-top:12px">' + (toSel ? '入れる見出し' : '作品名の項目に入れるもの<span style="font-weight:400;font-size:12px;opacity:.75">　（' + wEsc(bk.title || '作品') + '）</span>') + '</div>' + memo.map(m => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-memo" data-t="' + wEsc(m[0]) + '" checked> ' + wEsc(m[0]) + '（' + m[1] + '行）</label>').join('');
                 if ((p.figures || []).length) h += '<div style="font-weight:700;margin-top:12px">図（' + p.figures.length + '）<span style="font-weight:400;font-size:12px;opacity:.75">　画像の棚に入れて、作品名の項目の「図」に並べます（図は、Driveの同期でほかの端末にも届きます）</span></div>' + p.figures.map((f, i) => '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" class="wk-imp-fig" data-i="' + i + '" checked> ' + wEsc(f.name) + '</label>').join('');
-                if ((p.zipImgs || []).length) h += '<div style="font-weight:700;margin-top:12px">ZIPの図・画像（' + p.zipImgs.length + '）</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-zimg" checked> 画像の棚に入れる（ファイルの名前のまま。同じ名前があれば入れかえます。本文の「![[名前]]」で出ます）</label><label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-zfig" checked> どこにも出ていない図は、あらすじの終わりに並べる（ZIPのあらすじの章。なければ時点の章）</label><div id="wk-imp-zthumbs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px"></div>';
+                if ((p.zipImgs || []).length) h += '<div style="font-weight:700;margin-top:12px">ZIPの図・画像（' + p.zipImgs.length + '）</div><label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="wk-imp-zimg" checked> 画像の棚に入れる（ファイルの名前のまま。同じ名前があれば入れかえます。本文の「![[名前]]」で出ます）</label><label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-zfig" checked> どこにも出ていない図は、あらすじの終わりに並べる（ZIPのあらすじの章。なければ時点の章）</label><div style="font-size:12px;opacity:.8;margin-top:6px;line-height:1.6">「地図にも」にチェックした図は、地図の一覧にも入ります（名前に「配置図」「間取り」「地図」などが入っている図は、最初からチェックが入っています）。SVGの図は、箱の文字が項目の名前と合えば、その箱にピンも置きます。' + ((p.zipPins || []).length ? '<br><span id="wk-imp-zpininfo">ピンの場所のファイル（' + wEsc((p.zipPinDocs || []).join('・')) + '）：' + p.zipPins.filter(q => WikiImport.pinFigOf(q.fig, p.zipImgs.map(x => x.name))).length + '個' + (p.zipPins.some(q => !WikiImport.pinFigOf(q.fig, p.zipImgs.map(x => x.name))) ? '（図が見つからない行 ' + p.zipPins.filter(q => !WikiImport.pinFigOf(q.fig, p.zipImgs.map(x => x.name))).length + '個は使いません）' : '') + '。書いてある図は、最初から「地図にも」にチェックが入っています。</span>' : '') + '</div><div id="wk-imp-zthumbs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px"></div>';
                 const zs = (p.zipSums || []).map(z => { const r = sumBulkParse(bk, z.text); return { z, r }; });
                 if (zs.length) h += '<div style="font-weight:700;margin-top:12px">ZIPのあらすじ</div>' + zs.map((x, i) => '<label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" class="wk-imp-zsum" data-i="' + i + '"' + (x.r.items.length ? ' checked' : ' disabled') + '> ' + wEsc(x.z.name) + '：' + (x.r.items.length ? wEsc(x.r.items.map(it => it.label).join('・')) + ' のあらすじに入れる' : '<span style="color:#a33">入れる話・章が見つかりません（先頭に「■1巻 4章」のような見出しが要ります）</span>') + '</label>').join('') + '<label style="display:block;font-size:13px;margin-top:2px"><input type="checkbox" id="wk-imp-zsumover"> すでに書いてあるあらすじも、上書きする</label>';
                 h += '<button type="button" id="wk-imp-go" style="margin-top:14px;' + BTN('#b8923f', '#b8923f', '#fff') + ';padding:10px 16px">この内容で取り込む</button>';
                 out.innerHTML = h;
-                { const box = out.querySelector('#wk-imp-zthumbs'); if (box) for (const im of p.zipImgs) { const d = document.createElement('div'); d.style.cssText = 'border:1px solid #e3d6bd;border-radius:8px;background:#fff;padding:4px;font-size:10.5px;word-break:break-all;text-align:center'; d.innerHTML = '<div style="height:60px;display:flex;align-items:center;justify-content:center"><img alt="" style="max-width:100%;max-height:60px"></div>' + wEsc(im.name); d.querySelector('img').src = URL.createObjectURL(im.blob); box.appendChild(d); } }
+                { const box = out.querySelector('#wk-imp-zthumbs'); if (box) for (const [zi, im] of p.zipImgs.entries()) { const d = document.createElement('div'); d.style.cssText = 'border:1px solid #e3d6bd;border-radius:8px;background:#fff;padding:4px;font-size:10.5px;word-break:break-all;text-align:center'; d.innerHTML = '<div style="height:60px;display:flex;align-items:center;justify-content:center"><img alt="" style="max-width:100%;max-height:60px"></div>' + wEsc(im.name) + '<label style="display:block;margin-top:3px;font-size:11.5px;white-space:nowrap"><input type="checkbox" class="wk-imp-zmap" data-i="' + zi + '"' + (WikiImport.isMapName(im.name) || (p.zipPins || []).some(q => WikiImport.pinFigOf(q.fig, p.zipImgs.map(x => x.name)) === im.name) ? ' checked' : '') + '> 地図にも</label>'; d.querySelector('img').src = URL.createObjectURL(im.blob); box.appendChild(d); } }
                 if (sel) out.querySelector('#wk-imp-at').value = sel;
                 out.querySelector('#wk-imp-go').onclick = apply;
             };
@@ -15212,8 +15245,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 話の終わり・戻る・本の終わりで、読み終えた話から言葉を拾い、件数を小さく知らせる。読書は止めない
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '29.6';
-        const APP_BUILD = '20261206220146';
+        const APP_VERSION = '29.7';
+        const APP_BUILD = '20261207105652';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
