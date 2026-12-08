@@ -1035,6 +1035,8 @@ p.fx-drama.fx-sfx { opacity:1; font-weight:700; font-size:1.15em; letter-spacing
         .wk-stwin-sub { margin-top: 5px; }
         .wk-stwin-subh, .wk-stwin-sub > summary { font-size: 11.5px; font-weight: 700; color: #acd5ff; }
         .wk-stwin-sub > summary { cursor: pointer; }
+        .wk-stwin-descp { font-weight: 400; color: #9db4cf; margin-left: 8px; }
+        .wk-stwin-desc[open] > summary .wk-stwin-descp { display: none; }
         .wk-stwin-sub .wk-stwin-cd { margin-top: 2px; }
         .wk-stwin-inc { margin-top: 6px; font-size: 12px; color: #8fd0ff; line-height: 1.6; }
         .wk-stwin-inc small { color: #8fb4da; font-size: 10.5px; }
@@ -2535,6 +2537,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 31.1（2026-12-08）</b><br>ステータス：「[[装備 - 名前]]」「[[装備：名前]]」「[[所持品 - 名前]]」の行を、装備・所持品として読むようにしました。アイテムのページに持ち主も出ます。<br>すぐ下の「- 」の行は、そのアイテムのカードの中身になります（左の欄にはまざりません）。長い説明は、カードの中でたたみます。<br>空の行のあとに「時点の印だけの行」と「- 」の行を書くと、そのアイテムの「記録」として、その時点から出ます。<br>アイテムの下の「能力値補正」の行は、能力値の表に内訳として出ます（数字には足しません）。<br>もう書いてある装備・所持品を、区切りの外で名前だけもう一度書いた行は、左の欄に出さないようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 31（2026-12-08）</b><br>Wiki：項目のページの見出しの右に「✎ 直す」「＋ 書き足す」を足しました。「直す」はその見出しの文だけが開き、「書き足す」は見出しの終わりに足します（いま表示している時点の印が入っています）。ステータスや「装備・所持品」の見出しにも出ます。いまの見た目は変えていません。<br>関係の欄：関係が8つ以上あるページでは、上に「1部まで」「2部まで」「いま」のタブが出ます（部が1つの作品は巻ごと）。押すと、その時点の関係だけを見られます。「増えた・変わったものだけ」でしぼれます。13 以上あるときは、呼び方ごとにたたみ、終わった関係は下にまとめます。<br>どの種類でも：人でないページで、見出しの下が [[名前]] の行だけなら、国や組織でなくても上の欄の行に出ます。並べられた側のページには「種類」の行が出ます。人のページの「所属」には所属先の種類も出ます。表紙に「中にあるもの（たどる）」を足しました（たためる木で、国・都市・組織も同じ形で出ます）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.13（2026-12-08）</b><br>Wiki：上の欄で、値が「〇話から」の印だけの行（初登場など）は、その時点を値として出すようになりました（前は空の行に見えました）。人のページの「装備・所持品」の見出しに書いたアイテムも、アイテムのページの「持ち主」に出ます（行の名前の [[ ]] が字のまま出ていたのも直しました）。その見出しにステータスの形で書いた装備と、[[ ]] の名前だけの行は、ステータス画面の「装備・所持品」にも出ます（ステータスの見出しに装備の行がないとき）。アイテム・魔法・スキルのページの「所有者：」「使用者：」の行と、「関係」に書いた「持ち主：」からも、持ち主・使用者の行が出ます。<br>取り込み：画像だけのファイル（PNG・JPG・SVG など）を何枚でも選べるようになりました。ZIP の図と同じように、図ごとに入れ先を選べます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.12（2026-12-08）</b><br>Wiki：「〇話から」の印だけの行の下に書いた人員・所属・関係・所在地は、[[ ]] つきの行も、その時点から出るようになりました（次の空行まで。本文の見え方と同じです）。その時点より前では人員の図表や関係の欄に出ず、人員の札には「〇〜」の時点が付きます。<br>所在地：「所在地」「活動拠点」の見出しの下の行に場所の名前が2つ以上あるときは、中にあるほうの場所を所在地にします。</div>
@@ -7964,7 +7967,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const A = '', B = '';   // [[名前]] は、かぎかっこの書き方（[名前-等級]）と混ざらないように、読む間だけ別の字にしておく
             const src = String(raw || '').replace(/\[\[([^\[\]\n]*)\]\]/g, A + '$1' + B);
             const NAME = new RegExp('^' + A + '([^' + A + B + ']+)' + B + '\\s*(?:[（(]([^（()）]{1,24})[）)]|[-－–—]\\s*(.{1,24}))?$');
-            const out = []; let blk = 0, sec = '', buf = null, bufEp = 0, bufEnd = null, item = null;   // item：いま下の行を足しているアイテム
+            const out = []; let blk = 0, sec = '', buf = null, bufEp = 0, bufEnd = null, item = null;
+            // 31.1：「[[装備 - 名前]]」の行と、装備・所持品を1つだけ書いた行のすぐ下の「- 」の行は、そのアイテムの中身（loose）。次のまとまりが「印だけの行＋『- 』の行」なら、そのアイテムの記録（rec）
+            const DBL = new RegExp('^' + A + '\\s*(装備|所持品|持ち物|アイテム|インベントリ)\\s*[-－–—:：]\\s*([^' + A + B + ']+?)\\s*' + B + '$'), REC = '記録';
+            let loose = null, prevLoose = null, rec = null, blockStart = true;
+            const recLine = (o, t, ep) => { o.subs = o.subs || []; let sb = o.subs.find(x => x.t === REC); if (!sb) o.subs.push(sb = { t: REC, lines: [] }); sb.lines.push({ v: t, ep: ep || 0 }); };   // item：いま下の行を足しているアイテム
             let form = '', baseName = ''; const forms = [];   // 姿：「[姿 - 神]」の下は、その姿の行（次の区切りまで）。いちばん上に書いた区切りは、ふだんの姿の名前
             const secKey = () => { const s = sec.replace(/[\s　]/g, ''); return WK_ST_BAG.test(s) ? '所持品' : s; };
             const add = (o, end, own) => { if (end) { o.end = end.ep; o.endL = end.label; if (!own) o.endOnly = true; } if (form) o.form = form; out.push(o); return o; };
@@ -8001,12 +8008,17 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 return add({ k: m[1].trim(), v: m[2].trim(), ep, sec }, end, own);
             };
             for (const line0 of src.split('\n')) {
-                if (!line0.trim() && !buf) { blk = 0; continue; }
-                const only = line0.trim().match(ONLY); if (only && !buf) { blk = Number(only[1]); continue; }
+                if (!line0.trim() && !buf) { blk = 0; if (loose || rec) prevLoose = loose || rec; loose = rec = null; blockStart = true; continue; }
+                const only = line0.trim().match(ONLY); if (only && !buf) { blk = Number(only[1]); rec = blockStart ? prevLoose : null; prevLoose = null; blockStart = false; loose = null; continue; }
+                if (!buf) {   /* 31.1：区切りの外に、もう書いてある装備・所持品を名前だけでもう一度書いた行（[名前-等級]）は、左の欄に出さない。上のアイテムの記録の続きも切らない */
+                    const dq = line0.replace(WIKI_END_RE, '').replace(LK, '').trim().match(/^\[([^\[\]\n]{1,60})\]$/), sk0 = dq ? secKey() : '';
+                    if (dq && sk0 !== '装備' && sk0 !== '所持品') { const nm0 = wkItemNR(dq[1].trim()).name; if (nm0 && out.some(x => { const kq = String(x.k).replace(/[\s　]/g, ''); return (WK_ST_EQUIP.test(kq) || WK_ST_BAG.test(kq)) && wkItemSplit(String(x.v).split(A).join('').split(B).join(''), true).some(pp => wkItemNR(pp).name === nm0); })) continue; }
+                    if (blockStart) prevLoose = null; blockStart = false; }
                 const em = line0.match(WIKI_END_RE), end = em ? { ep: Number(em[1]), label: (em[2] || '').trim() } : null, line = em ? line0.replace(WIKI_END_RE, '') : line0, ln = line.trim();
                 const lk = line.match(LK), ep = lk ? Number(lk[1]) : blk, own = !!lk || blk > 0;
                 if (buf == null) {   // アイテムのまとまり（[装備] [所持品] の下）：名前の行から、次の名前・かぎかっこの行まで
                     const sk = secKey(), inItems = sk === '装備' || sk === '所持品', bare = line.replace(LK, '').trim().replace(/^(?:[-・●]\s*|\*(?!\*)\s*)/, '').trim();
+                    { const dbl = bare.match(DBL); if (dbl) { const o = add({ k: dbl[1] === '装備' ? '装備' : '所持品', v: A + dbl[2].trim() + B, ep, sec, card: true, det: [], subs: [] }, end, own); rec = null; if (inItems) { item = o; loose = null; } else { loose = o; item = null; } continue; } }
                     const nm = inItems && bare.match(NAME);
                     if (nm) { item = add({ k: sk, v: A + nm[1] + B + (nm[2] ? '（' + nm[2] + '）' : nm[3] ? '-' + nm[3].trim() : ''), ep, sec, card: true, det: [], subs: [] }, end, own); continue; }
                     if (inItems && bare && !/^[\[［【]/.test(bare)) {
@@ -8022,7 +8034,24 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                             continue;
                         }
                     }
-                    if (/^[\[［【]/.test(bare)) item = null;
+                    if (!inItems && bare && !/^[\[［【]/.test(bare)) {
+                        const isBul = /^(?:[-・●]\s*|\*(?!\*)\s*)/.test(line.replace(LK, '').trim()), smL = bare.match(/^\*\*\s*(.+?)\s*\*\*\s*[:：]?$/);
+                        if (rec) { if (isBul) { recLine(rec, bare, ep); continue; } rec = null; }
+                        if (loose) {
+                            const dmL = bare.match(/^([^：:\s][^：:]{0,11})[：:]\s*(.+)$/);
+                            if ((isBul || smL) && !(dmL && /^(装備補正|装備効果|補正)$/.test(dmL[1].trim()))) {
+                                const sub = loose.subs[loose.subs.length - 1];
+                                if (smL) loose.subs.push({ t: smL[1], lines: [] });
+                                else if (lk) recLine(loose, bare, ep);
+                                else if (sub && sub.t !== REC) sub.lines.push({ v: bare, ep: 0 });
+                                else if (dmL) loose.det.push({ k: dmL[1].trim(), v: dmL[2].trim(), ep: own ? ep : 0 });
+                                else loose.desc = (loose.desc ? loose.desc + '\n' : '') + bare;
+                                continue;
+                            }
+                            if (!isBul) loose = null;
+                        }
+                    }
+                    if (/^[\[［【]/.test(bare)) { item = null; loose = null; rec = null; }
                 }
                 // 「[体力 - 11]→[体力 - 12] {{2話から}}→[体力 - 13] {{4話から}}」：→ で分けて、それぞれの印で読む（前の値は from に覚える）
                 if (buf == null && /[\]］】][^\[［【]*[→⇒➡]\s*[\[［【]/.test(line)) {
@@ -8037,7 +8066,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 let s = line.replace(LK, ''), closed = false;
                 if (buf != null) { const j = s.search(/[\]］】]/); if (j < 0) { buf += '\n' + s.trim(); continue; } buf += '\n' + s.slice(0, j).trim(); push(buf, bufEp || ep, bufEnd || end, true, true); buf = null; s = s.slice(j + 1); closed = true; }
                 const re = /[\[［【]([^\]］】]*)([\]］】]|$)/g; let mm, any = closed;
-                while ((mm = re.exec(s))) { any = true; if (mm[2]) push(mm[1], ep, end, own, true); else { buf = mm[1]; bufEp = ep; bufEnd = end; break; } }
+                const got = [];
+                while ((mm = re.exec(s))) { any = true; if (mm[2]) { const o = push(mm[1], ep, end, own, true); if (o) got.push(o); } else { buf = mm[1]; bufEp = ep; bufEnd = end; break; } }
+                {   // かぎかっこで装備・所持品を1つだけ書いた行（[装備] [所持品] の区切りの外）：下の「- 」の行は、その中身
+                    const sk2 = secKey(), g0 = got.length === 1 && buf == null ? got[0] : null, kq = g0 ? String(g0.k).replace(/[\s　]/g, '') : '';
+                    if (g0 && sk2 !== '装備' && sk2 !== '所持品' && (WK_ST_EQUIP.test(kq) || WK_ST_BAG.test(kq)) && !wkNone(String(g0.v).split(A).join('').split(B).join('')) && !/[→⇒➡]/.test(g0.v) && wkItemSplit(String(g0.v).split(A).join('').split(B).join(''), true).length === 1) { loose = g0; loose.det = loose.det || []; loose.subs = loose.subs || []; rec = null; }
+                }
                 if (!any && ln) { const t = s.replace(/^(?:[-*・●]\s*)/, '').trim(); if (t && (!LK.test(ln) || /^(装備補正|装備効果)\s*[：:]/.test(t) || (out.length && !/[-－–—:：]/.test(wkDash(t))))) push(t, ep, end, own, false); }
             }
             if (buf != null) push(buf, bufEp, bufEnd, true, true);
@@ -8327,7 +8361,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             for (const name of held) {
                 if (seen.has(name)) continue; seen.add(name);
                 const c = md.cat.get(name); if (!c) continue;
-                const ls = c.subs.filter(sb => /効果|補正|ボーナス/.test(sb.t)).flatMap(sb => sb.lines).concat(c.det.filter(d => /^(効果|補正)$/.test(d.k)).map(d => d.v));
+                const ls = c.subs.filter(sb => /効果|補正|ボーナス/.test(sb.t)).flatMap(sb => sb.lines).concat(c.det.filter(d => /^(効果|補正|能力値補正|能力補正|ステータス補正)$/.test(d.k)).map(d => d.v));
                 for (const l of ls) for (const m of wkStZen(l).matchAll(/([^\s、,，・+＋\-−－（(]+?)\s*([+＋\-−－])\s*(\d+(?:\.\d+)?)/g)) {
                     const st = md.stats.find(x => x.k === m[1]); if (!st) continue;
                     const n = (/[+＋]/.test(m[2]) ? 1 : -1) * Number(m[3]); st.inc = (st.inc || 0) + n; (st.incBy = st.incBy || []).push({ name, n });
@@ -8510,7 +8544,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         + (x.note ? '<div class="wk-stwin-cd">' + L(x.note) + '</div>' : '')
                         + (i === bAt ? '<div class="wk-stwin-eqb" style="color:' + col + '">' + [...md.bonus].map(([k, b]) => wEsc(k) + ' ' + (b > 0 ? '+' : '') + b).join('　') + '</div>' : '')
                         + (det.length ? '<div class="wk-stwin-det">' + det.map(d => '<div><span>' + wEsc(d.k) + '</span>' + L(d.v) + '</div>').join('') + '</div>' : '')
-                        + (ds.length ? '<div class="wk-stwin-cd">' + ds.map(t => L(t)).join('<br>') + '</div>' : '')
+                        + (ds.length ? (ds.length > 2 || ds.join('').length > 80 ? '<details class="wk-stwin-sub wk-stwin-desc"><summary>説明<span class="wk-stwin-descp">' + wEsc(String(ds[0]).replace(/[[|]]/g, '').slice(0, 28)) + '…</span></summary><div class="wk-stwin-cd">' + ds.map(t => L(t)).join('<br>') + '</div></details>' : '<div class="wk-stwin-cd">' + ds.map(t => L(t)).join('<br>') + '</div>') : '')   /* 31.1：長い説明は、たたむ */
                         + c.subs.map(sub).join('')
                         + (i === bAt && md.bonus.size > 1 ? '<div class="wk-stwin-cd">合計 ' + (bTot > 0 ? '+' : '') + bTot + '（装備補正）</div>' : '') + '</div>';
                 };
@@ -8593,22 +8627,28 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const out = [], c = cur && cur !== Infinity ? cur : 0, ONLY = /^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/, LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
             for (const g of G || []) {
                 const ti = String(g.title || ''); if (g.raw == null || !/装備|所持品|持ち物|アイテム/.test(ti) || /ステータス|能力値|スキル/.test(ti)) continue;
-                const keep = []; let blk = 0, item = null, secK = /所持品|持ち物|アイテム/.test(ti) ? '所持品' : '装備';
+                const keep = []; let blk = 0, item = null, pass = 0, prevIt = null, recIt = null, bs = true, secK = /所持品|持ち物|アイテム/.test(ti) ? '所持品' : '装備';   /* pass：「[[装備 - 名前]]」のまとまり（1）、そのあとの空の行（2）、続く「印だけの行＋『- 』の行」（3）は、ステータスと同じ読み方へ */
                 for (const l0 of String(g.raw).split('\n')) {
-                    const t0 = l0.trim(); if (!t0) { blk = 0; item = null; keep.push(''); continue; }
-                    const on = t0.match(ONLY); if (on) { blk = Number(on[1]); item = null; keep.push(l0); continue; }
+                    const t0 = l0.trim(); if (!t0) { blk = 0; if (item || recIt) prevIt = item || recIt; item = null; recIt = null; bs = true; pass = pass === 1 ? 2 : 0; keep.push(''); continue; }
+                    const on = t0.match(ONLY); if (on) { blk = Number(on[1]); item = null; recIt = bs ? prevIt : null; prevIt = null; bs = false; pass = pass === 2 ? 3 : pass === 1 ? 1 : 0; keep.push(l0); continue; }
+                    if (bs) prevIt = null; bs = false;
+                    if (/^\[\[\s*(装備|所持品|持ち物|アイテム|インベントリ)\s*[-－–—:：]\s*[^\[\]\n]+\]\]$/.test(t0.replace(LK, '').replace(WIKI_END_RE, '').trim())) { pass = 1; item = null; keep.push(l0); continue; }
+                    if (pass === 2) pass = 0;
+                    if (pass === 3 && !/^(?:[-・●]\s*|\*(?!\*)\s*)/.test(t0)) pass = 0;
+                    if (pass) { keep.push(l0); continue; }
                     const em = l0.match(WIKI_END_RE), l1 = em ? l0.replace(WIKI_END_RE, '') : l0, lk = l1.match(LK), ep = lk ? Number(lk[1]) : blk, t = l1.replace(LK, '').trim().replace(/^(?:[-・●]\s*|\*(?!\*)\s*)/, '').trim();
                     const nm = t.match(/^\[\[([^\[\]\n]+)\]\]\s*(?:[（(]([^（()）]{1,24})[）)]|[-－–—]\s*(.{1,24}))?$/);
                     if (nm) {   // [[名前]] だけの行：持っているもの。下の「- 等級：伝説」のような行は、その中身（空の行まで）
-                        item = null; if (c && ep > c) continue;
+                        item = null; recIt = null; if (c && ep > c) continue;
                         item = { k: secK, v: '[[' + nm[1] + ']]' + (nm[2] ? '（' + nm[2] + '）' : nm[3] ? '-' + nm[3].trim() : ''), ep, sec: secK, card: true, det: [], subs: [] };
                         if (em && (!c || Number(em[1]) <= c)) { item.end = Number(em[1]); item.endL = (em[2] || '').trim(); }
                         out.push(item); continue;
                     }
                     if (/^(?:\[(?!\[)|［|【)/.test(t)) {
-                        item = null; const hm = t.match(/^[\[［【]\s*(装備|所持品|持ち物|アイテム)\s*[\]］】]$/); if (hm) secK = hm[1] === '装備' ? '装備' : '所持品';
+                        item = null; recIt = null; const hm = t.match(/^[\[［【]\s*(装備|所持品|持ち物|アイテム)\s*[\]］】]$/); if (hm) secK = hm[1] === '装備' ? '装備' : '所持品';
                         keep.push(l0); continue;
                     }
+                    if (recIt && !item) { if (/^(?:[-・●]\s*|\*(?!\*)\s*)/.test(l1.replace(LK, '').trim()) && t && (!c || ep <= c)) { let sb = recIt.subs.find(x => x.t === '記録'); if (!sb) recIt.subs.push(sb = { t: '記録', lines: [] }); sb.lines.push(t); } else recIt = null; continue; }   /* 31.1：空の行のあとの「印だけの行＋『- 』の行」は、すぐ上のアイテムの記録 */
                     if (item) { const dm = t.match(/^([^：:\s][^：:]{0,11})[：:]\s*(.+)$/); if (dm && (!lk || !c || ep <= c)) { const i = item.det.findIndex(d => d.k === dm[1].trim()); if (i >= 0) item.det[i].v = dm[2].trim(); else item.det.push({ k: dm[1].trim(), v: dm[2].trim() }); } }
                 }
                 // かぎかっこの行（[装備 - 名前-等級、名前-等級]）は、ステータスと同じ読み方で
@@ -16474,8 +16514,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '31';
-        const APP_BUILD = '20261208184437';
+        const APP_VERSION = '31.1';
+        const APP_BUILD = '20261208194329';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
