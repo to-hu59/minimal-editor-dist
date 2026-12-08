@@ -133,6 +133,71 @@
   }
 
   // 文章（.txt・.md・貼り付け・HTML から作った行）を読む
+  // 32：取り込む文を、見出し（「##」まで）ごとに、書いたとおりの行で持つ。「この見出しを入れかえる」で使う
+  const secKeyOf = t => String(t || '').replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[|\]\]|\*\*/g, '').replace(/[\s　▸▶►]+/g, '');
+  function rawSections(src) {
+    const out = []; let name = '', sec = null;
+    const start = t => { sec = { name, title: String(t).replace(/\{\{[^{}]*\}\}/g, '').replace(/^[\s▸▶►]+/, '').trim(), lines: [] }; out.push(sec); };
+    for (const raw of String(src || '').split('\n')) {
+      const t = raw.trim();
+      const bm = t.match(/^【([^】]{1,40})】\s*$/);
+      if (bm) { if (name && STAT_HEAD.test(secKeyOf(bm[1]))) start('ステータス'); else { name = splitName(bm[1]).name; sec = null; } continue; }
+      const mh = t.match(/^(#{1,2})(?!#)\s*(.+)$/);
+      if (mh) {
+        const h = cleanHead(mh[2]);
+        if (!/^[▸▶►]/.test(h) && kindOf(h)) { name = ''; sec = null; } else start(h);
+        continue;
+      }
+      if (sec) sec.lines.push(raw.replace(/\s+$/, ''));
+    }
+    for (const s of out) { while (s.lines.length && !s.lines[0]) s.lines.shift(); while (s.lines.length && !s.lines[s.lines.length - 1]) s.lines.pop(); }
+    return out.filter(s => s.lines.length && secKeyOf(s.title));
+  }
+  const basicHead = l => { const m = String(l).match(/^\s{0,3}(#{1,4})(\s*)([^#\s].*)$/); return m && (m[2] || m[1].length > 1) ? { lv: m[1].length, key: secKeyOf(m[3]) } : null; };
+  // 取り込む文と本文の両方にある見出し（入れかえを選べるもの）
+  function sameSecs(it, basic) {
+    const have = new Set(String(basic || '').split('\n').map(basicHead).filter(h => h && h.lv <= 2).map(h => h.key)), out = [];
+    for (const s of (it && it.rawSecs) || []) if (have.has(secKeyOf(s.title)) && !out.includes(s.title)) out.push(s.title);
+    return out;
+  }
+  function sameSecsFor(parsed, existing, name) {
+    const e = makeResolver(existing || [])(name), it = (parsed.items || []).find(x => x.name === name);
+    return e && it ? sameSecs(it, e.basic) : [];
+  }
+  function sameSecsMemo(parsed, entry, skip) {
+    const it = (memoToItem(parsed, entry.name, skip).items || []).find(x => x.name === entry.name);
+    return it ? sameSecs(it, entry.basic) : [];
+  }
+  // 本文の見出しの中身を、取り込む文に入れかえる。同じ名前の見出しが2つ以上あれば、1つにする。残りの行（ふつうの取り込みで入れる分）を返す
+  function replaceSecs(e, it, titles) {
+    const keys = new Set((titles || []).map(secKeyOf)), done = new Set();
+    for (const k of keys) {
+      const body = [];
+      for (const s of it.rawSecs || []) if (secKeyOf(s.title) === k) body.push(...(body.length ? [''] : []), ...s.lines);
+      if (!body.length) continue;
+      const L = String(e.basic || '').replace(/\r/g, '').split('\n');
+      const spans = [];
+      for (let i = 0; i < L.length; i++) {
+        const h = basicHead(L[i]); if (!h || h.lv > 2 || h.key !== k) continue;
+        let end = i + 1; while (end < L.length && !((basicHead(L[end]) || { lv: 9 }).lv <= h.lv)) end++;
+        spans.push([i, end]); i = end - 1;
+      }
+      if (!spans.length) continue;
+      for (let j = spans.length - 1; j > 0; j--) L.splice(spans[j][0], spans[j][1] - spans[j][0]);
+      const [i, end] = spans[0];
+      L.splice(i + 1, end - i - 1, ...body,...(end < L.length ? [''] : []));
+      e.basic = L.join('\n').replace(/\n{3,}/g, '\n\n').replace(/\s+$/, '') + '\n';
+      done.add(k);
+    }
+    if (!done.size) return { it, n: 0 };
+    const lines = []; let skip = false;
+    for (const l of it.lines) {
+      if (/^#{1,6}\s/.test(String(l))) skip = done.has(secKeyOf(String(l).replace(/^#{1,6}\s*/, '')));
+      if (!skip) lines.push(l);
+    }
+    return { it: Object.assign({}, it, { lines, jobSecs: (it.jobSecs || []).filter(j => !done.has(secKeyOf(j.title))) }), n: done.size };
+  }
+
   function parseText(text, opt) {
     opt = opt || {};
     const out = emptyParsed();
@@ -318,6 +383,9 @@
       for (const l of it.lines) { if (/^#{1,6}\s/.test(l)) { secs++; hit = false; continue; } if (secs && !hit && DIGEST_LINE.test(stripMarks(l))) { hit = true; n++; } }
       if (n >= 2) { it.digest = true; it.category = 'まとめ'; }
     }
+    const raws = rawSections(src);
+    for (const it of out.items) it.rawSecs = raws.filter(r => r.name && (r.name === it.name || String(it.name).startsWith(r.name + '・') || String(it.name).split(/[・･\s]/)[0] === r.name));
+    out.rawTop = raws.filter(r => !r.name);
     return out;
   }
 
@@ -1468,7 +1536,7 @@
       return name => { const k = String(name || '').trim(); if (!k) return null; const x = rs(k); if (x) return x.name; const hits = all.filter(e => String(e.name || '').split(/[・･\s]/).slice(1).includes(k)); return hits.length === 1 ? hits[0].name : null; };
     })();
     // 項目（人物・組織・場所・アイテム・用語）
-    for (const it of parsed.items) {
+    for (let it of parsed.items) {
       const o = ov[it.name] || {};
       if (o.skip) continue;
       let e = resolve(it.name);
@@ -1477,6 +1545,7 @@
       for (const a of it.aliases || []) if (a && a !== e.name && !(e.aliases || []).includes(a)) { (e.aliases = e.aliases || []).push(a); if (!created.includes(e)) updated.add(e); }
       const isNew = created.includes(e), nid = () => 'n_' + Date.now() + Math.random().toString(36).slice(2, 7);
       if (!isNew && o.recat && o.category && o.category !== e.category) { e.category = o.category; cats.add(o.category); updated.add(e); }   // 30.9：取り込みの一覧で、今ある項目の種類を変えた
+      if (!isNew && o.replace && o.replace.length) { const rp = replaceSecs(e, it, o.replace); if (rp.n) { it = rp.it; updated.add(e); } }   // 32：選んだ見出しは、足さずに入れかえる
       // まとめのページ（魔法・アイテム・モブなどを見出しで並べたページ）：見出しごとに、本文の同じ見出しへ（「##」と「- 」を残す）。見出しの前の文は、今までどおり
       let lines0 = it.lines;
       if (it.digest || (e.category || '') === 'まとめ') {
@@ -1616,8 +1685,9 @@
     for (const m of use) { const t = String(m.title || '').replace(/^[▸▶►]\s*/, '').trim(); if (t) lines.push('## ▸ ' + t); lines.push(...m.lines); }
     if (!lines.length) return parsed;
     const items = (parsed.items || []).slice(), it = items.find(x => x.name === name);
-    if (it) { const i = items.indexOf(it); items[i] = Object.assign({}, it, { lines: it.lines.concat(lines) }); }
-    else items.push({ name, category: null, lines, aliases: [], pri: 2, notes: [] });
+    const raws = (parsed.rawTop || []).filter(r => !skip.has(r.title) && !skip.has('▸ ' + r.title));
+    if (it) { const i = items.indexOf(it); items[i] = Object.assign({}, it, { lines: it.lines.concat(lines), rawSecs: (it.rawSecs || []).concat(raws) }); }
+    else items.push({ name, category: null, lines, aliases: [], pri: 2, notes: [], rawSecs: raws });
     return Object.assign({}, parsed, { items, memo: (parsed.memo || []).filter(m => !use.includes(m)) });
   }
   function memoTitles(parsed) {
@@ -1824,5 +1894,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);
