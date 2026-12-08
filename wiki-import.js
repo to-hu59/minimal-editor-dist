@@ -801,15 +801,19 @@
       if (g.body) { if (mergeSect(L, g, g.mark ? (markEp(g.mark) || ep) : ep)) n++; continue; }   // [所持品] [特性] のまとまり
       if (!/[-－–—:：]/.test(g.text)) continue;   // [能力値] のような区切りの行は、もうある
       sec = statSec(L); const rows = statRows(L, sec), gep = g.mark ? (markEp(g.mark) || ep) : ep, acc = ACC_KEYS.test(g.key);
-      const mine = rows.filter(r => r.key === g.key && (!gep || !r.ep || r.ep <= gep)).sort((a, b) => (a.ep || 0) - (b.ep || 0)), last = mine[mine.length - 1];
       const plain = s => normText(String(s).replace(/\s*\{\{[^}]*\}\}/g, ''));
+      // 30.9：前に履歴の行から足した行（同じ時点の、履歴のいちばん右の値）は、欄の値とくらべない・消さない。欄の値は、その行の上に入れる
+      const hg = g.hist ? null : groups.find(x => x.hist && x.key === g.key), isH = r => !!hg && r.key === g.key && (r.ep || 0) === gep && plain(L[r.i]).indexOf(plain(hg.text)) >= 0;
+      const mine = rows.filter(r => r.key === g.key && (!gep || !r.ep || r.ep <= gep) && !isH(r)).sort((a, b) => (a.ep || 0) - (b.ep || 0)), last = mine[mine.length - 1];
       if (acc ? rows.some(r => r.key === g.key && plain(L[r.i]).indexOf(plain(g.text.split('\n')[0])) >= 0) : (last && plain(L[last.i]).indexOf(plain(g.text.split('\n')[0])) >= 0)) continue;   // いまの値と同じ（同じ行がもうある）
-      // 同じ名前・同じ時点の行は、置きかえる
-      const del = acc ? [] : [...new Set(rows.filter(r => r.key === g.key && gep > 0 && (r.ep || 0) === gep).map(r => r.i))].sort((a, b) => b - a);   // 称号・職業効果は増えていくので、置きかえない
+      if (!acc && gep > 0 && rows.some(r => r.key === g.key && (r.ep || 0) === gep && plain(L[r.i]).indexOf(plain(g.text.split('\n')[0])) >= 0)) continue;   // 30.9：同じ時点に、同じ行がもうある
+      // 同じ名前・同じ時点の行は、置きかえる（履歴の行から足す値は、欄の行を消さない）
+      const del = acc || g.hist ? [] : [...new Set(rows.filter(r => r.key === g.key && gep > 0 && (r.ep || 0) === gep && !isH(r)).map(r => r.i))].sort((a, b) => b - a);   // 称号・職業効果は増えていくので、置きかえない
       for (const i of del) { const j = statItemEnd(L, i, sec.e); L.splice(i, j - i + 1); sec = statSec(L); }
       const mark = g.mark || (gep > 0 && (acc ? rows.length > 0 : rows.some(r => r.key === g.key)) ? markOf(gep) : '');
       const lines = (g.text + (mark ? ' ' + mark : '')).split('\n').concat(g.extra);
-      L.splice(statInsAt(L, sec, g.key), 0, ...lines); n++;
+      const hrow = hg ? statRows(L, sec).find(isH) : null;
+      L.splice(hrow ? hrow.i : statInsAt(L, sec, g.key), 0, ...lines); n++;
     }
     if (n) entry.basic = L.join('\n').replace(/\n*$/, '\n');
     return n;
@@ -987,10 +991,36 @@
   const KV_LINE = /^([^\s：:\[\]［］【】（()）。、|#*>]{1,12})\s*[：:]\s*([^。]{1,40})$/;
   const KV_NUM = /^([^\s：:0-9０-９\[\]［］【】（()）。、|#*>]{1,12})\s+([0-9０-９][^。\s]{0,20})$/;
   const KV_KEYNUM = new RegExp('^(' + STAT_KEYS.slice().sort((a, b) => b.length - a.length).map(escRe).join('|') + ')\\s*([0-9０-９][^。\\s]{0,20})$');
+  // 30.9：「- 性向の履歴：A → ??（…）→ B（…）。…」：ステータスの下の、項目の移り変わりの行。いちばん右がいまの値（かっこの中の説明と、「。」より後ろの文は値に入れない）
+  const HIST_LINE = /^([^\s：:\[\]［］【】（()）。、|#*>→⇒➡]{1,12}?)の?(?:履歴|変遷|推移)\s*[：:]\s*(.+)$/;
+  const HIST_SKIP = /^(名前|総評|評価|職業|クラス|ジョブ|所属|姿|形態|フォーム|能力値|ステータス)$/;
+  function histOf(body) {
+    const m = String(body || '').match(HIST_LINE); if (!m) return null;
+    let v = m[2]; for (let i = 0; i < 3; i++) v = v.replace(/[（(][^（()）]*[）)]/g, '');
+    const steps = v.split('。')[0].split(/\s*(?:[→⇒➡]|->)\s*/).map(x => x.trim()).filter(Boolean), last = steps[steps.length - 1] || '';
+    if (steps.length < 2 || last.length > 24 || /[\[\]［］【】{}、]/.test(last)) return null;
+    return { key: m[1], last };
+  }
+  // 30.9：履歴の行のいちばん右の値を、ステータスの行として足す（その項目がステータスの欄にあるときだけ。欄の行は消さずに、すぐ下へ）
+  function histGroups(entry, pk, hist) {
+    if (!hist || !hist.length) return;
+    const have = new Set(statKeysOf(entry));
+    for (const x of hist) {
+      if (HIST_SKIP.test(x.key) || STAT_KEYS.includes(x.key) || ACC_KEYS.test(x.key) || SECT_KEYS.test(x.key)) continue;
+      let at = -1; pk.groups.forEach((g, i) => { if (g.key === x.key && !g.form && !g.body && !g.hist) at = i; });
+      if (at < 0 && !have.has(x.key)) continue;
+      const base = at >= 0 ? pk.groups[at] : null, m = base ? String(base.text).split('\n')[0].match(/^(\s*[\[［【]\s*[^\]］】\-－–—:：\s]{1,12}\s*[-－–—:：]\s*)/) : null;
+      if (base && !m) continue;
+      const open = m ? m[1] : '[' + x.key + '-', close = { '[': ']', '［': '］', '【': '】' }[open.trim()[0]] || ']', text = open + x.last + close;
+      if (base && normText(base.text) === normText(text)) continue;   // 欄の値と同じ
+      const g = { key: x.key, text, mark: x.mark || (base ? base.mark : ''), orig: [], extra: [], hist: true };
+      if (at >= 0) pk.groups.splice(at + 1, 0, g); else pk.groups.push(g);
+    }
+  }
   // 「ステータス」の見出しの下（次の見出しまで）を分ける。見出しの行は外す（見出しに付いた印は、下の行の印になる）
   //   → { lines：残り（かぎかっこの行と文は、そのまま）, keys：かぎかっこの行の名前（知らない名前でも、ステータスの行として読む）, kv：「名前：値」の行（ステータスの欄へ。文の側には入れない） }
   function pickStatSec(lines) {
-    const out = [], keys = [], kv = []; let inSec = 0, pend = '', held = null, sect = false, bag = false;
+    const out = [], keys = [], kv = [], hist = []; let inSec = 0, pend = '', held = null, sect = false, bag = false;
     const put = raw => { if (held !== null) { out.push(held); held = null; } out.push(raw); };
     for (const raw of lines || []) {
       const t = String(raw).trim(), hd = statHeadOf(t);
@@ -1009,11 +1039,13 @@
       if (bag) { put(raw); continue; }   // アイテムの細かい行（- 等級：英雄等級）は、そのまま
       sect = false;
       const own = (t.match(/\{\{[^}]*から\s*\}\}/) || [''])[0], body = noBullet(stripMarks(t));
+      const hl = /^[▸▶►|]/.test(body) || subHeadOf(body) !== null ? null : histOf(body);   // 30.9：「〜の履歴：A → B」は文のまま残して、いちばん右の値だけ覚える
+      if (hl) { hist.push({ key: hl.key, last: hl.last, mark: own || pend }); put(raw); continue; }
       const m = /^[▸▶►|]/.test(body) || subHeadOf(body) !== null ? null : (body.match(KV_LINE) || body.match(KV_NUM) || body.match(KV_KEYNUM));
       if (m && m[2].trim()) { kv.push({ key: m[1].trim(), val: m[2].trim(), mark: own || pend }); continue; }
       put(raw);
     }
-    return { lines: out, keys, kv };
+    return { lines: out, keys, kv, hist };
   }
   // 「名前：値」の行を、ステータスの欄へ（時点ごとに）。入れた数を返す
   function addStatKv(entry, kv, ep, isNew, skipKeys) {
@@ -1444,6 +1476,7 @@
       if (!e) { e = newEntry(it.name, o.category || it.category || guessCategory(it.name)); resolve = makeResolver(entries); }
       for (const a of it.aliases || []) if (a && a !== e.name && !(e.aliases || []).includes(a)) { (e.aliases = e.aliases || []).push(a); if (!created.includes(e)) updated.add(e); }
       const isNew = created.includes(e), nid = () => 'n_' + Date.now() + Math.random().toString(36).slice(2, 7);
+      if (!isNew && o.recat && o.category && o.category !== e.category) { e.category = o.category; cats.add(o.category); updated.add(e); }   // 30.9：取り込みの一覧で、今ある項目の種類を変えた
       // まとめのページ（魔法・アイテム・モブなどを見出しで並べたページ）：見出しごとに、本文の同じ見出しへ（「##」と「- 」を残す）。見出しの前の文は、今までどおり
       let lines0 = it.lines;
       if (it.digest || (e.category || '') === 'まとめ') {
@@ -1462,6 +1495,7 @@
         const relPick = pickRelLines(itemLines(ss.lines), e.name, relFind), postPick = pickPostLines(relPick.rest, e.name, relFind, (e.category || '') === '人物', it.bul), its = postPick.rest;   // 「▸ 人間関係」の、相手が項目の行は、本文の「## ▸ 人間関係」へ
         const pk = pickStatBr(its, statKeysOf(e).concat(ss.keys)), brKeys = new Set(pk.groups.map(g => g.key)), hasBr = pk.groups.some(g => STAT_KEYS.includes(g.key));
         for (const x of ss.kv) brKeys.add(x.key);
+        histGroups(e, pk, ss.hist);   // 30.9
         if (isNew) for (const g of pk.groups) { g.mark = ''; for (const b of g.body || []) b.mk = ''; }   // 新しい項目：はじめの値（今までの人と同じ形）
         if (addStatAll(e, pk, isNew ? 0 : ep, isNew) && !isNew) updated.add(e);
         if (addStatKv(e, ss.kv, ep, isNew, new Set(pk.groups.map(g => g.key))) && !isNew) updated.add(e);
@@ -1514,6 +1548,7 @@
         const ptn = pickPersonTables(n.lines); for (const tb of ptn.tables) if (addPersonTable(e, tb, nep) && !isNew) updated.add(e);
         const ssN = pickStatSec(ptn.rest);
         const pk = pickStatBr(itemLines(ssN.lines), statKeysOf(e).concat(ssN.keys)), brKeys = new Set(pk.groups.map(g => g.key));
+        histGroups(e, pk, ssN.hist);   // 30.9
         if (addStatAll(e, pk, nep, isNew) && !isNew) updated.add(e);
         if (addStatKv(e, ssN.kv, nep, false, new Set(pk.groups.map(g => g.key))) && !isNew) updated.add(e);
         for (const x of ssN.kv) brKeys.add(x.key);

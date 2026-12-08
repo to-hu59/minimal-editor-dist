@@ -476,6 +476,11 @@ details.wk-cur > summary::after { content: ' ▾'; font-size: 11px; color: #8a7a
         .wiki-sheet .wk-info .wk-pk { min-width: 5.5em; font-weight: 700; color: #3d5a50; }
         .wiki-sheet .wk-toc { display: inline-block; min-width: 60%; margin: 8px 0 10px; padding: 8px 14px 10px; border: 1px solid #d8c9a6; border-radius: 8px; background: #fffdf8; font-size: 13.5px; }
         .wiki-sheet .wk-toc-h { font-weight: 800; margin-bottom: 4px; }
+        .wiki-sheet .wk-toc-r { break-inside: avoid; padding-top: 1px; padding-bottom: 1px; }
+        .wiki-sheet .wk-toc .wk-new { margin-left: 6px; }
+        .wiki-sheet .wk-toc-more { display: none; margin-top: 6px; padding: 4px 12px; border: 1px dashed #c9b88f; border-radius: 8px; background: #fff; font-size: 12.5px; color: #6b5d4a; cursor: pointer; }
+        @media (max-width: 899px) { .wiki-sheet .wk-toc-long:not(.open) .wk-toc-x { display: none; } .wiki-sheet .wk-toc-long .wk-toc-more { display: inline-block; } }
+        @media (min-width: 900px) { .wiki-sheet .wk-toc-long .wk-toc-l { column-count: 2; column-gap: 36px; } }
         .wiki-sheet .wk-toc .wkh-go { cursor: pointer; color: #1d5fa8; }
         .wiki-sheet .wk-toc .wkh-go b { color: #1d5fa8; margin-right: 4px; }
         .wiki-sheet .wk-num { color: #1d5fa8; margin-right: 6px; font-weight: 800; }
@@ -2500,6 +2505,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 30.9（2026-12-08）</b><br>Wikiの取り込み：ステータスの下の「〜の履歴」の行（矢印でつないだ移り変わり）を読んで、いちばん右の値をステータスの欄に足すようにしました。性向など、ステータスの欄にある項目だけです（数の項目は足しません）。文の行は今までどおり追記にも残ります。ステータス画面：称号がないという意味の文は、上の行では「なし」と出します。Wiki：「まとめる先」を選ぶ所を、さがせる窓にそろえました（編集画面のプルダウンもこの窓になります）。はじめに出るのは中に項目が入っている項目だけで、もうまとめた項目は名前でさがすと出ます。「ほかの項目も出す」で残りも出ます。国などのページで、所属しているギルドなど（人でない項目）は、人員の図表（MEMBERS）でなく「所属する組織」の行に出します。取り込みの一覧で、今ある項目（「更新」の行）も種類を変えられます。項目のページの目次は、足した時点で分けずに番号の順で並べます（広い画面は2列。いちばん新しい時点で足した見出しに NEW）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.8（2026-12-08）</b><br>Wiki：ギルドや家門などのページの「人員」を、図表（MEMBERS）にしました。「組織図」は全体の形（上に代表、役職の頭が同じ人を1つの箱に、箱のいちばん上にリーダー）、「メンバー」は1人ずつの札（役職・いまの職業と等級・前の役職）、「元の人員」は抜けた人です。名前を押すと、その人のページへ行きます。書き方は今までと同じです。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.7（2026-12-08）</b><br>ステータス画面：職業の見出しの下にある図の行が、職業の名前として並んでいたのを直しました（図は今までどおりページの下の欄に出ます）。ステータス画面のあるページでは、上にあった「持ち物」や作ったものの行を、ステータス画面の欄の1つ（「持ち物」などのタブ）に入れました（ステータス画面のないページは今までどおり上に出ます）。とても広い画面でも、ふだんは欄をタブで切りかえる形にしました（右上の「全表示」を押すと、今までのように欄が全部並びます）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.6（2026-12-07）</b><br>ステータス画面：名前の下の「職業」の行は、いまの職業と等級だけにしました（前の職業は数だけ出ます。流れは「職業」の欄のボタンで見られます）。Wikiの取り込み：前の版で「追記」に入っていた「職業」の文は、同じファイルをもう一度取り込むと追記から消えて、本文の「職業」の見出しだけに残ります。</div>
@@ -8432,7 +8438,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 }
                 const tNow = md.titles.filter(x => !x.lost), tMax = 4;
                 if (tNow.length) rows.push(['称号', tNow.slice(-tMax).map(t => it(L(t.name) + wkRankChip(t.rank) + (md.titles.length > 1 && isNew(t.ep) ? NEW : ''))).join('') + more(tNow.length - tMax)]);
-                else if (md.titleNone) rows.push(['称号', '<span class="wk-stp-prev">' + L(md.titleNone.t) + '</span>']);
+                else if (md.titleNone) rows.push(['称号', wkNone(md.titleNone.t) ? '<span class="wk-stp-prev">' + L(md.titleNone.t) + '</span>' : '<span class="wk-stp-prev" title="' + wEsc(md.titleNone.t) + '">なし</span>']);   // 30.9：ないという意味の文は「なし」（文は、押さえたときに出る）
                 const prof = rows.length ? '<dl class="wk-stp">' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('') + '</dl>' : '';
                 // 称号の欄：上の行で全部わかるとき（説明も前の称号も無く、4つまで）は出さない
                 const tTab = tNow.some(t => t.desc) || md.titles.some(t => t.lost) || tNow.length > tMax ? q[3] : '';
@@ -8758,24 +8764,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (histAt.has(lines.length)) h += histAt.get(lines.length);
             closeTo(0);
             if (tgOn && toc.length >= 2) {
-                const row = x => '<div style="padding-left:' + ((x.lv - 2) * 14) + 'px"><span class="wkh-go" data-h="' + x.id + '"><b>' + x.num + '</b>' + wEsc(x.text) + '</span></div>';
-                let body = toc.map(row).join('');
+                // 30.9：目次は番号の順に1つで並べる（足した時点では分けない）。いちばん新しい時点で足した見出しに NEW。長い目次は、広い画面で2列・せまい画面で9つ目からたたむ
                 const tops = toc.filter(x => x.lv === 2);
-                if (tops.length > 8) {
-                    // 長い目次：見出しの中の、いちばんはじめの話数の印（取り込んだ時点）でまとめる。印が無ければ、8つから先をたたむ
-                    const epAt = li => { const lv0 = (lines[li].match(/^\s{0,3}(#{1,4})/) || [, '##'])[1].length; const hm = lines[li].match(LOCK_RE); if (hm) return Number(hm[1]); for (let j = li + 1; j < lines.length; j++) { const m2 = lines[j].match(/^\s{0,3}(#{1,4})\s/); if (m2 && m2[1].length <= lv0) break; const m = lines[j].match(LOCK_RE); if (m) return Number(m[1]); } return 0; };
-                    const grp = []; let g = null;
-                    for (const x of toc) { const ep = x.lv === 2 ? epAt(x.li) : (g ? g.ep : 0); if (!g || (x.lv === 2 && ep !== g.ep)) { g = grp.find(y => y.ep === ep) || null; if (!g) { g = { ep, rows: [] }; grp.push(g); } } g.rows.push(x); }
-                    const tk = (selfId || '') + ':toc:';
-                    if (grp.length >= 2) {
-                        const newest = Math.max(...grp.map(y => y.ep));
-                        body = grp.map(y => { const o = (wikiState.tgOpen || {})[tk + y.ep], op = o === true || (o === undefined && y.ep === newest); return '<details class="wk-tg wk-toc-g" data-tk="' + wEsc(tk + y.ep) + '"' + (op ? ' open' : '') + '><summary class="wk-muted" style="font-size:13px">' + (y.ep ? wEsc(epLabel(book, y.ep)) + 'で足した見出し' : 'はじめからの見出し') + '（' + y.rows.filter(x => x.lv === 2).length + '）</summary>' + y.rows.map(row).join('') + '</details>'; }).join('');
-                    } else {
-                        const cut = toc.indexOf(tops[8]), o = (wikiState.tgOpen || {})[tk + 'more'];
-                        body = toc.slice(0, cut).map(row).join('') + '<details class="wk-tg wk-toc-g" data-tk="' + wEsc(tk + 'more') + '"' + (o === true ? ' open' : '') + '><summary class="wk-muted" style="font-size:13px">ほか' + (tops.length - 8) + 'つの見出し</summary>' + toc.slice(cut).map(row).join('') + '</details>';
-                    }
-                }
-                h = '<div class="wk-toc"><div class="wk-toc-h">目次</div>' + body + '</div>' + h;
+                const epAt = li => { const lv0 = (lines[li].match(/^\s{0,3}(#{1,4})/) || [, '##'])[1].length; const hm = lines[li].match(LOCK_RE); if (hm) return Number(hm[1]); for (let j = li + 1; j < lines.length; j++) { const m2 = lines[j].match(/^\s{0,3}(#{1,4})\s/); if (m2 && m2[1].length <= lv0) break; const m = lines[j].match(LOCK_RE); if (m) return Number(m[1]); } return 0; };
+                const eps = new Map(tops.map(x => [x, epAt(x.li)])), newest = Math.max(0, ...eps.values()), mark = newest > 0 && new Set(eps.values()).size >= 2;
+                const cut = tops.length > 8 ? toc.indexOf(tops[8]) : -1, tk = (selfId || '') + ':toc:more', op = (wikiState.tgOpen || {})[tk] === true, moreL = 'ほか' + (tops.length - 8) + 'つの見出し';
+                const row = (x, i) => '<div class="wk-toc-r' + (cut >= 0 && i >= cut ? ' wk-toc-x' : '') + '" style="padding-left:' + ((x.lv - 2) * 14) + 'px"><span class="wkh-go" data-h="' + x.id + '"><b>' + x.num + '</b>' + wEsc(x.text) + '</span>' + (mark && x.lv === 2 && eps.get(x) === newest ? '<span class="wk-new">NEW</span>' : '') + '</div>';
+                h = '<div class="wk-toc' + (cut >= 0 ? ' wk-toc-long' : '') + (op ? ' open' : '') + '"><div class="wk-toc-h">目次</div><div class="wk-toc-l">' + toc.map(row).join('') + '</div>' + (cut >= 0 ? '<button type="button" class="wk-toc-more" data-tk="' + wEsc(tk) + '" data-l="' + wEsc(moreL) + '">' + (op ? 'たたむ' : moreL) + '</button>' : '') + '</div>' + h;
             }
             if (opt && 'impBox' in opt) h = h.replace(/<div[^>]*>(?:<span[^>]*>•<\/span><span[^>]*>)?WKIMPSLOT(?:<\/span>)?<\/div>/, () => opt.impBox || '');
             if (fns.length) h += '<div class="wk-fns"><div class="wk-fns-h">脚注</div>' + fns.map((x, i) => '<div id="' + fnBase + 'n' + (i + 1) + '"><a data-fnto="' + fnBase + 'r' + (i + 1) + '">[' + (i + 1) + ']</a>' + (x.locked ? '🔒（鍵のかかったところの脚注です）' : wikiLinkify(bookId, x.t, selfId)) + '</div>').join('') + '</div>';
@@ -9675,6 +9670,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (stb) { ev.preventDefault(); ev.stopPropagation(); wkStTab(stb); return; }
             const chl = ev.target.closest && ev.target.closest('.wkch');
             if (chl) { ev.preventDefault(); ev.stopPropagation(); wikiCloseQuiet(); sumOpen(chl.dataset.ch); return; }
+            const tocm = ev.target.closest && ev.target.closest('.wk-toc-more');   // 30.9：長い目次の「ほか N つの見出し」（せまい画面）
+            if (tocm) { ev.preventDefault(); ev.stopPropagation(); const t = tocm.closest('.wk-toc'), on = !t.classList.contains('open'); t.classList.toggle('open', on); (wikiState.tgOpen = wikiState.tgOpen || {})[tocm.dataset.tk] = on; tocm.textContent = on ? 'たたむ' : tocm.dataset.l; return; }
             const goh = ev.target.closest && ev.target.closest('.wkh-go');
             const fnl = ev.target.closest && ev.target.closest('[data-fnto]');
             const jump = id => { const t = document.getElementById(id); if (!t) return; if (t.tagName === 'DETAILS') t.open = true; for (let d = t.parentElement && t.parentElement.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true; t.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
@@ -13290,9 +13287,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const allG = wikiGroups(bookId);
                 // 大項目（この項目を入れる先）：選ぶと小項目になり、一覧には出なくなる
                 { const allP = wikiEntries(bookId), bad = wikiState.editId ? wikiDescendantIds(allP, wikiState.editId) : new Set(); if (wikiState.editId) bad.add(wikiState.editId);
-                  const opts = allP.filter(x => !bad.has(x.id)).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ja'));
+                  const pSel = d.parent ? allP.find(x => x.id === d.parent && !bad.has(x.id)) || null : null;   // 30.9：プルダウンをやめて、さがせる窓で選ぶ
                   const pepT = d.parentEpText != null ? d.parentEpText : (d.parentEp ? epMarkText(wikiBook(), d.parentEp) : '');
-                  h += '<div class="wk-label">まとめる先（この項目を、どの項目の関連にするか）</div><select id="wk-parent" style="width:100%"><option value="">（なし：ふつうの項目）</option>' + opts.map(x => '<option value="' + wEsc(x.id) + '"' + (d.parent === x.id ? ' selected' : '') + '>' + wEsc(x.name) + '</option>').join('') + '</select>'
+                  h += '<div class="wk-label">まとめる先（この項目を、どの項目の関連にするか）</div><input type="hidden" id="wk-parent" value="' + wEsc(pSel ? pSel.id : '') + '"><div class="wk-row" style="gap:6px;margin-top:0"><button type="button" class="wk-mini" id="wk-parent-btn" data-w="ppick" style="flex:1;text-align:left;min-height:44px;margin-top:0">' + (pSel ? wEsc(wikiCrumb(allP, pSel).concat(pSel).map(x => x.name).join(' › ')) : '<span class="wk-muted">（なし：ふつうの項目）押して選ぶ</span>') + '</button>' + (pSel ? '<button type="button" class="wk-mini" data-w="pclear" style="margin-top:0;white-space:nowrap">外す</button>' : '') + '</div>'
                     + '<div class="wk-row" style="margin-top:4px;gap:6px"><input type="text" id="wk-pnote" value="' + wEsc(d.parentNote || '') + '" placeholder="ひとこと（例：戦争の功績で受けた）" style="margin-top:0;flex:1"><input type="text" id="wk-pep" value="' + wEsc(pepT) + '" placeholder="時点（例：12話）" style="margin-top:0;width:8em"></div>'
                     + '<div class="wk-muted" style="font-size:12px;margin-bottom:6px">選ぶと、その項目のページの下の「関連」に出ます。一覧には出なくなり、「まとめた項目も表示」で出ます。ひとことと時点は、なくてもかまいません。</div>'; }
                 h += '<div class="wk-label">カテゴリ（いくつでも）</div><div class="wk-chips">' + allG.map(g => '<label class="wk-gc"><input type="checkbox" class="wk-g" value="' + wEsc(g) + '"' + ((d.groups || []).includes(g) ? ' checked' : '') + '><span>' + wEsc(g) + '</span></label>').join('') + '</div>';
@@ -14420,7 +14417,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const mine = noMine ? [] : ps.filter(x => x.p === e.id).sort((a, b) => a.since - b.since || a.firstAt - b.firstAt), now = mine.filter(x => !x.left), past = mine.filter(x => x.left);
             now.forEach((x, i) => { h += '<div class="wk-prow wk-post"><span class="wk-pk">' + (i ? '' : '所属') + '</span><span class="wk-pv">' + link(x.org) + (x.role ? '<span class="wk-post-role">' + wEsc(x.role) + '</span>' : '') + '</span>' + epT(x.hist.length ? x.hist[x.hist.length - 1].ep : x.since) + '</div>' + wikiPostHist(x.hist); });
             if (past.length) h += '<div class="wk-prow wk-post wk-post-past"><span class="wk-pk">前の所属</span><span class="wk-pv">' + past.map(x => link(x.org) + (x.role ? '<span class="wk-post-role">' + wEsc(x.role) + '</span>' : '') + ' <small class="wk-muted">' + wEsc(x.left.label) + (x.left.ep ? '（' + wEsc(epLabel(bk, x.left.ep)) + '）' : '') + '</small>').join('<span class="wk-muted">・</span>') + '</span></div>';
-            const mem = ps.filter(x => x.org === e.id);
+            // 30.9：人でない項目（国に所属するギルドなど）は、人員の図表に入れずに「所属する組織」の行で出す。種類の無い項目は、自分に人員がいるときだけ組織として読む
+            const isOrgP = id => { const x = byId.get(id), c = x ? x.category || '未分類' : ''; return !!x && c !== '人物' && (c !== '未分類' || ps.some(y => y.org === id)); };
+            const memAll = ps.filter(x => x.org === e.id), orgs = memAll.filter(x => isOrgP(x.p)), mem = memAll.filter(x => !isOrgP(x.p));
+            if (orgs.length) {
+                const oNow = orgs.filter(x => !x.left).sort((a, b) => a.firstAt - b.firstAt), oPast = orgs.filter(x => x.left);
+                if (oNow.length) h += '<div class="wk-prow wk-post wk-post-orgs"><span class="wk-pk">所属する組織</span><span class="wk-pv">' + oNow.map(x => link(x.p) + (x.role && x.role !== 'メンバー' ? '<span class="wk-post-role">' + wEsc(x.role) + '</span>' : '')).join('<span class="wk-muted">・</span>') + '</span></div>';
+                if (oPast.length) h += '<div class="wk-prow wk-post wk-post-past wk-post-orgs"><span class="wk-pk">前に所属した組織</span><span class="wk-pv">' + oPast.map(x => link(x.p) + ' <small class="wk-muted">' + wEsc(x.left.label) + (x.left.ep ? '（' + wEsc(epLabel(bk, x.left.ep)) + '）' : '') + '</small>').join('<span class="wk-muted">・</span>') + '</span></div>';
+            }
             if (mem.length) {
                 const cur0 = mem.filter(x => !x.left).sort((a, b) => a.firstAt - b.firstAt), gone = mem.filter(x => x.left), order = [], g = new Map();
                 // 役職は、ギルドのページに書いた順（人のページから来た役職は、そのあと）
@@ -14447,7 +14451,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // 項目を選ぶ窓（さがせる）。multi：いくつでも選ぶ／allowNew：新しい名前でも作れる
         function wikiEntryPicker(opt) {
-            const bookId = state.currentBookId, all = wikiEntries(bookId).filter(x => !(opt.exclude && opt.exclude.has(x.id))).sort((a, b) => String(a.category || '').localeCompare(String(b.category || ''), 'ja') || String(a.name).localeCompare(String(b.name), 'ja'));
+            // 30.9：first（はじめに出す項目）を渡すと、全部は並べない。もうまとめた項目は、名前でさがしたときだけ出す。topCats のカテゴリを上に
+            const bookId = state.currentBookId, ents = wikiEntries(bookId), kidN = new Map(); for (const x of ents) if (x.parent) kidN.set(x.parent, (kidN.get(x.parent) || 0) + 1);
+            const catR = c => opt.topCats && opt.topCats.includes(c || '未分類') ? 0 : 1, isSub = x => wikiIsSub(ents, x), ctx = { ents, kidN, isSub }, first = opt.first ? x => !!opt.first(x, ctx) : null;
+            const all = ents.filter(x => !(opt.exclude && opt.exclude.has(x.id))).sort((a, b) => catR(a.category) - catR(b.category) || String(a.category || '').localeCompare(String(b.category || ''), 'ja') || String(a.name).localeCompare(String(b.name), 'ja'));
+            let showAll = false;
             document.getElementById('wk-epick')?.remove();
             const ov = document.createElement('div'); ov.id = 'wk-epick'; ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(40,30,20,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box';
             ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:560px;width:100%;max-height:85vh;display:flex;flex-direction:column;padding:14px;font-size:14px;color:#3b332b;box-sizing:border-box"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">' + wEsc(opt.title) + '</b><button type="button" data-x="close" style="padding:6px 10px;border-radius:10px;border:1px solid #c9b88f;background:#fff">やめる</button></div>'
@@ -14459,8 +14467,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             document.body.appendChild(ov);
             const list = ov.querySelector('#wk-epick-list'), qIn = ov.querySelector('#wk-epick-q'), picked = new Set();
             const paint = () => { const q = qIn.value.trim(); let lastC = null;
-                list.innerHTML = all.filter(x => !q || (x.name + ' ' + (x.aliases || []).join(' ')).indexOf(q) >= 0).slice(0, 300).map(x => { const c = x.category || '未分類', hd = c !== lastC ? '<div class="wk-muted" style="font-size:12px;margin:8px 0 2px;font-weight:700">' + wEsc(c) + '</div>' : ''; lastC = c;
-                    return hd + (opt.multi ? '<label style="display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #eee3cc"><input type="checkbox" data-id="' + wEsc(x.id) + '"' + (picked.has(x.id) ? ' checked' : '') + '><span>' + wEsc(x.name) + '</span></label>' : '<button type="button" data-pick="' + wEsc(x.id) + '" style="display:block;width:100%;text-align:left;padding:8px 6px;border:0;border-bottom:1px solid #eee3cc;background:none;font:inherit;cursor:pointer">' + wEsc(x.name) + '</button>'); }).join('') || '<div class="wk-muted">見つかりません</div>'; };
+                let rows, more = 0, hidSub = 0;
+                if (q || !first) rows = all.filter(x => !q || (x.name + ' ' + (x.aliases || []).join(' ')).indexOf(q) >= 0);
+                else { const f = all.filter(first), wide = all.filter(x => first(x) || !isSub(x)); hidSub = all.length - wide.length; if (showAll || !f.length) rows = wide; else { rows = f; more = wide.length - f.length; } }
+                const tail = x => (kidN.get(x.id) ? ' <small class="wk-muted">（' + kidN.get(x.id) + '）</small>' : '') + (isSub(x) ? ' <small class="wk-muted">' + wEsc(wikiCrumb(ents, x).map(y => y.name).join(' › ')) + ' の中</small>' : '');
+                const foot = (more ? '<button type="button" data-x="all" style="display:block;width:100%;margin-top:10px;padding:8px;border-radius:10px;border:1px dashed #c9b88f;background:#fff;font:inherit;cursor:pointer">ほかの項目も出す（' + more + '）</button>' : '') + (first && !q && hidSub ? '<div class="wk-muted" style="font-size:12px;margin-top:8px">もうまとめた項目（' + hidSub + '）は、名前でさがすと出ます。</div>' : '');
+                list.innerHTML = (opt.noneLabel && !q ? '<button type="button" data-pick="" style="display:block;width:100%;text-align:left;padding:8px 6px;border:0;border-bottom:1px solid #eee3cc;background:none;font:inherit;cursor:pointer;opacity:.8">' + wEsc(opt.noneLabel) + '</button>' : '') + (rows.slice(0, 300).map(x => { const c = x.category || '未分類', hd = c !== lastC ? '<div class="wk-muted" style="font-size:12px;margin:8px 0 2px;font-weight:700">' + wEsc(c) + '</div>' : ''; lastC = c;
+                    return hd + (opt.multi ? '<label style="display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #eee3cc"><input type="checkbox" data-id="' + wEsc(x.id) + '"' + (picked.has(x.id) ? ' checked' : '') + '><span>' + wEsc(x.name) + tail(x) + '</span></label>' : '<button type="button" data-pick="' + wEsc(x.id) + '" style="display:block;width:100%;text-align:left;padding:8px 6px;border:0;border-bottom:1px solid #eee3cc;background:none;font:inherit;cursor:pointer">' + wEsc(x.name) + tail(x) + '</button>'); }).join('') || '<div class="wk-muted">見つかりません</div>') + foot; };
             qIn.addEventListener('input', paint); paint();
             list.addEventListener('change', e => { const id = e.target.dataset && e.target.dataset.id; if (id) { if (e.target.checked) picked.add(id); else picked.delete(id); } });
             ov.addEventListener('click', e => {
@@ -14468,6 +14481,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const pk = e.target.closest && e.target.closest('[data-pick]'); if (pk) { ov.remove(); opt.done({ id: pk.dataset.pick }); return; }
                 const x = e.target.closest && e.target.closest('[data-x]'); if (!x) return;
                 if (x.dataset.x === 'close') { ov.remove(); return; }
+                if (x.dataset.x === 'all') { showAll = true; paint(); return; }
                 if (x.dataset.x === 'ok') { if (!picked.size) { toast('項目を選んでください'); return; } ov.remove(); opt.done({ ids: [...picked] }); return; }
                 if (x.dataset.x === 'new') { const n = ov.querySelector('#wk-epick-new').value.trim(); if (!n) { toast('名前を入れてください'); return; } ov.remove(); opt.done({ newName: n }); }
             });
@@ -15081,7 +15095,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                   if (nZsum) { save(); try { renderDetailAccordion(); } catch (e) {} } }
                 if ((parsed.images || []).length) { const r = await importImagesTo(bookId, { items: parsed.items, synopsis: parsed.synopsis, synopses: parsed.synopses, memo: parsed.memo }, parsed.images, (parsed.srcName || '取り込み').replace(/\.[^.]+$/, '')); parsed = Object.assign({}, parsed, r.obj); nImg = r.n; }
                 const pv = WikiImport.previewItems(parsed, wikiEntries(bookId)), overrides = {};
-                out.querySelectorAll('.wk-imp-on').forEach(cb => { const x = pv[Number(cb.dataset.i)]; if (!x) return; const s = out.querySelector('.wk-imp-cat[data-i="' + cb.dataset.i + '"]'); overrides[x.name] = { skip: !cb.checked, category: s ? s.value : x.category }; });
+                out.querySelectorAll('.wk-imp-on').forEach(cb => { const x = pv[Number(cb.dataset.i)]; if (!x) return; const s = out.querySelector('.wk-imp-cat[data-i="' + cb.dataset.i + '"]'); overrides[x.name] = { skip: !cb.checked, category: s ? s.value : x.category, recat: !!s && !x.isNew && s.value !== x.category }; });
                 const memoSkip = new Set([...out.querySelectorAll('.wk-imp-memo')].filter(cb => !cb.checked).map(cb => cb.dataset.t));
                 { const toId = out.querySelector('#wk-imp-to')?.value, to = toId && wikiEntries(bookId).find(x => x.id === toId); if (to) parsed = WikiImport.memoToItem(parsed, to.name, memoSkip); }   // 選んだページへ
                 const res = WikiImport.applyPlan(parsed, { existing: wikiEntries(bookId), bookTitle: bk.title || '作品', newId: () => 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), ep, overrides, memoSkip, figureNames: figNames, epOf: tp => { const id = chapOf(tp); return id ? epNo(bk, id) : 0; }, normMarks: t => epMarkNorm(bk, t), labelOf: n => epLabel(bk, n) });
@@ -15141,11 +15155,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     + '<select id="wk-imp-at" style="margin-top:4px;width:100%;padding:6px 8px;border-radius:8px;border:1px solid #c9b88f;background:#fff;font-size:14px"><option value="">（時点なし）</option>'
                     + fl.map((x, i) => '<option value="' + wEsc(x.chap.id) + '">' + wEsc(epLabel(bk, nums[i]) + (x.chap.title ? '　' + String(x.chap.title).slice(0, 24) : '')) + '</option>').join('') + '</select>'
                     + '<div style="font-size:12px;opacity:.75;margin-top:4px">' + (p.timepoint ? '読み取った時点：' + wEsc(p.timepoint.text) + (sel ? '' : '（この作品の中に見つからないので、選んでください）') : '時点が読み取れませんでした。選んでください（選ばないと、変わった説明も印なしで足します）') + '</div>';
-                h += '<div style="font-weight:700;margin-top:12px">項目（' + pv.length + '）<span style="font-weight:400;font-size:12px;opacity:.75">　チェックを外すと入れません。新しく作る項目は、種類を選べます</span></div>'
+                h += '<div style="font-weight:700;margin-top:12px">項目（' + pv.length + '）<span style="font-weight:400;font-size:12px;opacity:.75">　チェックを外すと入れません。右で種類を変えられます（今ある項目も）</span></div>'
                     + '<div style="max-height:38vh;overflow:auto;border:1px solid #e3d6bd;border-radius:10px;margin-top:4px;background:#fff">'
                     + pv.map((x, i) => {
                         const opts = (cats.includes(x.category) ? cats : cats.concat([x.category])).map(c => '<option' + (c === x.category ? ' selected' : '') + '>' + wEsc(c) + '</option>').join('');
-                        return '<label style="display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #f0e6d2"><input type="checkbox" class="wk-imp-on" data-i="' + i + '" checked><span style="flex:1;min-width:0">' + wEsc(x.name) + ' <small style="opacity:.65">' + (x.rel ? '関係の相手・新しく作る' : x.isNew ? '新しく作る' : '更新') + '</small></span><select class="wk-imp-cat" data-i="' + i + '" style="width:auto;margin:0;padding:3px 6px;font-size:12px"' + (x.isNew ? '' : ' disabled') + '>' + opts + '</select></label>';
+                        return '<label style="display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #f0e6d2"><input type="checkbox" class="wk-imp-on" data-i="' + i + '" checked><span style="flex:1;min-width:0">' + wEsc(x.name) + ' <small style="opacity:.65">' + (x.rel ? '関係の相手・新しく作る' : x.isNew ? '新しく作る' : '更新') + '</small></span><select class="wk-imp-cat" data-i="' + i + '" style="width:auto;margin:0;padding:3px 6px;font-size:12px">' + opts + '</select></label>';   // 30.9：「更新」の行でも種類を変えられる
                     }).join('') + '</div>';
                 { const ns = pv.filter(x => (x.notes || []).length); if (ns.length) h += '<div style="font-weight:700;margin-top:12px">追記<span style="font-weight:400;font-size:12px;opacity:.75">　「追記　〇時点」の下は、その時点の追記に入れます（能力値は、ステータスの欄にもその時点の値として入れます）</span></div>' + ns.map(x => '<div style="font-size:13px;margin-top:2px">・' + wEsc(x.name) + '（' + x.notes.map(t => wEsc(t || '取り込む時点')).join('・') + '）</div>').join(''); }
                 h += '<div style="font-size:12px;opacity:.75;margin-top:8px">すでにある項目に取り込んだ説明は、本文に同じ見出しがあればその見出しの下へ入れます。同じ見出しがなければ、その時点の追記に入れます。</div>';
@@ -15267,7 +15281,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             if (act === 'bulk-group') {
                 const bookId = state.currentBookId, sel = wikiState.bulkSel || {}, ids = wikiEntries(bookId).filter(x => sel[x.id]).map(x => x.id); if (!ids.length) { toast('まとめる項目を選んでください'); return; }
-                wikiEntryPicker({ title: ids.length + '件を、どの項目の関連にまとめますか', note: '今ある項目を押すか、新しい名前（例：用語集・法律）を入れて作ります。', exclude: new Set(ids), allowNew: true, done: r => {
+                wikiEntryPicker({ title: ids.length + '件を、どの項目の関連にまとめますか', note: '中に項目が入っている項目が出ています。ほかの項目は名前でさがすか、新しい名前（例：用語集・法律）を入れて作ります。', exclude: new Set(ids), allowNew: true, topCats: [...new Set(wikiEntries(bookId).filter(x => sel[x.id]).map(x => x.category || '未分類'))], first: (x, c) => c.kidN.has(x.id), done: r => {
                     let tid = r.id;
                     if (r.newName) { const all = wikiEntries(bookId), hit = all.find(x => x.name === r.newName); if (hit) tid = hit.id; else { const cat = (window.WikiImport && WikiImport.guessCategory(r.newName, '未分類')) || '未分類'; tid = 'w_' + Date.now() + Math.random().toString(36).slice(2, 6); wikiSetEntries(bookId, all.concat({ id: tid, at: Date.now(), name: r.newName, aliases: [], category: cat, groups: [], sections: [], basic: '', notes: [], rels: [], events: [] })); } }
                     const res = wikiGroupInto(bookId, ids, tid); if (!res) return;
@@ -15276,11 +15290,21 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     wikiState.bulkSel = {}; wikiState.view = 'page'; wikiState.pageId = tid; wikiRender(); } });
                 return;
             }
+            if (act === 'ppick' || act === 'pclear') {   // 30.9：編集画面の「まとめる先」
+                try { wikiReadDraft(); } catch (x) {}
+                const d = wikiState.draft; if (!d) return;
+                const redraw = () => { const body = document.getElementById('wiki-body'), top = body ? body.scrollTop : 0; wikiState.moreOpen = true; wikiRender(); if (body) body.scrollTop = top; };   // 欄を開いたまま、同じ位置で描き直す
+                if (act === 'pclear') { d.parent = ''; redraw(); return; }
+                const allP = wikiEntries(state.currentBookId), bad = wikiState.editId ? wikiDescendantIds(allP, wikiState.editId) : new Set(); if (wikiState.editId) bad.add(wikiState.editId);
+                wikiEntryPicker({ title: 'まとめる先を選ぶ', note: '中に項目が入っている項目が出ています。ほかの項目は、名前でさがすと出ます。', exclude: bad, topCats: [d.category || '未分類'], noneLabel: '（なし：ふつうの項目）', first: (x, c) => c.kidN.has(x.id) || x.id === d.parent, done: r => { if (wikiState.draft) { wikiState.draft.parent = r.id || ''; redraw(); } } });
+                return;
+            }
             if (act === 'subpick') {
                 const bookId = state.currentBookId, pid = el.dataset.id, all = wikiEntries(bookId), ex = new Set([pid]); let p = all.find(x => x.id === pid); while (p && p.parent && !ex.has(p.parent)) { ex.add(p.parent); p = all.find(x => x.id === p.parent); }
                 all.filter(x => x.parent === pid).forEach(x => ex.add(x.id));
                 const pn = (all.find(x => x.id === pid) || {}).name || '';
-                wikiEntryPicker({ title: '「' + pn + '」の関連にする項目を選ぶ', note: 'ほかの項目の関連になっているものは、こちらへ移ります。', exclude: ex, multi: true, done: r => { const res = wikiGroupInto(bookId, r.ids || [], pid); if (res) { toast(res.n + '件を関連にしました'); wikiRender(); } } });
+                const kidCats = [...new Set(all.filter(x => x.parent === pid).map(x => x.category || '未分類'))], subCats = kidCats.length ? kidCats : [(all.find(x => x.id === pid) || {}).category || '未分類'];   // 30.9：はじめに出すのは、中の項目と同じカテゴリ（中がまだ無ければ、このページと同じカテゴリ）
+                wikiEntryPicker({ title: '「' + pn + '」の関連にする項目を選ぶ', note: 'カテゴリが同じ項目が出ています。もうまとめた項目は、名前でさがすと出ます（選ぶと、こちらへ移ります）。', exclude: ex, multi: true, topCats: subCats, first: (x, c) => !c.isSub(x) && subCats.includes(x.category || '未分類'), done: r => { const res = wikiGroupInto(bookId, r.ids || [], pid); if (res) { toast(res.n + '件を関連にしました'); wikiRender(); } } });
                 return;
             }
             if (act === 'junk-stat-del') {   // 前の取り込みで作品名の項目に入った「▸ ステータス」「▸ ステータス・名前」の見出しを消す
@@ -15901,8 +15925,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '30.8';
-        const APP_BUILD = '20261208110840';
+        const APP_VERSION = '30.9';
+        const APP_BUILD = '20261208130532';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
