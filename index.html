@@ -598,6 +598,9 @@ details.wk-cur > summary::after { content: ' ▾'; font-size: 11px; color: #8a7a
         #shelf-sort-bar label { display:none; }
         .book-card-item[data-hidden="1"] { opacity:.45; }
         #shelf-hidden-toggle { margin-right:auto; }
+        #shelf-sort-bar { flex-wrap:wrap; }
+        #shelf-sort-bar #shelf-split { border:1px solid #cfc0a3; border-radius:999px; padding:3px 10px; white-space:nowrap; }
+        #shelf-sort-bar #shelf-split[aria-pressed="true"] { background:#6f5a3a; border-color:#6f5a3a; color:#fff; }
         #shelf-sort-bar select { flex:none; width:auto; max-width:150px; background:transparent; border:0; border-bottom:1px dotted #b8a98f; border-radius:0; padding:2px 2px; font-size:11px; color:#6f5a3a; }
         #shelf-sort-bar button { flex:none; border:0; padding:2px 4px; font-size:11px; font-weight:700; background:transparent; color:#6f5a3a; }
         #modal-unified-search > div { min-height: 62vh; }
@@ -2544,6 +2547,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 33.1（2026-12-08）</b><br>本棚の上に「状態で分ける」を足しました。押すと、隠さずに「読書中」「読了」の見出しで分けて並びます（「再開」は読書中。「未読」「下車」は下の見出し）。並び順はまとまりの中で今までどおり効きます。もう一度押すと元に戻ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 33（2026-12-08）</b><br>外で作った Wiki の取り込みに「入れ方」ができました。「置きかえる」を選ぶと、同じ名前のページの本文がファイルの中身になります。大量に書き直した文を、まとめて入れ直せます（はじめは今までどおり「足す」です）。<br>入れる前に、置きかわるページと消える見出しが出ます。前の追記は消すか残すかを選べます。ファイルにないページはそのままで、種類・別の呼び方・画像もそのままです。<br>置きかえたあとは「元に戻す」が使えます。取り込みの画面からも、前の置きかえを戻せます。<br>取り込みで、項目の中の「【能力値補正】」などの行を、別の項目にしないようにしました。<br>「職業効果・習得知識」の見出しの下の表を、表として読むようにしました。線や見出しの行は出ません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 32（2026-12-08）</b><br>ステータス画面の数字（グラフの数字・能力値の表）を押すと、新しい数字と「いつから」を入れて保存できます。前の数字は残ります。<br>画面の下の「行を消す」と、札の「⋯」で、本文のその行だけを消せます。並びの中の1つだけを抜くことも、「元に戻す」こともできます。<br>外で作った Wiki の取り込みで、本文に同じ見出しがあるときは、足さずに入れかえるのを選べます（はじめは足すほうです）。<br>職業の長い説明は、左の「職業」の行ではなく、右の「職業」の欄に出します。「職業」「職業変遷」の見出しの表の行・文・「【…】」の下の行は、職業の名前にしないようにしました（文は、その職業の下の補足にします）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 31.1（2026-12-08）</b><br>ステータス：「[[装備 - 名前]]」「[[装備：名前]]」「[[所持品 - 名前]]」の行を、装備・所持品として読むようにしました。アイテムのページに持ち主も出ます。<br>すぐ下の「- 」の行は、そのアイテムのカードの中身になります（左の欄にはまざりません）。長い説明は、カードの中でたたみます。<br>空の行のあとに「時点の印だけの行」と「- 」の行を書くと、そのアイテムの「記録」として、その時点から出ます。<br>アイテムの下の「能力値補正」の行は、能力値の表に内訳として出ます（数字には足しません）。<br>もう書いてある装備・所持品を、区切りの外で名前だけもう一度書いた行は、左の欄に出さないようにしました。</div>
@@ -4813,7 +4817,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function shelfSortDir() { try { return KV.getItem('yomimono_shelf_sort_dir') === 'desc' ? 'desc' : 'asc'; } catch (e) { return 'asc'; } }
         function shelfCollapsed() { try { return JSON.parse(KV.getItem('yomimono_shelf_collapsed') || '{}') || {}; } catch (e) { return {}; } }
         const STATUS_ORDER = ['読書中', '再開', '積読', '読了', '中断'];
+        // 33.1：読書の状態で分ける（隠さずに、見出しで並べる）。「再開」は読書中に入れる
+        const SHELF_STATE_ORDER = ['読書中', '読了', '未読', '下車'];
+        function shelfSplit() { try { return KV.getItem('yomimono_shelf_split') === '1'; } catch (e) { return false; } }
+        function shelfStateKey(b) { const s = b.status || '読書中'; return s === '再開' ? '読書中' : s; }
         function shelfGroupFn(mode) {
+            if (shelfSplit()) return shelfStateKey;
             if (mode === 'genre') return b => classificationKey(b.genre) || '未設定';
             if (mode === 'status') return b => b.status || '未設定';
             return null;
@@ -4832,6 +4841,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }[mode] || (() => 0);
             list.sort(cmp);
             if (dir === 'desc') list.reverse();
+            if (shelfSplit()) { const at = b => { const i = SHELF_STATE_ORDER.indexOf(shelfStateKey(b)); return i < 0 ? 99 : i; }; list.sort((a, b) => at(a) - at(b)); }   // まとまりの中は、いまの並びのまま
             return list;
         }
         function shelfGroups(list, groupOf) {
@@ -4848,14 +4858,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             let bar = document.getElementById('shelf-sort-bar');
             if (!bar) {
                 bar = document.createElement('div'); bar.id = 'shelf-sort-bar';
-                bar.innerHTML = '<label for="shelf-sort-select">並び</label><select id="shelf-sort-select" aria-label="本棚の並び替え">' + SHELF_SORTS.map(x => '<option value="' + x[0] + '">' + x[1] + '</option>').join('') + '</select><button type="button" id="shelf-hidden-toggle" hidden></button><button type="button" id="shelf-sort-dir" aria-label="昇順・降順を切り替える"></button>';
+                bar.innerHTML = '<button type="button" id="shelf-split" aria-pressed="false">状態で分ける</button><label for="shelf-sort-select">並び</label><select id="shelf-sort-select" aria-label="本棚の並び替え">' + SHELF_SORTS.map(x => '<option value="' + x[0] + '">' + x[1] + '</option>').join('') + '</select><button type="button" id="shelf-hidden-toggle" hidden></button><button type="button" id="shelf-sort-dir" aria-label="昇順・降順を切り替える"></button>';
                 c.parentNode.insertBefore(bar, c);
                 bar.querySelector('select').addEventListener('change', e => { try { KV.setItem('yomimono_shelf_sort', e.target.value); } catch (er) {} renderShelf(); });
                 bar.querySelector('#shelf-hidden-toggle').addEventListener('click', () => { try { KV.setItem('yomimono_show_hidden', shelfShowHidden() ? '0' : '1'); } catch (er) {} renderShelf(); });
+                bar.querySelector('#shelf-split').addEventListener('click', () => { try { KV.setItem('yomimono_shelf_split', shelfSplit() ? '0' : '1'); } catch (er) {} renderShelf(); });
                 bar.querySelector('#shelf-sort-dir').addEventListener('click', () => { try { KV.setItem('yomimono_shelf_sort_dir', shelfSortDir() === 'asc' ? 'desc' : 'asc'); } catch (er) {} renderShelf(); });
             }
             const mode = shelfSortMode(), dir = shelfSortDir();
             bar.querySelector('select').value = mode;
+            bar.querySelector('#shelf-split').setAttribute('aria-pressed', String(shelfSplit()));
             const hn = state.books.filter(b => b.hidden).length, ht = bar.querySelector('#shelf-hidden-toggle');
             ht.hidden = hn === 0; ht.textContent = (shelfShowHidden() ? '隠した作品を隠す' : '隠した作品 ' + hn + '件を見る');
             const d = bar.querySelector('#shelf-sort-dir'); d.textContent = dir === 'asc' ? '↑ 昇順' : '↓ 降順'; d.hidden = mode === 'added' && dir === 'asc' ? false : false;
@@ -16802,8 +16814,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '33';
-        const APP_BUILD = '20261208220104';
+        const APP_VERSION = '33.1';
+        const APP_BUILD = '20261208231948';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
