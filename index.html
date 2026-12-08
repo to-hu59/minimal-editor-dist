@@ -2505,6 +2505,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 30.12（2026-12-08）</b><br>Wiki：「〇話から」の印だけの行の下に書いた人員・所属・関係・所在地は、[[ ]] つきの行も、その時点から出るようになりました（次の空行まで。本文の見え方と同じです）。その時点より前では人員の図表や関係の欄に出ず、人員の札には「〇〜」の時点が付きます。<br>所在地：「所在地」「活動拠点」の見出しの下の行に場所の名前が2つ以上あるときは、中にあるほうの場所を所在地にします。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.11（2026-12-08）</b><br>Wiki：まとめなくても「中にある」を表せるようにしました。国などのページで、「領内の都市・地域」のような見出しの下に「▸ [[リンデル]]」と書くと、上の欄にその見出しの名前の行で町が並び、町のページには「所在地」の行が出ます。町は一覧に残ります。所在地は上へたどって「国 › 町」のように出ます。都市のページの「活動組織」「所属国家」、ギルドのページの「所在地・活動拠点」の見出しに書いた名前からも、同じようにつながります（相手のページには「ここにある場所」「ここにある組織」の行）。「同盟」「交易」などの関係は、相手のページでも同じ呼び方で出ます。<br>所属と人員：「所属」「人員」の見出しの下は、[[ ]] がなくても項目と同じ名前なら読みます（文は読みません）。人のステータスの所属もギルドなどの人員に入ります。ギルドなどのページの「主な所属人物」も人員として読みます。「拠点：」「活動圏：」の行は所在地になり、同盟などのページの「構成ギルド：」の行は「所属する組織」と「所属」の行になります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.10（2026-12-08）</b><br>Wiki：項目のページの「関係」の欄を、はじめから開いて出すようにしました（とじると、とじたまま覚えます）。ダンジョンなどのページの「関係」に書いた入手アイテム・ボスは、相手のページの上の欄に「入手場所」「出現場所」の行で出ます。逆の呼び方が決まっていない関係は、「（相手から見て）」でなく「○○として」と出ます。人のステータスの装備・所持品に名前があるアイテムのページには、上の欄に「持ち主」の行が出ます（付けかえた人・手放した人は「前の持ち主」）。「他国との関係」のように文を書いた見出しは、自動の関係の欄に置きかえずに、書いた文のまま出します。国などのページで、「領内の活動組織」のような見出しの下に並べた名前を、上の欄の行に出します。ページの下に「＋ 関係に足す（まとめない）」を足しました。項目を選んで呼び方を決めると、まとめずに「関係」の行が入ります。<br>Wikiの取り込み：ZIP の図ごとに、入れる先（章のあらすじ・Wiki のページ）を選べるようにしました。名前のはじめが時点や項目の名前なら、はじめから選んであります。ZIP の README は読みません。<br>Wiki：国のページの「領内の活動組織」で、「▸ リンデル」のように小見出しが項目の名前のとき、その下に並べたギルドのページに「所在地　国 › リンデル」の行を出します。リンデルのページには「ここにある組織」の行が出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.9（2026-12-08）</b><br>Wikiの取り込み：ステータスの下の「〜の履歴」の行（矢印でつないだ移り変わり）を読んで、いちばん右の値をステータスの欄に足すようにしました。性向など、ステータスの欄にある項目だけです（数の項目は足しません）。文の行は今までどおり追記にも残ります。ステータス画面：称号がないという意味の文は、上の行では「なし」と出します。Wiki：「まとめる先」を選ぶ所を、さがせる窓にそろえました（編集画面のプルダウンもこの窓になります）。はじめに出るのは中に項目が入っている項目だけで、もうまとめた項目は名前でさがすと出ます。「ほかの項目も出す」で残りも出ます。国などのページで、所属しているギルドなど（人でない項目）は、人員の図表（MEMBERS）でなく「所属する組織」の行に出します。取り込みの一覧で、今ある項目（「更新」の行）も種類を変えられます。項目のページの目次は、足した時点で分けずに番号の順で並べます（広い画面は2列。いちばん新しい時点で足した見出しに NEW）。</div>
@@ -7182,7 +7183,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (!pre) pre = wikiRelPre(bookId, ents);
             const out = [], lines = wikiSrcNorm(pre.bk, String(e.basic || '')).split('\n'), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
             const byName = pre.byName;
-            let inRel = false, inFam = false, inWork = false, inStaff = false, inMemb = false, inUser = false, userRole = '', userBack = '', userMaker = false, tbl = null, curHead = '', prevItem = '', prevInd = -1, lastRel = null, tgItem = null, blkEp = 0;   /* blkEp：時点の印だけの行（次の空行まで）。30.11 で足した読み方だけに使う */
+            let inRel = false, inFam = false, inWork = false, inStaff = false, inMemb = false, inUser = false, userRole = '', userBack = '', userMaker = false, tbl = null, curHead = '', prevItem = '', prevInd = -1, lastRel = null, tgItem = null, blkEp = 0;   /* blkEp：時点の印だけの行（次の空行まで）。30.12：[[ ]] つきの行にも使う */
             const LKA = /\{\{\s*第?\s*(\d{1,4})\s*話(?:\s*から)?\s*\}\}/;
             const catOf = pre.catOf;
             const isTitle = wikiIsTitlePage(bookId, e), mkOk = !isTitle && (e.category || '') !== '人物' && (e.category || '') !== 'まとめ';
@@ -7276,7 +7277,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const lm = raw.match(/^\s*[-*・●]\s+(.*)$/) || (inFam ? raw.match(/^\s*([^\s#].*[：:].*)$/) : null) || (inUser ? raw.match(/^\s*([^\s#▸▶►].*)$/) : null); if (!lm) { if (raw.trim()) lastRel = null; continue; }
                 lastRel = null;
                 if (inUser) {   // 使用者・持ち主：「イ・ギヨン {{12話から}}」「- 譲渡：[[A]] {{5話から}}」。名前は何人でも（、で区切る）。[[ ]] がなくても項目の名前と同じならつなぐ
-                    const emU = lm[1].match(WIKI_END_RE), bU = wikiPlainMarks(lm[1].replace(WIKI_END_RE, '')).trim(), lkU = bU.match(LK), epU = lkU ? Number(lkU[1]) : null;
+                    const emU = lm[1].match(WIKI_END_RE), bU = wikiPlainMarks(lm[1].replace(WIKI_END_RE, '')).trim(), lkU = bU.match(LK), epU = lkU ? Number(lkU[1]) : (blkEp || null);
                     let b2 = bU.replace(new RegExp(LK.source, 'g'), '').trim(), lab = '', noteU = '';
                     const cU = b2.match(/^([^：:\[]{1,12})[：:]\s*(.+)$/); if (cU) { lab = cU[1].trim(); b2 = cU[2]; }
                     const pU = b2.match(/[（(]([^）)]*)[）)]\s*$/); if (pU) { noteU = pU[1].trim(); b2 = b2.slice(0, pU.index); }
@@ -7285,11 +7286,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (madeU.length) lastRel = { ind: ind0, rels: madeU };
                     continue;
                 }
-                let plainL = false; if ((inMemb || inStaff) && !inFam && !/\[\[/.test(lm[1])) { const nb = wikiPlainRelLine(lm[1], inStaff, byName, catOf, e.id); if (!nb) continue; lm[1] = nb; plainL = true; }   // 30.11：[[ ]] のない名前
+                if ((inMemb || inStaff) && !inFam && !/\[\[/.test(lm[1])) { const nb = wikiPlainRelLine(lm[1], inStaff, byName, catOf, e.id); if (!nb) continue; lm[1] = nb; }   // 30.11：[[ ]] のない名前
                 const em = lm[1].match(WIKI_END_RE), struck = /［取消線］/.test(lm[1]);
                 let lmBody = lm[1].replace(WIKI_END_RE, ''), stParts = [];
                 if (/→/.test(lmBody.replace(/\[\[[^\]]*\]\]/g, ''))) { const ps = lmBody.split(/\s*→\s*/); lmBody = ps[0]; stParts = ps.slice(1); }
-                const body = wikiPlainMarks(lmBody).trim(), lk = body.match(LK), ep = lk ? Number(lk[1]) : (plainL && blkEp ? blkEp : null);
+                const body = wikiPlainMarks(lmBody).trim(), lk = body.match(LK), ep = lk ? Number(lk[1]) : (blkEp || null);
                 const names = [...body.matchAll(/\[\[([^\]]+)\]\]/g)].map(x => x[1].trim()); if (!names.length) continue;
                 const ci = body.search(/[：:]/), first = body.indexOf('[[');
                 let label = ci >= 0 && ci < first ? body.slice(0, ci).trim() : '';
@@ -14582,18 +14583,25 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const WIKI_PLACE_CAT = /国|都市|町|街|村|場所|地域|地方|大陸|ダンジョン|迷宮|エリア|島|城|施設/;
         function wikiOrgPlaceRows(bookId, e, cur) {
             const res = { html: '', ids: new Set() }, all = wikiEntries(bookId).filter(o => (o.category || '') !== '人物' && (o.category || '') !== WIKI_DIGEST_CAT && !wikiIsTitlePage(bookId, o));
-            const byName = wikiOrgByName(bookId), byId = new Map(all.map(x => [x.id, x])), up = new Map(), area = new Map(), areaOnly = new Set(), setUp = (x, p) => { if (x && p && x.id !== p.id && byId.has(x.id) && !up.has(x.id)) up.set(x.id, p); };
+            const byName = wikiOrgByName(bookId), byId = new Map(all.map(x => [x.id, x])), up = new Map(), area = new Map(), areaOnly = new Set(), multi = [], setUp = (x, p) => { if (x && p && x.id !== p.id && byId.has(x.id) && !up.has(x.id)) up.set(x.id, p); };
             const bk = state.books.find(b => b.id === bookId), c = cur && cur !== Infinity ? cur : 0, LOCK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, late = t => { const m = String(t).match(LOCK); return !!(m && c && Number(m[1]) > c); };
             // 自分のページに書いた所在地（いちばん先に使う）
             for (const o of all) {
                 for (const r of (o.rels || [])) { const lb = String(r.label || '').trim(); if ((r.ep && c && r.ep > c) || r.struck || (r.endEp && c && r.endEp <= c)) continue; if (WIKI_LOC_LABEL.test(lb)) setUp(o, byId.get(r.to)); else if (WIKI_AREA_LABEL.test(lb) && byId.has(r.to) && r.to !== o.id && !area.has(o.id)) area.set(o.id, byId.get(r.to)); }
                 const src = String(o.basic || ''); if (!WIKI_LOC_HEAD.test(src) || !/\[\[/.test(src)) continue;
-                let on = false;
+                let on = false, blkL = false;
                 for (const raw of wikiSrcNorm(bk, src).split('\n')) {
                     const hm = raw.match(/^\s{0,3}(#{1,4})\s+(.*)$/);
-                    if (hm) { const t = hm[2].replace(/^[▸▶►]\s*/, '').replace(/\{\{[^}]*\}\}/g, ''); on = WIKI_LOC_HEAD.test(t) && !/関係/.test(t) && !late(hm[2]); continue; }
-                    if (!on || late(raw)) continue;
-                    const lm = raw.match(/^\s*(?:[-*・●]\s*)?(?:[^：:\[\]。]{1,12}[：:]\s*)?\[\[([^\]|#＃]+)[^\]]*\]\]/); if (lm) setUp(o, byName.get(lm[1].trim()));
+                    if (hm) { const t = hm[2].replace(/^[▸▶►]\s*/, '').replace(/\{\{[^}]*\}\}/g, ''); on = WIKI_LOC_HEAD.test(t) && !/関係/.test(t) && !late(hm[2]); blkL = false; continue; }
+                    if (!raw.trim()) { blkL = false; continue; }
+                    if (/^\s*\{\{\s*第?\s*\d{1,4}\s*話\s*から\s*\}\}\s*$/.test(raw)) { blkL = late(raw); continue; }   // 30.12：印だけの行（次の空行まで）
+                    if (!on || blkL || late(raw)) continue;
+                    const lm = raw.match(/^\s*(?:[-*・●]\s*)?(?:[^：:\[\]。]{1,12}[：:]\s*)?\[\[([^\]|#＃]+)[^\]]*\]\]/); if (!lm) continue;
+                    if (up.has(o.id)) continue;
+                    let cs = [...raw.matchAll(/\[\[([^\]|#＃]+)[^\]]*\]\]/g)].map(m => byName.get(m[1].trim())).filter((x, i, a) => x && x.id !== o.id && byId.has(x.id) && a.indexOf(x) === i);
+                    const csP = cs.filter(x => WIKI_PLACE_CAT.test(x.category || '')); if (csP.length) cs = csP;
+                    if (cs.length > 1) multi.push({ o, cs, inLast: /^\s*(?:[-*・●]\s*)?(?:[^：:\[\]。]{1,12}[：:]\s*)?\[\[[^\]]+\]\]\s*(?:領内|国内|領の|内の|の|にある|に位置する|支配下)/.test(raw) });
+                    setUp(o, cs.length ? cs[0] : byName.get(lm[1].trim()));
                 }
             }
             const own = new Set();
@@ -14604,6 +14612,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (g.sx && (g.sx.category || '') !== '人物') { setUp(g.sx, o); for (const it of g.items) setUp(it.x, g.sx); }
                     else if (WIKI_PLACE_CAT.test(o.category || '') || /領内|活動|拠点/.test(r.title)) for (const it of g.items) setUp(it.x, o);
                 }
+            }
+            for (const { o, cs, inLast } of multi) {   // 30.12：名前が2つ以上の行。ほかの名前を上にもつもの（いちばん深いもの）を使う
+                const anc = x => { const a = [], sn = new Set([o.id, x.id]); for (let p = up.get(x.id); p && !sn.has(p.id) && a.length < 6; p = up.get(p.id)) { a.push(p.id); sn.add(p.id); } return a; };
+                let best = null, bn = 0; for (const x of cs) { const a = anc(x), n = cs.filter(y => y !== x && a.includes(y.id)).length; if (n > bn) { bn = n; best = x; } }
+                up.set(o.id, best || (inLast ? cs[cs.length - 1] : cs[0]));
             }
             for (const [id, a] of area) if (!up.has(id)) { up.set(id, a); areaOnly.add(id); }   // 30.11：拠点がなく活動圏だけ
             const path = [], seen = new Set([e.id]); for (let p = up.get(e.id); p && !seen.has(p.id) && path.length < 6; p = up.get(p.id)) { path.unshift(p); seen.add(p.id); }
@@ -16206,8 +16219,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '30.11';
-        const APP_BUILD = '20261208162538';
+        const APP_VERSION = '30.12';
+        const APP_BUILD = '20261208171202';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
