@@ -1083,7 +1083,7 @@ textarea.sum-ta-big { position:fixed !important; left:8px; right:8px; top:64px; 
 .wk-stwin-x .wk-img { margin:6px 0; }
 /* 30.3：1列でせまく（最大 660px）。上に名前といまの姿、まん中にグラフ（数値・差・成長限界値つき）、下は押して切りかえる */
 /* 30.4：左に寄せる。置き場所が広いとき（1060px 以上）は、左に名前〜グラフ（470px）、右に切りかえる欄（ウィンドウは 1120px まで）。
-   とても広いとき（1640px 以上）は、右に欄を全部ならべる（2列。切りかえの帯と「全表示」は出さない。ウィンドウは 1720px まで） */
+   30.7：とても広いとき（1640px 以上）も、ふだんは切りかえる欄のまま。「全表示」を押したときだけ、右に欄を全部ならべる（2列。ウィンドウは 1720px まで）。ふだんのウィンドウは 1400px まで（左 520px） */
 .wk-stwrap { container:stwrap / inline-size; }
 .wk-stwin { max-width:660px; }
 @container stwrap (max-width: 699px) { .wk-stwin { margin-inline:0; } }
@@ -1094,14 +1094,13 @@ textarea.sum-ta-big { position:fixed !important; left:8px; right:8px; top:64px; 
   .wk-stwin-2b .wk-stdbar { margin-top:12px; }
 }
 @container stwrap (min-width: 1640px) {
-  .wk-stwin { max-width:1720px; }
-  .wk-stwin-2b { columns:2; column-gap:28px; }
-  .wk-stwin-2b .wk-stdbar, .wk-stallb { display:none; }
-  .wk-stwin-2b .wk-stdp[hidden] { display:block; }
-  .wk-stwin-2b .wk-stwin-blk, .wk-stwin-2b .wk-stwin-card { break-inside:avoid; }
-  .wk-stwin-2b .wk-stdp > .wk-stwin-blk:first-child { margin-top:12px; padding-top:8px; border-top:1px solid #45668c; }
-  .wk-stwin-2b .wk-stdbar + .wk-stdp > .wk-stwin-blk:first-child { border-top:0; padding-top:0; margin-top:14px; }
-  .wk-stwin-2b .wk-stdp.wk-stdp-plain, .wk-stwin-2b .wk-stdp.wk-stdp-plain[hidden] { display:none; }
+  .wk-stwin { max-width:1400px; }
+  .wk-stwin-2 { grid-template-columns:minmax(0,520px) minmax(0,1fr); }
+  .wk-stwin.wk-stall { max-width:1720px; }
+  .wk-stwin.wk-stall .wk-stwin-2b { columns:2; column-gap:28px; }
+  .wk-stwin.wk-stall .wk-stwin-2b .wk-stwin-blk, .wk-stwin.wk-stall .wk-stwin-2b .wk-stwin-card { break-inside:avoid; }
+  .wk-stwin.wk-stall .wk-stwin-2b .wk-stdbar + .wk-stdp > .wk-stwin-blk:first-child { border-top:0; padding-top:0; margin-top:14px; }
+  .wk-stwin.wk-stall .wk-stwin-2b .wk-stdp.wk-stdp-plain, .wk-stwin.wk-stall .wk-stwin-2b .wk-stdp.wk-stdp-plain[hidden] { display:none; }
 }
 .wk-stwin-t > span:first-child { white-space:nowrap; }
 .wk-stwin-tr { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; gap:2px 10px; white-space:nowrap; }
@@ -2456,6 +2455,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 30.7（2026-12-08）</b><br>ステータス画面：職業の見出しの下にある図の行が、職業の名前として並んでいたのを直しました（図は今までどおりページの下の欄に出ます）。ステータス画面のあるページでは、上にあった「持ち物」や作ったものの行を、ステータス画面の欄の1つ（「持ち物」などのタブ）に入れました（ステータス画面のないページは今までどおり上に出ます）。とても広い画面でも、ふだんは欄をタブで切りかえる形にしました（右上の「全表示」を押すと、今までのように欄が全部並びます）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.6（2026-12-07）</b><br>ステータス画面：名前の下の「職業」の行は、いまの職業と等級だけにしました（前の職業は数だけ出ます。流れは「職業」の欄のボタンで見られます）。Wikiの取り込み：前の版で「追記」に入っていた「職業」の文は、同じファイルをもう一度取り込むと追記から消えて、本文の「職業」の見出しだけに残ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.5（2026-12-07）</b><br>ステータス画面で、同じものが2か所に出ていたのをなくしました。⚠の文は、上の「職業」の行だけに出ます。右の「所属」の欄は、役職の移り変わり・前の所属・前の肩書きがあるときだけ出ます（いまの所属は上の行にあります）。ページの上の「所属」の行は、ステータス画面に所属が出ているページでは出しません。ステータス画面の下の「装備・所持品」の欄は、ふだんは閉じてあり、「装備・所持品の記録を見る」を押すと開きます。Wikiの取り込みと画面で、「職業」という見出しの下に書いた職業（かぎかっこの名前と等級、または矢印でつないだ行）を、その時点からの職業として読むようにしました。前に取り込んだ分は、同じファイルをもう一度取り込むと入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.4（2026-12-07）</b><br>ステータス画面：PCなどの広い画面では、ウィンドウを左に寄せ、左に名前からグラフまで、右に「スキル・特性」などの切りかえる欄を並べるようにしました。もっと広い画面では、右に欄を全部（2列で）並べます（グラフと同じ中身の「能力値の表」は出しません）。せまい画面は、今までどおり1列です。</div>
@@ -7362,9 +7362,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return '<span class="wkw wkw-sub" data-wk="' + wEsc(sb.page) + '" data-wka="' + wEsc(sb.head) + '" title="' + wEsc((pg ? pg.name : '') + 'のページの「' + sb.head + '」へ' + (sb.desc ? '：' + sb.desc : '')) + '">' + labelHtml + '</span>';
         }
         // 上の欄：まとめのページに「使用者」「持ち主」で書いてあるものと、自分のページの「## ▸ 使用魔法」の一覧を、「使える魔法」「スキル」「持ち物」の行に
-        // st：'top' は、ステータス画面の中に出す形で返す（使える魔法・スキルなど）。'rest' は、ステータス画面に出さない行（持ち物・作ったもの）だけを、上の欄の形で。'bag' は、もう何も返さない（29.11 から）
+        // st：'top' は、ステータス画面の中に出す形で返す（使える魔法・スキルなど）。'in' は、持ち物・作ったものを、ステータス画面の欄（タブ）に出す形で（30.7 から）。'rest' は、その行だけを上の欄の形で（いまは使っていない）。'bag' は、もう何も返さない（29.11 から）
         let wkPostSt = null;   // ステータス画面に所属を出した項目の id（ページの上の「所属」の行と二重に出さないため）
         let wkDgSt = null;   // ステータス画面の中に出した項目の id（上の欄と二重に出さないため）
+        let wkStFor = null;   // ステータス画面を出した項目の id（30.7：持ち物・作ったものの行は、上の欄ではなくステータス画面の欄に出す）
         function wikiDigestRows(bookId, e, cur, st) {
             const DG = wikiDigest(bookId), ents = wikiEntries(bookId), byId = new Map(ents.map(x => [x.id, x])), bk = state.books.find(b => b.id === bookId);
             const late = n => !!(n && cur && cur !== Infinity && n > cur), rows = new Map(), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
@@ -7406,7 +7407,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (st === 'rest') { for (const k of [...rows.keys()]) if (!outSt(k)) rows.delete(k); }   // ステータス画面に出さなかった分だけを、上の欄の形で
             else if (st) {
                 const lk2 = it => it.ent ? (wikiHiddenNow(bookId, byId.get(it.ent)) ? '<span class="wk-hidname">？？？</span>' : '<span class="wkw" data-wk="' + wEsc(it.ent) + '">' + wEsc(it.name) + '</span>') : it.sub ? wikiSubLink(bookId, it.sub, wEsc(it.name)) : wEsc(it.name);
-                let hs = ''; for (const [k, xs] of rows) if (st === 'top' && !outSt(k)) hs += '<div class="wk-stwin-blk wk-stwin-dg"><div class="wk-stwin-sh">' + rowLb(k, true) + '</div><div class="wk-stwin-cl">' + xs.map(x => '<div class="wk-stwin-card' + (x.sub && x.sub.desc ? '' : ' sm') + '" style="--rk:' + (k === '持ち物' ? '#79b8ee' : '#b48cf0') + '"><div class="wk-stwin-cn"><b>' + lk2(x) + '</b></div>' + (x.sub && x.sub.desc ? '<div class="wk-stwin-cd">' + wEsc(x.sub.desc) + '</div>' : '') + '</div>').join('') + '</div>' + '</div>';
+                let hs = ''; for (const [k, xs] of rows) if (st === 'in' ? outSt(k) : (st === 'top' && !outSt(k))) hs += '<div class="wk-stwin-blk wk-stwin-dg"><div class="wk-stwin-sh">' + rowLb(k, true) + '</div><div class="wk-stwin-cl">' + xs.map(x => '<div class="wk-stwin-card' + (x.sub && x.sub.desc ? '' : ' sm') + '" style="--rk:' + (k === '持ち物' ? '#79b8ee' : '#b48cf0') + '"><div class="wk-stwin-cn"><b>' + lk2(x) + '</b></div>' + (x.sub && x.sub.desc ? '<div class="wk-stwin-cd">' + wEsc(x.sub.desc) + '</div>' : '') + '</div>').join('') + '</div>' + '</div>';
                 return hs;
             }
             let h = ''; for (const [k, xs] of rows) h += '<div class="wk-prow wk-post wk-dgrow"><span class="wk-pk">' + rowLb(k, false) + '</span><span class="wk-pv">' + xs.map(link).join('<span class="wk-muted">・</span>') + '</span></div>';
@@ -7961,7 +7962,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const ln = raw.trim(); if (!ln) { blk = 0; continue; }
                 const only = ln.match(ONLY); if (only) { blk = Number(only[1]); continue; }
                 const em = ln.match(WIKI_END_RE), lk = ln.match(LK), own = lk ? Number(lk[1]) : blk, ep = own || (kind === 'hist' || kind === 'job' ? 0 : jobEp);
-                const body = ln.replace(/\{\{[^}]*\}\}/g, '').replace(/^(?:[-・●•]\s*|\*(?!\*)\s*)/, '').replace(/\[\[|\]\]/g, '').trim(); if (!body) continue;
+                const body = ln.replace(/\{\{[^}]*\}\}/g, '').replace(/!\[\[[^\]\n]*\]\]/g, '').replace(/^(?:[-・●•]\s*|\*(?!\*)\s*)/, '').replace(/\[\[|\]\]/g, '').trim(); if (!body) continue;   // 30.7：図の行（![[名前]]）は読まない
                 if (cur && ep > cur) continue;
                 const o = { ep }; if (em && (!cur || Number(em[1]) <= cur)) { o.end = Number(em[1]); o.endL = (em[2] || '').trim(); }
                 if (kind === 'job') {
@@ -8356,6 +8357,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             try { const d = wikiDigestRows(bookId, e, cur, 'bag'); if (d) { h += d; dgIn = true; } } catch (x) {}   // 持ち物（まとめのページから）：所持品の下に
             if (dgIn) wkDgSt = e.id;
+            wkStFor = e.id;
             h += SEP;
             if (md.sums.length) {   // 総評：いちばん新しいものを目立たせ、前のものはたたむ
                 const t = md.sums[md.sums.length - 1], old = md.sums.slice(0, -1).reverse();
@@ -8388,7 +8390,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const prof = rows.length ? '<dl class="wk-stp">' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('') + '</dl>' : '';
                 // 称号の欄：上の行で全部わかるとき（説明も前の称号も無く、4つまで）は出さない
                 const tTab = tNow.some(t => t.desc) || md.titles.some(t => t.lost) || tNow.length > tMax ? q[3] : '';
-                const tabs = [['スキル・特性', q[5]], [q[1] && q[2] ? '職業・所属' : q[2] ? '所属' : '職業', q[1] + q[2], '', '職業・所属'], ['称号', tTab], ['装備・所持品', q[6]], ['総評', q[7] + q[8]], ['能力値の表', q[4], md.stats.length <= 10 && !md.stats.some(x => x.bonus || x.inc || String(x.rank || '').length > 7) ? 'wk-stdp-plain' : '']].filter(x => x[1]);   // グラフと同じ中身だけの表は、欄を全部ならべる広い画面では出さない
+                // 30.7：持ち物・作ったもの（まとめのページから集めた行）は、欄の1つに。名前は短く（行が1つならその名前、2つ以上は「〜ほか」）
+                let dgBag = ''; try { dgBag = wikiDigestRows(bookId, e, cur, 'in') || ''; } catch (x) {}
+                const dgKs = []; dgBag.replace(/<div class="wk-stwin-sh">(.*?)<\/div>/g, (m, a) => { dgKs.push(a.replace(/<[^>]*>/g, '')); return m; });
+                const dgLb = dgKs.length < 2 ? (dgKs[0] || '持ち物') : (dgKs.includes('持ち物') ? '持ち物' : dgKs[0]) + 'ほか';
+                const tabs = [['スキル・特性', q[5]], [q[1] && q[2] ? '職業・所属' : q[2] ? '所属' : '職業', q[1] + q[2], '', '職業・所属'], ['称号', tTab], ['装備・所持品', q[6]], [dgLb, dgBag, '', '持ち物ほか'], ['総評', q[7] + q[8]], ['能力値の表', q[4], md.stats.length <= 10 && !md.stats.some(x => x.bonus || x.inc || String(x.rank || '').length > 7) ? 'wk-stdp-plain' : '']].filter(x => x[1]);   // グラフと同じ中身だけの表は、欄を全部ならべる広い画面では出さない
                 let sel = tabs.findIndex(x => (x[3] || x[0]) === wkStDSel); if (sel < 0) sel = 0;
                 h = '<div class="wk-stwin-2"><div class="wk-stwin-2a">' + q[0] + prof + '<div class="wk-stwin-blk wk-stwin-chart">' + sec('能力値') + radar + '</div></div>'
                     + '<div class="wk-tabs wk-stdt wk-stwin-2b"><div class="wk-stdbar">' + tabs.map((x, i) => '<button type="button" class="wk-sttab wk-stdb' + (i === sel ? ' on' : '') + '" data-sttab="' + i + '" data-stdl="' + (x[3] || x[0]) + '" aria-pressed="' + (i === sel) + '">' + x[0] + '</button>').join('') + '</div>'
@@ -13155,7 +13161,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 {
                     const INFO = ['プロフィール', '家族構成'], infoSecs = wkp.secs.filter(x => INFO.includes(x.sec.title));
                     // 使える魔法・持ち物の行：ステータス画面があるときは、その中に出す（上の欄には出さない）。印を置いておき、あとで決める
-                    const dgRows = wikiDigestRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur); wkDgSt = null; wkPostSt = null;
+                    const dgRows = wikiDigestRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur); wkDgSt = null; wkPostSt = null; wkStFor = null;
                     const postRows = wikiPostRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur);
                     const crumbRow = wikiCrumbRow(bookId, entries, e) + (postRows ? '\uE074WKPOST\uE075' : '') + wikiUserRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur) + (dgRows ? '\uE072WKDG\uE073' : '');
                     h = h.replace('\uE070WKINFO\uE071', () => (infoSecs.length || profBox || crumbRow) ? '<div class="wk-info"><div class="wk-info-h">' + wEsc(e.name) + '</div>' + crumbRow + infoSecs.map(x => (infoSecs.length > 1 || x.sec.title !== 'プロフィール' ? '<div class="wk-info-sh">' + wEsc(x.sec.title) + '</div>' : '') + x.body).join('') + (profBox ? (() => { const profG = profBox; const chain = (r, link) => { const vs = []; r.hist.forEach(x => { if (!vs.length || vs[vs.length - 1].v !== x.v) vs.push(x); }); const fmt = x => link ? wikiLinkify(bookId, String(x.v || '').replace(/\[\[|\]\]/g, ''), e.id) : wEsc(x.v); if (vs.length < 2) return fmt(vs[0] || r); const sh = vs.length > 4 ? vs.slice(-3) : vs; return (vs.length > 4 ? '<span class="wk-pv-old">…</span><span class="wk-hist-a">→</span>' : '') + sh.map((x, j) => j === sh.length - 1 ? '<b>' + fmt(x) + '</b>' : '<span class="wk-pv-old">' + fmt(x) + '</span>').join('<span class="wk-hist-a">→</span>'); }, lb = n => wEsc(epLabel(wikiBook(), n));
@@ -13175,7 +13181,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                               return gHead + (gCard ? gCard + '<details class="wk-rowhist wk-stat-past"><summary>過去の変化を見る（表）</summary>' + gBody + '</details>' : gBody);
                             }); return wkFoldGroups(gH, profG, stAny); })() : '') + '</div>' : '');
                     h = h.replace('\uE074WKPOST\uE075', () => wkPostSt === e.id ? wikiPostRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur, true) : postRows);
-                    h = h.replace('\uE072WKDG\uE073', () => wkDgSt === e.id ? wikiDigestRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur, 'rest') : dgRows);
+                    // 30.7：ステータス画面のあるページでは、持ち物・作ったものの行を上に出さない（ステータス画面の欄の1つに入っている）
+                    h = h.replace('\uE072WKDG\uE073', () => wkStFor === e.id || wkDgSt === e.id ? '' : dgRows);
                     const items = wkp.secs.filter(x => !INFO.includes(x.sec.title)).map(x => ({ t: x.sec.title, kind: wikiPanelKind(x.sec), body: x.body }));
                     if (wkp.rel) items.push({ t: '関連', kind: 'rel', body: wkp.rel });
                     if (wkp.hist) items.push({ t: '経歴・変遷', kind: 'rel', body: wkp.hist });
@@ -15781,8 +15788,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '30.6';
-        const APP_BUILD = '20261208090539';
+        const APP_VERSION = '30.7';
+        const APP_BUILD = '20261208101314';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
