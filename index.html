@@ -2456,6 +2456,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 30.6（2026-12-07）</b><br>ステータス画面：名前の下の「職業」の行は、いまの職業と等級だけにしました（前の職業は数だけ出ます。流れは「職業」の欄のボタンで見られます）。Wikiの取り込み：前の版で「追記」に入っていた「職業」の文は、同じファイルをもう一度取り込むと追記から消えて、本文の「職業」の見出しだけに残ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.5（2026-12-07）</b><br>ステータス画面で、同じものが2か所に出ていたのをなくしました。⚠の文は、上の「職業」の行だけに出ます。右の「所属」の欄は、役職の移り変わり・前の所属・前の肩書きがあるときだけ出ます（いまの所属は上の行にあります）。ページの上の「所属」の行は、ステータス画面に所属が出ているページでは出しません。ステータス画面の下の「装備・所持品」の欄は、ふだんは閉じてあり、「装備・所持品の記録を見る」を押すと開きます。Wikiの取り込みと画面で、「職業」という見出しの下に書いた職業（かぎかっこの名前と等級、または矢印でつないだ行）を、その時点からの職業として読むようにしました。前に取り込んだ分は、同じファイルをもう一度取り込むと入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.4（2026-12-07）</b><br>ステータス画面：PCなどの広い画面では、ウィンドウを左に寄せ、左に名前からグラフまで、右に「スキル・特性」などの切りかえる欄を並べるようにしました。もっと広い画面では、右に欄を全部（2列で）並べます（グラフと同じ中身の「能力値の表」は出しません）。せまい画面は、今までどおり1列です。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.3（2026-12-07）</b><br>ステータス画面の形を変えました。PCでも幅をせまくして1列にしました（30.2 の2列はやめました）。名前の下に、いまの職業・所属・称号を短い行で出します。グラフの軸の外に、名前・数値と差・成長限界値をまとめて出すので、グラフの下の表はなくなりました（表は「能力値の表」の欄にあります）。その下は「スキル・特性」「職業・所属」「称号」「装備・所持品」「総評」「能力値の表」を押して切りかえます。右上の「全表示」を押すと、全部を縦に並べます（端末ごとに覚えます）。称号が5つ以上のときは、上の行は新しいもの4つと「ほか」の数だけです。職業が2つ以上あるときは「前の職業 → いまの職業」の1行になり、押すと中身が切りかわります。説明のないスキルや称号は、小さい札で横に並びます。</div>
@@ -8370,8 +8371,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const real = md.jobs.filter(x => !x.none), nowJ = real.filter(x => x.cur).sort((a, b) => a.ord - b.ord), pastJ = real.filter(x => !x.cur);
                     const jn = j => '<b>' + L(j.name) + '</b>' + wkRankChip(j.rank) + (md.jobs.length > 1 && isNew(j.ep) ? NEW : '');
                     const warn = md.jobNotes.filter(x => x.warn).map(x => '<span class="wk-stwin-warn">⚠ ' + L(x.t) + '</span>').join('');
-                    const prev = !pastJ.length ? '' : pastJ.length <= 2 ? '<span class="wk-stp-prev">' + pastJ.map(j => L(j.name)).join('<i class="wk-stp-ar">→</i>') + '</span><i class="wk-stp-ar">→</i>' : '';
-                    if (real.length) rows.push(['職業', prev + (nowJ.length ? nowJ.map((j, i) => (i ? '<i class="wk-stp-ar">' + (j.pair && j.pair === nowJ[i - 1].pair ? '↔' : '・') + '</i>' : '') + jn(j)).join('') : '<span class="wk-stp-prev">なし</span>') + (pastJ.length > 2 ? '　<span class="wk-stp-more">前の職業 ' + pastJ.length + '</span>' : '') + warn]);
+                    if (real.length) rows.push(['職業', (nowJ.length ?   // 30.6：上の行はいまの職業だけ（前の職業は数だけ。流れは「職業」の欄のボタンで見る）
+                         nowJ.map((j, i) => (i ? '<i class="wk-stp-ar">' + (j.pair && j.pair === nowJ[i - 1].pair ? '↔' : '・') + '</i>' : '') + jn(j)).join('') : '<span class="wk-stp-prev">なし</span>') + (pastJ.length ? '　<span class="wk-stp-more">前の職業 ' + pastJ.length + '</span>' : '') + warn]);
                     else if (md.jobs.length) rows.push(['職業', '<span class="wk-stp-prev">' + L(md.jobs[md.jobs.length - 1].name) + '</span>' + warn]);
                 }
                 {
@@ -15780,8 +15781,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '30.5';
-        const APP_BUILD = '20261207230607';
+        const APP_VERSION = '30.6';
+        const APP_BUILD = '20261208090539';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;

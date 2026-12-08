@@ -1503,7 +1503,11 @@
         for (const r of relPick.rels) if (addRelBody(e, r, isNew ? 0 : ep) && !isNew) updated.add(e);
         for (const sc of postPick.secs) { if (!isNew && dropMovedLines(e, sc)) updated.add(e); if (addPostBody(e, sc, isNew ? 0 : ep) && !isNew) updated.add(e); }   // 「▸ 人員・役職」「▸ 所属」の行は、本文の同じ見出しへ
       }
-      for (const js of it.jobSecs || []) if (js.lines.length && mergeJobSec(e, js.title, js.lines) && !isNew) updated.add(e);
+      for (const js of it.jobSecs || []) {
+        // 30.6：前の版で追記に入った同じ行は、追記から外す（本文の見出しへ移るので、2か所に残さない）
+        if (!isNew && dropMovedLines(e, { head: js.title, lines: js.lines.filter(l => !/^(\{\{[^}]*\}\}\s*)+$/.test(String(l).trim()) && !/^\s{0,3}#{1,6}\s/.test(String(l))).map(l => ({ orig: l })) })) updated.add(e);
+        if (js.lines.length && mergeJobSec(e, js.title, js.lines) && !isNew) updated.add(e);
+      }
       for (const n of it.notes || []) {
         let nep = ep;
         if (n.tp) { const x = opts.epOf ? opts.epOf(n.tp) : 0; if (x) nep = x; else warnings.push('「' + it.name + '」の追記の時点（' + (n.tpText || n.tp.text) + '）が見つからないので、取り込む時点に入れました'); }
