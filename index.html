@@ -1103,6 +1103,51 @@ textarea.sum-ta-big { position:fixed !important; left:8px; right:8px; top:64px; 
   .wk-stwin.wk-stall .wk-stwin-2b .wk-stdp.wk-stdp-plain, .wk-stwin.wk-stall .wk-stwin-2b .wk-stdp.wk-stdp-plain[hidden] { display:none; }
 }
 .wk-stwin-t > span:first-child { white-space:nowrap; }
+/* 30.8：人員の図表（MEMBERS）。「組織図」は全体（代表 → 箱ごとのリーダーと名前）、「メンバー」は1人ずつの札（役職・職業・等級）、「元の人員」 */
+.wk-orgwrap { container:orgwrap / inline-size; }
+.wk-org { margin:8px; padding:18px 18px 16px; border-radius:14px; background:#172b48; color:#e0efff; font-family:'Noto Sans JP','Yu Gothic','Meiryo',sans-serif; box-shadow:0 2px 8px rgba(0,0,0,.18); text-align:left; max-width:1400px; }
+.wk-org-t { display:flex; justify-content:space-between; align-items:baseline; gap:8px; color:#acd5ff; font-weight:700; font-size:19px; letter-spacing:.04em; padding-bottom:10px; border-bottom:1px solid #45668c; }
+.wk-org-t small { font-size:11.5px; font-weight:400; color:#aac6e4; letter-spacing:0; margin-left:10px; white-space:nowrap; }
+.wk-org .wk-stdbar { display:flex; }
+.wk-org .wk-stdb { flex:1 1 90px; max-width:180px; }
+.wk-org-top { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.wk-org-top .wk-org-card { flex:1 1 220px; max-width:420px; background:rgba(111,181,173,.16); border-color:rgba(111,181,173,.6); }
+.wk-org-units { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin-top:14px; position:relative; }
+.wk-org-units.has-top { margin-top:0; padding-top:20px; }
+.wk-org-units.has-top::before { content:''; position:absolute; top:0; left:26px; height:20px; border-left:2px solid #8fb4da; }
+.wk-org-unit { position:relative; min-width:0; padding:10px 12px 12px; border:1px solid rgba(170,198,228,.32); border-radius:10px; background:rgba(255,255,255,.03); }
+.wk-org-units .wk-org-unit + .wk-org-unit::before { content:''; position:absolute; top:-15px; left:25px; height:14px; border-left:2px solid #8fb4da; }
+.wk-org-uh { display:flex; align-items:baseline; gap:8px; color:#acd5ff; font-size:14px; font-weight:700; letter-spacing:.04em; margin-bottom:8px; }
+.wk-org-uh small { color:#8fb4da; font-size:11.5px; font-weight:400; letter-spacing:0; }
+.wk-org-lead { display:flex; flex-wrap:wrap; gap:6px; }
+.wk-org-lead .wk-org-card { flex:1 1 200px; background:rgba(243,209,139,.10); border-color:rgba(243,209,139,.45); }
+.wk-org-mem { display:flex; flex-wrap:wrap; gap:6px; position:relative; }
+.wk-org-lead + .wk-org-mem { margin-top:16px; }
+.wk-org-lead + .wk-org-mem::before { content:''; position:absolute; top:-16px; left:20px; height:16px; border-left:2px solid #8fb4da; }
+.wk-org-card, .wk-org-chip { display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:0; border:1px solid rgba(170,198,228,.22); border-left:4px solid var(--rk); border-radius:8px; background:rgba(255,255,255,.05); color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.wk-org-card { padding:7px 10px 7px 12px; }
+.wk-org-chip { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:0 7px; padding:4px 10px 4px 9px; border-left-width:3px; }
+.wk-org-card:hover, .wk-org-chip:hover { background:rgba(255,255,255,.10); }
+.wk-org-n { font-size:15px; font-weight:700; color:#f2f8ff; line-height:1.5; }
+.wk-org-chip .wk-org-n { font-size:14px; }
+.wk-org-r { font-size:12px; color:#f3d18b; line-height:1.5; }
+.wk-org-j { font-size:12px; color:#aac6e4; line-height:1.6; }
+.wk-org-j .wk-rk { margin-left:5px; padding:0 6px; font-size:10.5px; line-height:1.5; }
+.wk-org-p { font-size:11px; color:#8fb4da; line-height:1.5; }
+.wk-org-sec { margin-top:12px; padding-top:8px; border-top:1px solid #45668c; }
+.wk-org .wk-stdbar + .wk-tabp > .wk-org-sec:first-child, .wk-org .wk-tabp > .wk-org-sec:first-child { border-top:0; padding-top:0; }
+.wk-org-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px; }
+@container orgwrap (max-width: 520px) { .wk-org { padding:14px 10px 12px; } .wk-org-unit { padding:8px 8px 10px; } .wk-org-card { padding:6px 8px 6px 9px; } .wk-org-n { font-size:14px; } }
+@container orgwrap (min-width: 700px) { .wk-org-grid { grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); } }
+@container orgwrap (min-width: 900px) {
+  .wk-org-units.n2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wk-org-units.n3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .wk-org-units.n2 .wk-org-unit + .wk-org-unit::before, .wk-org-units.n3 .wk-org-unit + .wk-org-unit::before { display:none; }
+  .wk-org-units.has-top.n2 .wk-org-unit:nth-child(-n+2)::before, .wk-org-units.has-top.n3 .wk-org-unit:nth-child(-n+3)::before { content:''; display:block; position:absolute; top:-11px; left:25px; height:10px; border-left:2px solid #8fb4da; }
+  .wk-org-units.has-top.n2::before, .wk-org-units.has-top.n3::before { height:10px; }
+  .wk-org-units.has-top.n2::after, .wk-org-units.has-top.n3::after { content:''; position:absolute; top:9px; left:26px; width:calc((100% + 14px) * (var(--n) - 1) / var(--n)); border-top:2px solid #8fb4da; }
+}
+
 .wk-stwin-tr { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; gap:2px 10px; white-space:nowrap; }
 .wk-stallb { padding:1px 9px; border:1px solid #45668c; border-radius:5px; background:rgba(255,255,255,.05); color:#aac6e4; font-size:11px; font-weight:400; letter-spacing:0; line-height:1.6; cursor:pointer; }
 .wk-stp { display:grid; grid-template-columns:4.2em minmax(0,1fr); gap:5px 8px; margin:10px 0 0; font-size:14px; line-height:1.55; color:#e8f2ff; }
@@ -2455,6 +2500,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 30.8（2026-12-08）</b><br>Wiki：ギルドや家門などのページの「人員」を、図表（MEMBERS）にしました。「組織図」は全体の形（上に代表、役職の頭が同じ人を1つの箱に、箱のいちばん上にリーダー）、「メンバー」は1人ずつの札（役職・いまの職業と等級・前の役職）、「元の人員」は抜けた人です。名前を押すと、その人のページへ行きます。書き方は今までと同じです。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.7（2026-12-08）</b><br>ステータス画面：職業の見出しの下にある図の行が、職業の名前として並んでいたのを直しました（図は今までどおりページの下の欄に出ます）。ステータス画面のあるページでは、上にあった「持ち物」や作ったものの行を、ステータス画面の欄の1つ（「持ち物」などのタブ）に入れました（ステータス画面のないページは今までどおり上に出ます）。とても広い画面でも、ふだんは欄をタブで切りかえる形にしました（右上の「全表示」を押すと、今までのように欄が全部並びます）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.6（2026-12-07）</b><br>ステータス画面：名前の下の「職業」の行は、いまの職業と等級だけにしました（前の職業は数だけ出ます。流れは「職業」の欄のボタンで見られます）。Wikiの取り込み：前の版で「追記」に入っていた「職業」の文は、同じファイルをもう一度取り込むと追記から消えて、本文の「職業」の見出しだけに残ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.5（2026-12-07）</b><br>ステータス画面で、同じものが2か所に出ていたのをなくしました。⚠の文は、上の「職業」の行だけに出ます。右の「所属」の欄は、役職の移り変わり・前の所属・前の肩書きがあるときだけ出ます（いまの所属は上の行にあります）。ページの上の「所属」の行は、ステータス画面に所属が出ているページでは出しません。ステータス画面の下の「装備・所持品」の欄は、ふだんは閉じてあり、「装備・所持品の記録を見る」を押すと開きます。Wikiの取り込みと画面で、「職業」という見出しの下に書いた職業（かぎかっこの名前と等級、または矢印でつないだ行）を、その時点からの職業として読むようにしました。前に取り込んだ分は、同じファイルをもう一度取り込むと入ります。</div>
@@ -8180,7 +8226,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const wkStHead = cur => '<div class="wk-stwrap"><div class="wk-stwin' + (wkStAll() ? ' wk-stall' : '') + '"><div class="wk-stwin-t"><span>STATUS WINDOW</span><span class="wk-stwin-tr">' + (cur && cur !== Infinity ? '<small>' + wEsc(epLabel(wikiBook(), cur)) + '時点</small>' : '') + '<button type="button" class="wk-stallb" data-stall="1" title="下の欄を、押して切りかえるか、全部ならべるか">' + (wkStAll() ? 'タブ' : '全表示') + '</button></span></div>';
         // 切り替えのボタン（職業・姿）：押したものの中身だけを出す
         function wkStTab(btn) {
-            const root = btn.closest('.wk-tabs'); if (!root) return; const i = btn.dataset.sttab; if (btn.dataset.stdl) wkStDSel = btn.dataset.stdl;
+            const root = btn.closest('.wk-tabs'); if (!root) return; const i = btn.dataset.sttab; if (btn.dataset.stdl) wkStDSel = btn.dataset.stdl; if (btn.dataset.orgl) wkOrgSel = btn.dataset.orgl;
             root.querySelectorAll('[data-sttab]').forEach(b => { if (b.closest('.wk-tabs') === root) { b.classList.toggle('on', b.dataset.sttab === i); b.setAttribute('aria-pressed', String(b.dataset.sttab === i)); } });
             root.querySelectorAll('.wk-tabp').forEach(p => { if (p.parentElement && p.parentElement.closest('.wk-tabs') === root) p.hidden = p.dataset.i !== i; });
         }
@@ -14296,7 +14342,75 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const bk = wikiBook(), lb = n => n ? '<small>（' + wEsc(epLabel(bk, n)) + '）</small>' : '';
             return '<details class="wk-rowhist"><summary>遍歴（' + (hist.length - 1) + '）</summary><div class="wk-rowhist-b">' + hist.map((x, j) => (j === hist.length - 1 ? '<b>' + wEsc(x.role) + '</b>' : wEsc(x.role)) + lb(x.ep)).join('<span class="wk-hist-a">→</span>') + '</div></details>';
         }
-        // 上の欄：人なら「所属」（いくつでも）と「前の所属」、ギルドなどなら「人員」（役職ごと）と「元の人員」
+        // ===== 30.8：人員の図表（MEMBERS）。役職の頭が同じ人（「第7パーティー〜」）を1つの箱に。上に代表、箱のいちばん上にリーダー =====
+        const WK_ORG_HEAD = /(ギルドマスター|ギルマス|マスター|団長|会長|当主|代表|総長|盟主|首領|ボス|社長|頭領|国王|女王|皇帝|総帥|司令官?|族長|院長|校長|学長|館長|総督|宗主|教皇|法王|元帥|頭目|家長|城主|領主)$/;
+        const WK_ORG_LEAD = /(リーダー|隊長|班長|組長|部長|課長|キャプテン|チーフ|長)$/;
+        const WK_ORG_NUM = /^(第?\s*[0-9０-９一二三四五六七八九十百]+\s*(?:パーティー|パーティ|部隊|小隊|分隊|中隊|大隊|番隊|隊|班|組|課|部|軍|師団|チーム))(.*)$/;
+        const WK_ORG_SEP = /^(.{2,}?)(・|所属|副リーダー|リーダー|副隊長|隊長|班長)(.*)$/;
+        let wkOrgSel = '';   // 最後に押した欄（組織図・メンバー・元の人員）
+        // その人のいまの職業（ステータスの欄と、職業の見出しから）
+        function wkJobNowOf(bookId, p, cur) {
+            try {
+                const c = cur && cur !== Infinity ? cur : 0, G = wikiProfileAt(bookId, p, cur || Infinity) || []; let items = [], mo;
+                for (const g of G) {
+                    if (!/ステータス|能力値/.test(g.title || '')) continue;
+                    if (g.raw != null) { const its = wkStRawItems(g.raw, c); mo = { jobAll: its.jobAll }; items = items.concat(its.filter(x => !x.form)); }
+                    else if (g.stat && g.rows) for (const r of g.rows) { if (r.end) continue; (r.hist && r.hist.length ? r.hist : [{ v: r.v, ep: r.ep }]).forEach(y => items.push({ k: r.k, v: y.v, ep: y.ep || 0 })); }
+                }
+                const md = wkStModel(items.concat(wkJobSecItems(bookId, p, c)), mo);
+                return md.jobs.filter(x => !x.none && x.cur).sort((a, b) => (a.ord || 0) - (b.ord || 0)).map(j => ({ name: j.name, rank: j.rank }));
+            } catch (x) { return []; }
+        }
+        // 役職から、代表・箱（リーダーとメンバー）・そのほかに分ける
+        function wkOrgGroups(mem) {
+            const parts = x => String(x.role || '').split(/[／\/]/).map(t => t.trim()).filter(Boolean);
+            const split = t => { const a = t.match(WK_ORG_NUM); if (a) return { u: a[1].replace(/\s+/g, ''), rest: a[2], num: true }; const b = t.match(WK_ORG_SEP); return b ? { u: b[1], rest: (b[2] === '・' || b[2] === '所属' ? '' : b[2]) + b[3], num: false } : null; };
+            const cnt = new Map(); for (const x of mem) for (const t of parts(x)) { const sp = split(t); if (!sp) continue; if (!cnt.has(sp.u)) cnt.set(sp.u, { ids: new Set(), num: sp.num }); cnt.get(sp.u).ids.add(x.p); }
+            const isUnit = u => { const c = cnt.get(u); return !!c && (c.num || c.ids.size >= 2); };
+            const top = [], units = new Map(), rest = [];
+            for (const x of mem) {
+                const ps = parts(x), i = ps.findIndex(t => { const sp = split(t); return sp && isUnit(sp.u); });
+                if (i >= 0) {
+                    const sp = split(ps[i]), r0 = sp.rest.replace(/^[・の\s]+/, '').replace(/^(所属|メンバー|団員|隊員)$/, ''), others = ps.filter((_, j) => j !== i), lead = WK_ORG_LEAD.test(r0) && !/^副/.test(r0);
+                    if (!units.has(sp.u)) units.set(sp.u, { name: sp.u, lead: [], mem: [] });
+                    units.get(sp.u)[lead ? 'lead' : 'mem'].push({ x, role: [r0].concat(others).filter(Boolean).join('／') });
+                } else if (ps.some(t => WK_ORG_HEAD.test(t))) top.push({ x, role: x.role, sub: ps.every(t => /^(副|代理|補佐)/.test(t)) });
+                else rest.push({ x, role: x.role });
+            }
+            top.sort((a, b) => (a.sub ? 1 : 0) - (b.sub ? 1 : 0));
+            // 同じ役職の人が2人以上いれば、その役職の箱に。1人だけの役職は「そのほか」へ
+            const byRole = new Map(); for (const o of rest) { const k = o.role || 'メンバー'; if (!byRole.has(k)) byRole.set(k, []); byRole.get(k).push(o); }
+            const other = { name: 'そのほか', lead: [], mem: [], other: true };
+            for (const [k, xs] of byRole) { if (xs.length >= 2) units.set('\u0001' + k, { name: k, lead: [], mem: xs.map(o => ({ x: o.x, role: '' })) }); else other.mem.push({ x: xs[0].x, role: xs[0].x.role }); }
+            const us = [...units.values()]; if (other.mem.length) { if (!us.length && !top.length) other.name = 'メンバー'; us.push(other); }
+            return { top, us };
+        }
+        function wkOrgChart(bookId, e, cur, mem, gone) {
+            const bk = wikiBook(), byId = new Map(wikiEntries(bookId).map(x => [x.id, x])), { top, us } = wkOrgGroups(mem), jobs = new Map();
+            const P = o => { const p = byId.get(o.x.p), hid = !p || wikiHiddenNow(bookId, p); if (!jobs.has(o.x.p)) jobs.set(o.x.p, hid ? [] : wkJobNowOf(bookId, p, cur)); const js = jobs.get(o.x.p); return { id: o.x.p, name: hid ? '？？？' : p.name, js, rk: js[0] && js[0].rank ? wkRankColor(js[0].rank) : '#79b8ee' }; };
+            const open = (o, cls) => { const q = P(o); return [q, '<button type="button" class="' + cls + '" data-w="page" data-id="' + wEsc(q.id) + '" style="--rk:' + q.rk + '"><span class="wk-org-n">' + wEsc(q.name) + '</span>']; };
+            // 組織図の札：名前と役職だけ
+            const mini = (o, cls) => { const [, h] = open(o, cls); return h + (o.role ? '<span class="wk-org-r">' + wEsc(o.role) + '</span>' : '') + '</button>'; };
+            // メンバーの札：役職・いまの職業と等級・前の役職・いつから
+            const full = o => {
+                const [q, h] = open(o, 'wk-org-card'), hs = o.x.hist || [], prev = hs.length > 1 ? hs[hs.length - 2].role : '', ep = hs.length ? hs[hs.length - 1].ep : o.x.since;
+                return h + (o.role ? '<span class="wk-org-r">' + wEsc(o.role) + '</span>' : '') + (q.js.length ? '<span class="wk-org-j">' + q.js.map(j => wEsc(j.name) + wkRankChip(j.rank)).join('　') + '</span>' : '')
+                    + (prev ? '<span class="wk-org-p">← ' + wEsc(prev) + '</span>' : '') + (ep ? '<span class="wk-org-p">' + wEsc(epLabel(bk, ep)) + '〜</span>' : '') + '</button>';
+            };
+            const n = Math.min(us.length, 3);
+            const chart = (top.length ? '<div class="wk-org-top">' + top.map(o => mini(o, 'wk-org-card')).join('') + '</div>' : '')
+                + (us.length ? '<div class="wk-org-units' + (top.length ? ' has-top' : '') + ' n' + n + '" style="--n:' + n + '">' + us.map(u => '<section class="wk-org-unit"><div class="wk-org-uh"><b>' + wEsc(u.name) + '</b><small>' + (u.lead.length + u.mem.length) + '人</small></div>'
+                    + (u.lead.length ? '<div class="wk-org-lead">' + u.lead.map(o => mini(o, 'wk-org-card')).join('') + '</div>' : '') + (u.mem.length ? '<div class="wk-org-mem">' + u.mem.map(o => mini(o, 'wk-org-chip')).join('') + '</div>' : '') + '</section>').join('') + '</div>' : '');
+            const sec = (t, xs) => xs.length ? '<div class="wk-org-sec"><div class="wk-org-uh"><b>' + wEsc(t) + '</b><small>' + xs.length + '人</small></div><div class="wk-org-grid">' + xs.map(full).join('') + '</div></div>' : '';
+            const list = sec('代表', top) + us.map(u => sec(u.name, u.lead.concat(u.mem))).join('');
+            const goneH = gone && gone.length ? '<div class="wk-org-sec"><div class="wk-org-grid">' + gone.map(x => { const [, h] = open({ x }, 'wk-org-card'); return h + (x.role ? '<span class="wk-org-r">' + wEsc(x.role) + '</span>' : '') + '<span class="wk-org-p">' + wEsc(x.left.label) + (x.left.ep ? '・' + wEsc(epLabel(bk, x.left.ep)) : '') + '</span></button>'; }).join('') + '</div></div>' : '';
+            const tabs = [['組織図', mem.length ? chart : ''], ['メンバー', mem.length ? list : ''], ['元の人員', goneH, gone && gone.length ? '（' + gone.length + '）' : '']].filter(x => x[1]);
+            let sel = tabs.findIndex(x => x[0] === wkOrgSel); if (sel < 0) sel = 0;
+            return '<div class="wk-orgwrap"><div class="wk-org wk-tabs"><div class="wk-org-t"><span>MEMBERS</span><span>' + (cur && cur !== Infinity ? '<small>' + wEsc(epLabel(bk, cur)) + '時点</small>' : '') + '<small>' + mem.length + '人</small></span></div>'
+                + '<div class="wk-stdbar">' + tabs.map((x, i) => '<button type="button" class="wk-sttab wk-stdb' + (i === sel ? ' on' : '') + '" data-sttab="' + i + '" data-orgl="' + x[0] + '" aria-pressed="' + (i === sel) + '">' + x[0] + (x[2] || '') + '</button>').join('') + '</div>'
+                + tabs.map((x, i) => '<div class="wk-tabp" data-i="' + i + '"' + (i === sel ? '' : ' hidden') + '>' + x[1] + '</div>').join('') + '</div></div>';
+        }
+        // 上の欄：人なら「所属」（いくつでも）と「前の所属」、ギルドなどなら「人員」（30.8 から図表：組織図・メンバー・元の人員）
         function wikiPostRows(bookId, e, cur, noMine) {
             const ps = wikiPosts(bookId, cur), bk = wikiBook(), byId = new Map(wikiEntries(bookId).map(x => [x.id, x]));
             const nm = id => { const x = byId.get(id); return x ? (wikiHiddenNow(bookId, x) ? '？？？' : x.name) : ''; };
@@ -14313,8 +14427,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 for (const r of (e.rels || [])) if (r.staff && !WIKI_LEAVE_RE.test(String(r.label || '').trim())) { const k = String(r.label || '').trim(); if (k && !order.includes(k)) order.push(k); }
                 for (const x of cur0) { const k = x.role || 'メンバー'; if (!order.includes(k)) order.push(k); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
                 h += '<div class="wk-info-sh">人員</div>';
-                for (const k of order) { const xs = g.get(k); if (!xs) continue; h += '<div class="wk-prow wk-post"><span class="wk-pk">' + wEsc(k) + '</span><span class="wk-pv">' + xs.map(x => link(x.p) + (x.hist.length > 1 ? '<small class="wk-muted" title="' + wEsc(x.hist.map(y => y.role).join(' → ')) + '">（' + wEsc(x.hist[x.hist.length - 2].role) + '→）</small>' : '')).join('<span class="wk-muted">・</span>') + '</span></div>'; }
-                if (gone.length) h += '<details class="wk-rowhist"><summary>元の人員（' + gone.length + '）</summary><div class="wk-rowhist-b">' + gone.map(x => link(x.p) + (x.role ? '（' + wEsc(x.role) + '）' : '') + ' <small>' + wEsc(x.left.label) + (x.left.ep ? '・' + wEsc(epLabel(bk, x.left.ep)) : '') + '</small>').join('<br>') + '</div></details>';
+                h += wkOrgChart(bookId, e, cur, order.flatMap(k => g.get(k) || []), gone);   // 30.8：役職ごとの行と「元の人員」のたたみは、図表（MEMBERS）に
             }
             return h;
         }
@@ -15788,8 +15901,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '30.7';
-        const APP_BUILD = '20261208101314';
+        const APP_VERSION = '30.8';
+        const APP_BUILD = '20261208110840';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
