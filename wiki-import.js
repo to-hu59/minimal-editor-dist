@@ -198,11 +198,110 @@
     return { it: Object.assign({}, it, { lines, jobSecs: (it.jobSecs || []).filter(j => !done.has(secKeyOf(j.title))) }), n: done.size };
   }
 
+  // 33：「置きかえる」。取り込む文を「【名前】」のまとまりごとに、書いたとおりの本文の形で持つ
+  const SUB_BR = /^(?:能力値|ステータス|職業|クラス|ジョブ|装備|称号|セット|追加)の?(?:補正|効果|ボーナス|特典)(?:値)?$/;
+  const isSubBr = line => { const m = String(line).match(/^【([^】]{1,40})】\s*$/); return !!m && SUB_BR.test(m[1].trim()); };
+  const sameName = (itName, nm) => !!nm && (itName === nm || String(itName).startsWith(nm + '・') || String(itName).split(/[・･\s]/)[0] === nm);
+  function bodyText(lines) {
+    const out = [];
+    for (const raw of lines) {
+      const l = String(raw).replace(/\s+$/, '');
+      if (/^別の呼び方\s*[：:]/.test(l.trim()) || l.startsWith('@@LEAD ')) continue;
+      if (/^#{1,6}\s/.test(l) && out.length && out[out.length - 1]) out.push('');
+      out.push(l);
+    }
+    return out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '').replace(/\s+$/, '').replace(/(\n[ \t]*(?:-{3,}|\*{3,}|_{3,}|={3,}|―{3,}|─{3,}))+$/, '').replace(/\s+$/, '');   /* 終わりの区切り線は、落とす */
+  }
+  const INNER_HEAD = /^(能力値?|スキル|魔法|使用魔法|装備品?|所持品|持ち物|道具|所属(組織)?|人間関係|関係)([・と](能力|スキル|装備品?|所持品|持ち物|道具|魔法))*$/;
+  function markInner(src) {
+    const L = String(src || '').split('\n'); let inBlock = false;
+    return L.map((l, i) => {
+      const t = l.trim();
+      if (/^【[^】]{1,40}】\s*$/.test(t)) { inBlock = true; return l; }
+      const m = t.match(/^(#{1,2})(?!#)\s+(.*)$/); if (!m || !inBlock) return l;
+      const h = cleanHead(m[2]);
+      if (/^[▸▶►]/.test(h) || !kindOf(h)) return l;
+      let j = i + 1; while (j < L.length && !L[j].trim()) j++;
+      const next = String(L[j] || '').trim();
+      if (INNER_HEAD.test(stripMarks(h).replace(/\s+/g, '')) && !/^【[^】]{1,40}】\s*$/.test(next) && !/[↔⇔]|<->/.test(next)) return '## ▸ ' + h;
+      inBlock = false; return l;
+    }).join('\n');
+  }
+  function rawBlocks(src, isItem, orig) {
+    const blocks = []; let cur = null, inNote = false, secLv = 0;
+    const O = String(orig == null ? src || '' : orig).split('\n');
+    for (const [li, line] of String(src || '').split('\n').entries()) {
+      const t = line.trim(), raw = O[li] == null ? line : O[li];
+      const mh = t.match(/^(#{1,6})\s+(.*)$/);
+      const bare = !mh && t && t.length <= 30 && !/^([*\-・●•]|\d+[.)、])\s*/.test(t) ? cleanHead(t) : '';
+      if (cur && bare && !/^[\[［]/.test(t) && STAT_HEAD.test(stripMarks(bare).replace(/\s+/g, ''))) { inNote = false; cur.lines.push('## ▸ ステータス'); continue; }
+      const bm = t.match(/^【([^】]{1,40})】\s*$/);
+      if (bm) {
+        const nm = splitName(bm[1]).name;
+        if (!(cur && SUB_BR.test(nm)) && isItem(nm)) { cur = { name: nm, lines: [] }; blocks.push(cur); inNote = false; continue; }
+      }
+      { const sh = t.match(SYN_HEAD); if (sh && noteTimepoint(sh[1])) { cur = null; continue; } }
+      if (cur && NOTE_HEAD.test(t)) { inNote = true; continue; }   // 「追記　〇時点」の下は、本文でなく追記に入る
+      if (mh) {
+        const h = cleanHead(mh[2]), lv = mh[1].length, k = kindOf(h);
+        inNote = false;
+        if (!/^[▸▶►]/.test(h) && ((k && (lv <= 2 || BARE_HEAD.test(h))) || (secLv && lv <= secLv))) { cur = null; secLv = k ? lv : secLv; continue; }
+      } else if (!bm && bare && BARE_HEAD.test(bare)) { cur = null; continue; }
+      if (cur && !inNote) cur.lines.push(raw);
+    }
+    return blocks;
+  }
+  // 「【名前】」のない文は、全部が本文（はじめの時点だけの行は除く）
+  function topText(src) {
+    return bodyText(String(src || '').split('\n').filter((l, i) => !(i < 3 && l.trim().length <= 24 && detectTimepoint(l))));
+  }
+  function dropHeads(text, skip) {
+    const keys = new Set([...(skip || [])].map(secKeyOf)); if (!keys.size) return text;
+    let off = 0; const out = [];
+    for (const l of String(text || '').split('\n')) {
+      const h = basicHead(l);
+      if (h) { if (off && h.lv <= off) off = 0; if (!off && keys.has(h.key)) off = h.lv; }
+      if (!off) out.push(l);
+    }
+    return bodyText(out);
+  }
+  const headList = basic => String(basic || '').split('\n').map(l => { const h = basicHead(l); return h && h.lv <= 2 ? { key: h.key, title: l.replace(/^\s*#+\s*/, '').replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[|\]\]/g, '').replace(/^[▸▶►]\s*/, '').trim() } : null; }).filter(Boolean);
+  const countLines = t => String(t || '').split('\n').filter(l => l.trim()).length;
+  // 置きかえたあとの本文。前の本文（と、消す追記）にあった画像の行は、「## 図」に残す
+  function wholeBody(full, olds) {
+    const imgs = t => String(t || '').match(/!\[\[[^\]\n]+\]\]/g) || [];
+    let basic = full;
+    const keep = [...new Set(olds.reduce((a, t) => a.concat(imgs(t)), []))].filter(x => !basic.includes(x));
+    if (keep.length) { const last = headList(basic).pop(); basic += (last && last.key === '図' ? '\n' : '\n\n## 図\n') + keep.join('\n'); }
+    return basic + '\n';
+  }
+  // 置きかえると、どう変わるか（行の数・消える見出し・追記の数）
+  function wholeInfo(it, e) {
+    if (!it || !it.full || !e) return null;
+    const next = wholeBody(it.full, [e.basic]), have = new Set(headList(next).map(h => h.key)), lost = [];
+    for (const h of headList(e.basic)) if (!have.has(h.key) && !lost.includes(h.title)) lost.push(h.title);
+    return { id: e.id, name: e.name, before: countLines(e.basic), after: countLines(next), lost, notes: (e.notes || []).filter(n => String(n.text || '').trim()).length };
+  }
+  const itemHit = (e, name) => !!e && (e.name === name || (e.aliases || []).includes(name) || String(e.name).split(/[・･\s]/)[0] === name);
+  function wholeFor(parsed, existing, name) {
+    const e = makeResolver(existing || [])(name), it = (parsed.items || []).find(x => x.name === name);
+    return itemHit(e, name) ? wholeInfo(it, e) : null;
+  }
+  function wholeMemo(parsed, entry, skip) {
+    return wholeInfo((memoToItem(parsed, entry.name, skip).items || []).find(x => x.name === entry.name), entry);
+  }
+  // 本文をまるごと置きかえる。種類・別の呼び方・分類・自分で入れたつながりは、そのまま
+  function replaceWhole(e, it, keepNotes) {
+    e.basic = wholeBody(it.full, [e.basic].concat(keepNotes ? [] : (e.notes || []).map(n => n.text)));
+    if (!keepNotes) e.notes = [];
+    e.upd = Date.now();
+  }
+
   function parseText(text, opt) {
     opt = opt || {};
     const out = emptyParsed();
     worldFallback = '場所';
-    const src = String(text || '').replace(/^﻿/, '').replace(/\r/g, '');
+    const src0 = String(text || '').replace(/^﻿/, '').replace(/\r/g, ''), src = opt.whole ? markInner(src0) : src0;
     out.timepoint = detectTimepoint(opt.headText || src.slice(0, 2000));
     const byName = new Map();
     const itemOf = (name, cat) => {
@@ -257,7 +356,7 @@
       const line = lines[i].trim();
       if (!line) continue;
       if (jobSec && jobSec.owner !== block) jobSec = null;
-      if (jobSec) { const jm = line.match(/^(#{1,6})\s/); if ((jm && jm[1].length <= 2) || /^【[^】]{1,40}】\s*$/.test(line)) jobSec = null; else { jobSec.lines.push(line); continue; } }
+      if (jobSec) { const jm = line.match(/^(#{1,6})\s/); if ((jm && jm[1].length <= 2) || (/^【[^】]{1,40}】\s*$/.test(line) && !isSubBr(line))) jobSec = null; else { jobSec.lines.push(line); continue; } }
       if (noteCur && noteCur.owner !== block) noteCur = null;
       const nm = block && BLOCK_KINDS.includes(kind) ? line.match(NOTE_HEAD) : null;
       if (nm) { noteCur = { owner: block, tp: noteTimepoint(nm[1]), tpText: (nm[1] || '').replace(/^[\s　：:（(【\[]+|[\s　）)】\]]+$/g, '').replace(/\s*時点.*$/, '').trim(), lines: [] }; (block.notes = block.notes || []).push(noteCur); continue; }
@@ -313,7 +412,7 @@
       }
       if (kind === 'pre' || kind === 'skip') continue;
       const bm = line.match(/^【([^】]{1,40})】\s*(.*)$/);
-      if (bm && !bm[2] && kind !== 'story' && kind !== 'foreshadow' && kind !== 'progress' && kind !== 'highlights') {
+      if (bm && !bm[2] && !(block && brBlock === block && isSubBr(line)) && kind !== 'story' && kind !== 'foreshadow' && kind !== 'progress' && kind !== 'highlights') {
         const sp = splitName(bm[1]);
         // まとめの欄のカード（「第1章｜喪失」など）や、項目の名前らしくないものは、メモの小見出しにする
         if (kind === 'memo' || (!looksLikeEntity(sp.name) && !digestAhead(i))) { block = null; if (kind === 'memo' || kind === 'none') title = (memoTop ? memoTop + '・' : '') + cleanHead(bm[1]); continue; }
@@ -386,6 +485,10 @@
     const raws = rawSections(src);
     for (const it of out.items) it.rawSecs = raws.filter(r => r.name && (r.name === it.name || String(it.name).startsWith(r.name + '・') || String(it.name).split(/[・･\s]/)[0] === r.name));
     out.rawTop = raws.filter(r => !r.name);
+    const blocks = rawBlocks(src, nm => out.items.some(it => sameName(it.name, nm)), src0);
+    for (const it of out.items) it.full = bodyText(blocks.filter(b => sameName(it.name, b.name)).reduce((a, b) => a.concat(a.length ? [''] : [], b.lines), []));
+    out.fullTop = topText(src0);
+    if (!opt.whole && markInner(src0) !== src0) out.alt = parseText(text, Object.assign({}, opt, { whole: true }));   // 置きかえるときの読み方が、足すときと違う
     return out;
   }
 
@@ -494,7 +597,7 @@
     for (const e of list) {
       if (!e || !e.name) continue;
       const lines = String(e.text || e.desc || e.basic || '').split('\n').map(x => x.trim()).filter(Boolean);
-      out.items.push({ name: stripLinks(e.name), category: String(e.category || '').trim() || null, lines, aliases: Array.isArray(e.aliases) ? e.aliases.map(String) : [], pri: 1 });
+      out.items.push({ name: stripLinks(e.name), category: String(e.category || '').trim() || null, lines, aliases: Array.isArray(e.aliases) ? e.aliases.map(String) : [], pri: 1, full: bodyText(String(e.text || e.desc || e.basic || '').replace(/\r/g, '').split('\n')) });
     }
     for (const r of (Array.isArray(obj && obj.relations) ? obj.relations : [])) {
       if (!r || !r.from || !r.to) continue;
@@ -1524,7 +1627,7 @@
     const entries = JSON.parse(JSON.stringify(opts.existing || []));
     const ep = Number(opts.ep) || 0, ov = opts.overrides || {}, memoSkip = opts.memoSkip || new Set();
     normMarks = typeof opts.normMarks === 'function' ? opts.normMarks : (x => x); labelOf = typeof opts.labelOf === 'function' ? opts.labelOf : null;
-    const created = [], updated = new Set(), warnings = [], cats = new Set(), notesAdded = [];
+    const created = [], updated = new Set(), warnings = [], cats = new Set(), notesAdded = [], replaced = [], wholeDone = new Map();
     const newEntry = (name, category) => {
       const e = { id: opts.newId(), at: Date.now(), name, aliases: [], category: category || '未分類', groups: [], sections: [], basic: '', notes: [], rels: [], events: [] };
       entries.push(e); created.push(e); cats.add(e.category); return e;
@@ -1545,10 +1648,21 @@
       for (const a of it.aliases || []) if (a && a !== e.name && !(e.aliases || []).includes(a)) { (e.aliases = e.aliases || []).push(a); if (!created.includes(e)) updated.add(e); }
       const isNew = created.includes(e), nid = () => 'n_' + Date.now() + Math.random().toString(36).slice(2, 7);
       if (!isNew && o.recat && o.category && o.category !== e.category) { e.category = o.category; cats.add(o.category); updated.add(e); }   // 30.9：取り込みの一覧で、今ある項目の種類を変えた
-      if (!isNew && o.replace && o.replace.length) { const rp = replaceSecs(e, it, o.replace); if (rp.n) { it = rp.it; updated.add(e); } }   // 32：選んだ見出しは、足さずに入れかえる
+      const whole = !!opts.whole && !!it.full;   // 33：置きかえる。「【名前】」のまとまりがある項目だけ
+      if (whole) {
+        const w = wholeDone.get(e);
+        if (w) { w.full += '\n\n' + it.full; e.basic = wholeBody(w.full, w.olds); }
+        else {
+          const olds = isNew ? [] : [e.basic].concat(opts.keepNotes ? [] : (e.notes || []).map(n => n.text));
+          wholeDone.set(e, { full: it.full, olds });
+          if (isNew) e.basic = it.full + '\n';
+          else { replaceWhole(e, it, !!opts.keepNotes); updated.add(e); replaced.push(e.name); }
+        }
+      }
+      if (!whole && !isNew && o.replace && o.replace.length) { const rp = replaceSecs(e, it, o.replace); if (rp.n) { it = rp.it; updated.add(e); } }   // 32：選んだ見出しは、足さずに入れかえる
       // まとめのページ（魔法・アイテム・モブなどを見出しで並べたページ）：見出しごとに、本文の同じ見出しへ（「##」と「- 」を残す）。見出しの前の文は、今までどおり
-      let lines0 = it.lines;
-      if (it.digest || (e.category || '') === 'まとめ') {
+      let lines0 = whole ? [] : it.lines;
+      if (!whole && (it.digest || (e.category || '') === 'まとめ')) {
         const dg = splitDigest(it.lines, it.bul);
         if (dg.secs.length) {
           lines0 = dg.intro;
@@ -1606,7 +1720,7 @@
         for (const r of relPick.rels) if (addRelBody(e, r, isNew ? 0 : ep) && !isNew) updated.add(e);
         for (const sc of postPick.secs) { if (!isNew && dropMovedLines(e, sc)) updated.add(e); if (addPostBody(e, sc, isNew ? 0 : ep) && !isNew) updated.add(e); }   // 「▸ 人員・役職」「▸ 所属」の行は、本文の同じ見出しへ
       }
-      for (const js of it.jobSecs || []) {
+      for (const js of whole ? [] : it.jobSecs || []) {
         // 30.6：前の版で追記に入った同じ行は、追記から外す（本文の見出しへ移るので、2か所に残さない）
         if (!isNew && dropMovedLines(e, { head: js.title, lines: js.lines.filter(l => !/^(\{\{[^}]*\}\}\s*)+$/.test(String(l).trim()) && !/^\s{0,3}#{1,6}\s/.test(String(l))).map(l => ({ orig: l })) })) updated.add(e);
         if (js.lines.length && mergeJobSec(e, js.title, js.lines) && !isNew) updated.add(e);
@@ -1661,7 +1775,7 @@
       let B = resolve(title); if (!B) B = newEntry(title, '未分類');
       for (const [t, ls] of use) if (addSectionLines(B, t, ls, created.includes(B) ? 0 : ep) && !created.includes(B)) updated.add(B);
     }
-    return { entries, created: created.map(e => e.name), updated: [...updated].map(e => e.name), warnings, cats: [...cats], notes: notesAdded };
+    return { entries, created: created.map(e => e.name), updated: [...updated].map(e => e.name), warnings, cats: [...cats], notes: notesAdded, replaced };
   }
 
   // 取り込む前の一覧（新規か更新か）
@@ -1686,8 +1800,9 @@
     if (!lines.length) return parsed;
     const items = (parsed.items || []).slice(), it = items.find(x => x.name === name);
     const raws = (parsed.rawTop || []).filter(r => !skip.has(r.title) && !skip.has('▸ ' + r.title));
-    if (it) { const i = items.indexOf(it); items[i] = Object.assign({}, it, { lines: it.lines.concat(lines), rawSecs: (it.rawSecs || []).concat(raws) }); }
-    else items.push({ name, category: null, lines, aliases: [], pri: 2, notes: [], rawSecs: raws });
+    const full = dropHeads(parsed.fullTop || '', skip);
+    if (it) { const i = items.indexOf(it); items[i] = Object.assign({}, it, { lines: it.lines.concat(lines), rawSecs: (it.rawSecs || []).concat(raws), full: it.full || full }); }
+    else items.push({ name, category: null, lines, aliases: [], pri: 2, notes: [], rawSecs: raws, full });
     return Object.assign({}, parsed, { items, memo: (parsed.memo || []).filter(m => !use.includes(m)) });
   }
   function memoTitles(parsed) {
@@ -1894,5 +2009,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);
