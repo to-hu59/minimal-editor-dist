@@ -1800,6 +1800,7 @@
 
   async function readZip(buf) {
     const z = await zipBundle(buf), td = new TextDecoder('utf-8');
+    z.docs = z.docs.filter(d => !/^read[ _-]?me$/i.test(d.base));   // 30.10：README（ZIP の中身の説明）は、Wiki の文として読まない
     const pinDocs = z.docs.filter(isPinDoc); z.docs = z.docs.filter(d => !isPinDoc(d));
     const sums = z.docs.filter(isSumDoc), rest = z.docs.filter(d => !isSumDoc(d));
     const order = ['html', 'htm', 'docx', 'json', 'md', 'markdown', 'txt'];
