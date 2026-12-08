@@ -491,6 +491,36 @@ details.wk-cur > summary::after { content: ' ▾'; font-size: 11px; color: #8a7a
         .wiki-sheet .wk-fns a { color: #1d5fa8; cursor: pointer; margin-right: 4px; }
         .wiki-sheet details.wk-tg > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 6px; padding: 7px 4px; border-radius: 8px; font-weight: 800; font-size: 16px; color: #3b2f1f; }
         .wiki-sheet details.wk-tg > summary::-webkit-details-marker { display: none; }
+        /* 31：表紙の「中にあるもの」（たためる木） */
+        .wiki-sheet .wk-kt-wrap { padding: 4px 10px 8px; }
+        .wiki-sheet details.wk-kt { border-top: 1px solid #efe6d3; }
+        .wiki-sheet .wk-kt-wrap > details.wk-kt:first-child { border-top: 0; }
+        .wiki-sheet details.wk-kt > summary { cursor: pointer; padding: 5px 2px; font-weight: 700; font-size: 14px; }
+        .wiki-sheet details.wk-kt > summary small { font-weight: 400; color: #9a8a6c; margin-left: 6px; }
+        .wiki-sheet .wk-kt-b { margin: 0 0 4px 16px; border-left: 2px solid #e3d7bd; padding-left: 8px; }
+        .wiki-sheet .wk-kt-r { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; font-size: 13.5px; line-height: 1.8; }
+        .wiki-sheet .wk-kt-k { flex: none; min-width: 5em; color: #7a6a52; font-size: 12.5px; font-weight: 700; }
+        .wiki-sheet .wk-post-kind { margin-left: 6px; font-size: 12px; }
+        /* 31：関係の欄のタブ（〇部まで）と、数が多いときのたたみ */
+        .wiki-sheet .wk-reltabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: thin; align-items: center; }
+        .wiki-sheet .wk-reltabs button { flex: none; border: 1px solid #c9b88f; background: #fff; border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12.5px; font-weight: 700; color: #6a5a40; cursor: pointer; white-space: nowrap; }
+        .wiki-sheet .wk-reltabs button.on { background: #23594e; border-color: #23594e; color: #fff; }
+        .wiki-sheet .wk-reltabs button small { font-weight: 400; opacity: .78; margin-left: 4px; color: inherit; }
+        .wiki-sheet .wk-reltabs button.wk-relnew { border-style: dashed; margin-left: 8px; }
+        .wiki-sheet details.wk-relg { margin-top: 6px; border-top: 1px solid #eadfc6; padding-top: 3px; }
+        .wiki-sheet details.wk-relg > summary { cursor: pointer; font-weight: 700; color: #7a6a52; font-size: 13.5px; padding: 3px 0; }
+        .wiki-sheet details.wk-relg > summary small { font-weight: 400; margin-left: 6px; color: #9a8a6c; }
+        /* 31：見出しごとの「直す」「書き足す」（いまの見た目は変えず、右に小さく足す） */
+        .wiki-sheet .wk-secb { float: right; display: inline-flex; gap: 4px; margin-left: 8px; font-weight: 400; align-self: center; }
+        .wiki-sheet details.wk-tg > summary .wk-secb { float: none; margin-left: auto; }
+        .wiki-sheet .wk-info-sh { position: relative; }
+        .wiki-sheet .wk-info-sh .wk-secb { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); float: none; margin: 0; }
+        .wiki-sheet .wk-secb button { border: 1px solid #d9ccae; background: #fffdf7; color: #7a6a52; border-radius: 999px; height: 22px; padding: 0 8px; font: inherit; font-size: 11.5px; font-weight: 400; line-height: 1; cursor: pointer; opacity: .8; white-space: nowrap; }
+        .wiki-sheet .wk-secb button:hover { opacity: 1; border-color: #23594e; color: #23594e; }
+        .wiki-sheet .wk-secb button[data-w="secedit"]::before { content: '✎ 直す'; }
+        .wiki-sheet .wk-secb button[data-w="secadd"]::before { content: '＋ 書き足す'; }
+        @media (max-width: 599px) { .wiki-sheet .wk-secb button[data-w="secedit"]::before { content: '✎'; } .wiki-sheet .wk-secb button[data-w="secadd"]::before { content: '＋'; } .wiki-sheet .wk-secb button { min-width: 30px; height: 26px; } }
+        @media print { .wiki-sheet .wk-secb { display: none; } }
         .wiki-sheet details.wk-tg > summary::before { content: '▸'; flex: none; width: 1em; color: #8a7a68; font-size: 13px; transition: transform .15s; display: inline-block; }
         .wiki-sheet details.wk-tg[open] > summary::before { transform: rotate(90deg); }
         .wiki-sheet details.wk-tg > summary:hover { background: rgba(184, 146, 63, .08); }
@@ -2505,6 +2535,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 31（2026-12-08）</b><br>Wiki：項目のページの見出しの右に「✎ 直す」「＋ 書き足す」を足しました。「直す」はその見出しの文だけが開き、「書き足す」は見出しの終わりに足します（いま表示している時点の印が入っています）。ステータスや「装備・所持品」の見出しにも出ます。いまの見た目は変えていません。<br>関係の欄：関係が8つ以上あるページでは、上に「1部まで」「2部まで」「いま」のタブが出ます（部が1つの作品は巻ごと）。押すと、その時点の関係だけを見られます。「増えた・変わったものだけ」でしぼれます。13 以上あるときは、呼び方ごとにたたみ、終わった関係は下にまとめます。<br>どの種類でも：人でないページで、見出しの下が [[名前]] の行だけなら、国や組織でなくても上の欄の行に出ます。並べられた側のページには「種類」の行が出ます。人のページの「所属」には所属先の種類も出ます。表紙に「中にあるもの（たどる）」を足しました（たためる木で、国・都市・組織も同じ形で出ます）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.13（2026-12-08）</b><br>Wiki：上の欄で、値が「〇話から」の印だけの行（初登場など）は、その時点を値として出すようになりました（前は空の行に見えました）。人のページの「装備・所持品」の見出しに書いたアイテムも、アイテムのページの「持ち主」に出ます（行の名前の [[ ]] が字のまま出ていたのも直しました）。その見出しにステータスの形で書いた装備と、[[ ]] の名前だけの行は、ステータス画面の「装備・所持品」にも出ます（ステータスの見出しに装備の行がないとき）。アイテム・魔法・スキルのページの「所有者：」「使用者：」の行と、「関係」に書いた「持ち主：」からも、持ち主・使用者の行が出ます。<br>取り込み：画像だけのファイル（PNG・JPG・SVG など）を何枚でも選べるようになりました。ZIP の図と同じように、図ごとに入れ先を選べます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.12（2026-12-08）</b><br>Wiki：「〇話から」の印だけの行の下に書いた人員・所属・関係・所在地は、[[ ]] つきの行も、その時点から出るようになりました（次の空行まで。本文の見え方と同じです）。その時点より前では人員の図表や関係の欄に出ず、人員の札には「〇〜」の時点が付きます。<br>所在地：「所在地」「活動拠点」の見出しの下の行に場所の名前が2つ以上あるときは、中にあるほうの場所を所在地にします。</div>
 <div class="mb-1.5"><b class="text-softText">Version 30.11（2026-12-08）</b><br>Wiki：まとめなくても「中にある」を表せるようにしました。国などのページで、「領内の都市・地域」のような見出しの下に「▸ [[リンデル]]」と書くと、上の欄にその見出しの名前の行で町が並び、町のページには「所在地」の行が出ます。町は一覧に残ります。所在地は上へたどって「国 › 町」のように出ます。都市のページの「活動組織」「所属国家」、ギルドのページの「所在地・活動拠点」の見出しに書いた名前からも、同じようにつながります（相手のページには「ここにある場所」「ここにある組織」の行）。「同盟」「交易」などの関係は、相手のページでも同じ呼び方で出ます。<br>所属と人員：「所属」「人員」の見出しの下は、[[ ]] がなくても項目と同じ名前なら読みます（文は読みません）。人のステータスの所属もギルドなどの人員に入ります。ギルドなどのページの「主な所属人物」も人員として読みます。「拠点：」「活動圏：」の行は所在地になり、同盟などのページの「構成ギルド：」の行は「所属する組織」と「所属」の行になります。</div>
@@ -7598,7 +7629,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (!groups.has(label)) groups.set(label, []);
                 const pk = rel && rel.fy ? rel.fy * 100 + (rel.fm || 0) : Infinity;
                 const endNow = !!(rel && (rel.struck || (rel.endEp && (cur === undefined ? wikiEpisode(bookId) : cur) >= rel.endEp)));
-                groups.get(label).push({ mine: !!mine, ep: ep || null, ended: endNow, endText: endNow && rel.endEp ? (rel.endLabel || '終わり') + '（' + epLabel(state.books.find(b => b.id === bookId), rel.endEp) + '）' : '', id: otherId, name: other.name, note: note || '', when: wikiWhenText(other), key: wikiWhenKey(other), period: rel ? periodText(rel) : '', pkey: pk, attrs: (rel && rel.attrs && (mine || rel.shared)) ? rel.attrs : [], hist: (rel && rel._hist) || null, story: (rel && rel._story) || null });
+                groups.get(label).push({ mine: !!mine, ep: ep || null, ended: endNow, endText: endNow && rel.endEp ? (rel.endLabel || '終わり') + '（' + epLabel(state.books.find(b => b.id === bookId), rel.endEp) + '）' : '', id: otherId, name: other.name, note: note || '', when: wikiWhenText(other), key: wikiWhenKey(other), period: rel ? periodText(rel) : '', pkey: pk, attrs: (rel && rel.attrs && (mine || rel.shared)) ? rel.attrs : [], hist: (rel && rel._hist) || null, story: (rel && rel._story) || null, endEp: (rel && rel.endEp) || 0 });
             };
             const me = byId.get(id);
             const FAM_RE = /^(家族|父|母|父親|母親|親|両親|兄|姉|弟|妹|兄弟|姉妹|きょうだい|息子|娘|子|子ども|子供|夫|妻|配偶者|祖父|祖母|祖父母|孫|叔父|叔母|伯父|伯母|おじ|おば|おい|めい|おい・めい|いとこ|義.+)$/;
@@ -7734,7 +7765,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             setTimeout(() => {
                 const body = document.getElementById('wiki-body'); if (!body) return;
                 const has = el => (el.textContent || '').includes(t) && !el.closest('[hidden]');
-                const hs = [...body.querySelectorAll('.wk-h1,.wk-h2,.wk-h3,.wk-h4,details.wk-tg>summary')], ht = x => { const c = x.cloneNode(true); c.querySelectorAll('.wk-num,small').forEach(y => y.remove()); return (c.textContent || '').trim(); };
+                const hs = [...body.querySelectorAll('.wk-h1,.wk-h2,.wk-h3,.wk-h4,details.wk-tg>summary')], ht = x => { const c = x.cloneNode(true); c.querySelectorAll('.wk-num,small,.wk-secb').forEach(y => y.remove()); return (c.textContent || '').trim(); };
                 let el = hs.find(x => !x.closest('[hidden]') && ht(x) === t) || hs.find(has);
                 if (!el) { const ds = [...body.querySelectorAll('div,summary,p,li')].filter(has); el = ds.find(d => ![...d.children].some(c => has(c))) || ds[ds.length - 1]; }
                 if (!el) { if ((n || 0) < 3) wikiScrollTo(t, (n || 0) + 1); return; }
@@ -12793,6 +12824,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 for (const g of keys) h += (keys.length > 1 || g ? '<div class="wk-nav-r"><div class="wk-nav-k">' + wEsc(g || 'そのほか') + '</div>' : '<div class="wk-nav-r" style="grid-template-columns:1fr">') + '<div class="wk-nav-v">' + names(rows.get(g)) + '</div></div>';
                 h += '</details>';
             }
+            try { h += wikiKindTreeHtml(bookId, wikiEpisode(bookId) || 0); } catch (x) {}   // 31：中にあるもの（たためる木）
             const recent = entries.slice().sort((a, b) => (b.upd || b.at || 0) - (a.upd || a.at || 0)).slice(0, 10);
             if (entries.length > 5) h += '<div class="wk-nav"><div class="wk-nav-h"><span>最近ふえた・直した項目</span></div><div class="wk-nav-r" style="grid-template-columns:1fr"><div class="wk-nav-v">' + recent.map(link).join('<span class="wk-dot">·</span>') + '</div></div></div>';
             return h;
@@ -13257,9 +13289,17 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 // バックリンク（ほかの項目の説明・欄・追記に、この項目が出てくる数）
                 { let n = 0; for (const o of entries) { if (o.id === e.id) continue; const txt = [o.basic].concat((o.notes || []).map(x => x.text), (o.sections || []).flatMap(sc => (sc.rows || []).map(r => r.v))).join('\n'); if (wikiMentions(e, txt)) n++; } if (n) h += '<button type="button" class="wk-blk" data-w="go-backlinks">↙ ' + n + '個のバックリンク</button>'; }
                 // 30.10：相手のページから入った「入手場所」「出現場所」は、上の欄の行にする（関係の欄には重ねない）
-                const relAll = wikiRelView(bookId, e.id, cur), relTopG = relAll.filter(g => WIKI_REL_TOP.test(g.label)).map(g => ({ label: g.label, items: g.items.filter(i => !i.mine) })).filter(g => g.items.length);
-                const relV = relAll.map(g => WIKI_REL_TOP.test(g.label) || g.label === 'ここにある組織' ? { label: g.label, items: g.items.filter(i => i.mine) } : g) /* 「ここにある組織」は、上の欄の行（wikiOrgPlaceRows）に出す */ .filter(g => g.items.length), unl = wikiUnlinkedRelNames(bookId, e, cur);
-                const hasRelSlot = relV.length > 0 || unl.length > 0;
+                // 31：関係の欄のタブ。前の区切り（部・巻）の終わりの時点で、関係だけを見る。「増えた・変わったものだけ」でしぼる
+                const relCurN = cur && cur !== Infinity ? cur : (epMax(wikiBook()) || 0), relSp = wkRelSpans(wikiBook()), relPast = relSp.filter(x => x.last < relCurN);
+                const relTabEp = (() => { const v = (wikiState.relTab || {})[e.id] || 0; return v && relPast.some(x => x.last === v) ? v : 0; })(), relAt = relTabEp || cur, relNewOn = !!(wikiState.relNew || {})[e.id];
+                const relSpNow = relSp.find(x => x.last >= (relTabEp || relCurN)) || relSp[relSp.length - 1] || null, relFrom = relSpNow && relSp.indexOf(relSpNow) > 0 ? relSp[relSp.indexOf(relSpNow) - 1].last + 1 : 0, relTo = relTabEp || relCurN;
+                const relInNew = i => { const ok = n => (n || 0) >= relFrom && (n || 0) <= relTo; return ok(i.ep) || (i.hist || []).some(x => ok(x.ep)) || (i.endEp > 0 && ok(i.endEp)); };
+                const relAll0 = wikiRelView(bookId, e.id, cur), relAllT = relTabEp ? wikiRelView(bookId, e.id, relAt) : relAll0;
+                const relAll = relAll0, relTopG = relAll.filter(g => WIKI_REL_TOP.test(g.label)).map(g => ({ label: g.label, items: g.items.filter(i => !i.mine) })).filter(g => g.items.length);
+                const relVall = relAllT.map(g => WIKI_REL_TOP.test(g.label) || g.label === 'ここにある組織' ? { label: g.label, items: g.items.filter(i => i.mine) } : g) /* 「ここにある組織」は、上の欄の行（wikiOrgPlaceRows）に出す */ .filter(g => g.items.length), unl = wikiUnlinkedRelNames(bookId, e, cur);
+                const relTabs = relPast.length > 0 && (relTabEp > 0 || relNewOn || (relVall.reduce((a, g) => a + g.items.length, 0) >= 8 && relVall.some(g => g.items.some(i => i.ep || i.endEp || (i.hist || []).length > 1))));   // 関係が 8 つ以上で、時点のある関係があるときだけ（少ないページは、いまの見た目のまま）
+                const relV = relNewOn && relTabs ? relVall.map(g => ({ label: g.label, items: g.items.filter(relInNew) })).filter(g => g.items.length) : relVall;
+                const hasRelSlot = relV.length > 0 || unl.length > 0 || relTabs;
                 // 取り込んだ説明（「## ▸ 取り込んだ説明」）は、本文から外して、自分で書いた説明の下の箱に出す
                 const impP = wikiImportedPart(bookId, e.basic || ''), mineB = wikiStripSubSec(impP.rest);
                 if (mineB.trim() || hasRelSlot || impP.blocks.length) h += '<div class="wk-note" style="margin-top:10px;white-space:normal">' + wikiRich(bookId, wikiIntroAt(bookId, mineB, profCur), e.id, { toggles: true, relSlot: hasRelSlot, hideProf: profBox ? profBox.map(g => g.head).filter(Boolean) : false, impBox: wikiImportedBox(bookId, e, impP.blocks, profCur, !wikiIntroText(bookId, mineB).trim()) }) + '</div>';
@@ -13296,8 +13336,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     wkp = { secs };
                     h += '\uE070WKP\uE071';
                 }
-                if (relV.length || unl.length) {
+                if (relV.length || unl.length || relTabs) {
                     const hRel0 = h; h = '<div class="wk-sec">';
+                    const relN = relV.reduce((a, g) => a + g.items.length, 0), relFold = relN >= 13, relEnded = [], relOpenM = wikiState.relOpen || {}; let relShown = 0;
+                    if (relTabs) {
+                        const cntV = v => '<small>' + v.map(g => WIKI_REL_TOP.test(g.label) || g.label === 'ここにある組織' ? g.items.filter(i => i.mine).length : g.items.length).reduce((a, b) => a + b, 0) + '</small>', cnt = ep => relPast.length <= 6 ? cntV(ep === relTabEp ? relAllT : wikiRelView(bookId, e.id, ep)) : '';   /* 数は、タブが少ないときだけ（軽さのため） */
+                        const nowSp = relSp.find(x => x.last >= relCurN) || relSp[relSp.length - 1], tb = (ep, lb, on, n) => '<button type="button" data-w="reltab" data-id="' + wEsc(e.id) + '" data-ep="' + ep + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + lb + n + '</button>';
+                        h += '<div class="wk-reltabs" role="group" aria-label="関係を見る時点">' + relPast.map(x => tb(x.last, wEsc(x.name) + 'まで', relTabEp === x.last, cnt(x.last))).join('') + tb(0, 'いま' + (nowSp ? '（' + wEsc(nowSp.name) + '）' : ''), !relTabEp, relPast.length <= 6 ? cntV(relAll0) : '')
+                            + '<button type="button" data-w="relnew" data-id="' + wEsc(e.id) + '" class="wk-relnew' + (relNewOn ? ' on' : '') + '" aria-pressed="' + relNewOn + '" title="' + wEsc(relSpNow ? relSpNow.name : '') + 'で増えた・変わった関係だけにします">' + wEsc(relSpNow ? relSpNow.name : 'この区切り') + 'で増えた・変わったものだけ</button></div>';
+                        if (!relV.length) h += '<div class="wk-muted" style="font-size:13px;margin:4px 0 2px">' + (relNewOn ? 'この区切りで増えた・変わった関係は、ありません。' : 'この時点では、まだ関係がありません。') + '</div>';
+                    }
                     for (const g of relV) {
                         // 期間のある関連が、2つ以上あるとき：時期の順に、矢印でつなぐ（移籍・転職など）
                         const timed = g.items.filter(i => i.pkey !== Infinity).sort((x, y) => x.pkey - y.pkey), rest = g.items.filter(i => i.pkey === Infinity);
@@ -13307,12 +13355,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         const relX = i => (i.hist && i.hist.length > 1 ? '<details class="wk-relx"><summary>変遷</summary><div>' + i.hist.map(x => wEsc(x.label) + (x.note ? '（' + wEsc(x.note) + '）' : '') + epT(x.ep)).join(' <span class="wk-muted">→</span> ') + '</div></details>' : '')
                             + (i.story && i.story.length ? '<details class="wk-relx"><summary>いきさつ</summary><div>' + i.story.map(x => wikiLinkify(bookId, String(x.t).replace(/\{\{\s*第?\s*(\d{1,4})\s*話?\s*\}\}/g, '$1話'), e.id) + (x.ep ? '<small class="wk-muted">（' + wEsc(epLabel(bkR, x.ep)) + '）</small>' : '')).join(' <span class="wk-muted">→</span> ') + '</div></details>' : '');
                         const detail1 = detail; const detail2 = i => relX(i) + detail1(i);
-                        h += '<div style="margin-top:8px"><div class="wk-muted" style="font-weight:700">' + wEsc(g.label) + '</div>';
+                        // 31：数が多いとき（13 以上）は、呼び方ごとにたたむ（上から 8 つぶんまでは開けておく。開け閉めは覚える）。終わった関係は、下の「終わった関係」へ
+                        if (relFold && timed.length < 2) { const en = rest.concat(timed).filter(i => i.ended); if (en.length) { for (const i of en) relEnded.push('<div style="margin:2px 0 0 6px"><span class="wk-muted" style="font-size:12px">' + wEsc(g.label) + '：</span>' + chip(i) + '</div>' + detail2(i)); for (let k = rest.length - 1; k >= 0; k--) if (rest[k].ended) rest.splice(k, 1); for (let k = timed.length - 1; k >= 0; k--) if (timed[k].ended) timed.splice(k, 1); } if (!rest.length && !timed.length) continue; }
+                        if (relFold) { const rk = e.id + '|' + g.label, nG = timed.length + rest.length, op = rk in relOpenM ? !!relOpenM[rk] : (relShown === 0 || relShown + nG <= 8); relShown += nG; h += '<details class="wk-relg" data-rk="' + wEsc(rk) + '"' + (op ? ' open' : '') + '><summary>' + wEsc(g.label) + '<small>' + nG + '</small></summary><div>'; }
+                        else h += '<div style="margin-top:8px"><div class="wk-muted" style="font-weight:700">' + wEsc(g.label) + '</div>';
                         if (timed.length >= 2) h += '<div style="margin:2px 0 2px 6px">' + timed.map(chip).join(' <span class="wk-muted">→</span> ') + '</div>' + timed.map(detail2).join('');
                         else for (const i of timed) h += '<div style="margin:2px 0 0 6px">' + chip(i) + '</div>' + detail2(i);
                         for (const i of rest) h += '<div style="margin:2px 0 0 6px">' + chip(i) + '</div>' + detail2(i);
-                        h += '</div>';
+                        h += relFold ? '</div></details>' : '</div>';
                     }
+                    if (relEnded.length) { const rk = e.id + '|\u0001end'; h += '<details class="wk-relg" data-rk="' + wEsc(rk) + '"' + (relOpenM[rk] ? ' open' : '') + '><summary>終わった関係<small>' + relEnded.length + '</small></summary><div>' + relEnded.join('') + '</div></details>'; }
                     if (relV.some(g => g.items.some(i => !i.mine))) h += '<div style="margin-top:10px"><button type="button" class="wk-chip" data-w="relout" data-id="' + wEsc(e.id) + '" style="border:1px dashed #23594e;color:#23594e;background:transparent;cursor:pointer">関係に書き出す</button><span class="wk-muted" style="font-size:12px">（相手のページから自動で入ったものを、この項目の「関係」の行にします。行にすると、直したり消したりできます）</span></div>';
                     if (unl.length) h += '<div style="margin-top:8px"><div class="wk-muted" style="font-weight:700">まだ項目がない名前</div>' + unl.map(n => '<div style="margin:2px 0 0 6px"><button type="button" class="wk-chip" data-w="newname" data-name="' + wEsc(n) + '" style="border:1px dashed #c9b88f;background:transparent;cursor:pointer;opacity:.75" title="押すと、この名前で項目を作ります">' + wEsc(n) + '</button><span class="wk-muted" style="font-size:12px">（まだ項目がありません。押すと作れます。名前が同じ項目があるなら、別名に入れるとつながります）</span></div>').join('') + '</div>';
                     h += '</div>'; wkp.rel = h; h = hRel0;
@@ -13337,7 +13389,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const orgL = wikiOrgListRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur), placeR = wikiOrgPlaceRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur), placeRows = placeR.html; for (const id of placeR.ids) orgL.ids.add(id);
                     const putPlace = hh => { const mk = '<div class="wk-info-sh">人員</div>'; return !placeRows ? hh : hh.includes(mk) ? hh.replace(mk, () => placeRows + mk) : hh + placeRows; };   // 所在地は、所属の行のすぐ下（人員の図表の上）
                     const postRows = wikiPostRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur, false, orgL.ids);
-                    const crumbRow = wikiCrumbRow(bookId, entries, e) + (postRows ? '\uE074WKPOST\uE075' : placeRows) + orgL.html + wikiUserRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur) + relTopG.map(g => '<div class="wk-prow wk-post wk-reltop"><span class="wk-pk">' + wEsc(g.label) + '</span><span class="wk-pv">' + g.items.map(i => (i.ended ? '<span class="wk-ended">' : '') + '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(i.id) + '">' + wEsc(i.name) + '</button>' + (i.note ? '<small>（' + wEsc(i.note) + '）</small>' : '') + (i.ep ? '<small class="wk-muted">（' + wEsc(epLabel(wikiBook(), i.ep)) + '〜）</small>' : '') + (i.ended ? '</span>' : '')).join('<span class="wk-muted">・</span>') + '</span></div>').join('') + (dgRows ? '\uE072WKDG\uE073' : '');
+                    const crumbRow = wikiCrumbRow(bookId, entries, e) + wikiKindRow(bookId, e, typeof profCur !== 'undefined' ? profCur : cur) + (postRows ? '\uE074WKPOST\uE075' : placeRows) + orgL.html + wikiUserRows(bookId, e, typeof profCur !== 'undefined' ? profCur : cur) + relTopG.map(g => '<div class="wk-prow wk-post wk-reltop"><span class="wk-pk">' + wEsc(g.label) + '</span><span class="wk-pv">' + g.items.map(i => (i.ended ? '<span class="wk-ended">' : '') + '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(i.id) + '">' + wEsc(i.name) + '</button>' + (i.note ? '<small>（' + wEsc(i.note) + '）</small>' : '') + (i.ep ? '<small class="wk-muted">（' + wEsc(epLabel(wikiBook(), i.ep)) + '〜）</small>' : '') + (i.ended ? '</span>' : '')).join('<span class="wk-muted">・</span>') + '</span></div>').join('') + (dgRows ? '\uE072WKDG\uE073' : '');
                     h = h.replace('\uE070WKINFO\uE071', () => (infoSecs.length || profBox || crumbRow) ? '<div class="wk-info"><div class="wk-info-h">' + wEsc(e.name) + '</div>' + crumbRow + infoSecs.map(x => (infoSecs.length > 1 || x.sec.title !== 'プロフィール' ? '<div class="wk-info-sh">' + wEsc(x.sec.title) + '</div>' : '') + x.body).join('') + (profBox ? (() => { const profG = profBox; const chain = (r, link) => { const vs = []; r.hist.forEach(x => { if (!vs.length || vs[vs.length - 1].v !== x.v) vs.push(x); }); const fmt = x => link ? wikiLinkify(bookId, String(x.v || '').replace(/\[\[|\]\]/g, ''), e.id) : wEsc(x.v); if (vs.length < 2) return fmt(vs[0] || r); const sh = vs.length > 4 ? vs.slice(-3) : vs; return (vs.length > 4 ? '<span class="wk-pv-old">…</span><span class="wk-hist-a">→</span>' : '') + sh.map((x, j) => j === sh.length - 1 ? '<b>' + fmt(x) + '</b>' : '<span class="wk-pv-old">' + fmt(x) + '</span>').join('<span class="wk-hist-a">→</span>'); }, lb = n => wEsc(epLabel(wikiBook(), n));
                             let stAny = false; const gH = profG.map((g, gi) => {
                               const ch = g.rows.filter(r => new Set(r.hist.map(x => x.v)).size > 1);
@@ -13513,6 +13565,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (wikiState.editId) h += `<button class="wk-btn wk-danger" data-w="del">${wikiState.confirmDel ? 'もう一度押すと削除します' : '削除'}</button>`;
             }
             body.innerHTML = h;
+            if (wikiState.view === 'page' && wikiState.pageId) { try { wikiSecBtns(body, bookId, wikiState.pageId); } catch (x) {} }
             wikiEdMount();
             wikiSizeNoteInputs();
             { const tb = document.getElementById('wk-basic'); if (tb) { const fit = () => { tb.style.height = 'auto'; tb.style.height = Math.max(tb.scrollHeight + 4, Math.round(innerHeight * 0.55)) + 'px'; }; fit(); tb.addEventListener('input', fit); } }
@@ -13524,6 +13577,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (d && d.id === 'wk-all') { wikiState.allOpen = d.open; return; }
                     if (d && d.classList && d.classList.contains('wk-nav') && d.dataset.nk) { try { localStorage.setItem('wk-nav:' + d.dataset.nk, d.open ? '1' : '0'); } catch (_) {} return; }
                     if (d && d.classList && d.classList.contains('wk-tg') && d.dataset.tk) { const T = wikiState.tgOpen = wikiState.tgOpen || {}; if (d.open) T[d.dataset.tk] = true; else if (d.dataset.defopen) T[d.dataset.tk] = false; else delete T[d.dataset.tk]; return; }
+                    if (d && d.classList && d.classList.contains('wk-relg') && d.dataset.rk) { (wikiState.relOpen = wikiState.relOpen || {})[d.dataset.rk] = d.open; return; }
                     if (!d || !d.classList || !d.classList.contains('wk-fold')) return;
                     wikiState.folded = wikiState.folded || {};
                     if (d.open) delete wikiState.folded[d.dataset.fk]; else wikiState.folded[d.dataset.fk] = true;
@@ -13531,6 +13585,79 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             { const nw = document.getElementById('wiki-new'); if (nw) nw.hidden = !book || !['list', 'page'].includes(wikiState.view); const sv = document.getElementById('wiki-save'); if (sv) sv.hidden = wikiState.view !== 'detail' || !wikiState.draft; const ed = document.getElementById('wiki-edit'); if (ed) ed.hidden = wikiState.view !== 'page'; const dl = document.getElementById('wiki-del'); if (dl) dl.hidden = !((wikiState.view === 'page' && wikiState.pageId) || (wikiState.view === 'detail' && wikiState.editId)); if (wikiState.view === 'page') { const bd = document.getElementById('wiki-body'); if (bd && wikiState.pageScroll !== wikiState.pageId) { bd.scrollTop = 0; wikiState.pageScroll = wikiState.pageId; } } else wikiState.pageScroll = null; }
             if (wikiState.view === 'detail' && wikiState.draft && wikiState.snapFor !== wikiState.draft) { wikiState.snapFor = wikiState.draft; wikiState.snap = JSON.stringify(wikiState.draft); }
+        }
+        // 31：作品の区切り（部が2つ以上なら部、1つなら巻）と、その終わりの時点。関係の欄のタブに使う
+        function wkRelSpans(book) {
+            if (!book) return []; const fl = getFlatChapters(book), nn = epNumbers(book, fl); if (!fl.length) return [];
+            const by = key => { const m = new Map(); fl.forEach((x, j) => { const k = key(x); if (k == null) return; let o = m.get(k); if (!o) m.set(k, o = { k, first: nn[j], last: 0, x }); if (nn[j] > o.last) o.last = nn[j]; if (nn[j] < o.first) o.first = nn[j]; }); return [...m.values()].filter(o => o.last > 0).sort((a, b) => a.last - b.last); };
+            const ps = by(x => x.partIdx);
+            if (ps.length >= 2) return ps.map(o => ({ name: String((book.parts[o.k] || {}).partName || '').trim() || (o.k + 1) + '部', first: o.first, last: o.last }));
+            const vs = by(x => x.volId || null); if (vs.length < 2) return [];
+            return vs.map(o => { const p = book.parts[o.x.partIdx] || {}, vl = p.volumes || [], vi = vl.findIndex(v => v.id === o.k), v = vl[vi] || {}, nm = book.ebookNames, vt = String(v.title || '').trim();
+                return { name: nm && nm.vol ? ebookNameFmt(nm.vol, vi + 1) : !vt ? (vi + 1) + '巻' : /^[0-9０-９]+$/.test(vt) ? vt + '巻' : vt, first: o.first, last: o.last }; });
+        }
+        // 31：見出しごとの「直す」「書き足す」。本文（説明）の「## 見出し」から、次の同じ深さの見出しの前までが1つ
+        const wkSecT = t => String(t || '').replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[|\]\]|\*\*/g, '').replace(/[\s　▸▶►]+/g, '');
+        function wikiSecHeads(L) {
+            const out = [];
+            const hd = l => { const m = l.match(/^\s{0,3}(#{1,4})(\s*)([^#\s].*)$/); return m && (m[2] || m[1].length > 1) ? { lv: m[1].length, t: m[3] } : null; };   /* 「#」1つは、あとに空きがあるときだけ見出し */
+            for (let i = 0; i < L.length; i++) { const m0 = hd(L[i]); if (!m0) continue; const lv = m0.lv, m = [0, 0, m0.t]; let end = i + 1; while (end < L.length && !((hd(L[end]) || { lv: 9 }).lv <= lv)) end++; out.push({ i, end, lv, t: wkSecT(m[2]), title: m[2].replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[|\]\]|\*\*/g, '').replace(/^[\s▸▶►]+/, '').trim() }); }
+            return out;
+        }
+        function wikiSecBtns(body, bookId, pid) {
+            const e = wikiEntries(bookId).find(x => x.id === pid); if (!e || !String(e.basic || '').trim()) return;
+            const hs = wikiSecHeads(String(e.basic).split(String.fromCharCode(13, 10)).join('\n').split('\n')); if (!hs.length) return;
+            const seenT = new Map(), ht = x => { const c = x.cloneNode(true); c.querySelectorAll('.wk-num,small,.wk-secb').forEach(y => y.remove()); return wkSecT(String(c.textContent || '').replace(/の記録を見る\s*$/, '')); };   /* たたんだ「装備・所持品の記録を見る」も、その見出し */
+            for (const el of body.querySelectorAll('.wk-h1,.wk-h2,.wk-h3,.wk-h4,details.wk-tg:not(.wk-ptg):not(.wk-imp)>summary,.wk-info-sh,details.wk-stat-fold>summary')) {
+                if (el.closest('.wk-stwin,.wk-secb') || el.querySelector('.wk-secb')) continue;
+                const t = ht(el); if (!t) continue; const same = hs.map((h, j) => h.t === t ? j : -1).filter(j => j >= 0); if (!same.length) continue; const k = seenT.get(t) || 0, hi = same[Math.min(k, same.length - 1)]; seenT.set(t, k + 1);   /* 同じ名前の見出しが2つあれば、上から順に。画面に2か所出ていれば、同じ見出しへ */
+                const sp = document.createElement('span'); sp.className = 'wk-secb';
+                sp.innerHTML = '<button type="button" data-w="secedit" data-id="' + wEsc(pid) + '" data-hi="' + hi + '" title="この見出しだけ直す" aria-label="「' + wEsc(hs[hi].title) + '」だけ直す"></button><button type="button" data-w="secadd" data-id="' + wEsc(pid) + '" data-hi="' + hi + '" title="この見出しに書き足す" aria-label="「' + wEsc(hs[hi].title) + '」に書き足す"></button>';
+                el.appendChild(sp);
+            }
+        }
+        // mode：'edit'（その見出しの文だけを開いて直す）／'add'（見出しの終わりに足す。いま表示している時点の印を入れておく）
+        function wikiSecSheet(mode, pid, hi) {
+            const bookId = state.currentBookId, e0 = wikiEntries(bookId).find(x => x.id === pid); if (!e0) return;
+            const split = t => String(t || '').split(String.fromCharCode(13, 10)).join('\n').split('\n');
+            const L0 = split(e0.basic), h0 = wikiSecHeads(L0)[hi]; if (!h0) { wikiAct('open', { dataset: { id: pid } }); return; }
+            const old = L0.slice(h0.i + 1, h0.end).join('\n').replace(/\s+$/, ''), add = mode === 'add';
+            const n = wikiPageCur(bookId) || 0, mark = n ? '{{' + epMarkText(wikiBook(), n) + 'から}}' : '', init = add ? (mark ? mark + '\n' : '') : old;
+            const tailL = add ? old.split('\n').filter(x => x.trim()).slice(-4) : [];
+            document.getElementById('wk-secsheet')?.remove();
+            const ov = document.createElement('div'); ov.id = 'wk-secsheet'; ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(40,30,20,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box';
+            const bS = 'padding:8px 14px;border-radius:10px;border:1px solid #c9b88f;background:#fff;font:inherit;cursor:pointer';
+            ov.innerHTML = '<div style="background:#fbf7ef;border-radius:16px;max-width:760px;width:100%;max-height:92vh;display:flex;flex-direction:column;padding:14px;font-size:14px;color:#3b332b;box-sizing:border-box">'
+                + '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:16px">「' + wEsc(h0.title) + '」' + (add ? 'に書き足す' : 'を直す') + '</b><small class="wk-muted">' + wEsc(e0.name) + (add && n ? '・時点：' + wEsc(epLabel(wikiBook(), n)) + '（印は書きかえられます）' : '') + '</small></div>'
+                + (add ? '<div class="wk-muted" style="font-size:12px;margin-top:6px;border-left:3px solid #d8c9a6;padding:2px 8px;white-space:pre-wrap;max-height:6.5em;overflow:hidden">' + (tailL.length ? wEsc(tailL.join('\n')) : '（まだ何も書いていません）') + '</div><div class="wk-muted" style="font-size:12px;margin-top:2px">↑ この見出しの終わり。この下に足します。</div>' : '')
+                + '<textarea id="wk-sec-ta" spellcheck="false" style="margin-top:8px;flex:none;min-height:' + (add ? '9' : '7') + 'em;padding:10px 12px;border:1px solid #c9b88f;border-radius:10px;font:inherit;font-size:16px;line-height:1.7;box-sizing:border-box;width:100%;resize:vertical;background:#fff;color:inherit"></textarea>'
+                + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" data-x="ok" style="' + bS + ';border-color:#23594e;background:#23594e;color:#fff;font-weight:700">' + (add ? '足す' : '保存') + '</button><button type="button" data-x="close" style="' + bS + '">やめる</button><button type="button" data-x="full" style="' + bS + ';margin-left:auto">ページ全体を編集</button></div></div>';
+            document.body.appendChild(ov);
+            const ta = ov.querySelector('#wk-sec-ta'); ta.value = init; setTimeout(() => { try { ta.focus(); const p = add ? ta.value.length : 0; ta.setSelectionRange(p, p); if (!add) ta.scrollTop = 0; } catch (x) {} }, 30);
+            { const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 6, Math.round(innerHeight * 0.6)) + 'px'; }; fit(); ta.addEventListener('input', fit); }   /* 文の長さに合わせる（画面の6割まで） */
+            const dirty = () => ta.value !== init, close = () => ov.remove();
+            const tryClose = () => { if (dirty() && !confirm('書いた文を捨てて閉じますか？')) return false; close(); return true; };
+            const save = () => {
+                const txt = split(ta.value).join('\n').replace(/\s+$/, '');
+                if (add ? (!txt.trim() || txt.trim() === mark) : txt === old) { close(); if (add) toast('何も足しませんでした'); return; }
+                const entries = wikiEntries(bookId).slice(), i = entries.findIndex(x => x.id === pid); if (i < 0) { close(); return; }
+                const L = split(entries[i].basic), h = wikiSecHeads(L)[hi];
+                if (!h || h.t !== h0.t) { toast('ページが変わっています。開き直してください'); return; }   // ほかの所で本文が変わったとき
+                let endB = h.end; while (endB > h.i + 1 && !L[endB - 1].trim()) endB--;   // 見出しの中身の終わり（空の行の前）
+                const neu = add ? L.slice(h.i + 1, endB).concat(endB > h.i + 1 ? [''] : [], txt.split('\n')) : (txt ? txt.split('\n') : []);
+                L.splice(h.i + 1, h.end - h.i - 1, ...neu, ...(h.end < L.length ? [''] : []));
+                const basic = L.join('\n').replace(/\s+$/, '') + '\n';
+                entries[i] = { ...entries[i], basic, upd: Date.now() };
+                let subR = null; if (/関連|小項目|まとめた項目/.test(basic)) { try { subR = wikiApplySubSec(bookId, entries, pid, basic); } catch (x) {} }
+                if (!wikiSetEntries(bookId, entries)) return;
+                if (subR && (subR.created.length || subR.moved)) setTimeout(() => toast((subR.created.length ? subR.created.length + '件の項目を作りました。' : '') + (subR.moved ? subR.moved + '件を、ほかの項目から移しました。' : '')), 900);
+                try { wikiSyncTextRels(bookId); } catch (x) {}
+                const body = document.getElementById('wiki-body'), top = body ? body.scrollTop : 0;
+                close(); wikiRender(); if (body) body.scrollTop = top; savedToast(add ? '書き足しました' : '保存しました');
+            };
+            ov.addEventListener('click', ev => { const b = ev.target.closest('[data-x]'); if (!b) { if (ev.target === ov) tryClose(); return; }
+                if (b.dataset.x === 'close') tryClose(); else if (b.dataset.x === 'ok') save(); else if (b.dataset.x === 'full') { if (tryClose()) wikiAct('open', { dataset: { id: pid } }); } });
+            ta.addEventListener('keydown', ev => { if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); save(); } else if (ev.key === 'Escape') { ev.preventDefault(); tryClose(); } });
         }
         // ナムウィキ風のひな形（新しい項目を、名前なしで作るとき。編集の「ひな形を入れる」でも入る）
         const WIKI_TEMPLATE = '## 概要\n\n## ▸ 特徴\n\n## ▸ 作中での行跡\n▸ 1〜10話\n\n## ▸ 能力\n\n## ▸ 人間関係\n\n## ▸ 余談\n';
@@ -14575,9 +14702,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const WIKI_ORGLIST_HEAD = /組織|傘下|加盟|勢力/;
         // 30.11：「領内の都市・地域」のような見出し（都市・地域・町・国家 など）。下の「▸ [[リンデル]]」や「- [[リンデル]]」が、そこにある場所。まとめなくても「中にある」を表せる
         const WIKI_PLACELIST_HEAD = /都市|地域|町|街|村|集落|国家|諸国|地方|エリア|区画|施設/;
+        // 31：「list」にしない見出し（ほかの読み方がある・文の見出し）と、相手のページに「種類」を出さない見出し（関係を表すもの）
+        const WIKI_KINDLIST_NO = /関連|小項目|まとめた項目|取り込んだ説明|持ち主|所有者|使用者|使い手|作成者|製作者|作ったもの|プロフィール|ステータス|能力値|スキル|装備|所持品|概要|特徴|行跡|余談|経歴|変遷|履歴/;
+        const WIKI_KINDUP_NO = /入手|ドロップ|ボス|出現|モンスター|登場|使用|所持|人物|キャラ|メンバー|人員|事件|出来事|関わ/;
         function wikiOrgListParse(bookId, e, cur, byName) {
             if (!e || (e.category || '') === '人物' || (e.category || '') === WIKI_DIGEST_CAT || wikiIsTitlePage(bookId, e)) return [];
-            const src = String(e.basic || ''); if (!(WIKI_ORGLIST_HEAD.test(src) || WIKI_PLACELIST_HEAD.test(src)) || !/\[\[/.test(src)) return [];
+            const src = String(e.basic || ''); if (!/\[\[/.test(src) || !/^\s{0,3}#{1,4}\s*\S/m.test(src)) return [];
             const bk = state.books.find(b => b.id === bookId);
             const c = cur && cur !== Infinity ? cur : 0, LOCK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, epOf = t => { const m = String(t).match(LOCK); return m ? Number(m[1]) : 0; }, late = t => { const n2 = epOf(t); return !!(n2 && c && n2 > c); }, clean = t => String(t).replace(/\{\{[^}]*\}\}/g, '').replace(/\[\[|\]\]/g, '').trim();
             const rows = []; let row = null, grp = null, lv = 0, off = false, pend = null, inItem = false;
@@ -14594,21 +14724,75 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const t = clean(hm[2].replace(/^[▸▶►]\s*/, ''));
                     if (row && hm[1].length > lv) { subLine(t, hm[2]); continue; }   // 中の小さい見出しは、小見出し
                     row = null; grp = null; off = false; pend = null; inItem = false;
-                    if (!WIKI_STAFF_HEAD.test(t) && !/所属|関係|領地/.test(t) && !late(hm[2])) { const kind = WIKI_ORGLIST_HEAD.test(t) ? 'org' : WIKI_PLACELIST_HEAD.test(t) ? 'place' : ''; if (kind) { lv = hm[1].length; row = { title: t, kind, groups: [] }; rows.push(row); } }
+                    // 31：どの見出しでも、下が [[名前]] の行だけなら「list」（中身に文があれば、あとで外す）
+                    if (!WIKI_STAFF_HEAD.test(t) && !/所属|関係|領地/.test(t) && !late(hm[2])) { const kind = WIKI_ORGLIST_HEAD.test(t) ? 'org' : WIKI_PLACELIST_HEAD.test(t) ? 'place' : (t && t.length <= 20 && !WIKI_KINDLIST_NO.test(t) && !WIKI_LOC_HEAD.test(t) ? 'list' : ''); if (kind) { lv = hm[1].length; row = { title: t, kind, groups: [], blk: '' }; rows.push(row); } }
                     continue;
                 }
                 if (!row) continue;
+                if (row.kind === 'list') {   // 印だけの行は、次の空の行まで（30.12 と同じ）
+                    if (!raw.trim()) { row.blk = ''; continue; }
+                    if (/^\s*\{\{\s*第?\s*\d{1,4}\s*話\s*から\s*\}\}\s*$/.test(raw)) { row.blk = raw; continue; }
+                }
                 const sm = raw.match(/^\s*[▸▶►]\s*(.+)$/);
                 if (sm) { subLine(clean(sm[1]), sm[1]); continue; }
                 if (!raw.trim()) continue;
                 if (pend) { const it = pend; pend = null; if (/^\s*\{\{[^}]*\}\}\s*$/.test(raw)) { it.ep = epOf(raw) || it.ep; if (late(raw)) { const g0 = row.groups.find(g => !g.sub); if (g0) g0.items = g0.items.filter(y => y !== it); } continue; } }
+                if (row.kind === 'list' && row.blk && late(row.blk)) continue;
                 if (off || inItem || late(raw)) continue;
+                if (row.kind === 'list' && !/^\s*(?:[-*・●]\s*)?\[\[([^\]|#＃]+)[^\]]*\]\]\s*(?:[（(][^）)]*[）)])?\s*(?:\{\{[^}]*\}\})?\s*$/.test(raw)) { row.bad = true; continue; }
                 const lm = row.kind === 'place' ? raw.match(/^\s*(?:[-*・●]\s*)?\[\[([^\]|#＃]+)[^\]]*\]\]\s*(?:[（(][^）)]*[）)])?\s*(?:\{\{[^}]*\}\})?\s*$/) : raw.match(/^\s*(?:[-*・●]\s*)?\[\[([^\]|#＃]+)[^\]]*\]\]/); if (!lm) continue;
                 const nm = lm[1].trim(), x = byName.get(nm); if (!nm || (x && x.id === e.id)) continue;
                 if (!grp) { grp = row.groups.find(g => !g.sub) || null; if (!grp) { grp = { sub: '', sx: null, items: [] }; row.groups.push(grp); } }
-                if (!grp.items.some(y => y.n === nm)) grp.items.push({ n: nm, x, ep: epOf(raw) });
+                if (!grp.items.some(y => y.n === nm)) grp.items.push({ n: nm, x, ep: epOf(raw) || (row.kind === 'list' ? epOf(row.blk) : 0) });
             }
-            return rows;
+            return rows.filter(r => r.kind !== 'list' || (!r.bad && r.groups.some(g => g.items.length)));
+        }
+        // 31：「list」の行から、並べられた側 → 並べたページと見出し。上の欄の「種類　メディア › 新聞」と、表紙の木に使う
+        function wikiKindMap(bookId, cur) {
+            const c = cur && cur !== Infinity ? cur : 0, bk = state.books.find(b => b.id === bookId), key = bookId + '|' + (wJson._v || 0) + '|' + c + '|' + wikiSyncBookSig(bk), memo = wikiKindMap._m;
+            if (memo && memo.key === key) return memo.out;
+            const out = { up: new Map(), rows: new Map() }; wikiKindMap._m = { key, out };
+            const byName = wikiOrgByName(bookId);
+            for (const o of wikiEntries(bookId)) {
+                if (!/\[\[/.test(String(o.basic || ''))) continue;
+                let rows = []; try { rows = wikiOrgListParse(bookId, o, cur, byName); } catch (x) {}
+                if (!rows.length) continue; out.rows.set(o.id, rows);
+                for (const r of rows) { if (r.kind !== 'list' || WIKI_KINDUP_NO.test(r.title)) continue; for (const g of r.groups) for (const it of g.items) if (it.x && it.x.id !== o.id && (it.x.category || '') !== '人物' && !out.up.has(it.x.id)) out.up.set(it.x.id, { p: o, h: r.title, sub: g.sub || '', sx: g.sx || null }); }
+            }
+            return out;
+        }
+        // 「メディア › 新聞」：上へたどる（6つまで）。[{ x: 項目（あれば）, t: 名前 }]
+        function wikiKindPath(bookId, id, cur) {
+            const km = wikiKindMap(bookId, cur), path = [], seen = new Set([id]);
+            for (let u = km.up.get(id); u && !seen.has(u.p.id) && path.length < 6; u = km.up.get(u.p.id)) { seen.add(u.p.id); const seg = [{ x: u.p, t: u.p.name }, { x: null, t: u.h }]; if (u.sub) seg.push({ x: u.sx, t: u.sub }); path.unshift(...seg); }
+            return path;
+        }
+        function wikiKindRow(bookId, e, cur) {
+            if (!e || (e.category || '') === '人物') return ''; const path = wikiKindPath(bookId, e.id, cur); if (!path.length) return '';
+            return '<div class="wk-prow wk-post wk-kindrow"><span class="wk-pk">種類</span><span class="wk-pv">' + path.map(s => s.x && !wikiHiddenNow(bookId, s.x) ? '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(s.x.id) + '">' + wEsc(s.x.name) + '</button>' : '<span>' + wEsc(s.x ? '？？？' : s.t) + '</span>').join('<span class="wk-muted"> › </span>') + '</span></div>';
+        }
+        // 表紙の「中にあるもの」：見出しの下に並べた項目を、木にしてたためる（国 › 都市 › ギルド も、メディア › 新聞 も同じ形）
+        function wikiKindTreeHtml(bookId, cur) {
+            const km = wikiKindMap(bookId, cur); if (!km.rows.size) return '';
+            const byId = new Map(wikiEntries(bookId).map(x => [x.id, x])), child = new Set();
+            for (const [pid, rows] of km.rows) for (const r of rows) for (const g of r.groups) { if (g.sx && g.sx.id !== pid) child.add(g.sx.id); for (const it of g.items) if (it.x && it.x.id !== pid) child.add(it.x.id); }
+            const roots = [...km.rows.keys()].filter(id => !child.has(id) && byId.has(id) && !wikiHiddenNow(bookId, byId.get(id))); if (!roots.length) return '';
+            const lk = x => '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(x.id) + '">' + wEsc(wikiHiddenNow(bookId, x) ? '？？？' : wikiDispName(bookId, x)) + '</button>', dot = '<span class="wk-dot">·</span>';
+            const cnt = (id, seen) => { let n = 0; for (const r of km.rows.get(id) || []) for (const g of r.groups) { if (g.sx) n++; n += g.items.length; } return n; };
+            const node = (x, seen, d) => {
+                const rows = km.rows.get(x.id); if (!rows || seen.has(x.id) || d > 5) return '';
+                const sn = new Set(seen); sn.add(x.id); let h = '';
+                for (const r of rows) for (const g of r.groups) {
+                    if (!g.items.length && !g.sx) continue;
+                    const deep = g.items.filter(it => it.x && km.rows.has(it.x.id) && !sn.has(it.x.id)), flat = g.items.filter(it => !deep.includes(it));
+                    h += '<div class="wk-kt-r"><span class="wk-kt-k">' + wEsc(r.title) + (g.sub ? ' › ' + (g.sx ? lk(g.sx) : wEsc(g.sub)) : '') + '</span><span class="wk-kt-v">' + flat.map(it => it.x ? lk(it.x) : '<span>' + wEsc(it.n) + '</span>').join(dot) + '</span></div>'
+                        + deep.map(it => '<details class="wk-kt"><summary>' + lk(it.x) + '<small>' + cnt(it.x.id) + '</small></summary><div class="wk-kt-b">' + node(it.x, sn, d + 1) + '</div></details>').join('');
+                }
+                return h;
+            };
+            let st = null; try { st = localStorage.getItem('wk-nav:' + bookId + ':\u0001inside'); } catch (_) {}
+            return '<details class="wk-nav wk-ktbox" data-nk="' + wEsc(bookId + ':\u0001inside') + '"' + (st === '1' ? ' open' : '') + '><summary class="wk-nav-h"><span>中にあるもの（たどる）</span><small>' + roots.length + '<i class="wk-nav-ar"></i></small></summary><div class="wk-kt-wrap">'
+                + roots.map(id => { const x = byId.get(id); return '<details class="wk-kt"><summary>' + lk(x) + '<small>' + cnt(id) + '</small></summary><div class="wk-kt-b">' + node(x, new Set(), 0) + '</div></details>'; }).join('') + '</div></details>';
         }
         function wikiOrgByName(bookId) { const byName = new Map(); for (const x of wikiEntries(bookId)) for (const n of [x.name].concat(x.aliases || [])) { const k = String(n || '').trim(); if (k && !byName.has(k)) byName.set(k, x); } return byName; }
         function wikiOrgListRows(bookId, e, cur) {
@@ -14617,7 +14801,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             for (const r of rows) {
                 const gs = r.groups.filter(g => g.items.length); if (!gs.length) continue;
                 for (const g of gs) for (const it of g.items) if (it.x) res.ids.add(it.x.id);
-                res.html += '<div class="wk-prow wk-post wk-orglist' + (r.kind === 'place' ? ' wk-placelist' : '') + '"><span class="wk-pk">' + wEsc(r.title) + '</span><span class="wk-pv">' + gs.map(g => '<span class="wk-orglist-g">' + (g.sub ? '<small class="wk-muted">' + (g.sx ? lk(g.sx) : wEsc(g.sub)) + '：</small>' : '') + g.items.map(link).join('<span class="wk-muted">・</span>') + '</span>').join('<br>') + '</span></div>';
+                res.html += '<div class="wk-prow wk-post wk-orglist' + (r.kind === 'place' ? ' wk-placelist' : r.kind === 'list' ? ' wk-kindlist' : '') + '"><span class="wk-pk">' + wEsc(r.title) + '</span><span class="wk-pv">' + gs.map(g => '<span class="wk-orglist-g">' + (g.sub ? '<small class="wk-muted">' + (g.sx ? lk(g.sx) : wEsc(g.sub)) + '：</small>' : '') + g.items.map(link).join('<span class="wk-muted">・</span>') + '</span>').join('<br>') + '</span></div>';
             }
             return res;
         }
@@ -14654,6 +14838,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             for (const o of all) { const t = String(o.basic || ''); if (!/\[\[/.test(t) || !(WIKI_ORGLIST_HEAD.test(t) || WIKI_PLACELIST_HEAD.test(t))) continue;
                 for (const r of wikiOrgListParse(bookId, o, cur, byName)) for (const g of r.groups) {
                     if (o.id === e.id) { if (g.sx) own.add(g.sx.id); for (const it of g.items) if (it.x) own.add(it.x.id); }
+                    if (r.kind === 'list') continue;   /* 31：ただの一覧は、所在地にしない */
                     if (r.kind === 'place') { for (const it of g.items) setUp(it.x, o); continue; }
                     if (g.sx && (g.sx.category || '') !== '人物') { setUp(g.sx, o); for (const it of g.items) setUp(it.x, g.sx); }
                     else if (WIKI_PLACE_CAT.test(o.category || '') || /領内|活動|拠点/.test(r.title)) for (const it of g.items) setUp(it.x, o);
@@ -14685,7 +14870,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             let h = '';
             const mine = noMine ? [] : ps.filter(x => x.p === e.id).sort((a, b) => a.since - b.since || a.firstAt - b.firstAt), now = mine.filter(x => !x.left), past = mine.filter(x => x.left);
             const eOrg = (e.category || '未分類') !== '人物' && (e.category || '未分類') !== '未分類';
-            now.forEach((x, i) => { h += '<div class="wk-prow wk-post"><span class="wk-pk">' + (i ? '' : '所属') + '</span><span class="wk-pv">' + link(x.org) + (x.role && !(eOrg && x.role === 'メンバー') ? '<span class="wk-post-role">' + wEsc(x.role) + '</span>' : '') + '</span>' + epT(x.hist.length ? x.hist[x.hist.length - 1].ep : x.since) + '</div>' + wikiPostHist(x.hist); });
+            const kindOf = id => { let kp = []; try { kp = wikiKindPath(bookId, id, cur); } catch (x) {} return kp.length ? '<small class="wk-muted wk-post-kind">（' + kp.map(s => wEsc(s.x && wikiHiddenNow(bookId, s.x) ? '？？？' : s.t)).join(' › ') + '）</small>' : ''; };   /* 31：所属先の種類（メディア › 新聞） */
+            now.forEach((x, i) => { h += '<div class="wk-prow wk-post"><span class="wk-pk">' + (i ? '' : '所属') + '</span><span class="wk-pv">' + link(x.org) + (x.role && !(eOrg && x.role === 'メンバー') ? '<span class="wk-post-role">' + wEsc(x.role) + '</span>' : '') + kindOf(x.org) + '</span>' + epT(x.hist.length ? x.hist[x.hist.length - 1].ep : x.since) + '</div>' + wikiPostHist(x.hist); });
             if (past.length) h += '<div class="wk-prow wk-post wk-post-past"><span class="wk-pk">前の所属</span><span class="wk-pv">' + past.map(x => link(x.org) + (x.role ? '<span class="wk-post-role">' + wEsc(x.role) + '</span>' : '') + ' <small class="wk-muted">' + wEsc(x.left.label) + (x.left.ep ? '（' + wEsc(epLabel(bk, x.left.ep)) + '）' : '') + '</small>').join('<span class="wk-muted">・</span>') + '</span></div>';
             // 30.9：人でない項目（国に所属するギルドなど）は、人員の図表に入れずに「所属する組織」の行で出す。種類の無い項目は、自分に人員がいるときだけ組織として読む
             const isOrgP = id => { const x = byId.get(id), c = x ? x.category || '未分類' : ''; return !!x && c !== '人物' && (c !== '未分類' || ps.some(y => y.org === id)); };
@@ -15635,6 +15821,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 wikiEntryPicker({ title: 'まとめる先を選ぶ', note: '中に項目が入っている項目が出ています。ほかの項目は、名前でさがすと出ます。', exclude: bad, topCats: [d.category || '未分類'], noneLabel: '（なし：ふつうの項目）', first: (x, c) => c.kidN.has(x.id) || x.id === d.parent, done: r => { if (wikiState.draft) { wikiState.draft.parent = r.id || ''; redraw(); } } });
                 return;
             }
+            if (act === 'reltab' || act === 'relnew') {   // 31：関係の欄のタブ（その時点の関係だけ見る）／増えた・変わったものだけ
+                const id = el.dataset.id, body = document.getElementById('wiki-body'), top = body ? body.scrollTop : 0;
+                if (act === 'reltab') { const T = wikiState.relTab = wikiState.relTab || {}, v = Number(el.dataset.ep) || 0; if (v) T[id] = v; else delete T[id]; }
+                else { const M = wikiState.relNew = wikiState.relNew || {}; if (M[id]) delete M[id]; else M[id] = true; }
+                wikiRender(); if (body) body.scrollTop = top; return;
+            }
+            if (act === 'secedit' || act === 'secadd') { wikiSecSheet(act === 'secadd' ? 'add' : 'edit', el.dataset.id, Number(el.dataset.hi)); return; }   // 31：見出しごとに直す・書き足す
             if (act === 'reladd') {   // 30.10：まとめずに、このページの「関係」に行を足す（選んだ項目は、一覧に残る）
                 const bookId = state.currentBookId, pid = el.dataset.id, me = wikiEntries(bookId).find(x => x.id === pid); if (!me) return;
                 const place = WIKI_REL_PLACE.test((me.category || '') + ' ' + (me.name || '')), used = [...new Set((me.rels || []).filter(r => r.src === 'text').map(r => String(r.label || '').trim()).filter(k => k && k.length <= 10 && k !== '関連' && !/として$|（相手から見て）$/.test(k)))];
@@ -16281,8 +16474,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '30.13';
-        const APP_BUILD = '20261208175420';
+        const APP_VERSION = '31';
+        const APP_BUILD = '20261208184437';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
