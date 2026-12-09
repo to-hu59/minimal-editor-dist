@@ -299,6 +299,7 @@
         .wiki-sheet #wiki-home, .wiki-sheet #wiki-book { font-size: 19px; }
         .wiki-sheet .wk-head h3 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; margin: 0; font-size: 15px; color: #e3c783; letter-spacing: .08em; }
         .wiki-sheet .wk-head button { color: #e3c783; }
+        .wiki-sheet #wiki-save { touch-action: manipulation; } .wiki-sheet #wiki-save:active, .wiki-sheet #wiki-save.wk-busy { opacity: .4; }   /* 33.3：✓ を押したことが、すぐ見える */
         #cand-notice button.cn-main { color: #23352c; }
         #assist-btn { background: #23352c; border: 1px solid #b8923f; }
         .wiki-sheet .wk-body { flex: 1; overflow-y: auto; padding: 14px; }
@@ -2547,6 +2548,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 33.3（2026-12-09）</b><br>Wiki の「✓」が、1回で反応しないことがある点を直しました。押すとすぐ「…」になり、保存が終わると戻ります。Wiki の画面の裏に隠れていた知らせ（保存しました・名前を入れてください など）が、手前に出るようになりました。大きい項目のページは、開くのと描き直しが軽くなりました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 33.2（2026-12-09）</b><br>作品の「追加」に「まとめて貼り付け」を足しました。貼った本文を見出しで話や巻に分けて、入れる場所を確かめてから取り込めます。取り込みの「新しい巻を作る」の表示と、本文の行が話の区切りになることがある点も直しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 33.1（2026-12-08）</b><br>本棚の上に「状態で分ける」を足しました。押すと、隠さずに「読書中」「読了」の見出しで分けて並びます（「再開」は読書中。「未読」「下車」は下の見出し）。並び順はまとまりの中で今までどおり効きます。もう一度押すと元に戻ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 33（2026-12-08）</b><br>外で作った Wiki の取り込みに「入れ方」ができました。「置きかえる」を選ぶと、同じ名前のページの本文がファイルの中身になります。大量に書き直した文を、まとめて入れ直せます（はじめは今までどおり「足す」です）。<br>入れる前に、置きかわるページと消える見出しが出ます。前の追記は消すか残すかを選べます。ファイルにないページはそのままで、種類・別の呼び方・画像もそのままです。<br>置きかえたあとは「元に戻す」が使えます。取り込みの画面からも、前の置きかえを戻せます。<br>取り込みで、項目の中の「【能力値補正】」などの行を、別の項目にしないようにしました。<br>「職業効果・習得知識」の見出しの下の表を、表として読むようにしました。線や見出しの行は出ません。</div>
@@ -2977,7 +2979,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
         </div>
 
         <!-- トースト通知 -->
-        <div id="toast" class="fixed bottom-14 left-1/2 -translate-x-1/2 bg-softText/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        <div id="toast" class="fixed bottom-14 left-1/2 -translate-x-1/2 bg-softText/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50" style="z-index:100010;pointer-events:none">
             お知らせ
         </div>
 
@@ -4559,7 +4561,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             el.textContent = msg;
             el.classList.remove('opacity-0', 'pointer-events-none');
             el.classList.add('opacity-100');
-            setTimeout(() => {
+            clearTimeout(toast.timer);   // 前の知らせの時間切れで、次の知らせが早く消えないように
+            toast.timer = setTimeout(() => {
                 el.classList.remove('opacity-100');
                 el.classList.add('opacity-0', 'pointer-events-none');
             }, 2000);
@@ -7246,7 +7249,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ウィキに登録した言葉を、本文の中で、うっすら色づけ。押すと、小さなカードが出る
         let wkHlCache = { key: '', re: null, map: null }, wkRenderedKey = null;
-        function wikiHlRegex(bookId) {
+        function wikiHlRegex(bookId) { return wkMemoGet(wikiEntries(bookId), 'hl', bookId, () => wikiHlRegexMake(bookId)); }
+        function wikiHlRegexMake(bookId) {
             const es = wikiEntries(bookId).filter(e => e.name && e.name.trim().length >= 2), key = bookId + '|' + wikiEntries(bookId).map(e => e.id + ':' + e.name + ':' + (e.aliases || []).join('/') + ((e.category || '') === 'まとめ' ? ':dg' : '')).join('|');
             if (wkHlCache.key !== key) {
                 // まとめのページの名前（「魔法」「アイテム」のような、ふつうの言葉）は、自動のリンクにしない（[[魔法]] と書けば、つながる）
@@ -7539,7 +7543,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return null;
         }
         let wkDgCache = { key: '', v: null };
-        function wikiDigest(bookId) {
+        function wikiDigest(bookId) { return wkMemoGet(wikiEntries(bookId), 'dg', bookId, () => wikiDigestMake(bookId)); }
+        function wikiDigestMake(bookId) {
             const ents = wikiEntries(bookId), pages = ents.filter(e => (e.category || '') === WIKI_DIGEST_CAT);
             const key = bookId + '|' + ents.map(e => e.id + ':' + e.name + ':' + (e.aliases || []).join('/')).join('|') + '\u0001' + pages.map(e => e.id + ':' + (e.basic || '')).join('\u0001');
             if (wkDgCache.key === key) return wkDgCache.v;
@@ -7811,7 +7816,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // [[主役３人：ユ・スルホ、A、B]] の形（「：」の前が見せる字、うしろが名前）
         function wikiGroupLink(t) { const m = String(t || '').match(/^([^：:\[\]]{1,20})[：:](.+)$/); if (!m) return null; const names = m[2].split(/[、,，\/／]/).map(x => x.trim()).filter(Boolean); return names.length ? { label: m[1].trim(), names } : null; }
         function wikiLinkify(bookId, text, selfId) {
-            const ents = wikiEntries(bookId), R = wikiHlRegex(bookId), hid = new Set(ents.filter(e => wikiHiddenNow(bookId, e)).map(e => e.id));
+            const ents = wikiEntries(bookId), R = wikiHlRegex(bookId), hid = wkMemoGet(ents, 'hid', bookId, () => new Set(ents.filter(e => wikiHiddenNow(bookId, e)).map(e => e.id)));
             const norm = x => String(x || '').trim();
             const find = nm => ents.find(e => [e.name].concat(e.aliases || []).some(x => norm(x) === nm));
             const DG = wikiDigest(bookId), curNow = wikiState.asOf || wikiEpisode(bookId) || 0;
@@ -13113,7 +13118,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return '<label' + lf + '>判明した時点</label><select ' + attr + ' style="margin-top:0;width:auto;max-width:70%">' + o + '</select>';
         }
         // 現在の話数（最後に開いた話の通し番号）。0 = 不明
-        function wikiEpisode(bookId) {
+        function wikiEpisode(bookId) { return wkMemoGet(wikiEpisode, 'ep', bookId, () => wikiEpisodeMake(bookId)); }
+        function wikiEpisodeMake(bookId) {
             const book = state.books.find(b => b.id === bookId); if (!book) return 0;
             let cid = state.currentBookId === bookId ? state.currentChapterId : null;
             if (!cid) { const l = pageReader.last[bookId]; cid = l && l.chapter; }
@@ -13265,7 +13271,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (document.querySelector('#wiki-body .wk-g, #wiki-body #wk-newg')) d.groups = [...document.querySelectorAll('#wiki-body .wk-g:checked')].map(x => x.value);
         }
         let wikiLastPage = null;   // 最後に開いていた項目のページ（取り込みで、入れるページを初めから選んでおくため）
-        function wikiRender() {
+        // 33.3：1回の描き直しの間だけ覚える。同じ計算（名前の一覧・かくす項目・話の番号・文の整え）を、1ページで何百回もくり返していた。
+        // 描き直しが終わったら忘れるので、中身を変えたあとに古い結果は残らない。項目の一覧（配列）が作り直されたら、別の覚えになる
+        var wkMemo = null;
+        function wkMemoOf(key) { if (!wkMemo) return null; let m = wkMemo.get(key); if (!m) { m = {}; wkMemo.set(key, m); } return m; }
+        function wkMemoGet(owner, name, key, make) { const o = wkMemoOf(owner); if (!o) return make(); const map = o[name] || (o[name] = new Map()); if (map.has(key)) return map.get(key); const v = make(); map.set(key, v); return v; }
+        function wikiRender() { if (wkMemo) return wikiRenderBody(); wkMemo = new Map(); try { return wikiRenderBody(); } finally { wkMemo = null; } }
+        function wikiRenderBody() {
             wikiEdUnmount();
             if (wikiState.view === 'page' && wikiState.pageId) wikiLastPage = { book: state.currentBookId, id: wikiState.pageId };
             const body = document.getElementById('wiki-body'), title = document.getElementById('wiki-title');
@@ -16756,7 +16768,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             };
             document.getElementById('wiki-home').onclick = wikiGoShelf;
             document.getElementById('wiki-book').onclick = wikiGoBook;
-            document.getElementById('wiki-save').onclick = () => wikiAct('save', { dataset: {} });
+            // 33.3：✓。押した瞬間に入力欄から離れると、キーボードが閉じて画面が動き、タップが数えられないことがあるので、mousedown は止める。
+            // 重いページは保存と描き直しに少しかかるので、先に「…」を見せてから保存する（その間の押し直しは数えない）
+            { const sb = document.getElementById('wiki-save'); let busy = false;
+              sb.addEventListener('mousedown', e => e.preventDefault());
+              sb.onclick = () => {
+                  if (busy) return; busy = true; const draft = wikiState.draft; sb.classList.add('wk-busy'); sb.textContent = '…';
+                  try { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); } catch (e) {}   // 変換中の文字を確定して、キーボードを閉じる
+                  let ran = false; const run = () => { if (ran) return; ran = true; try { if (wikiState.draft === draft) wikiAct('save', { dataset: {} }); } finally { busy = false; sb.classList.remove('wk-busy'); sb.textContent = '✓'; } };
+                  requestAnimationFrame(() => setTimeout(run, 0)); setTimeout(run, 250);   // 画面が裏にあるときは rAF が来ないので、時間でも動かす
+              }; }
             document.getElementById('wiki-edit').onclick = () => { if (wikiState.view === 'page' && wikiState.pageId) wikiAct('open', { dataset: { id: wikiState.pageId } }); };
             // 上の🗑：見ている項目（ページ・編集）を消す
             document.getElementById('wiki-del').onclick = () => {
@@ -16867,8 +16888,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '33.2';
-        const APP_BUILD = '20261209000242';
+        const APP_VERSION = '33.3';
+        const APP_BUILD = '20261209115012';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -18547,7 +18568,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             nn.forEach(n => { if (seen.has(n)) return; seen.add(n); o += '<option value="' + n + '"' + (n === cur ? ' selected' : '') + '>' + wEsc(epLabel(book, n)) + '</option>'; });
             return '<select id="wk-asof" style="margin-top:0;width:auto;max-width:60%">' + o + '</select>';
         }
-        function epLabel(book, n) {
+        function epLabel(book, n) { return book ? wkMemoGet(book, 'lb', n, () => epLabelMake(book, n)) : epLabelMake(book, n); }
+        function epLabelMake(book, n) {
             n = Number(n) || 0; if (!book || !n) return n ? n + '話' : '';
             const fl = getFlatChapters(book), nn = epNumbers(book, fl);
             if (nn.some((x, j) => x === n && !fl[j].volId)) return n + '話';
@@ -18563,7 +18585,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return epMarkNorm(book, '{{' + c + 'から}}') === '{{' + n + '話から}}' ? c : n + '話';
         }
         // a巻 b章 の通し番号（ebook の部を前から見て、最初に見つかったもの）
-        function epOfVolChap(book, a, b) {
+        function epOfVolChap(book, a, b) { return wkMemoGet(book, 'vc', a + '_' + b, () => epOfVolChapMake(book, a, b)); }
+        function epOfVolChapMake(book, a, b) {
             const fl = getFlatChapters(book), nn = epNumbers(book, fl);
             for (const p of (book.parts || [])) { if (p.formatType !== 'ebook') continue; const v = (p.volumes || [])[a - 1], c = v && (v.chapters || [])[b - 1]; if (!c) continue; const i = fl.findIndex(x => x.chap.id === c.id); if (i >= 0) return nn[i]; }
             return 0;
@@ -18577,7 +18600,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 return l.replace(re, (m, n) => (+n === mx && !used) ? (used = true, '') : '{{' + n + '話}}').replace(/\s+$/, '') + ' {{' + mx + '話から}}';
             }).join('\n');
         }
-        function wikiSrcNorm(book, text) { return wikiEpMulti(epMarkNorm(book, String(text || '').replace(/^([ \t]{0,3})(#{2,4})(?=[^#\s])/gm, '$1$2 ').replace(/^([ \t　]*)-(?=[^\s\-\d０-９])/gm, '$1- ').replace(/^([ \t　]*)([・●])(?=[^\s・●])/gm, '$1$2 '))); }
+        function wikiSrcNorm(book, text) { return wkMemoGet(book || wikiSrcNorm, 'sn', String(text || ''), () => wikiSrcNormMake(book, text)); }
+        function wikiSrcNormMake(book, text) { return wikiEpMulti(epMarkNorm(book, String(text || '').replace(/^([ \t]{0,3})(#{2,4})(?=[^#\s])/gm, '$1$2 ').replace(/^([ \t　]*)-(?=[^\s\-\d０-９])/gm, '$1- ').replace(/^([ \t　]*)([・●])(?=[^\s・●])/gm, '$1$2 '))); }
         function epMarkNorm(book, text) {
             text = String(text || ''); if (!book || text.indexOf('{{') < 0) return text;
             return text.replace(/\{\{\s*第?\s*(\d{1,4})\s*([^\d{}\s]{1,8})\s*([A-Za-z.]{0,12})\s*(\d{1,4})\s*(?:章|話|[A-Za-z.]{0,12})?\s*(から|で)/g, (m, a, vn, cn, b, k) => { const n = epOfVolChap(book, +a, +b); return n ? '{{' + n + '話' + k : m; });
