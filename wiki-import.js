@@ -28,6 +28,7 @@
   const tpLabel = (raw, tp) => String(raw || '').replace(/^[\s　：:（(【\[]+|[\s　）)】\]]+$/g, '').replace(/\s*時点.*$/, '').trim() || (tp && tp.text) || '';
   // 追記の見出しの時点：ふつうの時点に足して「12話」「1-1-3」も読む
   function noteTimepoint(text) {
+    const rg = rangeTp(String(text || '').trim()); if (rg) return rg;
     const tp = detectTimepoint(text); if (tp) return tp;
     const t = String(text || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
     let m = t.match(/(\d{1,4})\s*話/); if (m) return { ep: Number(m[1]), text: m[0] };
@@ -116,13 +117,63 @@
   }
 
   // 時点：「1-1-1 ～ 1-1-4」（最後の巻・章）、「第1巻 第1章」、「第12話」
-  function detectTimepoint(text) {
+  // 34.13：まとめて書いた時点「3〜20話まとめ」「1〜3章」「1巻1章〜3章」「1巻まとめ」。終わりの話・章を時点にする
+  const RG_PT = /(?:第?\s*(\d{1,4})\s*(巻|章|話)|(CHAPTER|CH|EPISODE|EP)\s*\.?\s*(\d{1,4})|第?\s*(\d{1,4}))/iy, RG_SEP = /\s*(?:[〜～~\-－–—−ー]|から)\s*/y, RG_LV = { vol: 1, chap: 2, ep: 3 };
+  const rgHalf = s => String(s || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  // 「1巻 2章 3話」「CHAPTER 2」「3」を読む → { vol, chap, ep, bare, last：いちばん細かい単位, end }
+  function rangePoint(s, i) {
+    const o = { last: null, end: i }; let lv = 0;
+    for (;;) {
+      const gap = /[ \t　・]*/y; gap.lastIndex = o.end; const from = lv ? o.end + gap.exec(s)[0].length : o.end;
+      RG_PT.lastIndex = from; const m = RG_PT.exec(s); if (!m) break;
+      const u = m[2] ? { 巻: 'vol', 章: 'chap', 話: 'ep' }[m[2]] : m[3] ? (/^E/i.test(m[3]) ? 'ep' : 'chap') : null;
+      if (!u) { o.bare = Number(m[5]); o.end = RG_PT.lastIndex; break; }
+      if (RG_LV[u] <= lv) break;
+      o[u] = Number(m[1] || m[4]); o.last = u; lv = RG_LV[u]; o.end = RG_PT.lastIndex;
+    }
+    return o.last || o.bare != null ? o : null;
+  }
+  function rangeTp(line) {
+    const s = rgHalf(line); if (s.length > 80 || !/\d/.test(s)) return null;
+    for (let i = 0; i < s.length; i++) {
+      if (!/[第\dCE]/i.test(s[i]) || (i && /[\d\-A-Za-z.]/.test(s[i - 1]))) continue;
+      const a = rangePoint(s, i); if (!a) continue;
+      RG_SEP.lastIndex = a.end; const sp = RG_SEP.exec(s), b = sp && rangePoint(s, RG_SEP.lastIndex);
+      if (!b) { i = a.end - 1; continue; }
+      const u = b.last || a.last; if (!u) { i = b.end - 1; continue; }
+      if (b.bare != null) { if (b.last) { i = b.end - 1; continue; } b[u] = b.bare; }   // 「CHAPTER 1〜3」：終わりの単位は、はじめと同じ
+      const a1 = a.bare != null ? a.bare : a[u];
+      if (u !== 'vol' && b.vol == null) b.vol = a.vol; if (u === 'ep' && b.chap == null && b.vol === a.vol) b.chap = a.chap;
+      if (a1 != null && a1 > b[u] && (b.vol || 0) === (a.vol || 0) && (u !== 'ep' || (b.chap || 0) === (a.chap || 0))) { i = b.end - 1; continue; }
+      return Object.assign(pointTp(b), { text: String(line).slice(i, b.end).trim(), from: i, to: b.end });
+    }
+    return null;
+  }
+  const pointTp = p => p.vol && p.chap ? (p.ep ? { vol: p.vol, chap: p.chap, sub: p.ep } : { vol: p.vol, chap: p.chap }) : p.vol && p.ep ? { vol: p.vol, chap: p.ep, epIn: true } : p.vol ? { vol: p.vol, last: true } : p.chap ? (p.ep ? { chap: p.chap, sub: p.ep } : { chap: p.chap }) : { ep: p.ep };
+  const RG_WORD = /^(?:第|の|を|分|まで|まとめ|時点|範囲|対象|設定|情報|資料|登場人物|人物|用語|一覧|記録|メモ|更新|追加|今回|読了|ネタバレ|wiki|ウィキ)*$/i, RG_MARK = /(まとめ|時点|まで|範囲|対象|wiki|ウィキ)/i, rgBare = s => s.replace(/[\s　#*【】\[\]［］()（）「」『』:：・|｜■□◆◇●▼▶_＿,、。.\-]+/g, '');
+  // はじめの数行にある、時点だけの行（「3〜20話まとめ」「作品名　1〜3章まとめ」「20話時点」）
+  function headTp(text) {
+    const L = String(text || '').split('\n'); let n = 0;
+    for (const raw of L) {
+      const line = raw.trim(); if (!line) continue; if (++n > 6) break;
+      if (line.length > 60 || /^[#\s【\[［■□◆◇▼▶]*(?:追記|あらすじ)/.test(line) || /^[-*・●•]\s/.test(line)) continue;
+      const r = rangeTp(line);
+      if (r) { const rest = line.slice(0, r.from) + line.slice(r.to); if (RG_WORD.test(rgBare(rest)) || (RG_MARK.test(rest) && !/[。！？]$/.test(line))) return { ...r, line }; continue; }
+      const s = rgHalf(line), m = /[第\dCE]/i.exec(s), p = m && rangePoint(s, m.index);
+      if (p && p.last && p.bare == null) { const rest = rgBare(line.slice(0, m.index) + line.slice(p.end)); if (RG_WORD.test(rest) && (RG_MARK.test(rest) || (p.last === 'ep' && !rest))) return { ...pointTp(p), text: line.slice(m.index, p.end).trim(), line }; }
+      if (detectOne(line)) return null;   // ふつうの時点の行が先にあれば、今までどおり
+    }
+    return null;
+  }
+  function detectTimepoint(text) { return headTp(text) || detectOne(text); }
+  function detectOne(text) {
     const t = String(text || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
     // 「第1巻 第2章」と書いてあれば、それを先に使う（「2-1-1」のような番号の書き方より、はっきりしているので）
+    const sub = (m, o) => { const x = /^\s*[・ 　]?\s*第?\s*(\d{1,3})\s*話/.exec(t.slice(m.index + m[0].length)); if (x) { o.sub = Number(x[1]); o.text += x[0]; } return o; };
     let m = t.match(/第\s*(\d{1,3})\s*巻\s*[・ 　]?\s*第?\s*(\d{1,3})\s*章/);
-    if (m) return { vol: Number(m[1]), chap: Number(m[2]), text: m[0] };
+    if (m) return sub(m, { vol: Number(m[1]), chap: Number(m[2]), text: m[0] });
     m = t.match(/(\d{1,3})\s*巻\s*[・ 　]?\s*(?:(?:CHAPTER|Chapter|chapter|CH|Ch|ch)\s*\.?\s*(\d{1,3})|第?\s*(\d{1,3})\s*章)/);
-    if (m) return { vol: Number(m[1]), chap: Number(m[2] || m[3]), text: m[0] };
+    if (m) return sub(m, { vol: Number(m[1]), chap: Number(m[2] || m[3]), text: m[0] });
     m = t.match(/(\d{1,3})-(\d{1,3})-\d{1,3}\s*[～〜~\-－]\s*(\d{1,3})-(\d{1,3})-\d{1,3}/);
     if (m) return { vol: Number(m[3]), chap: Number(m[4]), text: m[0] };
     m = t.match(/第\s*(\d{1,4})\s*話/);
@@ -428,7 +479,7 @@
         }
         if (lv >= 3 && kind === 'story') {
           const tp = noteTimepoint(t);   // 「### 1巻 CHAPTER 2」のように、時点だけの見出しは、その章のあらすじの始まり
-          if (tp && !t.replace(tp.text, '').replace(/時点|あらすじ|まで|[\s　：:（()）【】\[\]・]/g, '')) { synStart(tp, t); continue; }
+          if (tp && !t.replace(tp.text, '').replace(/時点|あらすじ|まとめ|まで|[\s　：:（()）【】\[\]・]/g, '')) { synStart(tp, t); continue; }
           if (synCur) synCur.story.push('#### ' + t); else out.synopsis.story.push('#### ' + t); continue;
         }
         if (lv >= 3 && kind === 'progress') { out.progress.push('**' + t + '**'); continue; }
