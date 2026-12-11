@@ -2869,6 +2869,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 34.20（2026-12-11）</b><br>取り込みで、「## ▸ 作中での行跡」のすぐ下に「▸ 1巻1章」を書いたとき、上の見出しが消えるのを直しました。「1巻1章」は、その中の小見出しになります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.19（2026-12-11）</b><br>Wikiの「進行度別情報」に、何話かをまとめて追記できるようにしました。見出しは「41〜51話 判明」のような範囲で出ます。話・章・巻・部のどれでも書けます。<br>取り込む文は「追記　41〜51話」「41話〜51話までの追記」「1巻の追記」のように書きます。編集の画面では、はじめと終わりを選べます。ネタバレは、終わりの話まで読むと開きます。<br>取り込みで、「年齢：」の次の行に書いた短い値が消えるのを直しました。<br>主人公のページに、攻略の相手の一覧を出しました。好感度・関係・ルートの状態・いちばん新しい出来事が並びます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.18（2026-12-11）</b><br>いくつものルートが同時に進む作品のために、WikiのTOPに「ルートの進み」の図を置けるようにしました。原作と現在のちがい、ルートごとのイベント（発生・改変・完了・回避）、恋愛の進みを分けて出します。<br>相手の人のページの右側にも、その人のルートが出ます。図の「＋ ルートを足す」「✎ 直す」か、「システムの記録」の「## ルート：名前」から書けます。ルートの表も取り込めます。顔の絵は、図の「顔を消す」で消せます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.17（2026-12-11）</b><br>Wikiの人物のページの上の欄の右側に「攻略」を出せるようにしました。状態・ルート・好感度・関係の変化・出来事・次の条件が、読んだ話までの形で並びます。<br>書いた人にだけ出ます。人ごとに、出さないこともできます。ページに「## ▸ 攻略」と書くか、ページの「＋ 攻略」「✎ 直す」から入れます。「システムの記録」の攻略の行も出ます。</div>
@@ -19871,8 +19872,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '34.19';
-        const APP_BUILD = '20261211194316';
+        const APP_VERSION = '34.20';
+        const APP_BUILD = '20261211201122';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;

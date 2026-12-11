@@ -1541,7 +1541,10 @@
       for (const sc of live) {
         if (!sc.h) { let f = L.findIndex(l => isH(l.trim())); if (f < 0) f = L.length; L.splice(f, 0, ...flat(sc)); continue; }   // 見出しのない行は、はじめの見出しの前へ
         const hi = L.findIndex(l => isH(l.trim()) && normText(l) === normText(sc.h));
-        if (hi < 0) { L.push(sc.h, ...flat(sc)); continue; }
+        if (hi < 0) {
+          const R = sc.parts.filter(p => { const o = p.sub ? L.findIndex(l => isH(l.trim()) && tHeadKey(l) === tHeadKey(subHeadOf(p.sub) || p.sub)) : -1; if (o < 0) return true; let e = o + 1; while (e < L.length && !isH(L[e].trim())) e++; L.splice(e, 0, ...p.lines); return false; });
+          if (R.length) L.push(sc.h, ...flat({ parts: R })); continue;
+        }
         for (const p of sc.parts) {   // 同じ見出しがある：その見出しの下へ（同じ小見出しがあれば、その下へ）
           let e = hi + 1; while (e < L.length && !isH(L[e].trim())) e++;
           let si = -1; if (p.sub) for (let i = hi + 1; i < e; i++) if (isSub(L[i].trim()) && normText(L[i]) === normText(p.sub)) { si = i; break; }
@@ -1784,6 +1787,13 @@
     }
     return out;
   }
+  // 34.20：本文の見出しの行（heads）のキー。「## 」は、このあとの読み取りで外れるので、先に取っておく
+  const realHeads = lines => new Set(lines.map(x => String(x).trim()).filter(x => /^#{1,6}\s/.test(x)).map(x => bkKey(tHeadKey(x))).filter(Boolean));
+  // 34.20：見出し（「## ▸ 作中での行跡」）のすぐ下が「▸ 1巻1章」なら、その中の小見出し（**1巻1章**）にする。上の見出しが「中身なし」として外れないように
+  function nestSubs(lines, realH) {
+    const tri = x => /^[▸▶►]/.test(String(x || '')), real = x => /^#{1,6}\s/.test(x) || (tri(x) && realH.has(bkKey(tHeadKey(x)))); let on = false;
+    return lines.map((x, i, a) => { if (real(x)) { on = tri(a[i + 1]) && !real(a[i + 1]); return x; } const t = on && tri(x) ? x.replace(/^[▸▶►]\s*/, '').replace(/\*\*/g, '').trim() : ''; return t ? '**' + t + '**' : x; });
+  }
   // 本文の見出しの下へ足す。同じ小見出し・区切りの行があればその下へ、なければ見出しの終わりに作る。同じ行がもうあれば入れない
   //   → { n：足した行の数, moved：[{ ctx, text }]（本文に入った行・もうあった行。追記に同じ行が残っていたら外すため） }
   function addBodySec(entry, sec, ep, bul) {
@@ -1957,12 +1967,12 @@
         const all0 = pk.rest.map(x => String(x).trim()).filter((x, i, a) => x && !(x.length <= 2 && !/[。、]/.test(x) && (parsed.html ? !isLabLine(a[i - 1]) : !/[\p{L}\p{N}]/u.test(x)))).filter((x, i, a) => !(markOnly(x) && (i === a.length - 1 || /^[▸▶►]/.test(a[i + 1]) || markOnly(a[i + 1]))));
         let all = all0;
         if (!isNew && !it.digest && (e.category || '') !== 'まとめ' && e.name !== opts.bookTitle) {
-          const realH = new Set(lines0.map(x => String(x).trim()).filter(x => /^#{1,6}\s/.test(x)).map(x => bkKey(tHeadKey(x))).filter(Boolean));
+          const realH = realHeads(lines0);
           // 本文に同じ見出しがある欄は、本文のその見出しの下へ（追記には入れない）
           const bs = pickBodySecs(e, all0, realH), moved = [];
           for (const sc of bs.secs) { const r = addBodySec(e, sc, ep, it.bul); if (r.n) updated.add(e); moved.push(...r.moved); }
           if (dropNoteMoved(e, moved)) updated.add(e);
-          all = bs.rest;
+          all = nestSubs(bs.rest, realH);
           // 「装備・所持品」の下のアイテム：ステータスの欄にまだ名前がなければ、所持品の行として足す（装備しているかは、文からは決めない）
           if ((e.category || '') === '人物' && statKeysOf(e).length) {
             for (const im of pickItemSubs(all0, realH)) {
@@ -2008,7 +2018,7 @@
         for (const x of ssN.kv) brKeys.add(x.key);
         if (dropNoteLines(e, pk.groups) && !isNew) updated.add(e);
         if (!isNew && pk.groups.some(g => STAT_KEYS.includes(g.key)) && dropAbilStats(e, nep)) updated.add(e);
-        if (addNote(e, pk.rest, nep, nid, nfrom, n.tp ? !n.tp.start : opts.fromOne)) { if (!isNew) updated.add(e); notesAdded.push({ name: e.name, ep: nep }); }
+        if (addNote(e, nestSubs(pk.rest, realHeads(n.lines)), nep, nid, nfrom, n.tp ? !n.tp.start : opts.fromOne)) { if (!isNew) updated.add(e); notesAdded.push({ name: e.name, ep: nep }); }
         if (addStats(e, statsIn(pk.rest.join('\n'), statKeysOf(e)).filter(s => !brKeys.has(s.key)), nep) && !isNew) updated.add(e);
       }
     }
