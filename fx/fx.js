@@ -131,7 +131,7 @@ const BR={
 };
 /* 書く人に見せる名前（中では今までどおりの名前で動く） */
 const TAGALIAS={'システム画面':'窓'},TAGSHOW={'窓':'システム画面'};
-const tagIn=src=>src.replace(/［(／?)システム画面(?=[\s　］])/g,'［$1窓');
+const tagIn=src=>(window.FxNotice?FxNotice.norm(src):src).replace(/［(／?)システム画面(?=[\s　］])/g,'［$1窓');
 function renderPage(src){src=tagIn(src);
   const lines=src.split('\n');let h='';
   for(let i=0;i<lines.length;i++){
@@ -6830,6 +6830,26 @@ EDT['トーク'].live=(pv,a,o,save)=>{const el=pv.querySelector('.talk');if(!el)
 /* ===== LINE通知：画面の上から降りてくる（LINE風・カカオ風）=====
    ［LINE通知 アプリ=LINE／カカオ 秒=4］ 1行＝「送り主：本文」。順に降りてきて、そのあと文章の中に記録として残る。押すと閉じる */
 BLOCKS.add('LINE通知');
+/* ゲーム通知（notice.js）：アップデート・更新中・運営からのお知らせ・メンテナンス。1行だけなら細い帯 */
+BLOCKS.add('ゲーム通知');
+BR['ゲーム通知']=(a,L)=>window.FxNotice?FxNotice.html(a,L,{cls:'blk',extra:' data-tap data-fx="ゲーム通知" data-a="'+encA(a)+'"'}):'<div class="blk">'+L.map(esc).join('<br>')+'</div>';
+const gnEnv=(c,still)=>({still:still||RDM(),wait:ms=>c?c.wait(ms):new Promise(r=>setTimeout(()=>r(true),ms)),skip:()=>!!(c&&c.skip),vib,sfx:k=>{if(S.pvMute||(c&&c.quiet))return;try{({open:SFX.pling,tick:()=>SFX.tick(.15),done:SFX.fanfare,coin:SFX.coin,warn:SFX.warn,err:SFX.alarm}[k]||(()=>{}))()}catch(e){}}});
+const gnBind=(el,env)=>{if(el._gnb)return;el._gnb=1;const on=e=>{if(e.type==='keydown'&&(e.target.tagName==='BUTTON'||!/^(Enter| )$/.test(e.key)))return;if(window.FxNotice&&FxNotice.press(e.target,env)){e.preventDefault();e.stopPropagation()}};el.addEventListener('click',on);el.addEventListener('keydown',on)};
+D['ゲーム通知']={prep(el){el.style.opacity=0},still(el){gnBind(el,gnEnv(null,true))},
+  async run(el,a,c){if(!window.FxNotice)return;const env=gnEnv(c);gnBind(el,env);keepBottom();await FxNotice.run(el,env,new Promise(r=>c.on(r)));if(c.dead)return;c.skip=false;keepBottom();await c.wait(el.classList.contains('gn1')?500:300)}};
+TPL['ゲーム通知']={block:1,attrs:[['形'],['見た目'],['色'],['題'],['説明'],['版'],['容量'],['止まる']],parse:l=>[l],fmt:r=>r[0]};
+TPNAME['ゲーム通知']='ゲーム通知';
+EDT['ゲーム通知']={text:1,presets:{'ゲーム通知':[
+  ['1行だけ（アップデート）',{},'[アップデートがあります]'],['1行だけ（更新中）',{},'更新しています……64%'],['1行だけ（スマホ）',{見た目:'スマホ'},'新しいイベントのお知らせが届きました'],
+  ['アップデート',{形:'アップデート',版:'1.0→2.0',容量:'2.4GB'},'追加：新しいエリアが開きます\n変更：難易度が上がります\n削除：やり直しは使えなくなります\n自動：00:10\nボタン：更新する／あとで'],
+  ['断れないアップデート',{形:'アップデート',版:'1.0→？？？',色:'黒'},'変更：あなたの役割が変わります\nあとで：この更新は、断れません\nボタン：更新する／あとで'],
+  ['更新中',{形:'更新中',容量:'2.4GB'},'作業：新しいエリアを作る\n作業：難易度を書き換える\n作業：記憶を整理する\n作業：再起動する\n完了：更新が終わりました'],
+  ['更新が途中で止まる',{形:'更新中',色:'赤'},'作業：新しいエリアを作る\n作業：記憶を整理する\n作業：再起動する\n止まる：64\n失敗：予定にない存在を見つけました'],
+  ['運営からのお知らせ',{形:'お知らせ',見た目:'スマホ'},'重要：10/28｜難易度の変更について｜明日の午前0時から、難易度が変わります。／倒れた方は、戻れなくなります。｜NEW\nイベント：10/27｜先行攻略を開催します｜くわしくは、ゲームの中で。｜NEW\n不具合：10/25｜同じ言葉をくり返す件｜いま調べています。\nボタン：閉じる'],
+  ['緊急メンテナンス',{形:'メンテナンス',題:'緊急メンテナンス'},'終わるまで：02:59:41\n時間：本日 24:00 〜 翌 3:00\n対象：すべてのエリア\n理由：予定にない存在を見つけたため\n品：金貨×1000／回復薬×5／復活の札×1\nボタン：受け取る']]},
+  sets:[['形','種類',[['','おまかせ（言葉から決まる）'],['アップデート','アップデート'],['更新中','更新中'],['お知らせ','運営からのお知らせ'],['メンテナンス','メンテナンス']]],['見た目','見た目',[['','システムの窓'],['スマホ','スマホゲーム']]],['色','色',[['','おまかせ'],['青','青'],['赤','赤'],['金','金'],['緑','緑'],['紫','紫'],['黒','黒'],['白','白']]],['題','いちばん上の題（空ならおまかせ）'],['版','版（例 1.0→2.0）'],['容量','容量（例 2.4GB）']],
+  hint:'1行だけなら細い帯、何行もなら窓になります。「追加：」「変更：」「修正：」「削除：」は札に、「自動：00:10」「終わるまで：02:59:41」は減る時間に、「作業：」は更新中の段階に、「重要：日付｜題｜本文｜NEW」はお知らせの一覧に、「品：金貨×1000／回復薬×5」は受け取る品に、「ボタン：更新する／あとで」はボタンになります。「止まる：64」「失敗：…」で途中で止まり、「あとで：断れません」で断ったときの返事が出ます。'};
+EDT['ゲーム通知'].play=(pv,a,o)=>pvRun(pv,'ゲーム通知',a,o,'__none__');
 /* 通知の山（pile.js）：たまった通知が積み上がって、未読の数がふくらむ */
 BLOCKS.add('通知の山');
 BR['通知の山']=(a,L)=>window.FxPile?FxPile.html(a,L,'blk pile',' data-fx="通知の山" data-a="'+encA(a)+'"'):'<div class="blk">'+L.map(esc).join('<br>')+'</div>';
