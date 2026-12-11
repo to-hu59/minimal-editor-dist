@@ -575,7 +575,7 @@
       }
       if (noteCur && noteCur.turn) { const x = line.match(/^(#{1,6})\s+(.*)$/), t = x && cleanHead(x[2]);
         if (x && noteCur.inner && /^[▸▶►]/.test(t) && JOB_SEC.test(tHeadKey(t))) { jobSec = { owner: block, title: t.replace(/^[▸▶►]\s*/, '').replace(/\s*\{\{[^}]*\}\}\s*/g, '').trim(), lines: [], inner: true }; (block.jobSecs = block.jobSecs || []).push(jobSec); continue; }
-        if (x && noteCur.inner && brBlock === block && (kind === 'none' || kind === 'wikitext') && x[1].length >= 3 && x[1].length > kindLv && !kindOf(t)) { noteCur.lines.push('**' + t.replace(/^[▸▶►]\s*/, '') + '**'); continue; }
+        if (x && !opt.html && brBlock === block && x[1].length >= 3 && x[1].length > kindLv && !/^[▸▶►]/.test(t) && !kindOf(t) && (kind === 'none' || kind === 'wikitext' || (!/【/.test(line) && noteCur.lines.some(l => /^## ▸/.test(l))))) { noteCur.lines.push('**' + t + '**'); continue; }   // 34.22：何人も並べる形も
         if (x && (/^[▸▶►]/.test(t) || (x[1].length > kindLv && !kindOf(t) && !looksLikeEntity(t)))) { noteCur.lines.push(/^[▸▶►]/.test(t) || x[1].length <= 2 ? '## ▸ ' + t.replace(/^[▸▶►]\s*/, '') : '**' + t + '**'); continue; } }
       if (noteCur && /^#{1,6}\s/.test(line)) noteCur = null;
       if (block && /^(?:#{1,6}\s|[■□◆◇▼▶▸►])/.test(line)) inSec = true;
@@ -616,7 +616,7 @@
           const sp = splitName(t);
           if ((opt.html && kind === 'people') || !looksLikeEntity(sp.name)) { block = null; if (kind === 'none') title = t; continue; }
           block = itemOf(sp.name, catFor(kind, sp.name)); for (const a of sp.aliases) if (!block.aliases.includes(a)) block.aliases.push(a);
-          blockPri = opt.html ? PRI.card : PRI.block; if (blockPri > block.pri) { block.lines = []; block.pri = blockPri; } inSec = false; if (turn) noteOpen(block, turn, { turn: true }); continue;
+          blockPri = opt.html ? PRI.card : PRI.block; if (blockPri > block.pri) { block.lines = []; block.pri = blockPri; } inSec = false; if (turn) noteOpen(block, turn, { turn: true, bul: [] }); continue;
         }
         if (lv >= 3 && kind === 'story') {
           const tp = noteTimepoint(t);   // 「### 1巻 CHAPTER 2」のように、時点だけの見出しは、その章のあらすじの始まり
@@ -638,7 +638,7 @@
         block = itemOf(sp.name, catFor(kind, sp.name)); blockPri = pri; bagOwner = null; brBlock = block;
         for (const a of sp.aliases) if (!block.aliases.includes(a)) block.aliases.push(a);
         if (pri > block.pri) { block.lines = []; block.pri = pri; }
-        inSec = false; if (turn) noteOpen(block, turn, { turn: true });
+        inSec = false; if (turn) noteOpen(block, turn, { turn: true, bul: [] });
         continue;
       }
       const item = bulletOff(line);
@@ -1876,6 +1876,14 @@
     }).filter(nt => String(nt.text || '').trim());
     return n;
   }
+  // 34.22：前の版で追記の文として入っていた、同じ時点の関係・能力の行を、追記から外す（ページの欄へ移るので、2か所に残さない）
+  function dropNoteAt(entry, lines, gone, ep) {
+    let k = ''; const mv = lines.flatMap(x => { if (/^[▸▶►]/.test(x)) { k = bkKey(tHeadKey(x)); return []; } return gone.has(x) ? [{ ctx: k, text: normText(noBullet(x)) }] : []; });
+    if (!mv.length || !Array.isArray(entry.notes)) return 0;
+    let n = 0; entry.notes = entry.notes.flatMap(x => { if ((Number(x.ep) || 0) !== ep) return [x]; const box = { notes: [x] }; n += dropNoteMoved(box, mv); return box.notes; }); return n;
+  }
+  // 34.22：「▸ スキル」「▸ 魔法」の下の行を除く。「風切り Lv1」を、その人の Lv と読まないように
+  const offList = lines => { let on = false; return lines.filter(x => { if (/^[▸▶►]/.test(x)) { on = LIST_SEC.test(tHeadKey(x)); return true; } return !on; }); };
   // 「▸ 装備・所持品」の下のアイテムの小見出し（**[[名前]]**）→ { name, rank, mark }
   function pickItemSubs(lines, realH) {
     const out = []; let on = false, hmark = '', cur = null;
@@ -2017,13 +2025,14 @@
         if ((e.category || '') === '人物') { const rt = pickRtLines(n.lines); if (rt.rows.length) { if (addRtBody(e, rt.rows, nep) && !isNew) updated.add(e); n = { ...n, lines: rt.rest }; } }
         const ptn = pickPersonTables(n.lines); for (const tb of ptn.tables) if (addPersonTable(e, tb, nep) && !isNew) updated.add(e);
         const ssN = pickStatSec(ptn.rest);
-        const relN = n.inner ? pickRelLines(itemLines(ssN.lines), e.name, relFind) : null, postN = relN ? pickPostLines(relN.rest, e.name, relFind, (e.category || '') === '人物', n.bul) : null;   // 34.21
-        const pk = pickStatBr(postN ? postN.rest : itemLines(ssN.lines), statKeysOf(e).concat(ssN.keys)), brKeys = new Set(pk.groups.map(g => g.key));
+        const linesN = itemLines(ssN.lines), relN = n.turn ? pickRelLines(linesN, e.name, relFind) : null, postN = relN ? pickPostLines(relN.rest, e.name, relFind, (e.category || '') === '人物', n.bul) : null;   // 34.21
+        const pk = pickStatBr(postN ? postN.rest : linesN, statKeysOf(e).concat(ssN.keys)), brKeys = new Set(pk.groups.map(g => g.key));
         if (postN) {
           for (const r of relN.rels) if (addRelBody(e, r, nep) && !isNew) updated.add(e);
           for (const sc of postN.secs) { if (!isNew && dropMovedLines(e, sc)) updated.add(e); if (addPostBody(e, sc, nep) && !isNew) updated.add(e); }
           const hb = pk.groups.some(g => STAT_KEYS.includes(g.key)), ab = pk.rest.filter(x => isAbilityLine(x, k => !!resolve(k)) && !(hb && isStatProse(x)));
           if (ab.length) { pk.rest = pk.rest.filter(x => !ab.includes(x)); if (addSectionLines(e, '能力', ab, nep) && !isNew) updated.add(e); }
+          const left = new Set(relN.rest), gone = new Set(linesN.filter(x => !left.has(x)).concat(ab)); if (!isNew && gone.size && dropNoteAt(e, linesN, gone, nep)) updated.add(e);
         }
         histGroups(e, pk, ssN.hist);   // 30.9
         if (addStatAll(e, pk, nep, isNew) && !isNew) updated.add(e);
@@ -2032,7 +2041,7 @@
         if (dropNoteLines(e, pk.groups) && !isNew) updated.add(e);
         if (!isNew && pk.groups.some(g => STAT_KEYS.includes(g.key)) && dropAbilStats(e, nep)) updated.add(e);
         if (addNote(e, nestSubs(pk.rest, realHeads(n.lines)), nep, nid, nfrom, n.tp ? !n.tp.start : opts.fromOne)) { if (!isNew) updated.add(e); notesAdded.push({ name: e.name, ep: nep }); }
-        if (addStats(e, statsIn(pk.rest.join('\n'), statKeysOf(e)).filter(s => !brKeys.has(s.key)), nep) && !isNew) updated.add(e);
+        if (addStats(e, statsIn(offList(pk.rest).join('\n'), statKeysOf(e)).filter(s => !brKeys.has(s.key)), nep) && !isNew) updated.add(e);
       }
     }
     // 関係（両方の項目に入れる）
