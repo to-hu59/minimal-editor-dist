@@ -1761,6 +1761,33 @@
     if (sec.kind === 'staff') for (const p of parts) { p.kind = 'line'; p.sub = '▸ ' + subHeadOf(p.sub); }
     const key = bkKey(tHeadKey(String(entry.basic).split('\n')[h])); return addBodySec(entry, { head: key, mark: '', parts }, ep, []).n > 0;
   }
+  // 34.28：「- 弱点1：○○ {{9話で 解消}}」のように終わりの印がある行で、同じ文の行が本文にもうあるとき：その行に、終わりの印だけ足す
+  //   関係・所属などの [[名前]] の行は、ひとこと（ ）を省いて書いてもよい。「→」で値を変えてきた行は、いちばん右の値だけ書いてもよい
+  //   → { lines：このあと読む行（省いて書いた行は、足されないように外す）, n：印を足した数 }
+  const endOf = x => (String(x).match(/\{\{[^{}]*\}\}/g) || []).find(t => /^\{\{\s*第?\s*\d{1,4}\s*話\s*で/.test(normMarks(t))) || '';
+  const endKey = x => stripMarks(String(x)).replace(/^\s*(?:[-*・●•]\s*)?/, '').replace(/\s+/g, '');
+  function putEnds(entry, lines, head) {
+    if (!String(entry.basic || '').trim() || !(lines || []).some(endOf)) return { lines, n: 0 };
+    const L = String(entry.basic).split('\n'), secOf = []; let cur = '', n = 0;
+    L.forEach((l, i) => { if (/^\s{0,3}#{1,2}\s/.test(l)) cur = bkKey(tHeadKey(l)); secOf[i] = /^\s{0,3}#{1,6}\s/.test(l) ? null : cur; });
+    const keys = L.map(endKey), relK = k => { const m = k.match(/^([^：:]{1,20}[：:]\[\[[^\]]+\]\])(?:[（(].*[）)])?$/); return m ? m[1].replace(':', '：') : ''; }, lastK = k => { const m = k.match(/^([^：:]{1,20})[：:](.*[→⇒])([^→⇒]+)$/); return m ? m[1] + '：' + m[3] : ''; };
+    let hk = head ? bkKey(tHeadKey(head)) : '';
+    const out = (lines || []).filter(x => {
+      const t = String(x).trim(); if (/^(#{1,2}\s|[▸▶►])/.test(t)) { hk = bkKey(tHeadKey(t)); return true; }
+      const end = endOf(t); if (!end || /^#{1,6}\s/.test(t) || /^\|/.test(t) || subHeadOf(t) !== null) return true;
+      const k = endKey(t), from = /から\s*\}\}/.test(t), done = i => normText(normMarks(endOf(L[i])).replace(/[{}]/g, '')) === normText(normMarks(end).replace(/[{}]/g, ''));
+      if (!k) return true;
+      const pick = f => { const c = keys.map((y, i) => i).filter(i => secOf[i] !== null && keys[i] && f(keys[i])), here = c.filter(i => secOf[i] === hk), a = here.length ? here : c; return { open: a.filter(i => !endOf(L[i])), done: a.some(i => endOf(L[i]) && done(i)), here: !!here.length }; };
+      const put = i => { L[i] = String(L[i]).replace(/\s*$/, '') + ' ' + end; n++; };
+      const p = pick(y => y === k);
+      if (p.open.length) { if (!p.done && (p.here || p.open.length === 1)) put(p.open[p.open.length - 1]); return true; }
+      if (p.done || from) return true;
+      const r = relK(k), q = r ? pick(y => relK(y) === r) : pick(y => lastK(y) === k.replace(':', '：')); if (!q.here) return true;
+      if (q.done) return false; if (q.open.length !== 1) return true; put(q.open[0]); return false;
+    });
+    if (n) entry.basic = L.join('\n');
+    return { lines: out, n };
+  }
   // 前の取り込みで、同じ行が「取り込んだ説明」や追記に文として入っていたら、そこからは外す（本文の見出しへ移すので、2回出ないように）。空になった「▸ 見出し」も外す
   function dropMovedLines(entry, sec) {
     const kill = new Set(sec.lines.filter(x => !x.sub).map(x => normText(noBullet(x.orig))).filter(Boolean)), hk = tHeadKey(sec.head), bk = x => String(x).replace(/[\[\]]/g, ''); if (!kill.size) return 0;
@@ -2037,6 +2064,10 @@
         }
       }
       if (!whole && !isNew && o.replace && o.replace.length) { const rp = replaceSecs(e, it, o.replace); if (rp.n) { it = rp.it; updated.add(e); } }   // 32：選んだ見出しは、足さずに入れかえる
+      if (!whole) {   // 34.28
+        const r = putEnds(e, it.lines), js = (it.jobSecs || []).map(j => { const y = putEnds(e, j.lines, j.title); r.n += y.n; return y.lines === j.lines ? j : { ...j, lines: y.lines }; });
+        it = { ...it, lines: r.lines, jobSecs: js }; if (r.n && !isNew) updated.add(e);
+      }
       // まとめのページ（魔法・アイテム・モブなどを見出しで並べたページ）：見出しごとに、本文の同じ見出しへ（「##」と「- 」を残す）。見出しの前の文は、今までどおり
       let lines0 = whole ? [] : it.lines;
       if (!whole && (it.digest || (e.category || '') === 'まとめ')) {
@@ -2112,6 +2143,7 @@
         if (whole && (n.bare || n.raw)) continue;   // 置きかえるときは、本文に書いたまま入っている
         let nep = ep, nfrom = opts.from || 0;
         if (n.tp) { const x = opts.epOf ? opts.epOf(n.tp) : 0; if (x) { nep = x; nfrom = opts.epOf(n.tp.start || n.tp, true) || 0; } else if (n.bare) n = { ...n, lines: ['**' + (n.tpText || n.tp.text) + '**', ...n.lines] }; if (!x) warnings.push('「' + it.name + '」の追記の時点（' + (n.tpText || n.tp.text) + '）が見つからないので、取り込む時点に入れました'); }
+        if (!whole) { const r = putEnds(e, n.lines); if (r.n && !isNew) updated.add(e); if (r.lines !== n.lines) n = { ...n, lines: r.lines }; }   // 34.28
         if ((e.category || '') === '人物') { const rt = pickRtLines(n.lines); if (rt.rows.length) { if (addRtBody(e, rt.rows, nep) && !isNew) updated.add(e); n = { ...n, lines: rt.rest }; } const rm = pickRmLines(n.lines); if (rm.secs.length) { for (const sc of rm.secs) if (addRmBody(e, sc, nep) && !isNew) updated.add(e); n = { ...n, lines: rm.rest }; } }
         const ptn = pickPersonTables(n.lines); for (const tb of ptn.tables) if (addPersonTable(e, tb, nep) && !isNew) updated.add(e);
         const ssN = pickStatSec(ptn.rest);
