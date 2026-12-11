@@ -2822,6 +2822,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 34.11（2026-12-11）</b><br>Wikiの取り込みで、「# 用語」だけの見出しの下も、用語の項目として読めるようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.10（2026-12-11）</b><br>Wikiの編集画面に「？ 書き方」のボタンを足しました。書き方の一覧が開き、押すと書いている所に入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.9（2026-12-11）</b><br>更新履歴は最新の5件だけを出し、それより前はたたむようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.8（2026-12-11）</b><br>外で作ったWikiの取り込みで、いらない項目ができにくくなりました。項目にしなくてよさそうな名前は、はじめからチェックが外れています。<br>一度外した名前は作品ごとに覚えて、次の取り込みでも外しておきます。<br>名前が少しちがっても、今ある項目を選んで足せます。選んだ先も覚えます。<br>ZIPは、Wikiの文のファイルを先に読みます。読むファイルを選びなおすこともできます。<br>「AIに渡す一覧をコピー」で、今ある項目の名前と作らない名前をまとめてコピーできます。<br>本棚を状態やジャンルで分けたとき、見出しの下にできていた空白をなくしました。</div>
@@ -19004,8 +19005,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '34.10';
-        const APP_BUILD = '20261211150908';
+        const APP_VERSION = '34.11';
+        const APP_BUILD = '20261211152442';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;

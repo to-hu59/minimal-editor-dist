@@ -216,6 +216,24 @@
     return out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '').replace(/\s+$/, '').replace(/(\n[ \t]*(?:-{3,}|\*{3,}|_{3,}|={3,}|―{3,}|─{3,}))+$/, '').replace(/\s+$/, '');   /* 終わりの区切り線は、落とす */
   }
   const INNER_HEAD = /^(能力値?|スキル|魔法|使用魔法|装備品?|所持品|持ち物|道具|所属(組織)?|人間関係|関係)([・と](能力|スキル|装備品?|所持品|持ち物|道具|魔法))*$/;
+  // 34.11：「# 用語」「## 用語一覧」「# 設定・用語」を、「# 世界観・用語」と同じに読む。【名前】の中の小見出しの「## 用語」（下が【 】でなく、大きい見出しより深いもの）は、今までどおり
+  const TERM_HEAD = /^(?:(?:作中|主な|主要な?|重要な?|専門|その他の?|関連|固有の?)?用語(?:集|一覧|解説|説明|辞典)?)$/;
+  const isTermHead = h => h.length <= 24 && !kindOf(h) && h.replace(/\{\{[^{}]*\}\}/g, '').replace(/[（(][^（()）]*[)）]\s*$/, '').split(/[・／\/、&＆]|と(?=用語)/).some(x => TERM_HEAD.test(x.trim()));
+  function markTerms(src) {
+    const L = String(src || '').split('\n'); let inBlock = false, secLv = 0, kind = null;
+    return L.map((l, i) => {
+      const t = l.trim();
+      if (PG_LINE.test(t)) return l;
+      if (/^【[^】]{1,40}】\s*$/.test(t)) { inBlock = true; return l; }
+      const m = t.match(/^(#{1,6})\s+(.*)$/); if (!m) return l;
+      const lv = m[1].length, h = cleanHead(m[2]), k = kindOf(h); if (/^[▸▶►]/.test(h)) return l;
+      let j = i + 1; while (j < L.length && !L[j].trim()) j++;
+      const br = /^【[^】]{1,40}】\s*$/.test(String(L[j] || '').trim()), inner = inBlock && lv > secLv && !br;
+      if (isTermHead(h) && !inner && (lv <= 2 || kind === 'world')) { inBlock = false; secLv = lv; kind = 'world'; return m[1] + ' 世界観・' + h; }
+      if (lv > 2 || (inner && (!k || INNER_HEAD.test(stripMarks(h).replace(/\s+/g, ''))))) return l;
+      inBlock = false; secLv = lv; kind = k; return l;
+    }).join('\n');
+  }
   function markInner(src) {
     const L = String(src || '').split('\n'); let inBlock = false;
     return L.map((l, i) => {
@@ -308,7 +326,7 @@
     opt = opt || {};
     const out = emptyParsed();
     worldFallback = '場所';
-    const src0 = String(text || '').replace(/^﻿/, '').replace(/\r/g, ''), src = opt.whole ? markInner(src0) : src0;
+    const src0 = markTerms(String(text || '').replace(/^﻿/, '').replace(/\r/g, '')), src = opt.whole ? markInner(src0) : src0;
     out.timepoint = detectTimepoint(opt.headText || src.slice(0, 2000));
     const byName = new Map();
     const itemOf = (name, cat) => {
