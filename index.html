@@ -2869,6 +2869,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 34.23（2026-12-11）</b><br>取り込みで、「追記」の中の「## ▸ スキル」の下に「### スキルの名前」と書いたとき、名前が消えるのを直しました。名前と説明は、その範囲の追記に入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.22（2026-12-11）</b><br>取り込みで、「追記　1〜3話」の下に何人も並べたとき、スキルのレベルが人物の「Lv」として入るのを直しました。<br>その形でも、関係・所属・スキルの行はページの欄に入り、「### 小見出し」も範囲に入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.21（2026-12-11）</b><br>取り込みで、1人の中の「追記　1〜3話」のすぐ下に「## ▸ 見出し」を書いても、次の「追記」までその範囲に入るようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.20（2026-12-11）</b><br>取り込みで、「## ▸ 作中での行跡」のすぐ下に「▸ 1巻1章」を書いたとき、上の見出しが消えるのを直しました。「1巻1章」は、その中の小見出しになります。</div>
@@ -19874,8 +19875,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '34.22';
-        const APP_BUILD = '20261211210346';
+        const APP_VERSION = '34.23';
+        const APP_BUILD = '20261211212213';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;

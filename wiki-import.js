@@ -1677,7 +1677,7 @@
     if (!ps.length || !ps.every(Boolean) || ps.includes(selfName)) return { text: t, hit: false };
     return { text: m[1].trim() + '：' + ps.map(n => '[[' + n + ']]').join('、') + (m[3] || ''), hit: true };
   }
-  function pickPostLines(lines, selfName, find, isPerson, bul) {
+  function pickPostLines(lines, selfName, find, isPerson, bul, keepSub) {   // keepSub（34.23）：一覧の中の小見出し（**風切り**）から下は、名前と説明が離れないように、一覧へ移さない
     const rest = [], secs = [], B = new Set(bul || []); let cur = null, mark = '';
     for (const raw of lines || []) {
       const l = String(raw).trim(), hm = l.match(/^(?:#{1,6}\s*)?[▸▶►]\s*(.+)$/);
@@ -1686,6 +1686,7 @@
         if (hm) { const k = tHeadKey(hm[1]), kind = MEMB_SEC.test(k) ? 'memb' : !isPerson && STAFF_SEC.test(k) ? 'staff' : LIST_SEC.test(k) ? 'list' : ''; if (kind) { cur = { kind, head: stripMarks(hm[1]), lines: [] }; secs.push(cur); } }
         rest.push(raw); continue;
       }
+      if (keepSub && cur && cur.kind === 'list' && subHeadOf(l) !== null) cur = null;
       if (!cur || !l) { rest.push(raw); continue; }
       if (/^(\{\{[^}]*\}\}\s*)+$/.test(l)) { mark = l; rest.push(raw); continue; }   // 時点の印だけの行：下の行の時点
       const t = noBullet(stripMarks(l));
@@ -2025,7 +2026,7 @@
         if ((e.category || '') === '人物') { const rt = pickRtLines(n.lines); if (rt.rows.length) { if (addRtBody(e, rt.rows, nep) && !isNew) updated.add(e); n = { ...n, lines: rt.rest }; } }
         const ptn = pickPersonTables(n.lines); for (const tb of ptn.tables) if (addPersonTable(e, tb, nep) && !isNew) updated.add(e);
         const ssN = pickStatSec(ptn.rest);
-        const linesN = itemLines(ssN.lines), relN = n.turn ? pickRelLines(linesN, e.name, relFind) : null, postN = relN ? pickPostLines(relN.rest, e.name, relFind, (e.category || '') === '人物', n.bul) : null;   // 34.21
+        const linesN = itemLines(ssN.lines), relN = n.turn ? pickRelLines(linesN, e.name, relFind) : null, postN = relN ? pickPostLines(relN.rest, e.name, relFind, (e.category || '') === '人物', n.bul, true) : null;   // 34.21
         const pk = pickStatBr(postN ? postN.rest : linesN, statKeysOf(e).concat(ssN.keys)), brKeys = new Set(pk.groups.map(g => g.key));
         if (postN) {
           for (const r of relN.rels) if (addRelBody(e, r, nep) && !isNew) updated.add(e);
