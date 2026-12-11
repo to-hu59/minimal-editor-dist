@@ -514,7 +514,9 @@
       if (am) { for (const a of am[1].split(/[、,，|｜\/／]/).map(x => x.trim()).filter(Boolean)) if (a !== it.name && !it.aliases.includes(a)) it.aliases.push(a); return; }
       if (pri > it.pri) { it.lines = []; it.pri = pri; it.secAt = 0; }
       const isSec = x => /^#{1,6}\s/.test(x) || (x.length > 4 && x.startsWith('**') && x.endsWith('**'));
-      if (isSec(l)) { const at = it.lines.indexOf(l); if (at >= 0) { it.secAt = at; return; } it.secAt = it.lines.length; it.lines.push(l); return; }
+      // 34.26：小見出し（**効果**）は、いまの見出しの中だけで同じものを探す（「スキル」と「装備」の両方に「効果」があってもよい）
+      const isHash = x => /^#{1,6}\s/.test(x); if (!it.lines.length) it.secAt = it.hAt = 0;
+      if (isSec(l)) { let at; if (isHash(l)) at = it.lines.indexOf(l); else { const a = it.hAt || 0; let z = a + 1; while (z < it.lines.length && !isHash(it.lines[z])) z++; at = it.lines.slice(a, z).indexOf(l); if (at >= 0) at += a; } if (at < 0) { at = it.lines.length; it.lines.push(l); } it.secAt = at; if (isHash(l)) it.hAt = at; return; }
       const from = it.secAt || 0; let to = it.lines.length; for (let j = from + 1; j < it.lines.length; j++) if (isSec(it.lines[j])) { to = j; break; }
       if (isLabLine(it.lines[it.lines.length - 1]) || !it.lines.slice(from, to).includes(l)) it.lines.push(l);   // 「髪型：」「服：」の下の同じ値は、どちらも残す
     };
@@ -535,6 +537,8 @@
       }
       return n >= 2;
     };
+    let triBlock = null, blkLv = 0;   // 34.26：「▸ 見出し」を読んだ項目／「### 名前」で始めた項目の、見出しの深さ
+    const SUB_WORD = /^(出演(作品?)?|番宣|受賞(歴)?|効果|入手(方法)?|使い方|条件|外見|内面|家族|仕事|状態|出来事|イベント|今|現在|前|過去)$/;   // 人や物の名前にはならない言葉
     let brBlock = null, kindLv = 0;   // 【名前】で始めた項目／いまの欄を始めた見出しの深さ（欄の外は 0）
     const setKind = (k, t) => { kind = k; title = t; block = null; brBlock = null; synCur = null; };
     const lines = src.split('\n');
@@ -595,7 +599,7 @@
         const t = mh ? cleanHead(mh[2]) : bare, lv = mh ? mh[1].length : 2, k = kindOf(t);
         if (kind === 'pre' && !k) continue;   // HTML の表紙の部分は、読まない
         if (mh && block && BLOCK_KINDS.includes(kind) && /^[▸▶►]/.test(t)) {
-          noteCur = null;
+          noteCur = null; triBlock = block;
           if (JOB_SEC.test(tHeadKey(t))) { jobSec = { owner: block, title: t.replace(/^[▸▶►]\s*/, '').replace(/\s*\{\{[^}]*\}\}\s*/g, '').trim(), lines: [] }; (block.jobSecs = block.jobSecs || []).push(jobSec); continue; }
           addLine(block, '## ' + t, blockPri); continue;
         }   // 【名前】の下の「## ▸ ステータス」：その人の見出し
@@ -608,6 +612,8 @@
           }
           addLine(block, '**' + t + '**', blockPri); continue;
         }
+        // 34.26：種類の見出し（「# 登場人物」）の下でも、「## ▸ 見出し」のあとの「###」は、その人の中の小見出し（「### 仲間」のすぐ下が「【名前】」のときは、今までどおり区切り）
+        if (mh && !opt.html && block && triBlock === block && lv >= 3 && lv > kindLv && !(k && BARE_HEAD.test(t)) && !/^【/.test(String(mh[2]).trim()) && !headNext(lines, i) && (brBlock === block || lv > blkLv || SUB_WORD.test(stripMarks(t)))) { noteCur = null; addLine(block, '**' + t + '**', blockPri); continue; }
         if (k) { setKind(k, t); kindLv = lv; memoTop = null; if (k === 'world') worldFallback = worldFallbackOf(t) || '場所'; continue; }
         if (kind === 'world') { const wf = worldFallbackOf(t); if (wf) worldFallback = wf; }
         // 決まった言葉でない見出し
@@ -615,7 +621,7 @@
           // HTML のカードの外の見出し（人物の欄の「その他の新規人物」など）や、項目の名前らしくない見出しは、まとまりの見出しとして扱う
           const sp = splitName(t);
           if ((opt.html && kind === 'people') || !looksLikeEntity(sp.name)) { block = null; if (kind === 'none') title = t; continue; }
-          block = itemOf(sp.name, catFor(kind, sp.name)); for (const a of sp.aliases) if (!block.aliases.includes(a)) block.aliases.push(a);
+          block = itemOf(sp.name, catFor(kind, sp.name)); blkLv = lv; triBlock = null; for (const a of sp.aliases) if (!block.aliases.includes(a)) block.aliases.push(a);
           blockPri = opt.html ? PRI.card : PRI.block; if (blockPri > block.pri) { block.lines = []; block.pri = blockPri; } inSec = false; if (turn) noteOpen(block, turn, { turn: true, bul: [] }); continue;
         }
         if (lv >= 3 && kind === 'story') {
@@ -635,7 +641,7 @@
         // まとめの欄のカード（「第1章｜喪失」など）や、項目の名前らしくないものは、メモの小見出しにする
         if (kind === 'memo' || (!looksLikeEntity(sp.name) && !digestAhead(i))) { block = null; if (kind === 'memo' || kind === 'none') title = (memoTop ? memoTop + '・' : '') + cleanHead(bm[1]); continue; }
         const pri = kind === 'wikitext' ? PRI.wikitext : (opt.html ? PRI.card : PRI.block);
-        block = itemOf(sp.name, catFor(kind, sp.name)); blockPri = pri; bagOwner = null; brBlock = block;
+        block = itemOf(sp.name, catFor(kind, sp.name)); blockPri = pri; bagOwner = null; brBlock = block; triBlock = null;
         for (const a of sp.aliases) if (!block.aliases.includes(a)) block.aliases.push(a);
         if (pri > block.pri) { block.lines = []; block.pri = pri; }
         inSec = false; if (turn) noteOpen(block, turn, { turn: true, bul: [] });
@@ -656,6 +662,7 @@
         if (noteCur && noteCur.owner === block) { if (noteCur.bul && !asIs && /^[-*・●•]\s/.test(line)) noteCur.bul.push(item); noteCur.lines.push(asIs ? line : item); continue; }
         if (asIs) { if (blockPri > block.pri) { block.lines = []; block.pri = blockPri; } block.lines.push(line); continue; }
         if (/^[-*・●•]\s/.test(line) && !(block.bul = block.bul || []).includes(item)) block.bul.push(item);   // 「- 」の付いていた行（まとめのページ・一覧を本文へ入れるときに、付け直す）
+        if (/^[▸▶►]/.test(line)) triBlock = block;
         addLine(block, item, blockPri); continue;
       }
       if (kind === 'people' || kind === 'groups' || kind === 'world' || kind === 'items') {
@@ -1140,7 +1147,9 @@
   function statInsAt(L, sec, key) {
     const rows = statRows(L, sec), same = rows.filter(r => r.key === key);
     if (same.length) return statItemEnd(L, same[same.length - 1].i, sec.e) + 1;
-    const isNum = STAT_KEYS.includes(key), pool = rows.filter(r => isNum ? STAT_KEYS.includes(r.key) : !/^(総評|評価)$/.test(r.key));
+    const isNum = STAT_KEYS.includes(key); let pool = rows.filter(r => isNum ? STAT_KEYS.includes(r.key) : !/^(総評|評価)$/.test(r.key));
+    let sb = sec.h + 1; while (sb < sec.e && !isHead(L[sb])) sb++;   // 34.26：「### 耐性」のような小見出しの中には入れず、その前へ
+    if (sb < sec.e && !(isNum && pool.length)) { pool = pool.filter(r => r.i < sb); if (!pool.length) { while (sb > sec.h + 1 && !L[sb - 1].trim()) sb--; return sb; } }
     if (pool.length) return statItemEnd(L, pool[pool.length - 1].i, sec.e) + 1;
     let ins = sec.e; while (ins > sec.h + 1 && !L[ins - 1].trim()) ins--; return ins;
   }
@@ -1429,14 +1438,15 @@
   // 「ステータス」の見出しの下（次の見出しまで）を分ける。見出しの行は外す（見出しに付いた印は、下の行の印になる）
   //   → { lines：残り（かぎかっこの行と文は、そのまま）, keys：かぎかっこの行の名前（知らない名前でも、ステータスの行として読む）, kv：「名前：値」の行（ステータスの欄へ。文の側には入れない） }
   function pickStatSec(lines) {
-    const out = [], keys = [], kv = [], hist = []; let inSec = 0, pend = '', held = null, sect = false, bag = false;
+    const out = [], keys = [], kv = [], hist = []; let grp = '', inSec = 0, pend = '', held = null, sect = false, bag = false;
     const put = raw => { if (held !== null) { out.push(held); held = null; } out.push(raw); };
     for (const raw of lines || []) {
       const t = String(raw).trim(), hd = statHeadOf(t);
-      if (hd) { inSec = hd; held = null; sect = bag = false; pend = (t.match(/\{\{[^}]*から\s*\}\}/) || [''])[0]; if (pend) held = pend; continue; }
+      if (hd) { inSec = hd; held = null; grp = ''; sect = bag = false; pend = (t.match(/\{\{[^}]*から\s*\}\}/) || [''])[0]; if (pend) held = pend; continue; }
       if (/^#{1,6}\s/.test(t) || (inSec === 2 && subHeadOf(t) !== null)) { inSec = 0; held = null; pend = ''; sect = bag = false; out.push(raw); continue; }
       if (!inSec) { out.push(raw); continue; }
       if (!t) { put(raw); continue; }
+      if (subHeadOf(t) !== null) { grp = t; bag = sect = false; pend = marksIn(t); }
       if (/^\{\{[^}]*から\s*\}\}$/.test(t)) { pend = t; held = raw; continue; }
       if (brOne(t)) {
         const sep = /^\s*[\[［【][^\]］】]{1,14}[-－–—:：]/.test(dashN(t)), k = brKeyOf(t);
@@ -1451,13 +1461,29 @@
       const hl = /^[▸▶►|]/.test(body) || subHeadOf(body) !== null ? null : histOf(body);   // 30.9：「〜の履歴：A → B」は文のまま残して、いちばん右の値だけ覚える
       if (hl) { hist.push({ key: hl.key, last: hl.last, mark: own || pend }); put(raw); continue; }
       const m = /^[▸▶►|]/.test(body) || subHeadOf(body) !== null ? null : (body.match(KV_LINE) || body.match(KV_NUM) || body.match(KV_KEYNUM));
-      if (m && m[2].trim()) { kv.push({ key: m[1].trim(), val: m[2].trim(), mark: own || pend }); continue; }
+      if (m && m[2].trim()) { kv.push({ key: m[1].trim(), val: m[2].trim(), mark: own || pend, grp }); continue; }
       put(raw);
     }
     return { lines: out, keys, kv, hist };
   }
+  // 34.26：「### 耐性」の下の「火：10」：筋力などの決まった能力値と、もう欄にある名前は今までどおり。ほかは、ステータスの中の同じ小見出しへ
+  function addStatSubs(entry, kv, ep, isNew, skipKeys) {
+    const isH2 = l => /^\s{0,3}#{1,2}\s/.test(l), st = l => isH2(l) && statHeadOf(String(l).trim()) === 1, rest = [], have = new Set(statKeysOf(entry)), L0 = String(entry.basic || '').split('\n'), h0 = L0.findIndex(st), todo = [];
+    const inSub = x => { if (h0 < 0) return false; let on = false; for (let i = h0 + 1; i < L0.length && !isH2(L0[i]); i++) { if (/^\s{0,3}#{3,6}\s/.test(L0[i])) on = subKey(L0[i].replace(/^\s*#{1,6}\s*/, '')) === subKey(x.grp); else if (on && normText(noBullet(L0[i])).startsWith(normText(x.key) + '：')) return true; } return false; };
+    for (const x of kv) {
+      if (skipKeys && skipKeys.has(x.key)) continue;
+      if (!x.grp || STAT_KEYS.includes(x.key) || (have.has(x.key) && !inSub(x))) { rest.push(Object.assign({}, x, { grp: '' })); continue; }
+      todo.push(x);
+    }
+    const put = () => { let n = 0; for (const x of todo) {
+      const t = String(entry.basic || ''); if (!t.split('\n').some(st)) entry.basic = t.replace(/\s*$/, '') + (t.trim() ? '\n\n' : '') + '## ▸ ステータス\n';
+      const head = bkKey(tHeadKey(String(entry.basic).split('\n').find(st))); n += addBodySec(entry, { head, mark: '', parts: [{ sub: '**' + stripMarks(subHeadOf(x.grp)) + '**', kind: 'sub', lines: ['- ' + x.key + '：' + x.val + (x.mark && !isNew ? ' ' + x.mark : '')] }] }, isNew ? 0 : ep, []).n;
+    } return n; };
+    return { rest, put };
+  }
   // 「名前：値」の行を、ステータスの欄へ（時点ごとに）。入れた数を返す
   function addStatKv(entry, kv, ep, isNew, skipKeys) {
+    if (kv && kv.some(x => x.grp)) { const r = addStatSubs(entry, kv, ep, isNew, skipKeys), n = addStatKv(entry, r.rest, ep, isNew, skipKeys); return n + r.put(); }
     const by = new Map();
     for (const x of kv || []) { if (skipKeys && skipKeys.has(x.key)) continue; const p = isNew ? 0 : (markEp(x.mark) || ep); if (!by.has(p)) by.set(p, []); const a = by.get(p), old = a.find(y => y.key === x.key); if (old) old.val = x.val; else a.push({ key: x.key, val: x.val }); }
     let n = 0; for (const p of [...by.keys()].sort((a, b) => a - b)) n += addStats(entry, by.get(p), p);
@@ -1678,15 +1704,18 @@
     return { text: m[1].trim() + '：' + ps.map(n => '[[' + n + ']]').join('、') + (m[3] || ''), hit: true };
   }
   function pickPostLines(lines, selfName, find, isPerson, bul, keepSub) {   // keepSub（34.23）：一覧の中の小見出し（**風切り**）から下は、名前と説明が離れないように、一覧へ移さない
-    const rest = [], secs = [], B = new Set(bul || []); let cur = null, mark = '';
+    const rest = [], secs = [], B = new Set(bul || []); let cur = null, mark = '', sub = '', off = false;
     for (const raw of lines || []) {
       const l = String(raw).trim(), hm = l.match(/^(?:#{1,6}\s*)?[▸▶►]\s*(.+)$/);
       if (hm || /^#{1,6}\s/.test(l)) {
-        cur = null; mark = '';
+        cur = null; mark = sub = ''; off = false;
         if (hm) { const k = tHeadKey(hm[1]), kind = MEMB_SEC.test(k) ? 'memb' : !isPerson && STAFF_SEC.test(k) ? 'staff' : LIST_SEC.test(k) ? 'list' : ''; if (kind) { cur = { kind, head: stripMarks(hm[1]), lines: [] }; secs.push(cur); } }
         rest.push(raw); continue;
       }
       if (keepSub && cur && cur.kind === 'list' && subHeadOf(l) !== null) cur = null;
+      if (!keepSub && cur && subHeadOf(l) !== null) { sub = cur.kind === 'memb' ? '' : l; off = cur.kind === 'memb' && /^(前|元|旧|以前|過去|かつて)/.test(subKey(l)); mark = marksIn(l); if (cur.kind === 'list') (cur.subs = cur.subs || []).push(l); else rest.push(raw); continue; }
+      if (off && cur) { rest.push(raw); continue; }   // 34.26：小見出しの名前を、下の行といっしょに本文へ
+      if (sub && cur && cur.kind === 'list' && (/^\|/.test(l) || /^!\[\[/.test(l))) { cur.lines.push({ text: l, marks: '', orig: l, sub }); continue; }
       if (!cur || !l) { rest.push(raw); continue; }
       if (/^(\{\{[^}]*\}\}\s*)+$/.test(l)) { mark = l; rest.push(raw); continue; }   // 時点の印だけの行：下の行の時点
       const t = noBullet(stripMarks(l));
@@ -1694,12 +1723,14 @@
       const lk = linkPostLine(t, selfName, find);
       if (cur.kind === 'memb' && (!lk.hit || NOT_MEMB.test(t))) { rest.push(raw); continue; }
       const text = cur.kind === 'list' ? (B.has(l) ? '- ' : '') + t : '- ' + lk.text;   // 一覧：名前はそのまま（項目のない名前は、まとめのページの見出しへ飛ぶ）。「- 」は、付いていた行だけ
-      cur.lines.push({ text, marks: (l.match(/\{\{[^}]*\}\}/g) || []).join(' ') || mark, orig: l });
+      cur.lines.push({ text, marks: (l.match(/\{\{[^}]*\}\}/g) || []).join(' ') || mark, orig: l, sub });
     }
+    for (const x of secs) for (const n of x.subs || []) if (!x.lines.some(y => y.sub === n)) x.lines.push({ text: '- ' + stripMarks(subHeadOf(n)), marks: marksIn(n), orig: n, sub: '' });   // 名前だけの小見出し：一覧の1行に
     return { rest, secs: secs.filter(x => x.lines.length) };
   }
   // 本文の見出し（なければ作る）へ、行を足す。同じ行がもうあれば入れない。時点の印は、行に書いてあったもの。なければ、取り込む時点
   function addPostBody(entry, sec, ep) {
+    if (sec.lines.some(x => x.sub)) { const a = sec.lines.filter(x => !x.sub), r = a.length ? addPostBody(entry, Object.assign({}, sec, { lines: a }), ep) : false; return addPostSubs(entry, sec, sec.lines.filter(x => x.sub), ep) || r; }
     const isPerson = (entry.category || '') === '人物', RE = sec.kind === 'memb' ? MEMB_SEC : sec.kind === 'staff' ? STAFF_SEC : null, inSec = sec.kind === 'digest' || sec.kind === 'list';
     const head = sec.kind === 'memb' && !isPerson && /役職|幹部/.test(sec.head) ? '所属' : sec.head;   // 人でない項目の「所属・役職」は「所属」に（名簿として読まれないように）
     const basic = String(entry.basic || ''), L = basic.split('\n'), hk = x => tHeadKey(x).replace(/\[\[|\]\]/g, '');
@@ -1714,9 +1745,25 @@
     let ins = e; while (ins > h + 1 && !L[ins - 1].trim()) ins--;
     L.splice(ins, 0, ...put); entry.basic = L.join('\n'); return true;
   }
+  // 34.26：小見出しの付いた行を、本文の見出しの中の同じ小見出しへ（なければ作る）。前の版で名前なしのまま入った同じ行は、小見出しの下へ移す
+  function addPostSubs(entry, sec, lines, ep) {
+    const isPerson = (entry.category || '') === '人物', RE = sec.kind === 'memb' ? MEMB_SEC : sec.kind === 'staff' ? STAFF_SEC : null, head = sec.kind === 'memb' && !isPerson && /役職|幹部/.test(sec.head) ? '所属' : sec.head;
+    const hk = x => tHeadKey(x).replace(/\[\[|\]\]/g, ''), isH2 = l => /^\s{0,3}#{1,2}\s/.test(l), isSub = l => /^\s{0,3}#{3,6}\s/.test(l) || subHeadOf(String(l).trim()) !== null, L = String(entry.basic || '').split('\n');
+    let h = L.findIndex(l => isH2(l) && hk(l) === hk(head)); if (h < 0 && RE) h = L.findIndex(l => isH2(l) && RE.test(tHeadKey(l)));
+    if (RE) { lines = lines.filter(x => !L.some(l => stripMarks(l) === x.text)); if (!lines.length) return false; }   // 所属・人員：同じ行がもうあれば、入れない
+    if (h < 0) { const t = String(entry.basic || ''); entry.basic = t.replace(/\s*$/, '') + (t.trim() ? '\n\n' : '') + '## ▸ ' + head + '\n'; h = entry.basic.split('\n').length - 2; }
+    else if (ep > 0) {
+      const own = new Set(sec.lines.filter(x => !x.sub).map(x => normText(noBullet(x.orig)))), want = new Set(lines.filter(x => !own.has(normText(noBullet(x.orig)))).map(x => normText(noBullet(x.orig)) + '|' + (x.marks || markOf(ep)))), here = new Set(); let z = h + 1; while (z < L.length && !isH2(L[z]) && !isSub(L[z])) z++;
+      for (let i = z; i < L.length && !isH2(L[i]); i++) if (isSub(L[i])) here.add(subKey(String(L[i]).replace(/^\s*#{1,6}\s*/, '')));
+      if (!lines.some(x => here.has(subKey(x.sub)))) { const keep = L.filter((l, i) => !(i > h && i < z && want.has(normText(noBullet(l)) + '|' + marksIn(l)))); if (keep.length < L.length) entry.basic = keep.join('\n'); }
+    }
+    const parts = []; for (const x of lines) { let p = parts.find(y => y.sub === x.sub); if (!p) parts.push(p = { sub: x.sub, kind: 'sub', lines: [] }); p.lines.push(x.text + (x.marks && !/^\|/.test(x.text) ? ' ' + x.marks : '')); }
+    if (sec.kind === 'staff') for (const p of parts) { p.kind = 'line'; p.sub = '▸ ' + subHeadOf(p.sub); }
+    const key = bkKey(tHeadKey(String(entry.basic).split('\n')[h])); return addBodySec(entry, { head: key, mark: '', parts }, ep, []).n > 0;
+  }
   // 前の取り込みで、同じ行が「取り込んだ説明」や追記に文として入っていたら、そこからは外す（本文の見出しへ移すので、2回出ないように）。空になった「▸ 見出し」も外す
   function dropMovedLines(entry, sec) {
-    const kill = new Set(sec.lines.map(x => normText(noBullet(x.orig))).filter(Boolean)), hk = tHeadKey(sec.head), bk = x => String(x).replace(/[\[\]]/g, ''); if (!kill.size) return 0;
+    const kill = new Set(sec.lines.filter(x => !x.sub).map(x => normText(noBullet(x.orig))).filter(Boolean)), hk = tHeadKey(sec.head), bk = x => String(x).replace(/[\[\]]/g, ''); if (!kill.size) return 0;
     let n = 0;
     const clean = ls => {
       const keep = ls.filter(l => !kill.has(normText(noBullet(l))));
@@ -1747,13 +1794,16 @@
   // ===== 34.17：「▸ 攻略」の欄（状態・好感度・関係・出来事など）は、人物の本文の「## ▸ 攻略」へ。時点の印つきで足し、今と同じ値は入れない =====
   const RT_SEC = /^(攻略|好感度)(状態|状況|情報|の?記録|メモ)?$/, RT_MK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, rtEp = x => Number((String(normMarks(x)).match(RT_MK) || [])[1]) || 0;
   const rtKey = x => (stripMarks(String(x)).replace(/^\s*(?:- |[・●*]\s*)/, '').match(/^([^：:\s][^：:]{0,15}?)\s*[：:]/) || [])[1] || '', rtVal = x => normText(stripMarks(String(x)).replace(/^\s*(?:- |[・●*]\s*)/, '').replace(/^[^：:]{1,16}[：:]\s*/, ''));
+  const RT_SUB = /^(状態|現在|今|いま|状況|進み|進捗|関係|気持ち|感情|好感度|数値|出来事|できごと|イベント|履歴|変化|推移|記録|条件|次の条件|メモ|まとめ|概要|ルート)(の?(状態|状況|進み|変化|推移|履歴|記録|一覧|条件))?$/;
+  const rtWho = (lines, i) => { for (let j = i + 1; j < lines.length; j++) { const t = String(lines[j]).trim(); if (/^(#{1,2}\s|[▸▶►])/.test(t)) break; if (subHeadOf(t) !== null && !RT_SUB.test(subKey(t))) return true; } return false; };   // 34.26
   function pickRtLines(lines) {
     const out = { rest: [], rows: [] }; let on = false, mark = '', blk = '', label = '';
-    for (const x of lines) {
+    for (const [i, x] of lines.entries()) {
       const t = String(x).trim();
-      if (/^(#{1,6}\s|[▸▶►])/.test(t)) { on = RT_SEC.test(bkKey(tHeadKey(t))); mark = on ? marksIn(t) : ''; blk = label = ''; if (!on) out.rest.push(x); continue; }
+      if (/^(#{1,6}\s|[▸▶►])/.test(t)) { on = RT_SEC.test(bkKey(tHeadKey(t))) && !rtWho(lines, i); mark = on ? marksIn(t) : ''; blk = label = ''; if (!on) out.rest.push(x); continue; }
       if (!on) { out.rest.push(x); continue; }
       if (!t) continue; if (markLine(t)) { blk = t; continue; }
+      if (subHeadOf(t) !== null) { blk = marksIn(t); label = /出来事|できごと|イベント/.test(t) ? '出来事' : ''; continue; }
       const b = t.replace(/^(?:- |[・●*]\s*)/, '').trim(), k = rtKey(b); if (k && !rtVal(b)) { label = k; continue; }   // 「出来事：」だけの行：下の行の名前
       if (k) label = /^(出来事|できごと|イベント)$/.test(k) ? k : '';
       out.rows.push({ t: k || !label ? b : label + '：' + b, mark: marksIn(b) ? '' : blk || mark });
@@ -1779,9 +1829,9 @@
   function pickRmLines(lines) {
     const out = { rest: [], secs: [] }; let cur = null; const end = () => { if (!cur) return; if (cur.ok) out.secs.push(cur); else out.rest.push(...cur.src); cur = null; };
     let sub = '', who = '', blk = '', label = '';
-    for (const x of lines) {
+    for (const [i, x] of lines.entries()) {
       const t = String(x).trim();
-      if (/^(#{1,2}\s|[▸▶►])/.test(t)) { end(); const tt = rmbTitle(t); if (!rmbOk(tt)) { out.rest.push(x); continue; } cur = { title: tt, mark: marksIn(t), rows: [], src: [x], ok: /[:：]/.test(tt) }; sub = who = blk = label = ''; continue; }
+      if (/^(#{1,2}\s|[▸▶►])/.test(t)) { end(); const tt = rmbTitle(t); if (!rmbOk(tt) && !(RT_SEC.test(bkKey(tHeadKey(t))) && rtWho(lines, i))) { out.rest.push(x); continue; } cur = { title: tt, mark: marksIn(t), rows: [], src: [x], ok: /[:：]/.test(tt) }; sub = who = blk = label = ''; continue; }
       if (!cur) { out.rest.push(x); continue; } cur.src.push(x); if (!t) continue; if (markLine(t)) { blk = t; continue; }
       const sh = subHeadOf(t) !== null ? subHeadOf(t) : /^#{3,6}\s/.test(t) ? rmbTitle(t) : null; if (sh !== null) { sub = sh.trim(); who = blk = label = ''; continue; }
       let b = rmbB(t); const k = rtKey(b), kb = bkKey(k); if (/^\[\[[^\]]+\]\]\s*[：:]?$/.test(b)) { who = b.replace(/\s*[：:]$/, ''); cur.ok = true; continue; }
@@ -2035,7 +2085,8 @@
           }
         }
         const abil = all.filter(x => isAbilityLine(x, k => !!resolve(k)) && !(hasBr && isStatProse(x)));
-        const rest = all.filter(x => !abil.includes(x)).filter((x, i, a) => !(/^[▸▶►]/.test(x) && (i === a.length - 1 || /^[▸▶►]/.test(a[i + 1]))) || !(abil.length || relPick.rels.length || postPick.secs.length)).filter((x, i, a) => !(isSubHead(x) && (i === a.length - 1 || isSubHead(a[i + 1]) || /^[▸▶►]/.test(a[i + 1]))));   // 能力の行を抜いて空になった「▸ 見出し」は入れない
+        const RH = isNew ? realHeads(lines0) : new Set(), upper = (x, y) => RH.has(bkKey(tHeadKey(x))) && !RH.has(bkKey(tHeadKey(y)));   // 34.26：「## ▸ 作中での行跡」のすぐ下が「▸ 1〜3話」：上の見出しを残す
+        const rest = all.filter(x => !abil.includes(x)).filter((x, i, a) => !(/^[▸▶►]/.test(x) && (i === a.length - 1 || (/^[▸▶►]/.test(a[i + 1]) && !upper(x, a[i + 1])))) || !(abil.length || relPick.rels.length || postPick.secs.length)).filter((x, i, a) => !(isSubHead(x) && (i === a.length - 1 || isSubHead(a[i + 1]) || /^[▸▶►]/.test(a[i + 1]))));   // 能力の行を抜いて空になった「▸ 見出し」は入れない
         if (isNew) {
           // 新しく作る項目：説明は本文へ（今までどおり）
           const r = rest.length ? addImported(e.basic, rest, 0, k => !!resolve(k)) : { changed: false, abil: [] }; if (r.changed) e.basic = r.basic;
