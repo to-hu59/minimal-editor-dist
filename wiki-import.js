@@ -691,13 +691,32 @@
   }
   // ZIP を、文書と画像に分ける。同じ名前の画像は SVG を先に使う（SVG → PNG → WebP → JPEG → GIF）
   const ZIP_IMG = { svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif' }, ZIP_RANK = ['svg', 'png', 'webp', 'jpg', 'jpeg', 'gif'];
-  async function zipBundle(bytes) {
-    const files = await unzipAll(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)), docs = [], imgs = new Map();
+  // 34.12：ZIP の中の ZIP。名前に「取り込み」「import」があるもの、なければ（外側に Wiki の文がないときだけ）Wiki の文が入っているものを、中身として使う。more は、使わなかったほうの文書（読むファイルを選びなおす欄に出す）。pick は、選びなおした文書の path
+  const isWikiDoc = d => !isSumDoc(d) && !isPinDoc(d) && !/^read[ _-]?me$/i.test(d.base) && zipDocRank(d) < 20;
+  async function zipBundle(bytes, pick) {
+    const files = await unzipAll(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)), out = zipSplit(files), ins = [];
+    for (const f of files.filter(f => /\.zip$/i.test(f.name) && f.data.length < 8e7).slice(0, 20)) {
+      let b; try { b = zipSplit(await unzipAll(f.data), f.name + '/'); } catch (e) { continue; }   // 壊れた ZIP は、今までどおり読まない
+      b.name = f.name.split('/').pop(); b.wiki = b.docs.some(isWikiDoc); if (b.wiki || b.docs.some(isSumDoc) || b.docs.some(isPinDoc)) ins.push(b);
+    }
+    if (!ins.length) return out;
+    const named = ins.filter(b => /取り?込み?|import/i.test(b.name)), plain = out.docs.some(isWikiDoc) ? [] : ins.filter(b => b.wiki && !/閲覧|見る|view|旧|前の|old|backup|控え|見本|sample/i.test(b.name));
+    const all = [out].concat(ins), by = pick && all.find(b => b.docs.some(d => d.path === pick)), use = by || named.find(b => b.wiki) || plain[0] || named[0] || out;
+    const r = { docs: use.docs.slice(), imgs: use.imgs, more: [] };
+    if (use !== out) {   // 中の ZIP にないものだけ、分けて入っている ZIP・外側から足す
+      const rest = ins.filter(b => b !== use && !b.wiki && (named.includes(b) || !named.length)).concat(out);
+      const fill = f => { if (!r.docs.some(f)) { const b = rest.find(b => b.docs.some(f)); if (b) r.docs.push(...b.docs.filter(f)); } };
+      fill(isWikiDoc); fill(isSumDoc); fill(isPinDoc); if (!r.imgs.length) r.imgs = (rest.find(b => b.imgs.length) || use).imgs;
+    }
+    r.more = all.flatMap(b => b.docs).filter(d => !r.docs.includes(d)); return r;
+  }
+  function zipSplit(files, pre) {
+    const docs = [], imgs = new Map();
     for (const f of files) {
       const file = f.name.split('/').pop(), m = file.match(/^(.*)\.([^.]+)$/); if (!m) continue;
       const base = m[1].trim(), ext = m[2].toLowerCase();
       if (ZIP_IMG[ext]) { const cur = imgs.get(base); if (!cur || ZIP_RANK.indexOf(ext) < ZIP_RANK.indexOf(cur.ext)) imgs.set(base, { name: base, ext, blob: new Blob([f.data], { type: ZIP_IMG[ext] }) }); }
-      else if (/^(html?|md|markdown|txt|docx|json)$/.test(ext)) docs.push({ name: file, path: f.name, base, ext, data: f.data });
+      else if (/^(html?|md|markdown|txt|docx|json)$/.test(ext)) docs.push({ name: file, path: (pre || '') + f.name, base, ext, data: f.data });
     }
     return { docs, imgs: [...imgs.values()] };
   }
@@ -2123,18 +2142,18 @@
     return 20 + ['html', 'htm', 'docx', 'json', 'md', 'markdown', 'txt'].indexOf(d.ext) + (/^html?$/.test(d.ext) && /(view[ _-]?only|preview|閲覧|見る用|プレビュー)/i.test(d.base) ? 20 : 0);
   }
   async function readZip(buf, pick) {
-    const z = await zipBundle(buf), td = new TextDecoder('utf-8');
+    const z = await zipBundle(buf, pick), td = new TextDecoder('utf-8');
     z.docs = z.docs.filter(d => !/^read[ _-]?me$/i.test(d.base));   // 30.10：README（ZIP の中身の説明）は、Wiki の文として読まない
     const pinDocs = z.docs.filter(isPinDoc); z.docs = z.docs.filter(d => !isPinDoc(d));
     const sums = z.docs.filter(isSumDoc), rest = z.docs.filter(d => !isSumDoc(d));
     const rk = new Map(rest.map(d => [d, zipDocRank(d)]));   // 34.8
     rest.sort((a, b) => rk.get(a) - rk.get(b));
-    const main = (pick && rest.find(d => d.path === pick)) || rest[0];
+    const main = (pick && rest.find(d => d.path === pick)) || rest[0], more = (z.more || []).filter(d => !isSumDoc(d) && !isPinDoc(d) && !/^read[ _-]?me$/i.test(d.base));
     let p;
     if (!main) p = parseText('');
     else if (main.ext === 'docx') { const r = await docxRead(main.data.buffer.slice(main.data.byteOffset, main.data.byteOffset + main.data.byteLength)); p = parseText(r.text); p.images = r.images; }
     else p = readText(td.decode(main.data), main.name.toLowerCase());
-    p.zipMain = main ? main.name : ''; p.zipPath = main ? main.path : ''; p.zipDocs = rest.map(d => ({ path: d.path, name: d.name }));
+    p.zipMain = main ? main.name : ''; p.zipPath = main ? main.path : ''; p.zipDocs = rest.concat(more).map(d => ({ path: d.path, name: d.name }));
     p.zipImgs = z.imgs;
     p.zipSums = sums.map(d => ({ name: d.name, text: td.decode(d.data) }));
     p.zipPins = []; p.zipPinDocs = pinDocs.map(d => d.name);
