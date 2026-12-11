@@ -1773,6 +1773,42 @@
     }
     if (n) entry.basic = L.join('\n') + '\n'; return n;
   }
+  // ===== 34.24：「▸ ルート」の欄（状態・原作・現在・イベント完了・恋愛など、主人公のページなら「[[名前]]：進行中・友情」）は、人物の本文の「## ▸ ルート」へ。▸ 攻略と同じく、時点の印つきで足し、今と同じ値は入れない =====
+  const RMB_SEC = /^ルート(?:の?(?:進み|進捗|一覧|状況|状態|情報|分岐|記録|メモ))?$/, RMB_EV = /^(?:ルート)?(?:固有)?イベント|^(?:出来事|できごと|発生|進行中?|完了|達成|解決|改変|変化|回避|未発生|予定)$/, RMB_KEY = /^(?:状態|状況|突入.{0,4}|きっかけ|原作.{0,5}|(?:現在|いま|今).{0,5}|ずれ|ズレ|恋愛.{0,4}|関係性?|気持ち|好感度|親密度|愛情度|信頼度|仮説|確定|否定|推測|予想|相手)$/;
+  const RMB_WORD = /^(?:進行中|攻略中|未(?:発生|登場|確認|突入|攻略)|完了|終了|中断|脱落|友情|信頼|好意|片想い|両想い|恋人|婚約|敵対|警戒|[\d０-９]+\s*[%％])$/, rmbTitle = l => stripMarks(String(l).replace(/^\s*#{1,6}\s*/, '').replace(/^[▸▶►]\s*/, '')).trim(), rmbOk = t => RMB_SEC.test(t) || /^ルート\s*[:：]\s*\S/.test(t), rmbB = x => String(x).replace(/^\s*(?:- |[・●*]\s*)/, '').trim();
+  function pickRmLines(lines) {
+    const out = { rest: [], secs: [] }; let cur = null; const end = () => { if (!cur) return; if (cur.ok) out.secs.push(cur); else out.rest.push(...cur.src); cur = null; };
+    let sub = '', who = '', blk = '', label = '';
+    for (const x of lines) {
+      const t = String(x).trim();
+      if (/^(#{1,2}\s|[▸▶►])/.test(t)) { end(); const tt = rmbTitle(t); if (!rmbOk(tt)) { out.rest.push(x); continue; } cur = { title: tt, mark: marksIn(t), rows: [], src: [x], ok: /[:：]/.test(tt) }; sub = who = blk = label = ''; continue; }
+      if (!cur) { out.rest.push(x); continue; } cur.src.push(x); if (!t) continue; if (markLine(t)) { blk = t; continue; }
+      const sh = subHeadOf(t) !== null ? subHeadOf(t) : /^#{3,6}\s/.test(t) ? rmbTitle(t) : null; if (sh !== null) { sub = sh.trim(); who = blk = label = ''; continue; }
+      let b = rmbB(t); const k = rtKey(b), kb = bkKey(k); if (/^\[\[[^\]]+\]\]\s*[：:]?$/.test(b)) { who = b.replace(/\s*[：:]$/, ''); cur.ok = true; continue; }
+      if (k && !rtVal(b)) { label = k; continue; } if (k) { label = ''; if (/^\[\[/.test(k)) who = ''; } else if (label) b = label + '：' + b;
+      if (RMB_EV.test(kb) || RMB_KEY.test(kb) || /^\[\[/.test(k) || (label && RMB_EV.test(label)) || RMB_WORD.test(stripMarks(b).replace(/^[^：:]{1,16}[：:]\s*/, '').split(/[・、]/)[0].trim())) cur.ok = true;
+      cur.rows.push({ sub, t: who && !/^\[\[/.test(k) && !/^(仮説|確定|否定)$/.test(kb) ? who + '：' + b : b, mark: marksIn(b) ? '' : blk || cur.mark });
+    }
+    end(); return out;
+  }
+  function addRmBody(entry, sec, ep) {
+    const L = String(entry.basic || '').replace(/\s+$/, '').split('\n'), hd = l => l.match(/^\s{0,3}(#{1,4})\s*([^#\s].*)$/), lv = l => (hd(l) || [, '#####'])[1].length, nk = t => bkKey(t).replace(/[\s　]+/g, '').replace(/:/g, '：'), tt = l => hd(l) ? rmbTitle(l) : '', K = l => bkKey(rtKey(l)), V = l => bkKey(rtVal(l)); let n = 0;
+    let h = L.findIndex(l => tt(l) && (RMB_SEC.test(sec.title) ? RMB_SEC.test(tt(l)) : nk(tt(l)) === nk(sec.title)));
+    const make = () => { if (h >= 0) return; if (L.length === 1 && !L[0].trim()) L.length = 0; else L.push(''); L.push('## ▸ ' + sec.title + (sec.mark ? ' ' + sec.mark : '')); h = L.length - 1; n++; }; if (!sec.rows.length) make();
+    for (const r of sec.rows) {
+      make(); const line = '- ' + r.t + (marksIn(r.t) ? '' : r.mark ? ' ' + r.mark : ep > 0 ? ' ' + markOf(ep) : ''), k = K(line), v = V(line), at = rtEp(line); let end = h + 1; while (end < L.length && lv(L[end]) > lv(L[h])) end++;
+      let s = h, e = h + 1; while (e < end && !hd(L[e])) e++;
+      if (r.sub) { s = L.findIndex((l, i) => i > h && i < end && hd(l) && nk(tt(l)) === nk(r.sub)); if (s < 0) { let z = end; while (z > h + 1 && !L[z - 1].trim()) z--; L.splice(z, 0, '### ' + r.sub); s = z; end++; } e = s + 1; while (e < end && !hd(L[e])) e++; }
+      let z = e; while (z > s + 1 && !L[z - 1].trim()) z--; let same = -1, now = null, blk = 0, dup = false;
+      for (let i = s + 1; i < z; i++) { const t = L[i].trim(); if (!t) { blk = 0; continue; } if (markLine(t)) { blk = rtEp(t); continue; } if (K(t) !== k) continue; same = i; const p = rtEp(t) || blk; if (V(t) === v && (p === at || !k || RMB_EV.test(k))) dup = true; if (p <= at && (!now || p >= now.p)) now = { p, v: V(t) }; }
+      if (dup || (k && !RMB_EV.test(k) && now && now.v === v)) continue; L.splice(same >= 0 ? same + 1 : z, 0, line); n++;
+    }
+    if (n) entry.basic = L.join('\n') + '\n';
+    // 前の版で追記に入った同じ「▸ ルート」は、ぜんぶの行が本文へ移ったときだけ、追記から外す
+    const have = new Set(sec.src.map(x => normText(bkKey(noBullet(String(x).trim().replace(/^\*\*(.*)\*\*$/, '$1'))))).filter(Boolean)); let m = 0;
+    entry.notes = (entry.notes || []).map(o => { const T = String(o.text || '').split('\n'), i = T.findIndex(l => /^[▸▶►]/.test(l) && nk(rmbTitle(l)) === nk(sec.title)); if (i < 0) return o; let j = i + 1; while (j < T.length && !/^[▸▶►]/.test(T[j])) j++; if (!T.slice(i + 1, j).every(l => !l.trim() || have.has(normText(bkKey(noBullet(l.trim().replace(/^\*\*(.*)\*\*$/, '$1'))))))) return o; m++; T.splice(i, j - i); return { ...o, text: T.join('\n').trim() }; }).filter(o => String(o.text || '').trim());
+    return n + m;
+  }
   function pickBodySecs(entry, lines, realH) {
     const heads = new Set(String(entry.basic || '').split('\n').filter(l => /^\s{0,3}#{1,2}\s/.test(l)).map(l => bkKey(tHeadKey(l))).filter(Boolean));
     const out = { rest: [], secs: [] }; let cur = null;
@@ -1963,6 +1999,7 @@
       }
       let rtRows = [];
       if (lines0.length && !it.digest && (e.category || '') === '人物') { const rt = pickRtLines(lines0); if (rt.rows.length) { rtRows = rt.rows; lines0 = rt.rest; } }   // 34.17：「▸ 攻略」
+      let rmSecs = []; if (lines0.length && !it.digest && (e.category || '') === '人物') { const rm = pickRmLines(lines0); if (rm.secs.length) { rmSecs = rm.secs; lines0 = rm.rest; } }   // 34.24：「▸ ルート」
       if (lines0.length) {
         // かぎかっこのステータスの行は、書いたとおりの形でステータスの欄へ（追記・本文には入れない）
         // 人物の表は、見出しごと本文へ（追記に入れると、つながりにならないので）
@@ -2014,6 +2051,7 @@
         for (const sc of postPick.secs) { if (!isNew && dropMovedLines(e, sc)) updated.add(e); if (addPostBody(e, sc, isNew ? 0 : ep) && !isNew) updated.add(e); }   // 「▸ 人員・役職」「▸ 所属」の行は、本文の同じ見出しへ
       }
       if (rtRows.length && addRtBody(e, rtRows, ep) && !isNew) updated.add(e);
+      for (const sc of rmSecs) if (addRmBody(e, sc, ep) && !isNew) updated.add(e);
       for (const js of whole ? [] : it.jobSecs || []) {
         // 30.6：前の版で追記に入った同じ行は、追記から外す（本文の見出しへ移るので、2か所に残さない）
         if (!isNew && dropMovedLines(e, { head: js.title, lines: js.lines.filter(l => !/^(\{\{[^}]*\}\}\s*)+$/.test(String(l).trim()) && !/^\s{0,3}#{1,6}\s/.test(String(l))).map(l => ({ orig: l })) })) updated.add(e);
@@ -2023,7 +2061,7 @@
         if (whole && (n.bare || n.raw)) continue;   // 置きかえるときは、本文に書いたまま入っている
         let nep = ep, nfrom = opts.from || 0;
         if (n.tp) { const x = opts.epOf ? opts.epOf(n.tp) : 0; if (x) { nep = x; nfrom = opts.epOf(n.tp.start || n.tp, true) || 0; } else if (n.bare) n = { ...n, lines: ['**' + (n.tpText || n.tp.text) + '**', ...n.lines] }; if (!x) warnings.push('「' + it.name + '」の追記の時点（' + (n.tpText || n.tp.text) + '）が見つからないので、取り込む時点に入れました'); }
-        if ((e.category || '') === '人物') { const rt = pickRtLines(n.lines); if (rt.rows.length) { if (addRtBody(e, rt.rows, nep) && !isNew) updated.add(e); n = { ...n, lines: rt.rest }; } }
+        if ((e.category || '') === '人物') { const rt = pickRtLines(n.lines); if (rt.rows.length) { if (addRtBody(e, rt.rows, nep) && !isNew) updated.add(e); n = { ...n, lines: rt.rest }; } const rm = pickRmLines(n.lines); if (rm.secs.length) { for (const sc of rm.secs) if (addRmBody(e, sc, nep) && !isNew) updated.add(e); n = { ...n, lines: rm.rest }; } }
         const ptn = pickPersonTables(n.lines); for (const tb of ptn.tables) if (addPersonTable(e, tb, nep) && !isNew) updated.add(e);
         const ssN = pickStatSec(ptn.rest);
         const linesN = itemLines(ssN.lines), relN = n.turn ? pickRelLines(linesN, e.name, relFind) : null, postN = relN ? pickPostLines(relN.rest, e.name, relFind, (e.category || '') === '人物', n.bul, true) : null;   // 34.21

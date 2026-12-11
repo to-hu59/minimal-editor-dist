@@ -2869,6 +2869,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 34.24（2026-12-11）</b><br>人物のページの本文に「## ▸ ルート」と書くと、そのままルートの進みの図や、攻略の相手の札になるようにしました。本人のページには、その人のルートを書きます。主人公のページには「- [[名前]]：進行中・友情・45%」のように、相手を並べて書けます。「✎ 直す」で足した行も、書いてあるページに入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.23（2026-12-11）</b><br>取り込みで、「追記」の中の「## ▸ スキル」の下に「### スキルの名前」と書いたとき、名前が消えるのを直しました。名前と説明は、その範囲の追記に入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.22（2026-12-11）</b><br>取り込みで、「追記　1〜3話」の下に何人も並べたとき、スキルのレベルが人物の「Lv」として入るのを直しました。<br>その形でも、関係・所属・スキルの行はページの欄に入り、「### 小見出し」も範囲に入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.21（2026-12-11）</b><br>取り込みで、1人の中の「追記　1〜3話」のすぐ下に「## ▸ 見出し」を書いても、次の「追記」までその範囲に入るようにしました。</div>
@@ -14380,7 +14381,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             });
             return { wins, bad };
         }
-        function wikiSys(bookId) { return wkMemoGet(wikiSys, 'sys', bookId, () => wkRtToSys(bookId, sysParse(fateRaw(bookId, 'sys'), state.books.find(b => b.id === bookId)))); }   // 34.17：人物のページの「攻略」に書いた行も合わせる
+        function wikiSys(bookId) { return wkMemoGet(wikiSys, 'sys', bookId, () => { const R = wkSysText(bookId); return wkRtToSys(bookId, { wins: R.wins.slice(), bad: R.bad }); }); }   // 34.17：人物のページの「攻略」に書いた行も合わせる
         // ===== 34.18：ルートの進み（分岐の図）。いくつものルートが同時に進む作品のために、ルートごとに、原作と現在・固有イベント・恋愛の進みを分けて出す =====
         // もとは「システムの記録」の「## ルート：名前 {{4話から}}」「## ルートの進み」「## ルートの仮説」。1か所に書けば、TOP の図と、相手の人のページの両方に出る
         const RM_HEAD = /^ルート(?:の?(?:進み|進捗|一覧|仮説|状況|分岐)|\s*[:：]|$)/, RM_EV = { '発生': 'go', '進行中': 'go', '進行': 'go', '改変': 'ch', '変化': 'ch', '完了': 'ok', '達成': 'ok', '解決': 'ok', '回避': 'no', '失敗': 'x', '未発生': 'yet', '予定': 'yet' }, RM_EVN = { go: '発生', ch: '改変', ok: '完了', no: '回避', x: '失敗', yet: '未発生' };
@@ -14402,14 +14403,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const R = new Map(), H = new Map(), A = {};
             for (const r of sysSeen(w, cur === Infinity ? 0 : cur)) {
                 if (r.k === 'hy') { const o = H.get(r.v); if (o) { if (o.st !== r.st) { o.st = r.st; o.ep2 = r.ep; } } else H.set(r.v, { v: r.v, st: r.st, ep: r.ep }); continue; } if (!r.name) { if (r.k === 'or' || r.k === 'nw' || r.k === 'gap') A[r.k] = { v: r.v, ep: r.ep }; continue; }
-                let o = R.get(r.name); if (!o) R.set(r.name, o = { name: r.name, ep: 0, st: '', who: '', or: '', nw: '', by: '', gap: '', ev: new Map(), lv: [], like: '', ext: new Map(), own: false });
+                let o = R.get(r.name); if (!o) R.set(r.name, o = { name: r.name, ep: 0, st: '', who: '', or: '', nw: '', by: '', gap: '', ev: new Map(), lv: [], like: '', lh: [], ext: new Map(), own: false });
                 if (r.k === 'in') { if (r.ep && !o.own) { o.ep = r.ep; o.own = true; } }
                 else if (r.k === 'st') { o.st = r.v; if (!o.own && r.ep && !/^(未|まだ|なし)/.test(r.v)) { o.ep = r.ep; o.own = true; } }
                 else if (r.k === 'ev') { const x = o.ev.get(r.v); if (x) { if (x.st !== r.st) { if (x.st !== 'yet') x.was = x.was || x.ep; x.st = r.st; x.ep = r.ep; } } else o.ev.set(r.v, { v: r.v, st: r.st, ep: r.ep }); }
-                else if (r.k === 'lv') { const p = o.lv[o.lv.length - 1]; if (r.v && (!p || p.v !== r.v)) o.lv.push({ v: r.v, ep: r.ep }); } else if (r.k === 'ext') o.ext.set(r.kn, r.v); else o[r.k] = r.v;
+                else if (r.k === 'lv') { const p = o.lv[o.lv.length - 1]; if (r.v && (!p || p.v !== r.v)) o.lv.push({ v: r.v, ep: r.ep }); } else if (r.k === 'ext') { const p = r.pg ? o.ext.get(r.kn) : ''; o.ext.set(r.kn, p && p !== r.v ? p + (r.ep === o.extEp ? ' ／ ' : ' → ') + r.v : r.v); o.extEp = r.ep; } else if (r.k === 'like') { const p = o.lh[o.lh.length - 1]; o.like = r.v; if (!p || p.v !== r.v) o.lh.push({ v: r.v, ep: r.ep }); } else o[r.k] = r.v;
             }
             const L = [...R.values()].map(o => ({ ...o, ev: [...o.ev.values()].filter(x => x.st !== 'yet').map((x, i) => [x, i]).sort((a, b) => a[0].ep - b[0].ep || a[1] - b[1]).map(x => x[0]), yet: [...o.ev.values()].filter(x => x.st === 'yet') }));
-            for (const o of L) { o.off = /^(未|まだ|なし|待機)/.test(o.st) || (!o.st && !o.own && !o.ev.length && !o.nw && !o.lv.length); o.end = /完了|終了|クリア|攻略ずみ|中断|離脱|脱落|消滅|失敗|回避/.test(o.st); if (!o.off && !o.ep && o.ev.length) o.ep = o.ev[0].ep || 0; if (!o.st) o.st = o.off ? '未発生' : '進行中'; }
+            for (const o of L) { o.off = /^(未|まだ|なし|待機)/.test(o.st) || (!o.st && !o.own && !o.ev.length && !o.nw && !o.lv.length && !o.like); o.end = /完了|終了|クリア|攻略ずみ|中断|離脱|脱落|消滅|失敗|回避/.test(o.st); if (!o.off && !o.ep && o.ev.length) o.ep = o.ev[0].ep || 0; if (!o.st) o.st = o.off ? '未発生' : '進行中'; }
             const on = L.filter(o => !o.off).map((o, i) => [o, i]).sort((a, b) => a[0].ep - b[0].ep || a[1] - b[1]).map(x => x[0]);
             return { R: on.concat(L.filter(o => o.off)), H: [...H.values()], A };
         }
@@ -14448,7 +14449,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function rmSide(bookId, e, cur) {
             const book = state.books.find(b => b.id === bookId), lb = n => n ? wEsc(epLabel(book, n)) : 'はじめ', row = (k, v) => '<div class="wk-prow"><span class="wk-pk">' + wEsc(k) + '</span><span class="wk-pv">' + v + '</span></div>', bx = (k, t, v) => '<span class="' + k + '"><u>' + t + '</u><b>' + wEsc(v) + '</b></span>';
             return rmOf(bookId, e, cur).map(o => '<div class="wk-rt-t rm-t' + (o.off ? ' off' : '') + '"><b>' + wEsc(rmFull(o.name)) + '</b><em>' + wEsc(o.st) + '</em>' + (o.off ? '' : '<small>' + lb(o.ep) + '〜</small>') + '<button type="button" class="wk-mini" data-w="rm-edit" data-n="' + wEsc(o.name) + '">✎ 直す</button></div>'
-                + (o.or || o.nw ? '<div class="rm-2">' + (o.or ? bx('or', '原作', o.or) : '') + (o.or && o.nw ? '<x-i class="rm-ar"></x-i>' : '') + (o.nw ? bx('nw', '現在', o.nw) : '') + '</div>' : '') + (o.by ? row('突入', wEsc(o.by)) : '') + [...o.ext].map(([k, v]) => row(k, wEsc(v))).join('') + (o.ev.length ? rmTrack(o, lb, cur) : '') + (o.yet.length ? row('このあと', wEsc(o.yet.map(x => x.v).join('・'))) : '')).join('');
+                + (o.or || o.nw ? '<div class="rm-2">' + (o.or ? bx('or', '原作', o.or) : '') + (o.or && o.nw ? '<x-i class="rm-ar"></x-i>' : '') + (o.nw ? bx('nw', '現在', o.nw) : '') + '</div>' : '') + (o.by ? row('突入', wEsc(o.by)) : '') + (o.gap ? row('ずれ', wEsc(o.gap)) : '') + [...o.ext].map(([k, v]) => row(k, wEsc(v))).join('') + (o.ev.length ? rmTrack(o, lb, cur) : '') + (o.yet.length ? row('このあと', wEsc(o.yet.map(x => x.v).join('・'))) : '')).join('');
         }
         // 「システムの記録」の文 text の「## ルート：name」（name が空なら「## ルートの仮説」）に行を足す。L：[{ t：'- 状態：進行中', mark }]。今と同じ行は足さない
         const rmIs = (l, name) => { const t = /^\s*#{1,4}\s*\S/.test(l) ? sysHead(l) : '', m = t.match(/^ルート\s*[:：]\s*(.+)$/); return name ? !!m && m[1].trim() === name : /^ルートの?仮説/.test(t); };
@@ -14469,6 +14470,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 画面から入れる
         function rmOpen(bookId, name0) {
             const book = state.books.find(b => b.id === bookId); if (!book) return; const cur = wikiState.asOf || wikiEpisode(bookId) || 0, nn = [...new Set(epNumbers(book, getFlatChapters(book)))], w = rmWin(bookId), D = w ? rmData(w, cur) : { R: [], H: [] }, ents = wikiEntries(bookId).filter(x => (x.category || '人物') === '人物').filter(x => { const n = wikiFirstEp(bookId, x); return !n || !cur || n <= cur; });
+            const pgOf = n => { const R = w && n ? w.rows.filter(r => r.name === n) : [], r = R.find(r => r.k !== 'who') || R[0], e = r && R.every(x => x.pg) && wikiEntries(bookId).find(x => x.id === r.pg); return e ? { r, e } : null; }, pg0 = !!pgOf(name0);   // 34.24：ページに書いたルート
             const q = { st: '', es: '完了', name: name0 || '', hy: '' }, ro = () => D.R.find(o => o.name === q.name), m = hubMain(bookId), canTop = !!(m && m.on && !sysPlaced(m, 'rmap', '')), chip = (k, v, t) => '<button type="button" data-k="' + k + '" data-v="' + wEsc(v) + '" aria-pressed="false">' + (t || wEsc(v)) + '</button>', inp = (id, ph, l) => '<input type="text" id="rm-' + id + '" placeholder="' + wEsc(ph) + '" autocomplete="off"' + (l ? ' list="' + l + '"' : '') + '>';
             const PH = { who: '例：人物の名前（いなければ空）', by: '例：自分から介入', or: '例：原作の主人公が進める', nw: '例：主人公が自分から関わる', lv: '例：友情　信頼　好意' }, open = D.H.filter(x => !x.st);
             document.getElementById('ftq')?.remove(); const ov = document.createElement('div'); ov.id = 'ftq';
@@ -14476,22 +14478,24 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 + '<label for="rm-ev">イベント</label><div>' + inp('ev', '例：夜会で助けられる', 'rm-dle') + '<div class="ftq-c" id="rm-es">' + ['発生', '改変', '完了', '回避'].map(x => chip('es', x, rmIco(RM_EV[x]) + x)).join('') + '</div></div><label for="rm-lv">恋愛</label>' + inp('lv', PH.lv, 'rm-dll') + '<label for="rm-or">原作</label>' + inp('or', PH.or) + '<label for="rm-nw">現在</label>' + inp('nw', PH.nw) + '<label for="rm-by">突入</label>' + inp('by', PH.by) + '<label for="rm-who">相手</label>' + inp('who', PH.who, 'rm-dl') + '</div>'
                 + '<details class="rt-o"><summary>仮説' + (open.length ? '（' + open.length + '）' : 'を書く') + '</summary>' + inp('hy', '例：いくつものルートが混ざっている？') + open.map(x => '<div class="rm-hq"><span>' + wEsc(x.v) + '</span><div class="ftq-c">' + chip('hy', '確定：' + x.v, '確定') + chip('hy', '否定：' + x.v, '否定') + '</div></div>').join('') + '</details>'
                 + '<datalist id="rm-dl">' + ents.map(x => '<option value="' + wEsc(x.name) + '">').join('') + '</datalist><datalist id="rm-dle"></datalist><datalist id="rm-dll">' + ['友情', '信頼', '好意', '片想い', '両想い', '婚約', '警戒', '敵対'].map(x => '<option value="' + x + '">').join('') + '</datalist>'
-                + '<div class="ftq-n">変わったものだけ書けば大丈夫です。字を直すときや消すときは <button type="button" class="ftq-o" data-k="sys" style="display:inline;margin:0;padding:0">システムの記録</button> を開きます。</div>' + (canTop ? '<label class="ftq-t"><input type="checkbox" id="rm-top" checked>TOP にも図を出す</label>' : '') + '<div class="ftq-b"><button type="button" data-k="ok">保存</button><button type="button" data-k="no">やめる</button></div></div>';
+                + '<div class="ftq-n">変わったものだけ書けば大丈夫です。字を直すときや消すときは <span id="rm-src"></span> を開きます。</div>' + (canTop ? '<label class="ftq-t"><input type="checkbox" id="rm-top"' + (pg0 ? '' : ' checked') + '>TOP にも図を出す</label>' : '') + '<div class="ftq-b"><button type="button" data-k="ok">保存</button><button type="button" data-k="no">やめる</button></div></div>';
             const $ = x => ov.querySelector(x), val = k => $('#rm-' + k).value.replace(/\{\{|\}\}|\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim(), F = ['who', 'ev', 'lv', 'or', 'nw', 'by', 'hy'], close = () => { ov.remove(); document.removeEventListener('keydown', esc); }, press = (id, v) => ov.querySelectorAll(id + ' button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v)));
-            const pick = () => { const o = ro(), l = o && o.lv[o.lv.length - 1], now = o ? { who: o.who, by: o.by, or: o.or, nw: o.nw, lv: l && l.v } : {}; press('#rm-rl', o ? q.name : ''); $('#rm-name').hidden = !!o; press('#rm-st', q.st); press('#rm-es', q.es); $('#rm-dle').innerHTML = o ? o.ev.concat(o.yet).map(x => '<option value="' + wEsc(x.v) + '">').join('') : ''; for (const k in PH) $('#rm-' + k).placeholder = now[k] ? 'いま：' + now[k] : PH[k]; ov.querySelectorAll('#rm-st button').forEach(x => x.classList.toggle('was', !!o && !q.st && x.dataset.v === o.st)); };
+            const src = () => { const P = pgOf(ro() ? q.name : ''); $('#rm-src').innerHTML = '<button type="button" class="ftq-o" data-k="' + (P ? 'pg' : 'sys') + '" data-v="' + (P ? wEsc(P.e.id) : '') + '" style="display:inline;margin:0;padding:0">' + (P ? wEsc(wikiDispName(bookId, P.e)) + 'のページ' : 'システムの記録') + '</button>'; };
+            const pick = () => { src(); const o = ro(), l = o && o.lv[o.lv.length - 1], now = o ? { who: o.who, by: o.by, or: o.or, nw: o.nw, lv: l && l.v } : {}; press('#rm-rl', o ? q.name : ''); $('#rm-name').hidden = !!o; press('#rm-st', q.st); press('#rm-es', q.es); $('#rm-dle').innerHTML = o ? o.ev.concat(o.yet).map(x => '<option value="' + wEsc(x.v) + '">').join('') : ''; for (const k in PH) $('#rm-' + k).placeholder = now[k] ? 'いま：' + now[k] : PH[k]; ov.querySelectorAll('#rm-st button').forEach(x => x.classList.toggle('was', !!o && !q.st && x.dataset.v === o.st)); };
             if (!ro()) { $('#rm-name').value = q.name; q.name = ''; } pick(); const nm0 = $('#rm-name').value;
             const dirty = () => q.st || q.hy || F.some(val) || (!ro() && $('#rm-name').value !== nm0), quit = () => { if (dirty() && !confirm('書いたものを保存せずに閉じますか？')) return; close(); }, esc = ev => { if (ev.key === 'Escape') quit(); }; document.addEventListener('keydown', esc);
             ov.onclick = ev => {
                 if (ev.target === ov) { quit(); return; } const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k, v = b.dataset.v;
                 if (k === 'r') { q.name = v; pick(); if (!v) $('#rm-name').focus(); } else if (k === 'st') { q.st = q.st === v ? '' : v; pick(); } else if (k === 'es') { q.es = v; pick(); } else if (k === 'hy') { q.hy = q.hy === v ? '' : v; ov.querySelectorAll('.rm-hq button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === q.hy))); }
-                else if (k === 'no') quit(); else if (k === 'sys') { if (dirty() && !confirm('書いたものを保存せずに移りますか？')) return; close(); fateOpen('sys'); }
+                else if (k === 'no') quit(); else if (k === 'sys' || k === 'pg') { if (dirty() && !confirm('書いたものを保存せずに移りますか？')) return; close(); if (k === 'pg') wikiAct('open', { dataset: { id: v } }); else fateOpen('sys'); }
                 else if (k === 'ok') {
                     const nm = ro() ? q.name : val('name').replace(/[:：]/g, '・'), ep = Number($('#rm-ep').value) || 0, mk = ep ? fateMark(ep) : '', L = [], isNew = !!nm && !(w && w.rows.some(r => r.name === nm));
                     if (val('who')) L.push('- 相手：[[' + val('who') + ']]'); if (q.st) L.push('- 状態：' + q.st); if (val('by')) L.push('- 突入：' + val('by')); if (val('or')) L.push('- 原作：' + val('or')); if (val('nw')) L.push('- 現在：' + val('nw')); if (val('ev')) L.push('- イベント' + q.es + '：' + val('ev')); if (val('lv')) L.push('- 恋愛：' + val('lv')); const H = (val('hy') ? ['- 仮説：' + val('hy')] : []).concat(q.hy ? ['- ' + q.hy] : []);
                     if (!nm && L.length) { toast('ルートの名前を書いてください'); $('#rm-name').focus(); return; } if (!L.length && !H.length && !isNew) { close(); return; }
-                    const was = fateRaw(bookId, 'sys'); let t = was; if (L.length || isNew) t = rmPut(t, nm, L.map(x => ({ t: x, mark: mk })), /^未/.test(q.st) ? '' : mk); if (H.length) t = rmPut(t, '', H.map(x => ({ t: x, mark: mk })), '');
-                    if (t === was) { toast('もう同じ行があります'); return; } if (wikiStoryPut(bookId, { sys: t }) === false) { toast('保存できませんでした'); return; } const top = canTop && $('#rm-top').checked; if (top) rmTopPut(bookId); const bd = document.getElementById('wiki-body'), y = bd ? bd.scrollTop : 0; close(); wikiRender(); if (bd) bd.scrollTop = y;
-                    bulkUndoBar('ルートの進みを保存しました', () => { if (fateRaw(bookId, 'sys') !== t) { toast('そのあと記録が変わったので、戻せません'); return; } wikiStoryPut(bookId, { sys: was }); wikiRender(); toast('元に戻しました'); });
+                    const was = fateRaw(bookId, 'sys'), PG = L.length ? pgOf(nm) : null, b0 = PG ? PG.e.basic : '', b1 = PG ? rmPgPut(b0, PG.r, L.map(x => ({ t: x, mark: mk }))) : null, onPg = b1 != null; let t = was; if (!onPg && (L.length || isNew)) t = rmPut(t, nm, L.map(x => ({ t: x, mark: mk })), /^未/.test(q.st) ? '' : mk); if (H.length) t = rmPut(t, '', H.map(x => ({ t: x, mark: mk })), '');
+                    const ch = onPg && b1 !== b0, pgSet = (from, to) => { const E = wikiEntries(bookId), x = E.find(y => y.id === PG.e.id); if (!x || x.basic !== from || wikiSetEntries(bookId, E.map(y => y === x ? { ...y, basic: to, upd: Date.now() } : y)) === false) return false; try { wikiSyncTextRels(bookId); } catch (z) {} return true; };
+                    if (t === was && !ch) { toast('もう同じ行があります'); return; } if (ch && !pgSet(b0, b1)) { toast('保存できませんでした'); return; } const b2 = ch ? (wikiEntries(bookId).find(y => y.id === PG.e.id) || {}).basic : ''; if (t !== was && wikiStoryPut(bookId, { sys: t }) === false) { toast('保存できませんでした'); return; } const top = canTop && $('#rm-top').checked; if (top) rmTopPut(bookId); const bd = document.getElementById('wiki-body'), y = bd ? bd.scrollTop : 0; close(); wikiRender(); if (bd) bd.scrollTop = y;
+                    bulkUndoBar(ch ? wikiDispName(bookId, PG.e) + 'のページに入れました' : 'ルートの進みを保存しました', () => { if (fateRaw(bookId, 'sys') !== t) { toast('そのあと記録が変わったので、戻せません'); return; } if (ch && !pgSet(b2, b0)) { toast('そのあとページが変わったので、戻せません'); return; } if (t !== was) wikiStoryPut(bookId, { sys: was }); wikiRender(); toast('元に戻しました'); });
                 }
             };
             document.body.appendChild(ov);
@@ -14518,16 +14522,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wkRtPage(bookId, e) {
             const basic = String((e && e.basic) || ''); if (!e || (e.category || '人物') !== '人物' || !/^[ \t]{0,3}#{1,4}\s*[▸▶►]?\s*(攻略|好感度)/m.test(basic)) return null;
             return wkMemoGet(wikiEntries(bookId), 'rt', e.id + '|' + basic.length, () => {
-                const L = wikiSrcNorm(state.books.find(b => b.id === bookId), basic).split('\n'), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, heads = [], out = [], put = (k, v, ep, lk) => out.push({ k, v, ep: ep || 0, lk });
+                const L = wikiSrcNorm(state.books.find(b => b.id === bookId), basic).split('\n'), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, heads = [], out = [], G = [], mark = rmLeadIs(e), put = (k, v, ep, lk) => (P ? P.rows : out).push({ k, v, ep: ep || 0, lk }), grp = p => { let g = G.find(y => (p.x && y.x === p.x) || y.n === p.n); if (!g) G.push(g = { n: p.n, x: p.x, rows: [] }); return g; }; let P = null;   // P（34.24）：主人公のページで、いま読んでいる相手
                 for (let i = 0; i < L.length; i++) {
                     const hm = L[i].match(/^\s{0,3}(#{1,4})\s+(.*)$/); if (!hm || !WK_RT_HEAD.test(WK_RT_TITLE(hm[2]))) continue; heads.push(L[i].trim());
-                    const hk = hm[2].match(LK), hep = hk ? Number(hk[1]) : 0; let blk = 0, last = '', sub = '', subEp = 0, j = i + 1;
+                    const hk = hm[2].match(LK), hep = hk ? Number(hk[1]) : 0; let blk = 0, last = '', sub = '', subEp = 0, j = i + 1, pIn = -1; P = null;
                     for (; j < L.length; j++) {
                         const h2 = L[j].match(/^\s{0,3}(#{1,4})\s+(.*)$/);
-                        if (h2) { if (h2[1].length <= hm[1].length) break; const k2 = h2[2].match(LK); sub = last = WK_RT_TITLE(h2[2]); subEp = k2 ? Number(k2[1]) : 0; blk = 0; continue; }
-                        const ln = L[j].trim(); if (!ln) { blk = 0; last = sub; continue; }
+                        if (h2) { if (h2[1].length <= hm[1].length) break; const k2 = h2[2].match(LK); sub = last = WK_RT_TITLE(h2[2]); subEp = k2 ? Number(k2[1]) : 0; blk = 0; P = null; pIn = -1; const p = mark && rmKey(bookId, e, WK_RT_TITLE(h2[2])); if (p && !p.me) { P = grp(p); sub = last = ''; } continue; }
+                        const ln = L[j].trim(); if (!ln) { blk = 0; last = sub; if (pIn >= 0) { P = null; pIn = -1; } continue; }
                         const lk = ln.match(LK); if (lk && ln.replace(LK, '').trim() === '') { blk = Number(lk[1]); continue; }
-                        const ep = lk ? Number(lk[1]) : blk || subEp || hep, b = wikiPlainMarks(ln.replace(WIKI_END_RE, '').replace(/^[-*・●]\s*/, '')).trim(), bare = b.replace(LK, '').trim(); if (!bare) continue;
+                        const ep = lk ? Number(lk[1]) : blk || subEp || hep, b = wikiPlainMarks(ln.replace(WIKI_END_RE, '').replace(/^[-*・●]\s*/, '')).trim(), bare = b.replace(LK, '').trim(); if (!bare) continue; const ind = L[j].match(/^[ \t　]*/)[0].replace(/[\t　]/g, '  ').length; if (pIn >= 0 && ind <= pIn) { P = null; pIn = -1; }
                         const m = bare.match(/^(\[\[[^\]]+\]\]|[^：:\s][^：:]{0,15}?)\s*[：:]\s*(.*)$/), kd = !m || (RT_SAY.test(m[2]) && /ルート$/.test(m[1])) ? '' : wkRtKind(sysPlain(m[1]));
                         const add = (k, kn, v, raw) => {   // k：種類、kn：書いてある言葉
                             if (k === 'ev' || k === 'next' || !k) { if (v) put(k || 'ext', v, ep, kn); return; }
@@ -14535,7 +14539,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                             segs.forEach((s, n) => { const o = s.match(LK), pe = segs.length < 2 ? ep : o ? Number(o[1]) : n === segs.length - 1 && !any ? ep : prev, w = s.replace(LK, '').trim(); prev = pe; if (!w) return;
                                 if (k === 'like') { const p = w.split(/\s*[・、]\s*/); put('like', sysPlain(p.shift()), pe, kn); if (p.length) wkRtLine(p.join('・'), pe, put); } else if (k === 'tag') wkRtLine(w, pe, put); else put(k, sysPlain(w), pe); });
                         };
-                        const rawV = m ? b.slice(b.search(/[：:]/) + 1).trim() : b;
+                        const rawV = m ? b.slice(b.search(/[：:]/) + 1).trim() : b, pk = !P && !kd && (m ? last !== '出来事' && !sub : mark && /^\[\[[^\]]+\]\]$/.test(bare)) ? rmKey(bookId, e, m ? m[1] : bare) : null;
+                        if (pk && !pk.me && (pk.x || mark)) {   // 「- [[名前]]：好感度 45%・攻略中」
+                            if (m && m[2].trim()) { P = grp(pk); add('tag', '', m[2].trim(), rawV); const g = P; P = null; out.push({ k: 'ext', v: m[2].trim(), ep: ep || 0, lk: sysPlain(m[1]), c: 1 }); if (mark && rmDeep(L[j + 1], ind)) { P = g; pIn = ind; last = ''; } continue; }
+                            if (mark) { P = grp(pk); pIn = ind; last = ''; continue; }
+                        }
                         if (m && (kd || last !== '出来事')) { if (!m[2].trim()) { last = sysPlain(m[1]); continue; } add(kd, sysPlain(m[1]), m[2].trim(), rawV); if (kd !== 'ev') last = sub; else last = '出来事'; }
                         else if (last) add(wkRtKind(last), last, bare, rawV);
                         else if (SYS_LIKE.test(bare.split(/[・、]/)[0].trim()) || SYS_TAG.test(bare.split(/[・、]/)[0].trim())) wkRtLine(bare, ep, put);
@@ -14543,19 +14551,132 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     }
                     i = j - 1;
                 }
-                return heads.length ? { heads, out } : null;
+                const lead = mark || (G.length > 0 && !out.some(x => /^(tag|like|rel|ev|next)$/.test(x.k)) && !G.some(g => g.x && rmLeadGuess(bookId, g.x)) && !rmFolk(bookId).some(rmLeadIs));   // 主人公のページでなければ、今までどおりの行
+                return heads.length ? { heads, out: lead ? out.filter(x => !x.c) : out, cast: lead ? G : [] } : null;
             });
         }
         const wkRtNames = e => [e.name].concat(e.aliases || []).map(x => String(x || '').trim()).filter(Boolean), wkRtOffs = bookId => fateRaw(bookId, 'rtoff').split(',').filter(Boolean);
-        const wkSysText = bookId => wkMemoGet(wikiSys, 'sysT', bookId, () => sysParse(fateRaw(bookId, 'sys'), state.books.find(b => b.id === bookId)));   // 「システムの記録」に書いた行だけ
+        const wkSysText = bookId => wkMemoGet(wikiSys, 'sysT', bookId, () => rmPages(bookId, sysParse(fateRaw(bookId, 'sys'), state.books.find(b => b.id === bookId))));   // 「システムの記録」に書いた行と、ページの「## ▸ ルート」の行（pg：そのページ）
+        // ===== 34.24：人物のページの本文に書いた「## ▸ ルート」。本人のページなら、その人のルート。主人公のページなら「- [[名前]]：進行中・友情・45%」や「### 名前」で、相手を並べる =====
+        const RM_PG = /^ルート(?:の?(?:進み|進捗|一覧|仮説|状況|状態|情報|分岐|記録|メモ))?$|^ルート\s*[:：]/, RM_STW = /^(進行中|発生中|攻略中|突入(?:済み|ずみ|済)?|未(?:発生|登場|確認|突入|開放|攻略)|完了|終了|クリア|攻略(?:ずみ|済み?|完了)|中断|離脱|脱落|消滅|失敗|待機中?|まだ)$/, RM_LOVE = /^(友情|友達|信頼|好意|好き|片想い|片思い|両想い|両思い|恋人|婚約者?|夫婦|結婚|敵対|警戒|嫌悪|決裂|別れ)$/, RM_PCT = /^(?:[+\-−]?[\d０-９]+(?:\.\d+)?\s*(?:[%％]|[\/／]\s*[\d０-９]+)|MAX)$/i;
+        const RM_LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, RM_LKG = /\{\{\s*第?\s*\d{1,4}\s*話\s*から\s*\}\}/g, rmCut = n => String(n || '').replace(/(の)?ルート$/, '').trim(), rmEpOf = t => Number((String(t).match(RM_LK) || [])[1]) || 0, rmNoLk = t => String(t).replace(RM_LKG, '').trim(), rmLeadIs = e => (e.groups || []).some(g => WIKI_G_LEAD.test(g)) || WK_RT_LEAD.test(String(e.basic || '')), rmKnown = k => rmRow(k, 'x').k !== 'ext' || /^(出来事|できごと)$/.test(k);
+        const rmFolk = bookId => wkMemoGet(wikiEntries(bookId), 'rmF', bookId, () => wikiEntries(bookId).filter(x => (x.category || '人物') === '人物'));
+        // この作品の主人公か。印（主人公のグループ・立場：主人公）がだれにもなければ、はじめの人
+        const rmLeadGuess = (bookId, x) => { const F = rmFolk(bookId); return F.some(rmLeadIs) ? rmLeadIs(x) : !!F[0] && F[0].id === x.id; };
+        // 書いてある名前（[[ハル]]・ハル・ハルルート）→ { n, x：その人の項目, me：このページの人 }。人でもルートの名前でもなければ null
+        function rmKey(bookId, e, t) {
+            const ln = /\[\[[^\]]+\]\]/.test(t), n = sysPlain(t).split('|')[0].replace(/\s*[（(][^（()）]*[）)]$/, '').trim(), k = rmCut(n); if (!k || (!ln && (rmKnown(n) || /^(この|いま|今|現在|その)の?$/.test(k)))) return null;
+            const F = rmFolk(bookId), x = F.find(y => wkRtNames(y).includes(n) || wkRtNames(y).includes(k)) || F.find(y => rmMatch({ name: k, who: '' }, y)) || null; return x || ln || k !== n ? { n, x: x && x.id === e.id ? null : x, me: !!x && x.id === e.id } : null;
+        }
+        const rmDeep = (l, ind) => /^[ \t　]+\S/.test(l || '') && l.match(/^[ \t　]*/)[0].replace(/[\t　]/g, '  ').length > ind;   // 次の行が、もっと字下げしてある
+        // 「警戒 {{2話から}} → 友情 {{9話から}}」を、変化として分ける。f(言葉, 話, 書いたまま)
+        function rmSegs(raw, ep, f) { const S = raw.split(/\s*[→⇒]\s*/).filter(x => x.trim()), any = S.some(x => RM_LK.test(x)); let prev = 0; S.forEach((x, i) => { const pe = rmEpOf(x) || (S.length < 2 || (i === S.length - 1 && !any) ? ep : prev), t = rmNoLk(x); prev = pe; if (t) f(t, pe, x); }); }
+        // 「状態：進行中」のような1行
+        function rmOne(put, k, raw, ep) {
+            const kk = String(k).replace(/\s+/g, ''), v = rmNoLk(raw); if (!v) return; if (/^(突入|開始)の?(時期|話数?)$|^(開始|いつから)$/.test(kk)) { const m = v.match(/(\d{1,4})\s*話/); if (m) { put({ k: 'in', v: '' }, Number(m[1])); return; } }
+            const key = /^(出来事|できごと)$/.test(kk) ? 'イベント' : k, r = rmRow(key, v); if (/^(st|lv|like)$/.test(r.k) && /[→⇒]/.test(raw)) rmSegs(raw, ep, (t, pe) => put(rmRow(key, t), pe)); else put(r, ep);
+        }
+        // 「進行中」「友情」「45%」「銀の鍵（完了）」のような、名前のない言葉。own：その人の行（分からない言葉は出来事）
+        function rmBare(put, t0, ep, own) {
+            const t = sysPlain(t0); let m; if (!t) return; if (RM_STW.test(t)) { put({ k: 'st', v: t }, ep); return; } if (RM_PCT.test(t)) { put({ k: 'like', v: t }, ep); return; } if (m = t.match(SYS_LIKE)) { const v = m[2].trim(); put({ k: 'like', v: /[♥❤♡]/.test(m[1]) && /^\d$/.test(v) ? v + '/5' : v }, ep); return; }
+            if (RM_LOVE.test(t)) { put({ k: 'lv', v: t }, ep); return; } if ((m = t.match(/[（(]\s*([^（()）]{1,4})\s*[）)]$/)) && RM_EV[m[1]]) { put(rmRow('イベント', t), ep); return; }
+            put(!own && t.length <= 12 && !RT_SAY.test(t) && !/[がをへでに].*[るたぬすくむ]$/.test(t) ? { k: 'lv', v: t } : { k: 'ev', v: t, st: 'go' }, ep);
+        }
+        // 「進行中・友情・45%・イベント完了：銀の鍵」の1行
+        function rmLine(put, raw, ep) {
+            const word = x => { const t = sysPlain(rmNoLk(x)); return RM_STW.test(t) || RM_LOVE.test(t) || RM_PCT.test(t); };
+            for (const s0 of raw.split(/[・、　]+\s*(?=[^・、　：:\s{}]{1,12}\s*[:：])/)) {
+                const s = s0.trim(), m = s.match(/^([^：:\s{}]{1,12}?)\s*[：:]\s*([\s\S]+)$/); if (!s) continue;
+                if (m) { const P = m[2].split(/[・、　]/), tail = []; if (/イベント|出来事/.test(m[1]) || RM_EV[m[1]]) while (P.length > 1 && word(P[P.length - 1])) tail.unshift(P.pop()); const v = tail.length ? P.join('・') : m[2]; rmOne(put, m[1], v, rmEpOf(v) || ep); tail.forEach(x => rmBare(put, rmNoLk(x), rmEpOf(x) || ep)); continue; }
+                rmSegs(s, ep, (t, pe, x) => x.split(/\s*[・、　]\s*/).forEach(y => rmBare(put, rmNoLk(y), rmEpOf(y) || pe)));
+            }
+        }
+        // → { heads：本文から外す見出し, list：相手を並べているか, now：いまのルート, parts：[{ pri, n, x, ht, sb, li, rows }] }。読める行がない見出しは、ふつうの本文のまま
+        function rmPage(bookId, e) {
+            const basic = String((e && e.basic) || ''); if (!e || (e.category || '人物') !== '人物' || !/^[ \t]{0,3}#{1,4}\s*[▸▶►]?\s*ルート/m.test(basic)) return null;
+            return wkMemoGet(wikiEntries(bookId), 'rm', e.id + '|' + basic.length, () => {
+                const L = wikiSrcNorm(state.books.find(b => b.id === bookId), basic).split('\n'), mark = rmLeadIs(e), other = !mark && rmFolk(bookId).some(rmLeadIs), heads = [], parts = [], now = [], KN = { st: '状態', ev: 'イベント', lv: '恋愛', like: '好感度', by: '突入', who: '相手' }; let list = false;
+                for (let i = 0; i < L.length; i++) {
+                    const hm = L[i].match(/^\s{0,3}(#{1,4})\s+(.*)$/), ht = hm ? WK_RT_TITLE(hm[2]) : '', hl = L[i].trim(); if (!hm || !RM_PG.test(ht)) continue;
+                    const nm = sysPlain((ht.match(/^ルート\s*[:：]\s*(.+)$/) || [])[1] || ''), hep = rmEpOf(hm[2]), own = [], later = [], to = a => (r, ep) => a.push({ ...r, ep: ep || 0 }); let G = [];
+                    const grp = (p, o) => { let g = G.find(y => (p.x && y.x === p.x) || y.n === p.n); if (!g) G.push(g = { n: p.n, x: p.x, sb: '', li: '', rows: [] }); for (const k in o) if (!g.sb && !g.li) g[k] = o[k]; return g; };
+                    let cur = null, curLv = 0, ctx = null, ctxIn = 0, lab = '', labIn = -1, labH = '', blk = 0, subEp = 0, keep = false, name = '', j = i + 1;
+                    for (; j < L.length; j++) {
+                        const h2 = L[j].match(/^\s{0,3}(#{1,4})\s+(.*)$/);
+                        if (h2) {
+                            if (h2[1].length <= hm[1].length) break; const t = WK_RT_TITLE(h2[2]); subEp = rmEpOf(h2[2]); blk = 0; ctx = null; lab = ''; if (cur && h2[1].length > curLv) { labH = t; continue; }
+                            const p = rmKey(bookId, e, t); cur = null; labH = ''; if (!p) labH = t; else if (!p.me) { cur = grp(p, { sb: t }); curLv = h2[1].length; if (subEp) cur.rows.push({ k: 'in', v: '', ep: subEp }); } continue;
+                        }
+                        const ln = L[j].trim(); if (!ln) { blk = 0; lab = ''; ctx = null; continue; } if (RM_LK.test(ln) && !rmNoLk(ln)) { blk = rmEpOf(ln); continue; } if (/^[-*_]{3,}$/.test(ln)) continue; if (/^(\||!\[|\x60\x60\x60|>|<)/.test(ln)) { keep = true; continue; }
+                        const ind = L[j].match(/^[ \t　]*/)[0].replace(/[\t　]/g, '  ').length, bul = /^[-*・●]\s*/.test(ln), dm = wikiPlainMarks(ln.replace(WIKI_END_RE, '').replace(/^[-*・●]\s*/, '')).trim().match(/^(?:第?(\d{1,4})話\s*[：:]\s*(?=\S))?([\s\S]*)$/), b = dm[2], bare = rmNoLk(b), ep = Number(dm[1]) || rmEpOf(b) || blk || subEp || hep; if (!bare) continue; if (ctx && ind <= ctxIn) ctx = null;
+                        const tg = ctx || cur, put = to(tg ? tg.rows : own), m = bare.match(/^(\[\[[^\]]+\]\]|[^：:\s][^：:]{0,15}?)\s*[：:]\s*(.*)$/), only = m && !m[2].trim() ? m[1] : !m ? bare : '';
+                        const deep = rmDeep(L[j + 1], ind);
+                        if (only && !tg && bul) { const p = rmKey(bookId, e, only); if (p && !p.me && (p.x || deep || /\[\[/.test(only))) { ctx = grp(p, { li: deep ? 'nest' : 'line' }); ctxIn = ind; if (rmEpOf(b)) ctx.rows.push({ k: 'in', v: '', ep }); continue; } }
+                        if (m && !m[2].trim()) { lab = sysPlain(m[1]); labIn = ind; continue; }
+                        const key = m ? sysPlain(m[1]) : '', raw = m ? b.slice(b.search(/[：:]/) + 1).trim() : b, known = !!m && rmKnown(key);
+                        if (m && !known && ((lab && ind > labIn) || (labH && rmKnown(labH)))) { rmOne(put, lab && ind > labIn ? lab : labH, b, ep); continue; } if (m) lab = '';
+                        if (m && !tg && /^(いまの|今の|現在の)?ルート(の?名前?)?$/.test(key)) { const v = sysPlain(rmNoLk(raw)); if (RT_SAY.test(v)) put({ k: 'nw', v }, ep); else { now.push({ v, ep }); if (!WK_RT_NONE.test(v)) { name = v; own.push({ k: 'in', v: '', ep: rmEpOf(b) || blk }); } } continue; }
+                        if (m && !tg && !known) { const t1 = sysPlain(rmNoLk(raw)).split(/[・、　]/)[0].trim(), p = rmKey(bookId, e, m[1]) || (mark && (RM_STW.test(t1) || RM_LOVE.test(t1) || RM_PCT.test(t1)) ? { n: key, x: null } : null); if (p && !p.me) { later.push({ p, raw, ep }); if (deep) { ctx = grp(p, { li: 'nest' }); ctxIn = ind; } continue; } if (p) { rmLine(put, raw, ep); continue; } }
+                        if (m) { rmOne(put, key, raw, ep); continue; } if (lab || labH) { rmOne(put, lab || labH, b, ep); continue; }
+                        if (bul || RM_STW.test(bare) || RM_LOVE.test(bare)) rmBare(put, bare, ep, true); else put({ k: 'ext', kn: 'メモ', v: bare }, ep);
+                    }
+                    i = j - 1; if (!nm && !G.length && !later.length && !own.some(r => r.k !== 'ext')) continue;
+                    // 相手を並べてある（主人公のページ）か。印がなければ、自分の行がなくて、並べた中に「はじめの人」がいないとき
+                    const all = later.map(x => x.p).concat(G), lead = mark || (!other && !nm && !own.some(r => /^(st|ev|lv|like|by|who)$/.test(r.k)) && all.some(g => g.x) && !all.some(g => g.x && rmLeadGuess(bookId, g.x)));
+                    for (const x of later) if (lead) rmLine(to(grp(x.p, { li: 'line' }).rows), x.raw, x.ep); else if (x.p.x && rmLeadGuess(bookId, x.p.x)) rmLine(to(own), x.raw, x.ep); else own.push({ k: 'ext', kn: x.p.n, v: sysPlain(rmNoLk(x.raw)), ep: x.ep });
+                    if (lead && !nm && name) { const g = grp(rmKey(bookId, e, name) || { n: name, x: null }, { li: 'line' }); g.rows.push(...own.filter(r => r.k === 'in')); } if (!lead) G = G.filter(g => g.rows.length);
+                    const fix = R => R.map(r => r.k === 'hy' ? { ...r, k: 'ext', kn: r.st === 'ok' ? '確定' : r.st === 'x' ? '否定' : '仮説' } : r.k === 'who' && !lead && !wkRtNames(e).includes(r.v) ? { ...r, k: 'ext', kn: '相手' } : r);   // 本人のページの「相手：」に主人公などを書いてあっても、このページの人のルートとして読む
+                    if (!lead || nm) {
+                        const R = fix(own); if (hep) R.unshift({ k: 'in', v: '', ep: hep }); if (nm && !R.length) R.push({ k: 'in', v: '', ep: 0 });
+                        if (R.length) { const n = nm || name, p = n ? rmKey(bookId, e, n) : null; parts.push({ pri: n ? 0 : 1, n: n || e.name, x: p && p.x ? p.x : lead ? null : e, ht, sb: '', li: '', rows: R }); }
+                    } else { const T = own.filter(r => r.k !== 'in').map(r => /^(or|nw|gap|hy|ext)$/.test(r.k) ? r : { k: 'ext', kn: KN[r.k] || 'メモ', v: r.v, ep: r.ep }); if (T.length) parts.push({ pri: 3, n: '', x: null, ht, sb: '', li: '', rows: T }); }
+                    for (const g of G) parts.push({ pri: 2, n: g.n, x: g.x || (lead ? null : e), ht, sb: g.sb, li: g.li, rows: g.rows.length ? fix(g.rows) : [{ k: 'in', v: '', ep: 0 }] });
+                    if (lead && (G.length || nm)) list = true; if (!keep && (!lead || nm || G.length)) heads.push(hl);
+                }
+                return parts.length ? { heads, parts, list, now: mark || list ? now : [] } : null;
+            });
+        }
+        // 読んだ行を、「システムの記録」の「## ルート：名前」と同じ形にして合わせる。同じルートがもうあれば、そこに足す
+        function rmPages(bookId, R) {
+            const C = []; for (const e of wikiEntries(bookId)) { const P = rmPage(bookId, e); if (P) for (const c of P.parts) C.push({ ...c, pg: e.id, e }); } if (!C.length) return R;
+            let w = R.wins.find(x => x.kind === 'rmap'); if (!w) R.wins.push(w = { kind: 'rmap', title: '', ln: -1, rows: [] }); const who = n => (w.rows.filter(r => r.name === n && r.k === 'who').pop() || {}).v || '';
+            C.map((c, i) => [c, i]).sort((a, b) => a[0].pri - b[0].pri || a[1] - b[1]).forEach(([c]) => {
+                let n = c.n; if (n) { const H = [...new Set(w.rows.map(r => r.name).filter(Boolean))]; n = H.find(h => h === n || rmCut(h) === rmCut(n)) || (c.pri && c.x && H.find(h => rmMatch({ name: h, who: who(h) }, c.x))) || (c.pri === 2 && c.x && rmCut(n) === n && rmMatch({ name: n, who: '' }, c.x) ? c.x.name : n); }
+                const base = { ln: -1, name: n, pg: c.pg, ht: c.ht, sb: c.sb, li: c.li, lk: c.n, fr: wikiFirstEp(bookId, c.x || c.e) || 0 };
+                if (n && c.x && !who(n) && !rmMatch({ name: n, who: '' }, c.x)) w.rows.push({ ...base, k: 'who', v: c.x.name, ep: 0 });
+                for (const r of c.rows) w.rows.push({ ...r, ...base, ep: r.ep || 0 });
+            });
+            return R;
+        }
+        // ページの「## ▸ ルート」に行を足す。r：rmPages の行（どの見出し・どの書き方か）、L：[{ t：'- 状態：完了', mark }]
+        function rmPgPut(basic, r, L) {
+            const T = String(basic || '').split('\n'), hd = l => l.match(/^\s{0,3}(#{1,4})\s*([^#\s].*)$/), lv = l => (hd(l) || [, '#####'])[1].length, nc = t => String(t).replace(/\s*[:：]\s*/, '：'), tt = l => { const m = hd(l); return m ? nc(WK_RT_TITLE(m[2])) : ''; }, key = x => String(x).replace(/\s*\{\{[^}]*\}\}/g, '').replace(/^\s*[-*・●]\s*/, '').replace(/\[\[|\]\]|\*\*/g, '').replace(/[\s　]+/g, '').replace(/:/g, '：'), bl = l => !String(l).trim(), ind = l => l.match(/^[ \t　]*/)[0];
+            const end = (a, f) => { let z = a + 1; while (z < T.length && !WIKI_PG_RE.test(T[z]) && !f(T[z])) z++; return z; }; let h = T.findIndex((l, i) => tt(l) === nc(r.ht) && (!r.sb || T.slice(i + 1).some(x => tt(x) === nc(r.sb)))); if (h < 0) return null;
+            if (r.sb) h = T.findIndex((l, i) => i > h && tt(l) === nc(r.sb)); let z = r.sb ? end(h, l => lv(l) <= lv(T[h])) : end(h, l => !!hd(l)), from = h + 1, pad = '', rows = L.map(x => x.t + (x.mark ? ' ' + x.mark : ''));
+            if (r.li) {
+                const nm = key(r.lk), me = l => { const k = key(l); return k === nm || k.startsWith(nm + '：'); }; let at = -1; for (let i = h + 1; i < z; i++) if (me(T[i])) at = i;
+                if (r.li === 'nest' && at >= 0) { let q = at + 1; while (q < z && !bl(T[q]) && ind(T[q]).length > ind(T[at]).length) q++; pad = q > at + 1 ? ind(T[at + 1]) : ind(T[at]) + '  '; from = at + 1; z = q; }
+                else {   // 「- [[名前]]：進行中・友情」の形で、1行にして足す
+                    const V = L.map(x => x.t.replace(/^- /, '')).filter(x => !/^相手：/.test(x)).map(x => { const m = x.match(/^(状態|恋愛)：(.+)$/); return m && (m[1] === '状態' ? RM_STW : RM_LOVE).test(m[2].trim()) ? m[2].trim() : x; }).sort((a, b) => /：/.test(a) - /：/.test(b)); if (!V.length) return basic;
+                    const l0 = at >= 0 ? T[at].match(/^\s*(?:[-*・●]\s*)?(\[\[[^\]]+\]\]|[^：:{]+)/) : null, mk = (L.find(x => x.mark) || {}).mark || '', one = '- ' + (l0 ? l0[1].trim() : '[[' + r.lk + ']]') + '：' + V.join('・') + (mk ? ' ' + mk : ''); if (T.slice(h + 1, z).some(l => key(l) === key(one))) return basic;
+                    if (at >= 0) { T.splice(at + 1, 0, one); return T.join('\n'); } rows = [one];
+                }
+            }
+            while (z > from && bl(T[z - 1])) z--; const K = x => { const m = key(x).match(/^([^：]*)：?(.*)$/); return { k: m[1], v: m[2] }; }, add = rows.filter(x => { const a = K(x), ev = /^イベント/.test(a.k), S = T.slice(from, z).map(K).filter(y => ev ? /^イベント/.test(y.k) && y.v === a.v : y.k === a.k), c = S[S.length - 1]; return !(c && c.k === a.k && c.v === a.v); }); if (!add.length) return basic;
+            T.splice(z, 0, ...add.map(x => pad + x)); return T.join('\n');
+        }
+        // 主人公のページの「## ▸ 攻略」に並べた相手の行：[{ pg, n, x, rows }]
+        const wkRtCasts = bookId => wkMemoGet(wikiEntries(bookId), 'rtC', bookId, () => wikiEntries(bookId).flatMap(e => ((wkRtPage(bookId, e) || {}).cast || []).map(g => ({ ...g, pg: e.id }))));
         // ページに書いた行を、TOP の攻略の窓にも出す（システムの記録の行と合わせる。出来事は TOP には出さない）
         function wkRtToSys(bookId, R) {
-            for (const e of wikiEntries(bookId)) {
-                const P = wkRtPage(bookId, e); if (!P || !P.out.length) continue; const from = wikiFirstEp(bookId, e), N = wkRtNames(e);
+            const S = []; for (const e of wikiEntries(bookId)) { const P = wkRtPage(bookId, e), nw = ((rmPage(bookId, e) || {}).now || []).map(x => ({ k: 'route', v: x.v, ep: x.ep })); if ((P && P.out.length) || nw.length) S.push({ e, out: ((P && P.out) || []).concat(nw), no: !!(nw.length || (P && P.cast.length)) }); }
+            for (const g of wkRtCasts(bookId)) S.push({ e: g.x || { name: g.n, aliases: [], basic: '' }, out: g.rows });   // 34.24：主人公のページに並べた相手
+            for (const { e, out, no } of S) {
+                const P = { out }, from = wikiFirstEp(bookId, e), N = wkRtNames(e);
                 let w = R.wins.find(x => x.kind === 'route' && x.rows.some(r => N.includes(r.name))) || R.wins.find(x => x.kind === 'route'); if (!w) R.wins.push(w = { kind: 'route', title: '', ln: -1, rows: [] }); w = R.wins[R.wins.indexOf(w)] = { ...w, rows: w.rows.slice() };
                 const name = (w.rows.find(r => N.includes(r.name)) || {}).name || e.name;
                 for (const x of P.out) { const ep = Math.max(x.ep || 0, from || 0), v = x.k === 'like' ? x.lk + ' ' + x.v : x.k === 'next' ? '次：' + sysPlain(x.v) : x.k === 'tag' ? x.v || '札なし' : x.k === 'rel' || x.k === 'route' ? x.v : ''; if (v) w.rows.push(x.k === 'route' ? { ep, ln: -1, name: 'ルート', v, route: true } : { ep, ln: -1, name, v }); }
-                if (!w.rows.some(r => r.name === name)) w.rows.push({ ep: from || 0, ln: -1, name, v: '' });
+                if (!w.rows.some(r => r.name === name) && !(no && out.every(x => x.k === 'route'))) w.rows.push({ ep: from || 0, ln: -1, name, v: '' });
             }
             return R;
         }
@@ -14566,7 +14687,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (r.route) { const t = sysPlain(r.v), k = t.replace(/(の)?ルート$/, ''), me = !!k && N.some(n => n === k || (n.length > 1 && k.length > 1 && (n.includes(k) || k.includes(n)))); put('route', me ? t : '', r.ep); }
                 else if (N.includes(r.name)) { if (r.v) wkRtLine(r.v, r.ep, put); else put('in', '', r.ep); }
             }
-            if (P) A.push(...P.out);
+            if (P) A.push(...(P.cast.length ? P.out.filter(x => x.k !== 'route') : P.out)); for (const g of wkRtCasts(bookId)) if (g.x ? g.x.id === e.id : N.includes(g.n)) A.push(...g.rows);
             const X = A.map((x, i) => [x, i]).filter(([x]) => !cur || cur === Infinity || !x.ep || x.ep <= cur).sort((a, b) => a[0].ep - b[0].ep || a[1] - b[1]).map(x => x[0]), D = { tag: [], route: [], rel: [], ev: [], next: [], like: new Map(), ext: new Map() };
             const push = (l, x) => { const p = l[l.length - 1]; if (!p || p.v !== x.v) l.push({ v: x.v, ep: x.ep }); };
             for (const x of X) { if (x.k === 'in') continue; if (x.k === 'like' || x.k === 'ext') { const M = D[x.k], k = x.lk || '好感度'; if (!M.has(k)) M.set(k, []); push(M.get(k), x); } else if (x.k === 'ev') { if (!D.ev.some(y => y.v === x.v && y.ep === x.ep)) D.ev.push(x); } else push(D[x.k], x); }
@@ -14581,31 +14702,35 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if ((e.category || '人物') !== '人物' || !wikiSys(bookId).wins.some(w => w.kind === 'route' || w.kind === 'rmap')) return false;
             const all = wikiEntries(bookId), P = all.filter(x => (x.category || '人物') === '人物' && wkRtIn(cur, wikiFirstEp(bookId, x))), has = L => L.some(x => x.id === e.id); let L = P.filter(x => (x.groups || []).some(g => WIKI_G_LEAD.test(g))); if (L.length) return has(L);
             L = P.filter(x => WK_RT_LEAD.test(String(x.basic || ''))); if (L.length) return has(L);
+            L = P.filter(x => (rmPage(bookId, x) || {}).list || ((wkRtPage(bookId, x) || {}).cast || []).length); if (L.length) return has(L);   // 34.24：ページに相手を並べてある人
             const w = rmWin(bookId), nw = w && (rmData(w, cur).A.nw || {}).v, y = nw && rmWho({ vis: P }, nw); if (y) return y.e.id === e.id;
             const f = P.find(x => !wikiIsSub(all, x)); return !!f && f.id === e.id && !wkRtCast(bookId, null, cur).some(o => o.e.id === e.id);
         }
         // 攻略の相手：[{ e, n }]。まだ出てきていない人は入れない。Wiki にページのない人は、名前だけ
         function wkRtCast(bookId, me, cur) {
-            const P = wikiEntries(bookId).filter(x => (x.category || '人物') === '人物'), L = [], seen = new Set(me ? [me.id] : []), put = (n, h) => { h = h || P.find(x => wkRtNames(x).includes(n)); const k = h ? h.id : '?' + n; if (!n || seen.has(k)) return; seen.add(k); if (h && !wkRtIn(cur, wikiFirstEp(bookId, h))) return; L.push(h ? { e: h, n: wikiDispName(bookId, h) } : { e: { id: '', name: n, aliases: [], basic: '' }, n }); };
-            for (const w of wikiSys(bookId).wins) { if (w.kind === 'route') { for (const r of w.rows) if (!r.route && r.name && wkRtIn(cur, r.ep)) put(r.name); } else if (w.kind === 'rmap') for (const o of rmData(w, cur).R) put(o.who || o.name.replace(/(の)?ルート$/, ''), P.find(x => rmMatch(o, x))); }
+            const P = wikiEntries(bookId).filter(x => (x.category || '人物') === '人物'), L = [], seen = new Set(me ? [me.id] : []), put = (n, h, rt) => { h = h || P.find(x => wkRtNames(x).includes(n)); const k = h ? h.id : '?' + n; if (!n || seen.has(k)) return; seen.add(k); if (h && !wkRtIn(cur, wikiFirstEp(bookId, h))) return; L.push(h ? { e: h, n: wikiDispName(bookId, h) } : { e: { id: '', name: n, aliases: [], basic: '' }, n: n.length < 2 && rt ? n + 'ルート' : n }); };
+            for (const w of wikiSys(bookId).wins) { if (w.kind === 'route') { for (const r of w.rows) if (!r.route && r.name && wkRtIn(cur, r.ep)) put(r.name); } else if (w.kind === 'rmap') for (const o of rmData(w, cur).R) put(o.who || o.name.replace(/(の)?ルート$/, ''), P.find(x => rmMatch(o, x)), /ルート$/.test(o.name)); }
             return L;
         }
         function wkRtLeadHtml(bookId, e, cur) {
             const book = state.books.find(b => b.id === bookId), lb = n => n ? wEsc(epLabel(book, n)) : 'はじめ', last = l => l && l[l.length - 1], m = hubMain(bookId), nf = ((m && m.blocks) || []).some(b => b.type === 'grmap' && !b.hide && (b.opt || {}).face === '出さない'), c = { bookId, cur: cur === Infinity ? 0 : cur, m: m || { blocks: [] }, faces: (m && m.faces) || {} };
             const bad = /敵対|不可|対象外|脱落|退場|死亡|破滅|バッド/, RT = wikiSys(bookId).wins.filter(w => w.kind === 'route').flatMap(w => w.rows).filter(r => r.route && wkRtIn(cur, r.ep)), now = RT.length ? sysPlain(RT.reduce((a, b) => (b.ep || 0) >= (a.ep || 0) ? b : a).v) : '', nowK = WK_RT_NONE.test(now) ? '' : now.replace(/(の)?ルート$/, '');
+            const mine = new Map(), W = rmWin(bookId), top = { rows: [] }; for (const r of W ? sysSeen(W, cur === Infinity ? 0 : cur) : []) if (r.pg === e.id) { if (r.name) { const k = mine.get(r.name) || new Set(); k.add(r.k === 'ext' ? ':' + r.kn : r.k); mine.set(r.name, k); } else if (r.k === 'or' || r.k === 'nw' || r.k === 'gap') top[r.k] = r.v; else top.rows.push([r.k === 'hy' ? (r.st === 'ok' ? '確定' : r.st === 'x' ? '否定' : '仮説') : r.kn, r.v]); }   // 34.24：このページに書いた行
             const L = wkRtCast(bookId, e, cur).map(({ e: x, n }, i) => {
                 const D = wkRtData(bookId, x, cur) || { tag: [], rel: [], ev: [], next: [], like: new Map(), ext: new Map() }, R = rmOf(bookId, x, cur), o = R.find(y => !y.off) || R[0], rel = D.rel.slice(), N = wkRtNames(x); for (const r of R) for (const y of r.lv) if (!rel.some(z => z.v === y.v)) rel.push({ v: y.v, ep: y.ep || r.ep }); rel.sort((a, b) => a.ep - b.ep);
-                const tag = (last(D.tag) || {}).v || '', like = [...D.like].map(([k, l]) => [k, last(l).v, l.length > 1 ? l[l.length - 2].v : '']), lk = like.length ? like[0] : (R.find(y => y.like) ? ['好感度', R.find(y => y.like).like, ''] : null);
+                const tag = (last(D.tag) || {}).v || '', like = [...D.like].map(([k, l]) => [k, last(l).v, l.length > 1 ? l[l.length - 2].v : '']), lk = like.length ? like[0] : (R.find(y => y.like) ? ['好感度', R.find(y => y.like).like, (R.find(y => y.like).lh.slice(-2, -1)[0] || {}).v || ''] : null);
                 const evs = D.ev.concat(R.flatMap(r => r.ev.map(y => ({ v: y.v, ep: y.ep || r.ep, st: y.st })))).map((y, j) => [y, j]).sort((a, b) => (a[0].ep || 0) - (b[0].ep || 0) || a[1] - b[1]).map(y => y[0]), me = !!nowK && N.some(y => y === nowK || (y.length > 1 && nowK.length > 1 && (y.includes(nowK) || nowK.includes(y))));
-                const off = !!o && o.off && !tag && !rel.length && !lk && !evs.length, nx = sysPlain((last(D.next) || {}).v || ''); return { i, x, n, o, rel, tag, lk, ev: last(evs), next: WK_RT_NONE.test(nx) ? '' : nx || (o && o.yet.length ? o.yet.map(y => y.v).join('・') : ''), me, off, rank: me ? 0 : off ? 3 : bad.test(tag) ? 2 : 1 };
+                const xs = [], nx0 = []; let many = R.some(r => (mine.get(r.name) || new Set()).has('ev')); for (const r of R) { const k = mine.get(r.name); if (!k) continue; for (const [a, t] of [['or', '原作'], ['nw', '現在'], ['by', '突入'], ['gap', 'ずれ']]) if (k.has(a) && r[a]) xs.push([t, r[a]]); for (const [a, v] of r.ext) if (k.has(':' + a)) { if (/^次/.test(a)) nx0.push(v); else xs.push([a, v]); } } for (const g of wkRtCasts(bookId)) if (g.pg === e.id && (g.x ? g.x.id === x.id : g.n === n)) for (const y of g.rows) { if (y.k === 'ev') many = true; if (y.k === 'ext' && wkRtIn(cur, y.ep)) xs.push([y.lk, y.v]); }
+                const off = !!o && o.off && !tag && !rel.length && !lk && !evs.length, nx = sysPlain((last(D.next) || {}).v || nx0.pop() || ''); return { xs, evs: many ? evs.slice(-4) : evs.slice(-1), i, x, n, o, rel, tag, lk, ev: last(evs), next: WK_RT_NONE.test(nx) ? '' : nx || (o && o.yet.length ? o.yet.map(y => y.v).join('・') : ''), me, off, rank: me ? 0 : off ? 3 : bad.test(tag) ? 2 : 1 };
             }).sort((a, b) => a.rank - b.rank || a.i - b.i); if (!L.length) return '';
             const up = q => { const a = sysNum(q[1]), b = q[2] && sysNum(q[2]), d = a && b ? a.n - b.n : 0; return d ? '<em class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '▲' : '▼') + '</em>' : ''; };
             const card = t => { const st = t.tag || (t.o && t.o.st) || '', rs = t.rel.slice(-2), p = t.lk ? sysPct(t.lk[1], true) : null, ed = t.o ? 'data-w="rm-edit" data-n="' + wEsc(t.o.name) + '"' : t.x.id ? 'data-w="rt-edit" data-id="' + wEsc(t.x.id) + '"' : '';
                 return '<div class="wl-r' + (t.off ? ' off' : t.rank === 2 ? ' x' : t.me ? ' me' : '') + '">' + (nf ? '' : '<x-i class="wl-p">' + sysPor(c, t.x.id ? t.x : null, t.n) + '</x-i>') + '<div class="wl-b"><div class="wl-1"><b>' + (t.x.id ? hubPageBtn(c, t.x, t.n) : wEsc(t.n)) + '</b>' + (st ? '<em class="' + (bad.test(st) || t.off ? 'x' : /ずみ|済|完了|クリア/.test(st) ? 'ok' : '') + '">' + wEsc(st) + '</em>' : '') + (t.o && !t.off && t.o.ep ? '<small>' + lb(t.o.ep) + '〜</small>' : '') + (ed ? '<button type="button" class="wl-e" ' + ed + ' aria-label="' + wEsc(t.n) + 'の攻略を直す">✎</button>' : '') + '</div>'
                     + (rs.length ? '<div class="wl-2">' + (t.rel.length > 2 ? '<i>…→</i>' : '') + rs.map((y, j) => '<span' + (j === rs.length - 1 ? ' class="n"' : '') + '>' + wEsc(y.v) + '</span>').join('<i>→</i>') + (last(rs).ep ? '<small>' + lb(last(rs).ep) + '〜</small>' : '') + '</div>' : '')
-                    + (t.ev ? '<div class="wl-3">' + (t.ev.ep ? '<small>' + lb(t.ev.ep) + '</small>' : '') + wikiLinkify(bookId, t.ev.v, e.id) + (t.ev.st ? '<small class="s">' + RM_EVN[t.ev.st] + '</small>' : '') + '</div>' : '') + (t.next ? '<div class="wl-3 nx"><small>次</small>' + wEsc(t.next) + '</div>' : '') + '</div>'
+                    + t.xs.map(([k, v]) => '<div class="wl-3"><small class="s">' + wEsc(k) + '</small><span>' + wikiLinkify(bookId, v, e.id) + '</span></div>').join('')
+                    + t.evs.map(y => '<div class="wl-3">' + (y.ep ? '<small>' + lb(y.ep) + '</small>' : '') + wikiLinkify(bookId, y.v, e.id) + (y.st ? '<small class="s">' + RM_EVN[y.st] + '</small>' : '') + '</div>').join('') + (t.next ? '<div class="wl-3 nx"><small>次</small>' + wEsc(t.next) + '</div>' : '') + '</div>'
                     + (t.lk || rs.length ? '<div class="wl-v">' + rmHeart((last(rs) || {}).v, t.lk && t.lk[1]) + (t.lk ? '<b>' + wEsc(t.lk[1]) + up(t.lk) + '</b>' + (t.lk[0] === '好感度' ? '' : '<small>' + wEsc(t.lk[0]) + '</small>') : '') + '</div>' : '') + '</div>'; };
-            return '<div class="wk-rt-t wl-t"><b>攻略の相手</b><small>' + L.length + '人</small>' + (RT.length ? '<em>' + (nowK ? 'いま：' + wEsc(/ルート$|エンド$/.test(now) ? now : now + 'ルート') : 'ルートはまだ') + '</em>' : '') + '<button type="button" class="wk-mini" data-w="rt-lead" data-v="0" data-id="' + wEsc(e.id) + '">出さない</button></div><div class="wl">' + L.map(card).join('') + '</div>';
+            return '<div class="wk-rt-t wl-t"><b>攻略の相手</b><small>' + L.length + '人</small>' + (RT.length ? '<em>' + (nowK ? 'いま：' + wEsc(/ルート$|エンド$/.test(now) ? now : now + 'ルート') : 'ルートはまだ') + '</em>' : '') + '<button type="button" class="wk-mini" data-w="rt-lead" data-v="0" data-id="' + wEsc(e.id) + '">出さない</button></div>' + (top.or || top.nw ? '<div class="rm-2">' + (top.or ? '<span class="or"><u>原作</u><b>' + wEsc(top.or) + '</b></span>' : '') + (top.or && top.nw ? '<x-i class="rm-ar"></x-i>' : '') + (top.nw ? '<span class="nw"><u>現在</u><b>' + wEsc(top.nw) + '</b></span>' : '') + '</div>' : '') + (top.gap ? [['ずれ', top.gap]] : []).concat(top.rows).map(([k, v]) => '<div class="wk-prow"><span class="wk-pk">' + wEsc(k) + '</span><span class="wk-pv">' + wikiLinkify(bookId, v, e.id) + '</span></div>').join('') + '<div class="wl">' + L.map(card).join('') + '</div>';
         }
         // 主人公のページの一覧を出す・出さない
         function wkRtLeadSet(bookId, id, on) {
@@ -14613,7 +14738,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             wikiStoryPut(bookId, { rtoff: o.join(',') }); re(); if (!on) bulkUndoBar('攻略の相手を出さないようにしました', () => { wikiStoryPut(bookId, { rtoff: was }); re(); });
         }
         function wkRtHtml(bookId, e, cur) {
-            const RS = rmSide(bookId, e, cur); let D = wkRtData(bookId, e, cur); if (!D && !RS) return ''; if (RS) { const M = rmOf(bookId, e, cur), k = t => String(t).replace(/(の)?ルート$/, ''); D = D || { tag: [], route: [], rel: [], ev: [], next: [], like: new Map(), ext: new Map() }; D = { ...D, rel: D.rel.slice(), like: new Map(D.like), route: D.route.filter(x => !M.some(o => k(o.name) === k(x.v))) }; for (const o of M) { for (const x of o.lv) if (!D.rel.some(y => y.v === x.v)) D.rel.push({ v: x.v, ep: x.ep || o.ep }); if (o.like && !D.like.size) D.like.set('好感度', [{ v: o.like, ep: 0 }]); } D.rel.sort((a, b) => a.ep - b.ep); }   // 34.18：ルートの図
+            const RS = rmSide(bookId, e, cur); let D = wkRtData(bookId, e, cur); if (!D && !RS) return ''; if (RS) { const M = rmOf(bookId, e, cur), k = t => String(t).replace(/(の)?ルート$/, ''); D = D || { tag: [], route: [], rel: [], ev: [], next: [], like: new Map(), ext: new Map() }; D = { ...D, rel: D.rel.slice(), like: new Map(D.like), route: D.route.filter(x => !M.some(o => k(o.name) === k(x.v))) }; for (const o of M) { for (const x of o.lv) if (!D.rel.some(y => y.v === x.v)) D.rel.push({ v: x.v, ep: x.ep || o.ep }); if (o.like && !D.like.size) D.like.set('好感度', o.lh); } D.rel.sort((a, b) => a.ep - b.ep); }   // 34.18：ルートの図
             const book = state.books.find(b => b.id === bookId), lb = n => n ? wEsc(epLabel(book, n)) : 'はじめ', last = l => l[l.length - 1], T = s => wikiLinkify(bookId, s, e.id);
             const row = (k, v) => '<div class="wk-prow"><span class="wk-pk">' + wEsc(k) + '</span><span class="wk-pv">' + v + '</span></div>', tag = (last(D.tag) || {}).v || '', rt = (last(D.route) || {}).v || '', nx = (last(D.next) || {}).v || '';
             const cut = (l, n, f, g) => (l.length > n ? '<span class="wk-hist-a">…→</span>' : '') + l.slice(-n).map(f).join(g); let h = '';
@@ -14637,20 +14762,21 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         function wkRtOpen(bookId, id) {
             const e = wikiEntries(bookId).find(x => x.id === id), book = state.books.find(b => b.id === bookId); if (!e || !book) return;
-            const N = wkRtNames(e), cur = wikiState.asOf || wikiEpisode(bookId) || 0, fl = getFlatChapters(book), nn = [...new Set(epNumbers(book, fl))], sysN = wkSysText(bookId).wins.filter(w => w.kind === 'route').flatMap(w => w.rows).filter(r => N.includes(r.name)).length;
+            const N = wkRtNames(e), cur = wikiState.asOf || wikiEpisode(bookId) || 0, fl = getFlatChapters(book), nn = [...new Set(epNumbers(book, fl))], sysN = wkSysText(bookId).wins.filter(w => w.kind === 'route').flatMap(w => w.rows).filter(r => N.includes(r.name)).length, pgE = (g => g && wikiEntries(bookId).find(x => x.id === g.pg))(wkRtCasts(bookId).find(g => g.x ? g.x.id === id : N.includes(g.n)));
             const L0 = String(e.basic || '').split('\n'), s0 = wkRtSec(L0), old = s0 ? L0.slice(s0[0] + 1, s0[1]).join('\n').trim() : '', on0 = !wkRtOffs(bookId).includes(id), q = { tag: '', ep: nn.includes(cur) ? cur : 0 }, F = [['route', 'ルート', '例：' + e.name + 'ルート'], ['like', '好感度', '例：45%　3/5　MAX'], ['rel', '関係', '例：取引相手'], ['ev', '出来事', '例：夜の市で助けられる'], ['next', '次の条件', '例：冬の舞踏会に出る']];
             document.getElementById('ftq')?.remove(); const ov = document.createElement('div'); ov.id = 'ftq';
             ov.innerHTML = '<div class="ftq ftq-sys ftq-rt" role="dialog" aria-modal="true" aria-labelledby="ftq-h"><h3 id="ftq-h">' + wEsc(wikiDispName(bookId, e)) + ' の攻略</h3><div class="rt-f"><label for="rt-ep">いつから</label><select id="rt-ep"><option value="0">はじめから</option>' + nn.map(n => '<option value="' + n + '"' + (n === q.ep ? ' selected' : '') + '>' + wEsc(epLabel(book, n)) + (n === cur ? '（いま）' : '') + '</option>').join('') + '</select><span>状態</span><div class="ftq-c" id="rt-tag">' + ['攻略対象', '攻略中', '攻略ずみ', '友情', '敵対', '攻略不可', '死亡'].map(t => '<button type="button" data-k="tag" data-v="' + t + '" aria-pressed="false">' + t + '</button>').join('') + '</div>'
                 + F.map(x => '<label for="rt-' + x[0] + '">' + x[1] + '</label><input type="text" id="rt-' + x[0] + '" placeholder="' + wEsc(x[2]) + '" autocomplete="off">').join('') + '</div><div class="ftq-n">変わったものだけ書けば大丈夫です。前の値は残り、変化として並びます。</div>'
                 + '<details class="rt-o"' + (old ? ' open' : '') + '><summary>書いてある行' + (old ? '（' + old.split('\n').filter(l => l.trim()).length + '行）を直す' : '') + '</summary><textarea id="rt-ta" spellcheck="false" rows="' + Math.min(9, Math.max(3, old.split('\n').length + 1)) + '" placeholder="- 好感度：30%">\n' + wEsc(old) + '</textarea></details>'
                 + (sysN ? '<div class="ftq-n">「システムの記録」にも、この人の行が' + sysN + '行あります。そちらの行は <button type="button" class="ftq-o" data-k="sys" style="display:inline;margin:0;padding:0">システムの記録</button> で直します。</div>' : '')
+                + (pgE ? '<div class="ftq-n">この人の行は、<button type="button" class="ftq-o" data-k="pg" style="display:inline;margin:0;padding:0">' + wEsc(wikiDispName(bookId, pgE)) + 'のページ</button> の「攻略」にもあります。そちらの行は、そのページで直します。</div>' : '')
                 + '<label class="ftq-t"><input type="checkbox" id="rt-on"' + (on0 ? ' checked' : '') + '>この人のページの上の欄に出す</label><div class="ftq-b"><button type="button" data-k="ok">保存</button><button type="button" data-k="no">やめる</button></div></div>';
             const $ = x => ov.querySelector(x), val = k => $('#rt-' + k).value.replace(/\{\{|\}\}/g, '').replace(/\s+/g, ' ').trim(), close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
             const dirty = () => q.tag || F.some(x => val(x[0])) || $('#rt-ta').value.trim() !== old || $('#rt-on').checked !== on0, quit = () => { if (dirty() && !confirm('書いたものを保存せずに閉じますか？')) return; close(); }, esc = ev => { if (ev.key === 'Escape') quit(); }; document.addEventListener('keydown', esc);
             ov.onclick = ev => {
                 if (ev.target === ov) { quit(); return; } const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k;
                 if (k === 'tag') { q.tag = q.tag === b.dataset.v ? '' : b.dataset.v; ov.querySelectorAll('#rt-tag button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === q.tag))); }
-                else if (k === 'no') quit(); else if (k === 'sys') { if (dirty() && !confirm('書いたものを保存せずに移りますか？')) return; close(); fateOpen('sys'); }
+                else if (k === 'no') quit(); else if (k === 'sys' || k === 'pg') { if (dirty() && !confirm('書いたものを保存せずに移りますか？')) return; close(); if (k === 'pg') wikiAct('open', { dataset: { id: pgE.id } }); else fateOpen('sys'); }
                 else if (k === 'ok') {
                     const ep = Number($('#rt-ep').value) || 0, mk = ep ? ' ' + fateMark(ep) : '', add = (q.tag ? ['- 状態：' + q.tag + mk] : []).concat(F.filter(x => val(x[0])).map(x => '- ' + x[1] + '：' + val(x[0]) + mk)), body = [$('#rt-ta').value.trim()].filter(Boolean).concat(add).join('\n');
                     const now = wikiEntries(bookId), x0 = now.find(x => x.id === id); if (!x0) { close(); return; } const was = x0.basic, next = wkRtPut(was, body), on = $('#rt-on').checked, offs = fateRaw(bookId, 'rtoff');
@@ -14666,7 +14792,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 上の欄の中身 x（\uE076 までが左）の右に、攻略 rt を置く。せまい画面では、下に続く
         function wkRtWrap(x, rt) { if (!rt) return x; const i = x.indexOf('\uE076'), a = i < 0 ? x : x.slice(0, i), b = i < 0 ? '' : x.slice(i + 1); return '<div class="wk-rt2">' + (a ? '<div class="wk-rtl">' + a + '</div>' : '') + rt + '</div>' + b; }
         // 読んだ話まで（cur が 0 なら全部）の行を、話の順に
-        function sysSeen(w, cur) { return w.rows.filter(r => !r.ep || !cur || r.ep <= cur).map((r, i) => [r, i]).sort((a, b) => (a[0].ep || 0) - (b[0].ep || 0) || a[1] - b[1]).map(x => x[0]); }
+        function sysSeen(w, cur) { return w.rows.filter(r => (!r.ep || !cur || r.ep <= cur) && (!r.fr || !cur || r.fr <= cur)).map((r, i) => [r, i]).sort((a, b) => (a[0].ep || 0) - (b[0].ep || 0) || a[1] - b[1]).map(x => x[0]); }
         function sysGroup(rows) { const g = new Map(); for (const r of rows) { if (!g.has(r.name)) g.set(r.name, []); g.get(r.name).push(r); } return g; }
         function sysNum(v) { const m = String(v || '').replace(/[０-９．％，／]/g, c => ({ '．': '.', '％': '%', '，': ',', '／': '/' }[c] || String.fromCharCode(c.charCodeAt(0) - 0xFEE0))).replace(/(\d),(?=\d{3})/g, '$1').match(/^(?:あと|残り|約)?\s*([+\-−]?\d+(?:\.\d+)?)\s*(.*)$/); return m ? { n: Number(m[1].replace('−', '-')), u: m[2].trim() } : null; }
         // 帯の長さ（％・a/b・文字のランクだけ。ふつうの数は、くらべる上限がないので帯を出さない）
@@ -16137,7 +16263,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     profG = wikiProfileAt(bookId, e, profCur); profBox = profG && (e.category || '人物') === '人物' && !(e.sections || []).some(x => x.title === 'プロフィール') ? profG : null;
                 }
                 // 34.17：攻略。「出さない」にした人は、書いた行をふつうの見出しとして本文に出す
-                const rtP = wkRtPage(bookId, eAll), rtOff = wkRtOffs(bookId).includes(eAll.id), rtL = !pgN && wkRtLead(bookId, eAll, profCur) ? wkRtLeadHtml(bookId, eAll, profCur) : '', rtLo = !!rtL && wkRtOffs(bookId).includes(eAll.id + ':L'), rtO = pgN || rtOff ? '' : wkRtHtml(bookId, eAll, profCur), rtH = rtL && !rtLo ? (rtO ? rtO.replace(/<\/div>$/, '') : '<div class="wk-rt">') + rtL + '</div>' : rtO, rtHide = rtP && !rtOff ? rtP.heads : [];
+                const rtP = wkRtPage(bookId, eAll), rtOff = wkRtOffs(bookId).includes(eAll.id), rtL = !pgN && wkRtLead(bookId, eAll, profCur) ? wkRtLeadHtml(bookId, eAll, profCur) : '', rtLo = !!rtL && wkRtOffs(bookId).includes(eAll.id + ':L'), rtO = pgN || rtOff ? '' : wkRtHtml(bookId, eAll, profCur), rtH = rtL && !rtLo ? (rtO ? rtO.replace(/<\/div>$/, '') : '<div class="wk-rt">') + rtL + '</div>' : rtO, rmP = rmPage(bookId, eAll), rtHide = (rtP && !rtOff && !(rtP.cast.length && rtLo) ? rtP.heads : []).concat(rmP && !(rmP.list ? rtLo : rtOff) ? rmP.heads : []);
                 h = h.replace('\uE077RT\uE078', () => rtLo ? '<button type="button" class="wk-mini" data-w="rt-lead" data-v="1" data-id="' + wEsc(eAll.id) + '" style="margin-left:auto">＋ 攻略の相手</button>' : !rtH && !pgN && (eAll.category || '人物') === '人物' && (rtP || rtOff || wkRtUsed(bookId)) ? '<button type="button" class="wk-mini" data-w="rt-edit" data-id="' + wEsc(eAll.id) + '" style="margin-left:auto">＋ 攻略</button>' : '');
                 if (PG && PG.lock) h += wikiPgLock(bookId, e, PG, cur);
                 else {
@@ -19875,8 +20001,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '34.23';
-        const APP_BUILD = '20261211212213';
+        const APP_VERSION = '34.24';
+        const APP_BUILD = '20261211220629';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
