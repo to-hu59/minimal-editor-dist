@@ -373,9 +373,58 @@
     e.upd = Date.now();
   }
 
+  // ===== 34.18：「## ルート：名前」「## ルートの仮説」の見出しと、「ルート｜突入時期｜現在の状況」の表。「システムの記録」の形の行にして返す =====
+  const RM_ST = /未登場|未発生|未確認|未突入|未開放/;
+  const RM_WHEN = s => { const t = String(s || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); let m = t.match(/(\d+)\s*巻\s*(?:第\s*)?(\d+)\s*(章|話)/); if (m) return '{{' + m[1] + '巻 ' + m[2] + m[3] + 'から}}'; m = t.match(/(\d+)\s*(話|章)/); return m ? '{{' + m[1] + m[2] + 'から}}' : ''; };
+  function rmSayLines(t) {   // 「宝石箱・母の遺言イベント完了。友情成立」→ 行
+    const out = []; let st = '';
+    for (const s of String(t || '').replace(/\*\*|\[\[|\]\]/g, '').split(/[。\n]+|<br\s*\/?>/).map(x => x.trim()).filter(Boolean)) {
+      let m; if (RM_ST.test(s) && s.length < 16) { st = s.match(RM_ST)[0]; continue; }
+      if ((m = s.match(/^(.+?)(?:の)?(?:固有)?イベント(?:が|は|を)?(完了|達成|解決|発生|進行中|改変|回避|失敗)(?:済み|ずみ|済|した|中)?$/)) || (m = s.match(/^(.+?)(?:が|は|を)(進行中|発生中|発生|完了|改変|回避)(?:済み|した)?$/))) {
+        const k = /完了|達成|解決/.test(m[2]) ? '完了' : /改変|回避|失敗/.test(m[2]) ? m[2] : '発生'; for (const x of m[1].split(/\s*[・、]\s*/)) if (x.trim()) out.push('- イベント' + k + '：' + x.trim()); continue;
+      }
+      if (s.length < 24 && (m = s.match(/友情|信頼|好意|片想い|片思い|両想い|両思い|恋人|婚約|敵対|警戒/))) { out.push('- 恋愛：' + m[0]); continue; }
+      out.push('- 現在：' + s);
+    }
+    return { st, out };
+  }
+  function pullRoutes(text) {
+    const L = String(text || '').split('\n'), rest = [], blocks = []; let cut = false;
+    const cells = l => { const t = l.trim(); return /^\|.*\|$/.test(t) ? t.slice(1, -1).split('|').map(x => x.trim()) : /\t/.test(l) ? l.split('\t').map(x => x.trim()) : null; };
+    const kind = x => /突入|時期|開始|いつ|話数/.test(x) ? 'when' : /原作/.test(x) ? '原作' : /状態$/.test(x) ? 'st' : /イベント/.test(x) ? 'ev' : /恋愛|関係|好感/.test(x) ? '恋愛' : /相手|人物/.test(x) ? '相手' : /現在|状況|進行|進み/.test(x) ? 'say' : 'メモ';
+    for (let i = 0; i < L.length; i++) {
+      const hd = L[i].match(/^\s{0,3}(#{1,4})\s*(?:[▸▶►]\s*)?ルート(?:\s*[:：]\s*(.+?)|の?仮説)\s*(?:(\{\{[^}]*\}\})\s*)?$/);
+      if (hd) {
+        const b = { name: (hd[2] || '').replace(/\[\[|\]\]/g, '').trim(), mark: hd[3] || '', lines: [] }; let j = i + 1;
+        for (; j < L.length; j++) {
+          const t = L[j].trim(), h2 = t.match(/^(#{1,4})\s/); if (/^【[^】]+】/.test(t) || (h2 && h2[1].length <= hd[1].length)) break; if (!t || h2 || /^-{3,}$/.test(t)) continue;
+          const x = t.replace(/^[-・●*]\s*/, '').trim(); if (!x) continue; b.lines.push(/^[^：:]{1,12}[：:]\s*\S/.test(x) ? '- ' + x : (b.name ? '- メモ：' : '- 仮説：') + x);
+        }
+        blocks.push(b); cut = true; i = j - 1; continue;
+      }
+      const c = cells(L[i]), g = c && c.length >= 2 && /^ルート(名|の名前)?$/.test(c[0].replace(/\*\*/g, '')) ? c.slice(1).map(x => kind(x.replace(/\*\*/g, ''))) : null;
+      if (g && g.some(x => x === 'when' || x === 'say' || x === 'st')) {
+        let j = i + 1;
+        for (; j < L.length; j++) {
+          const r = cells(L[j]); if (!r) break; if (!r[0] || r.every(x => /^:?-{2,}:?$/.test(x))) continue;
+          const b = { name: r[0].replace(/\*\*|\[\[|\]\]/g, '').replace(/\s*[:：]\s*/g, '・').trim(), mark: '', lines: [] }; let st = '';
+          g.forEach((k, n) => {
+            const v = (r[n + 1] || '').replace(/\*\*/g, '').trim(); if (!v || /^[-ー—–]+$/.test(v)) return;
+            if (k === 'when') { b.mark = RM_WHEN(v); if (!b.mark && RM_ST.test(v)) st = st || v.match(RM_ST)[0]; } else if (k === 'st') st = v;
+            else if (k === 'say' || k === 'ev') { const s = rmSayLines(v); if (s.st) st = s.st; b.lines.push(...(k === 'ev' ? s.out.map(x => x.replace(/^- 現在：/, '- イベント発生：')) : s.out)); } else b.lines.push('- ' + k + '：' + v);
+          });
+          if (b.mark && /^未確認$/.test(st)) st = ''; b.lines.unshift('- 状態：' + (st || (b.mark ? '進行中' : '未発生'))); blocks.push(b);
+        }
+        cut = true; i = j - 1; continue;
+      }
+      rest.push(L[i]);
+    }
+    return { rest: cut ? rest.join('\n') : String(text || ''), blocks };
+  }
+
   function parseText(text, opt) {
     opt = opt || {};
-    const out = emptyParsed();
+    const out = emptyParsed(), rp = pullRoutes(String(text || '').replace(/\r/g, '')); text = rp.rest; if (rp.blocks.length) out.routes = rp.blocks;
     worldFallback = '場所';
     const src0 = markTerms(String(text || '').replace(/^﻿/, '').replace(/\r/g, '')), src = opt.whole ? markInner(src0) : src0;
     out.timepoint = detectTimepoint(opt.headText || src.slice(0, 2000));
