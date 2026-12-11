@@ -480,6 +480,7 @@
   // 34.19：「年齢：」だけの行のすぐ下に値が1行だけあるときは、「年齢：17」と読む（行の数は変えない）。値が何行もあるときは、今までどおり
   const ONE_LAB = /^\s*(?:[-*・●•]\s*)?((?:性別|年齢|歳|身長|体重|誕生日|生年月日|享年|種族|身分|地位|階級|等級|ランク|役職|立場|職業|血液型|出身|出身地|国籍|別名|異名|名前|本名|呼び名|別の呼び方|所属|レベル|初登場|髪|髪色|髪の色|目|目の色|瞳|瞳の色|利き手))\s*[：:]\s*$/;
   const isLabLine = x => /^(?:[-*・●•]\s*)?[^：:。、\s【\[［#|][^：:。、【\[［|]{0,15}[：:]$/.test(String(x || '').trim());
+  const KEY_ROW = /^(?:[-*・●•]\s*)?(?!\[\[)[^：:\s][^：:]{0,19}[：:]/, indW = l => String(l || '').match(/^[\s　]*/)[0].replace(/[\t　]/g, '  ').length;
   function joinOne(src) {
     if (!/[：:][ \t　]*\n/.test(src)) return src;
     const L = src.split('\n'), cut = x => !x || /^(#{1,6}\s|【|[\[［|▸▶►■◆※＊]|\{\{|追記)/.test(x) || /^(?:[-*・●•]\s*)?[^：:\s][^：:]{0,19}[：:]/.test(x);
@@ -543,6 +544,7 @@
     const setKind = (k, t) => { kind = k; title = t; block = null; brBlock = null; synCur = null; };
     const lines = src.split('\n');
     let noteCur = null;   // いま読んでいる追記 { owner, tp, lines }
+    let labRow = null;    // 34.29：いまの「言葉：」の行 { it, t, w（字下げ） }
     let turn = null, inSec = false;   // turn：何人もに分けて書いた追記の時点／inSec：項目の中の見出しの下
     const noteOpen = (it, h, x) => { noteCur = Object.assign({ owner: it, tp: h.tp, tpText: h.tpText, lines: h.text ? [h.text] : [] }, x || {}); (it.notes = it.notes || []).push(noteCur); };
     const textNext = i => { let j = i + 1; while (j < lines.length && !lines[j].trim()) j++; const n = String(lines[j] || '').trim(); return !!n && !/^#{1,6}\s/.test(n) && !/^【[^】]{1,40}】$/.test(n) && !timeHead(n) && !noteHead(n); };
@@ -663,6 +665,7 @@
         if (asIs) { if (blockPri > block.pri) { block.lines = []; block.pri = blockPri; } block.lines.push(line); continue; }
         if (/^[-*・●•]\s/.test(line) && !(block.bul = block.bul || []).includes(item)) block.bul.push(item);   // 「- 」の付いていた行（まとめのページ・一覧を本文へ入れるときに、付け直す）
         if (/^[▸▶►]/.test(line)) triBlock = block;
+        { const iw = indW(lines[i]); if (labRow && labRow.it === block && iw >= labRow.w + 2) (block.ind = block.ind || []).push(labRow.t + '\u0001' + item); else labRow = KEY_ROW.test(item) ? { it: block, t: item, w: iw } : null; }
         addLine(block, item, blockPri); continue;
       }
       if (kind === 'people' || kind === 'groups' || kind === 'world' || kind === 'items') {
@@ -1550,7 +1553,8 @@
     entry.notes = Array.isArray(entry.notes) ? entry.notes : [];
     const isH = x => /^[▸▶►]/.test(x), isSub = x => x.length > 4 && x.startsWith('**') && x.endsWith('**') && x.indexOf('**', 2) === x.length - 2;
     // 見出しは、重なりを見るときに数えない（ほかの時点の追記に同じ見出しがあっても、この追記の見出しは要る）
-    const have = new Set(entry.notes.flatMap(n => String(n.text || '').split('\n')).map(l => l.trim()).filter(l => !isH(l) && !isSub(l)).map(normText).filter(Boolean));
+    const haveL = entry.notes.flatMap(n => String(n.text || '').split('\n').map(l => ({ l: l.trim(), ep: Number(n.ep) || 0 }))).filter(x => !isH(x.l) && !isSub(x.l)), have = new Set(haveL.map(x => normText(x.l)).filter(Boolean));
+    const newly = x => { const k = normText(x), same = haveL.filter(y => normText(y.l) === k), f = epAt(x, 'から'); return again(x, same.map(y => y.l)) || (f > 0 && isQ(x) && same.every(y => Math.max(y.ep, epAt(y.l, 'から')) < f)); };   // 34.29
     // 見出しごとに分ける：{ h: '▸ 能力', parts: [{ sub: '**小見出し**', lines }] }
     const secs = []; let cur = { h: '', parts: [{ sub: '', lines: [] }] }; secs.push(cur);
     for (const x of add) {
@@ -1560,7 +1564,7 @@
     }
     // まだ無い行だけ残す。時点の印だけの行は、新しい行のある所だけ残す
     let count = 0;
-    for (const sc of secs) for (const p of sc.parts) { const body = keepLab(p.lines, x => !normText(x) || !have.has(normText(x))), c = body.filter(x => normText(x)).length; p.lines = c ? body : []; count += c; }
+    for (const sc of secs) for (const p of sc.parts) { const body = keepLab(p.lines, x => !normText(x) || !have.has(normText(x)) || newly(x)), c = body.filter(x => normText(x)).length; p.lines = c ? body : []; count += c; }
     from = Number(from) || 0; ep = Number(ep) || 0; if (!ep || from >= ep) from = 0;
     // 前に終わりの話だけで入れた同じ追記があれば、範囲の見出しに直す
     let up = 0; if (from && !entry.notes.some(n => Number(n.ep) === ep && Number(n.from) === from)) { const W = new Set(add.filter(x => !isH(x) && !isSub(x)).map(normText).filter(Boolean)), o = entry.notes.find(n => Number(n.ep) === ep && !n.from && (one || String(n.text || '').split('\n').some(l => W.has(normText(l))))); if (o) { o.from = from; up = 1; } }
@@ -1664,7 +1668,7 @@
   function addRelBody(entry, r, ep) {
     const basic = String(entry.basic || ''), L = basic.split('\n');
     const line = '- ' + r.label + '：[[' + r.other + ']]' + noteText(r.note);
-    if (L.some(l => stripMarks(l) === line)) return false;
+    { const same = L.filter(l => stripMarks(l) === line); if (same.length && !again(r.marks || '', same)) return false; }   // 34.29
     const mark = r.marks || (ep > 0 ? '{{' + ep + '話から}}' : ''), put = mark ? line + ' ' + mark : line;
     const h = L.findIndex(l => isHead(l) && REL_SEC.test(tHeadKey(l)));
     if (h < 0) { entry.basic = basic.replace(/\s*$/, '') + (basic.trim() ? '\n\n' : '') + '## ▸ 人間関係\n' + put + '\n'; return true; }
@@ -1737,7 +1741,7 @@
     let h = L.findIndex(l => isHead(l) && hk(l) === hk(head)); if (h < 0 && RE) h = L.findIndex(l => isHead(l) && RE.test(tHeadKey(l)));
     let e = h + 1; if (h >= 0) while (e < L.length && !isHead(L[e])) e++;
     const pool = inSec ? (h >= 0 ? L.slice(h + 1, e) : []) : L;   // まとめ・一覧：同じ行は、同じ見出しの中だけで見る（ほかの見出しに同じ「- 使用者：[[A]]」があってもよい）
-    const fresh = sec.lines.filter((x, i, a) => !pool.some(l => stripMarks(l) === x.text) && a.findIndex(y => y.text === x.text) === i);
+    const fresh = sec.lines.filter((x, i, a) => { const same = pool.filter(l => stripMarks(l) === x.text).concat(a.slice(0, i).filter(y => y.text === x.text).map(y => y.text + ' ' + (y.marks || ''))); return !same.length || again(x.marks || '', same); });   // 34.29
     if (!fresh.length && !(h < 0 && sec.kind === 'digest')) return false;
     const hm = h < 0 && sec.hmark ? sec.hmark : '';   // 新しい見出し：見出しの時点の印は、見出しに付ける（下の行には付けない）
     const put = []; fresh.forEach((x, i) => { const mk = x.marks || (hm ? '' : sec.hmark || (ep > 0 ? '{{' + ep + '話から}}' : '')); if (i && /^- /.test(fresh[i - 1].text) && !/^- /.test(x.text)) put.push(''); put.push(mk ? x.text + ' ' + mk : x.text); });
@@ -1766,21 +1770,32 @@
   //   → { lines：このあと読む行（省いて書いた行は、足されないように外す）, n：印を足した数 }
   const endOf = x => (String(x).match(/\{\{[^{}]*\}\}/g) || []).find(t => /^\{\{\s*第?\s*\d{1,4}\s*話\s*で/.test(normMarks(t))) || '';
   const endKey = x => stripMarks(String(x)).replace(/^\s*(?:[-*・●•]\s*)?/, '').replace(/\s+/g, '');
+  const epAt = (x, k) => { const m = normMarks(String(x)).match(new RegExp('\\{\\{\\s*第?\\s*(\\d{1,4})\\s*話\\s*' + k)); return m ? Number(m[1]) : 0; };
+  // 34.29：x（「{{30話から}}」が書いてある行）と同じ文の行 same が、どれもその話までに終わっている
+  const again = (x, same) => { const f = epAt(x, 'から'); return f > 0 && same.length > 0 && same.every(l => { const z = epAt(l, 'で'); return z > 0 && z <= f; }); };
+  const isQ = x => /^[?？⁇]+$/.test(normText(noBullet(x)).replace(/^[^：:]{1,12}[：:]/, ''));   // 中身がまだ分からない「??」
   function putEnds(entry, lines, head) {
-    if (!String(entry.basic || '').trim() || !(lines || []).some(endOf)) return { lines, n: 0 };
-    const L = String(entry.basic).split('\n'), secOf = []; let cur = '', n = 0;
+    if (!(lines || []).some(endOf)) return { lines, n: 0 };
+    const L = String(entry.basic || '').split('\n'), secOf = []; let cur = '', n = 0;
     L.forEach((l, i) => { if (/^\s{0,3}#{1,2}\s/.test(l)) cur = bkKey(tHeadKey(l)); secOf[i] = /^\s{0,3}#{1,6}\s/.test(l) ? null : cur; });
     const keys = L.map(endKey), relK = k => { const m = k.match(/^([^：:]{1,20}[：:]\[\[[^\]]+\]\])(?:[（(].*[）)])?$/); return m ? m[1].replace(':', '：') : ''; }, lastK = k => { const m = k.match(/^([^：:]{1,20})[：:](.*[→⇒])([^→⇒]+)$/); return m ? m[1] + '：' + m[3] : ''; };
     let hk = head ? bkKey(tHeadKey(head)) : '';
+    // 34.29：本文になくて、前の追記にある行：その追記の行に付ける
+    const noteEnd = (hk, k, end) => {
+      const c = []; (Array.isArray(entry.notes) ? entry.notes : []).forEach((nt, ni) => { let hh = ''; String(nt.text || '').split('\n').forEach((l, li) => { const t = l.trim(); if (/^[▸▶►]/.test(t)) { hh = bkKey(tHeadKey(t)); return; } if (endKey(t) === k && subHeadOf(t) === null) c.push({ ni, li, l, here: hh === hk, ep: Number(nt.ep) || 0 }); }); });
+      const z = epAt(end, 'で'), hs = c.some(x => x.here) ? c.filter(x => x.here) : c, op = hs.filter(x => !endOf(x.l) && Math.max(x.ep, epAt(x.l, 'から')) < z); if (hs.some(x => epAt(x.l, 'で') === z) || !op.length || (!op[0].here && op.length > 1)) return false;
+      const x = op[op.length - 1]; entry.notes = entry.notes.map((nt, i) => i !== x.ni ? nt : Object.assign({}, nt, { text: String(nt.text).split('\n').map((l, j) => j === x.li ? l.replace(/\s*$/, '') + ' ' + end : l).join('\n') })); return true;
+    };
     const out = (lines || []).filter(x => {
       const t = String(x).trim(); if (/^(#{1,2}\s|[▸▶►])/.test(t)) { hk = bkKey(tHeadKey(t)); return true; }
       const end = endOf(t); if (!end || /^#{1,6}\s/.test(t) || /^\|/.test(t) || subHeadOf(t) !== null) return true;
       const k = endKey(t), from = /から\s*\}\}/.test(t), done = i => normText(normMarks(endOf(L[i])).replace(/[{}]/g, '')) === normText(normMarks(end).replace(/[{}]/g, ''));
       if (!k) return true;
-      const pick = f => { const c = keys.map((y, i) => i).filter(i => secOf[i] !== null && keys[i] && f(keys[i])), here = c.filter(i => secOf[i] === hk), a = here.length ? here : c; return { open: a.filter(i => !endOf(L[i])), done: a.some(i => endOf(L[i]) && done(i)), here: !!here.length }; };
+      const pick = f => { const c = keys.map((y, i) => i).filter(i => secOf[i] !== null && keys[i] && f(keys[i])), here = c.filter(i => secOf[i] === hk), a = here.length ? here : c; return { open: a.filter(i => !endOf(L[i]) && epAt(L[i], 'から') <= epAt(end, 'で')), done: a.some(i => endOf(L[i]) && done(i)), here: !!here.length }; };
       const put = i => { L[i] = String(L[i]).replace(/\s*$/, '') + ' ' + end; n++; };
       const p = pick(y => y === k);
       if (p.open.length) { if (!p.done && (p.here || p.open.length === 1)) put(p.open[p.open.length - 1]); return true; }
+      if (!p.done && noteEnd(hk, k, end)) { n++; return true; }
       if (p.done || from) return true;
       const r = relK(k), q = r ? pick(y => relK(y) === r) : pick(y => lastK(y) === k.replace(':', '：')); if (!q.here) return true;
       if (q.done) return false; if (q.open.length !== 1) return true; put(q.open[0]); return false;
@@ -1916,10 +1931,11 @@
   }
   // 本文の見出しの下へ足す。同じ小見出し・区切りの行があればその下へ、なければ見出しの終わりに作る。同じ行がもうあれば入れない
   //   → { n：足した行の数, moved：[{ ctx, text }]（本文に入った行・もうあった行。追記に同じ行が残っていたら外すため） }
-  function addBodySec(entry, sec, ep, bul) {
+  function addBodySec(entry, sec, ep, bul, ind) {
+    const I = new Set(ind || []), plainLab = x => isLabLine(stripMarks(x)), keyOf = x => ((stripMarks(noBullet(x)).match(/^([^：:]{1,20})[：:]/) || [])[1] || '').trim();
     const B = new Set(bul || []), L = String(entry.basic || '').split('\n'), res = { n: 0, moved: [] };
     const isH2 = l => /^\s{0,3}#{1,2}\s/.test(l), isH3 = l => /^\s{0,3}#{3,6}\s/.test(l), isSubB = l => subHeadOf(String(l).trim()) !== null, isLn = l => /^[▸▶►]/.test(String(l).trim()), isCut = l => isH3(l) || isSubB(l) || isLn(l);
-    const kind = t => /^\|/.test(t) ? '|' : /^- /.test(t) ? '-' : 'p';
+    const kind = t => /^\|/.test(t) ? '|' : /^\s*- /.test(t) ? '-' : 'p';
     const h = L.findIndex(l => isH2(l) && bkKey(tHeadKey(l)) === sec.head); if (h < 0) return res;
     const dflt = sec.mark || (ep > 0 ? markOf(ep) : '');
     const secEnd = () => { let e = h + 1; while (e < L.length && !isH2(L[e])) e++; return e; };
@@ -1933,18 +1949,44 @@
         for (let i = h + 1; i < e; i++) { if (p.kind === 'sub' ? (isH3(L[i]) || isSubB(L[i])) && subKey(String(L[i]).replace(/^\s*#{1,6}\s*/, '')) === ctx : isLn(L[i]) && bkKey(tHeadKey(L[i])) === ctx) { a = i + 1; break; } }
         if (a >= 0) { z = a; while (z < e && !isCut(L[z])) z++; }
       }
-      const have = new Set(a >= 0 ? L.slice(a, z).map(l => normText(noBullet(l))).filter(Boolean) : []);
-      let blk = ''; const put = [];
+      const have = new Map(), seen = l => { const k = normText(noBullet(l)); if (k) have.set(k, (have.get(k) || []).concat(l)); }; if (a >= 0) L.slice(a, z).forEach(seen);
+      // 34.29：「言葉：」の行と、その下に並べた行（kids）に分ける。字下げした行と、「弱点：」だけの行の下の、言葉のない行
+      const rows = []; let blk = '', top = null, open = false;
       for (const x of p.lines) {
-        if (markLine(x)) { blk = x.trim(); continue; }
+        if (markLine(x)) { blk = x.trim(); if (!open) top = null; continue; }
+        if (top && (I.has(top.x + '\u0001' + x) || (open && !KEY_ROW.test(x) && !/^(\||!\[\[|>|[※＊])/.test(x)))) { top.kids.push({ x, blk }); continue; }
+        rows.push(top = { x, blk, kids: [] }); if (!KEY_ROW.test(x)) { top = null; open = false; } else open = plainLab(x) && !ONE_LAB.test(stripMarks(x));
+      }
+      const kidText = (r, k, pre) => { const mk = marksIn(k.x) ? '' : k.blk || marksIn(r.x) || dflt; return pre + k.x + (mk ? ' ' + mk : ''); };
+      // 今ある行 at の下へ、並べた行を足す
+      const putKids = (at, r) => {
+        const wl = indW(L[at]), lab = plainLab(L[at]); let j = at + 1; for (; j < z; j++) { const t = L[j].trim(); if (!t || isCut(L[j])) break; if (indW(L[j]) >= wl + 2) continue; if (lab && !KEY_ROW.test(t) && !/^(\||!\[\[|>|[※＊])/.test(t)) continue; break; }
+        const old = L.slice(at + 1, j), last = old.filter(l => !markLine(l)).pop(), pre = last ? last.match(/^[\s　]*(?:[-*・●•]\s+)?/)[0] : ' '.repeat(wl + 2) + '- ', add = [];
+        for (const k of r.kids) {
+          const key = normText(noBullet(k.x)); if (!key) continue; res.moved.push({ ctx, text: key });
+          const same = old.concat(add).filter(l => normText(noBullet(l)) === key), t = kidText(r, k, pre); if (same.length && !again(k.x + ' ' + k.blk, same)) continue;
+          // 前の版で、別の行の下に入ってしまった同じ行は、こちらへ移す
+          for (let q = z - 1; q >= a; q--) if ((q < at || q >= j) && indW(L[q]) <= wl && normText(noBullet(L[q])) === key && marksIn(L[q]) === marksIn(t)) { let u = q - 1; while (u >= a && L[u].trim() && !KEY_ROW.test(L[u].trim()) && !isCut(L[u])) u--; if (u >= a && plainLab(L[u])) break; L.splice(q, 1); z--; if (q < at) { at--; j--; } res.n++; break; }
+          add.push(t);
+        }
+        L.splice(j, 0, ...add); z += add.length; res.n += add.length; add.forEach(seen);
+      };
+      const put = [];
+      for (const r of rows) {
+        const x = r.x; blk = r.blk;
+        if (r.kids.length) {
+          const kk = keyOf(x), lab = plainLab(x), kx = normText(noBullet(x)), hit = a < 0 ? [] : L.map((l, i) => i).filter(i => i >= a && i < z && KEY_ROW.test(L[i].trim()) && (lab ? keyOf(L[i]) === kk : normText(noBullet(L[i])) === kx)), at = hit.filter(i => plainLab(L[i])).pop() ?? hit.pop();
+          if (at !== undefined) { res.moved.push({ ctx, text: kx }); putKids(at, r); continue; }
+          if (lab) { res.moved.push({ ctx, text: kx }); if (put.length && kind(put[put.length - 1]) !== '-') put.push(''); put.push('- ' + stripMarks(x)); for (const k of r.kids) { res.moved.push({ ctx, text: normText(noBullet(k.x)) }); put.push(kidText(r, k, '  - ')); } continue; }
+        }
         const k = normText(noBullet(x)); if (!k) continue;
         res.moved.push({ ctx, text: k });
-        if (have.has(k)) continue;
-        have.add(k);
+        if (have.has(k) && !again(x + ' ' + blk, have.get(k))) continue;   // 34.29
+        seen(x);
         let t = (B.has(x) && !/^(- |\||!\[\[)/.test(x) ? '- ' : '') + x;
         if (!/\{\{[^}]*\}\}/.test(x) && (blk || dflt) && !/^\|/.test(x)) t += ' ' + (blk || dflt);
         if (put.length && kind(put[put.length - 1]) !== kind(t)) put.push('');
-        put.push(t);
+        put.push(t); for (const k2 of r.kids) { res.moved.push({ ctx, text: normText(noBullet(k2.x)) }); put.push(kidText(r, k2, '  - ')); }
       }
       if (!put.length) continue;
       res.n += put.filter(Boolean).length;
@@ -2103,7 +2145,7 @@
           const realH = realHeads(lines0);
           // 本文に同じ見出しがある欄は、本文のその見出しの下へ（追記には入れない）
           const bs = pickBodySecs(e, all0, realH), moved = [];
-          for (const sc of bs.secs) { const r = addBodySec(e, sc, ep, it.bul); if (r.n) updated.add(e); moved.push(...r.moved); }
+          for (const sc of bs.secs) { const r = addBodySec(e, sc, ep, it.bul, it.ind); if (r.n) updated.add(e); moved.push(...r.moved); }
           if (dropNoteMoved(e, moved)) updated.add(e);
           all = nestSubs(bs.rest, realH);
           // 「装備・所持品」の下のアイテム：ステータスの欄にまだ名前がなければ、所持品の行として足す（装備しているかは、文からは決めない）
@@ -2124,7 +2166,7 @@
           const ab = abil.concat(r.abil.filter(x => !abil.includes(x))); if (ab.length) addSectionLines(e, '能力', ab, 0);
         } else {
           // すでにある項目：説明は、取り込んだ時点の追記へ（本文の上にためない）。能力の行は「能力」の欄へ
-          const inBody = new Set(String(e.basic || '').split('\n').map(normText).filter(Boolean)), rest2 = keepLab(rest, x => /^[▸▶►]/.test(x) || isSubHead(x) || !inBody.has(normText(x)));   // 本文にもうある文（前に新しく作ったときの説明）は、追記に入れない
+          const inBody = new Set(String(e.basic || '').split('\n').map(normText).filter(Boolean)), rest2 = keepLab(rest, x => /^[▸▶►]/.test(x) || isSubHead(x) || !inBody.has(normText(x)) || again(x, String(e.basic || '').split('\n').filter(l => normText(l) === normText(x))));   // 本文にもうある文（前に新しく作ったときの説明）は、追記に入れない
           if (rest2.length && addNote(e, rest2, ep, nid, opts.from, opts.fromOne)) { updated.add(e); notesAdded.push({ name: e.name, ep }); }
           if (abil.length && addSectionLines(e, '能力', abil, ep)) updated.add(e);
         }
