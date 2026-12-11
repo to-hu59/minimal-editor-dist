@@ -566,6 +566,7 @@
         @media (max-width: 700px) { .wiki-sheet .wk-ins { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; } .wiki-sheet .wk-ins button { flex: none; } }
         #wk-ed-tools { position: sticky; top: 0; z-index: 6; background: #f3ede0; }
         #wk-ed-tools .wk-ins { position: static; }
+        .wiki-sheet .wk-ins button.hp { border-color: #23594e; background: #23594e; color: #fff; font-weight: 700; }
         .wiki-sheet .wk-ins button.own { border-color: #23594e; color: #23594e; background: #eef5f1; }
         .wiki-sheet .wk-ins button.mk { border-color: #b8923f; color: #8a6a22; }
         #wk-ed-tools .editor-tools { position: static; border: 1px solid #d9cdb8; border-radius: 10px; padding: 2px 6px; margin-top: 6px; }
@@ -2821,6 +2822,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 34.10（2026-12-11）</b><br>Wikiの編集画面に「？ 書き方」のボタンを足しました。書き方の一覧が開き、押すと書いている所に入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.9（2026-12-11）</b><br>更新履歴は最新の5件だけを出し、それより前はたたむようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.8（2026-12-11）</b><br>外で作ったWikiの取り込みで、いらない項目ができにくくなりました。項目にしなくてよさそうな名前は、はじめからチェックが外れています。<br>一度外した名前は作品ごとに覚えて、次の取り込みでも外しておきます。<br>名前が少しちがっても、今ある項目を選んで足せます。選んだ先も覚えます。<br>ZIPは、Wikiの文のファイルを先に読みます。読むファイルを選びなおすこともできます。<br>「AIに渡す一覧をコピー」で、今ある項目の名前と作らない名前をまとめてコピーできます。<br>本棚を状態やジャンルで分けたとき、見出しの下にできていた空白をなくしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.7（2026-12-11）</b><br>Wikiの項目のページを、1P・2P・3Pとタブで分けられるようにしました。編集画面の「＋ ページを分ける」で分けます。<br>すでにある別の項目のページも、「＋ ページをつなぐ」でタブに並べて行き来できます。<br>まだ読んでいない話のページには鍵がつきます。<br>「まとめて選ぶ・消す」のボタンを、Wikiの上の帯の鉛筆のとなりに置きました。</div>
@@ -15470,7 +15472,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '<label class="wk-label" for="wk-basic" style="margin-top:14px">本文（ここに全部書きます）</label>';
                 h += '<div class="wk-ins">' + wikiInsRowHtml(bookId) + '</div><div class="wk-headbar" id="wk-headbar"></div>';
                 h += '<div id="wk-ed-tools"></div><div id="wk-ed-slot"></div>';
-                h += `<textarea hidden id="wk-basic" rows="12" placeholder="例：主人公の親友。ムードメーカー。&#10;&#10;上のボタンを押すと、「家族構成」「出演作品」などのひな形が入ります。">${wEsc(d.basic)}</textarea><details class="wk-more"><summary>書き方を見る</summary><div class="wk-muted" style="font-size:12px;line-height:1.8">・「【2P】お仕事」と書いた行から下は、次のページになり、ページの上にタブが並びます（「＋ ページを分ける」でも入ります）。「【4P】2部の記録 {{45話から}}」と書くと、45話を読むまで鍵がつきます。1ページ目の名前は「【1P】名前」で変えられます<br>・「【2P】[[名前]]」と書くと、すでにあるその項目のページが 2P になります（「＋ ページをつなぐ」でも入ります）。別々のページのまま、どちらからでもタブで行き来できます<br>・同じ名前の行を話数を変えて書くと、その話からは新しい値だけが出ます（例：- HP：100 ／ - HP：250 {{12話から}}）<br>・行のうしろに {{12話から}} と書くと、その行は12話まで読むと見えます<br>・[[名前]] と書くと、その項目へのリンクになります<br>・「## ▸ 関連」の下に「- [[栄誉賞]]（戦争の功績で受けた）{{12話から}}」と書いて保存すると、その項目が、このページの関連になります。「- 国家 > C王国 > 首都a」のように > でつなぐと、順に中へ入ります（字下げでも入れ子）。まだ無い項目は、たずねてから作ります<br><button type="button" class="wk-mini" data-w="tpl" style="margin-top:6px">ナムウィキ風のひな形をまとめて入れる</button><br>見出しには番号が付き、上に目次が出ます（ナムウィキ風）。「## 見出し」はいつも開いている見出し、「## ▸ 見出し」と「▸ 項目」はたためる見出し・項目です（字下げで入れ子）。{{26話から}} で鍵と、ネタバレの注意書き。文の途中の ［＊補足］ は脚注になります。「プロフィール」「家族構成」の欄は、いちばん上の表になります。書式：「## 見出し」「- 箇条書き」（空白2つで、ひとつ下の階層）「**太字**」「> 引用」「---」。話へのリンクは {{3話}}、項目へのリンクは [[名前]]（登録してある名前は、自動でリンク）</div>`;
+                h += `<textarea hidden id="wk-basic" rows="12" placeholder="例：主人公の親友。ムードメーカー。&#10;&#10;上のボタンを押すと、「家族構成」「出演作品」などのひな形が入ります。">${wEsc(d.basic)}</textarea><details class="wk-more"><summary>くわしい書き方</summary><div class="wk-muted" style="font-size:12px;line-height:1.8">・「【2P】お仕事」と書いた行から下は、次のページになり、ページの上にタブが並びます（「＋ ページを分ける」でも入ります）。「【4P】2部の記録 {{45話から}}」と書くと、45話を読むまで鍵がつきます。1ページ目の名前は「【1P】名前」で変えられます<br>・「【2P】[[名前]]」と書くと、すでにあるその項目のページが 2P になります（「＋ ページをつなぐ」でも入ります）。別々のページのまま、どちらからでもタブで行き来できます<br>・同じ名前の行を話数を変えて書くと、その話からは新しい値だけが出ます（例：- HP：100 ／ - HP：250 {{12話から}}）<br>・行のうしろに {{12話から}} と書くと、その行は12話まで読むと見えます<br>・[[名前]] と書くと、その項目へのリンクになります<br>・「## ▸ 関連」の下に「- [[栄誉賞]]（戦争の功績で受けた）{{12話から}}」と書いて保存すると、その項目が、このページの関連になります。「- 国家 > C王国 > 首都a」のように > でつなぐと、順に中へ入ります（字下げでも入れ子）。まだ無い項目は、たずねてから作ります<br><button type="button" class="wk-mini" data-w="tpl" style="margin-top:6px">ナムウィキ風のひな形をまとめて入れる</button><br>見出しには番号が付き、上に目次が出ます（ナムウィキ風）。「## 見出し」はいつも開いている見出し、「## ▸ 見出し」と「▸ 項目」はたためる見出し・項目です（字下げで入れ子）。{{26話から}} で鍵と、ネタバレの注意書き。文の途中の ［＊補足］ は脚注になります。「プロフィール」「家族構成」の欄は、いちばん上の表になります。書式：「## 見出し」「- 箇条書き」（空白2つで、ひとつ下の階層）「**太字**」「> 引用」「---」。話へのリンクは {{3話}}、項目へのリンクは [[名前]]（登録してある名前は、自動でリンク）</div>`;
                 h += '<details class="wk-more"' + ((d.sections || []).length || (d.rels || []).length || (d.events || []).length ? '' : '') + '><summary>今までの入れ方（欄 ' + (d.sections || []).length + '・関連 ' + (d.rels || []).length + '・出来事 ' + (d.events || []).length + '）</summary><div class="wk-muted" style="font-size:12px">前に入れたものは、ここで直せます。新しく書くときは、上の本文とボタンを使ってください。</div>' + ((d.sections || []).length || (d.rels || []).length || (d.events || []).length ? '<button type="button" class="wk-btn" data-w="legacy" style="margin-top:8px;border-style:dashed">↑ ここの欄・関連・出来事を、本文に書きかえる</button>' : '');
                 h += '<div class="wk-label">欄（ステータス・出演作品・家族構成など。使うものだけ）</div><div class="wk-muted" style="font-size:12px">項目のページでは、基本情報の下にボタンで並びます。押すと開きます。右の値に、登録してある項目の名前（例：妻｜ソフィア）を入れると、項目のページでその行を押して、その人のページへ移れます。まだ項目がない人は ［［名前］］ と書くと、あとで作れます。</div></details>';
                 h += '<datalist id="wk-entry-names">' + wikiEntries(bookId).filter(x => x.id !== wikiState.editId).map(x => '<option value="' + wEsc(x.name) + '">').join('') + '</datalist>';
@@ -16056,7 +16058,27 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiInsCustom(bookId) { const bk = state.books.find(b => b.id === bookId); return (bk && bk.wikiInsCustom) || []; }
         function wikiInsRowHtml(bookId) {
             const fixed = WIKI_INS.filter(t => !t[3]), sub = WIKI_INS.filter(t => t[3]), lab = { 'かっこ': ['[ ]', 'ステータスなどの [ ] を入れます（選んだ文字は、囲みます）'], 'リンク': ['[[ ]]', '項目へのリンク [[名前]] を入れます（選んだ文字は、囲みます）'] }, btn = t => '<button type="button" data-w="ins" data-k="' + wEsc(t[0]) + '"' + (t[0] === 'ページを分ける' ? ' class="pg" title="ここから下を、次のページ（タブ）にします"' : t[0] === 'ページをつなぐ' ? ' class="pg" title="すでにある別の項目のページを、タブとしてつなぎます"' : t[3] ? ' class="sub"' : '') + (lab[t[0]] ? ' title="' + wEsc(lab[t[0]][1]) + '" aria-label="' + wEsc(lab[t[0]][1]) + '"' : '') + '>＋ ' + wEsc(lab[t[0]] ? lab[t[0]][0] : t[0]) + '</button>';
-            return fixed.map(btn).join('') + wikiInsCustom(bookId).map(c => '<button type="button" class="own" data-w="ins" data-k="c:' + wEsc(c.id) + '" title="長押し（右クリック）で、直す・消す">＋ ' + wEsc(c.name) + '</button>').join('') + '<button type="button" class="sub mk" data-w="insnew">＋ ボタンを作る</button>' + '<button type="button" class="own" data-w="castsave" title="このページの [[名前]] の行を、まとまりとして保存します">👥 メンバーを登録</button><button type="button" class="own" data-w="castins" title="登録したメンバーを、書いている所に入れます">👥 メンバーを入れる</button>' + sub.map(btn).join('');
+            return '<button type="button" class="hp" data-w="wkhelp">？ 書き方</button>' + fixed.map(btn).join('') + wikiInsCustom(bookId).map(c => '<button type="button" class="own" data-w="ins" data-k="c:' + wEsc(c.id) + '" title="長押し（右クリック）で、直す・消す">＋ ' + wEsc(c.name) + '</button>').join('') + '<button type="button" class="sub mk" data-w="insnew">＋ ボタンを作る</button>' + '<button type="button" class="own" data-w="castsave" title="このページの [[名前]] の行を、まとまりとして保存します">👥 メンバーを登録</button><button type="button" class="own" data-w="castins" title="登録したメンバーを、書いている所に入れます">👥 メンバーを入れる</button>' + sub.map(btn).join('');
+        }
+        // ---- 34.10：書き方一覧（編集画面の「？ 書き方」）。[書き方, 説明, 押したときに入れるもの]。入れるものは、上のボタンの名前か、t:（書いている所に）・b:（行として）＋文＋区切り＋選んでおく言葉
+        const WK_HELP = [
+            ['リンク', [['[[名前]]', 'その項目へのリンク。まだない項目は赤い印になり、押すと作れます', 'リンク'], ['[[名前#見出し]]', 'その項目のページの、見出しの所へ飛びます', 't:[[名前#見出し]]\u0002名前'], ['![[絵の名前]]', '画像の棚の絵を出します', '画像'], ['{{3話}}', 'その話へのリンク', 't:{{3話}}\u00023'], ['[*補足]', '文の終わりに書くと、ページの下に注として出ます', 't:[*補足]\u0002補足']], '登録してある名前と別の呼び方は、[[ ]] がなくてもリンクになります。[[主人公]] のように書きたいときは、その人の「別の呼び方」に「主人公」を足します。'],
+            ['いつから・いつまで', [['{{12話から}}', '行の終わりに。その話まで読むと出ます', '何話から'], ['{{50話で 婚約解消}}', '行の終わりに。その話から線が引かれます', '何話で線'], ['- HP：100\n- HP：250 {{12話から}}', '同じ名前の行を話数を変えて書くと、新しい値に替わります', 'b:- HP：100\n- HP：250 {{12話から}}\n\u0002100']]],
+            ['見出しと文字', [['## 見出し', 'いつも開いている見出し', '見出し'], ['## ▸ 見出し', '押すと開く、たためる見出し', 'たためる見出し'], ['- 文\n  - 文', '箇条書き。空白2つで1段下がります', 'b:- 文\n  - 文\n\u0002文'], ['**文字**', '太字', 't:**文字**\u0002文字'], ['漢字《かんじ》', 'ふりがな', 't:漢字《かんじ》\u0002漢字'], ['> 文', '引用', 'b:> 文\n\u0002文'], ['---', '区切り線', 'b:---\n\u0002'], ['| 名前 | 説明 |\n| --- | --- |\n| あ | い |', '表', 'b:| 名前 | 説明 |\n| --- | --- |\n| あ | い |\n\u0002名前']]],
+            ['人と組織のつながり', [['## ▸ 関係\n- 親友：[[名前]]（ひとこと）', '左に、相手がその人にとって何かを書きます。相手のページと相関図にも出ます', '関係'], ['## ▸ 所属\n- 所属：[[組織]]（役職）', '組織のページの人員にも出ます', 'b:## ▸ 所属\n- 所属：[[組織]]（役職）\n\u0002組織'], ['## ▸ 人員\n- 団長：[[名前]]', '組織のページに書きます。その人のページの所属にも出ます', 'b:## ▸ 人員\n- 団長：[[名前]]\n\u0002団長']]],
+            ['ステータス', [['## ▸ ステータス\n[筋力 - 10]\n[魔力 - 25] {{8話から}}', 'ステータスの画面になります。上がったら、同じ名前の行をもう1つ書きます', 'b:## ▸ ステータス\n[筋力 - 10]\n[魔力 - 25]\n\u0002筋力']]],
+            ['ページのタブ', [['【2P】お仕事', 'ここから下が、次のページになります', 'ページを分ける'], ['【2P】[[名前]]', '別の項目のページを、タブとして並べます', 'ページをつなぐ'], ['【3P】正体 {{45話から}}', 'その話を読むまで、鍵がつきます', '']]]
+        ];
+        function wikiHelpOpen() {
+            document.getElementById('wk-help')?.remove(); const ov = document.createElement('div'); ov.id = 'wk-help';
+            ov.innerHTML = '<style>#wk-help{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}#wk-help>.bx{width:100%;max-width:1080px;max-height:92vh;display:flex;flex-direction:column;background:#f5ede0;border-radius:16px;color:#3b2f1e;overflow:hidden}#wk-help .hd{display:flex;align-items:center;gap:4px 12px;padding:10px 10px 8px 16px;border-bottom:1px solid #e3d7bd}#wk-help .hd b{font-size:16px}#wk-help .hd span{font-size:12px;opacity:.75;flex:1 1 0;min-width:0}#wk-help .hd b,#wk-help .hd button{flex:none}#wk-help .hd button{border:1px solid #c9b88f;background:#fff;border-radius:10px;padding:8px 14px;font-size:14px;color:inherit}'
+                + '#wk-help .bd{overflow:auto;padding:4px 14px 16px}#wk-help .cl{columns:2;column-gap:20px}#wk-help section{padding-top:8px}#wk-help h4{break-after:avoid;margin:0 0 3px;font-size:14px;font-weight:700;color:#23594e}#wk-help .r{break-inside:avoid;display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #e9dfc9;font-size:13px;line-height:1.5}#wk-help .r>button,#wk-help .r>code{display:block;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-weight:700;color:#3b2f1e;background:#fff;border:1px solid #c9b88f;border-radius:8px;padding:5px 9px;min-height:30px}#wk-help .r>code{border-style:dashed;background:none}#wk-help .r>button:hover,#wk-help .r>button:focus-visible{border-color:#23594e;background:#eef5f1}#wk-help p{margin:5px 0 0;font-size:12px;line-height:1.6;opacity:.85}@media(max-width:760px){#wk-help .cl{columns:1}}</style>'
+                + '<div class="bx" role="dialog" aria-label="Wikiの書き方一覧"><div class="hd"><b>書き方一覧</b><span>白い所を押すと、書いている所に入ります</span><button type="button" data-h="x">閉じる</button></div><div class="bd"><div class="cl">'
+                + WK_HELP.map((g, i) => '<section><h4>' + wEsc(g[0]) + '</h4>' + g[1].map((r, j) => '<div class="r">' + (r[2] ? '<button type="button" data-h="' + i + '-' + j + '">' + wEsc(r[0]) + '</button>' : '<code>' + wEsc(r[0]) + '</code>') + '<div>' + wEsc(r[1]) + '</div></div>').join('') + (g[2] ? '<p>' + wEsc(g[2]) + '</p>' : '') + '</section>').join('') + '</div></div></div>';
+            ov.addEventListener('mousedown', e => { if (e.target.closest('[data-h]')) e.preventDefault(); });
+            const key = e => { if (e.key === 'Escape' && document.body.contains(ov)) { e.stopPropagation(); close(); } }, close = () => { ov.remove(); document.removeEventListener('keydown', key, true); };
+            ov.onclick = e => { const b = e.target.closest('[data-h]'); if (e.target === ov || (b && b.dataset.h === 'x')) { close(); return; } if (!b) return; const [i, j] = b.dataset.h.split('-').map(Number); close(); wikiInsert(WK_HELP[i][1][j][2]); };
+            document.addEventListener('keydown', key, true); document.body.appendChild(ov);
         }
         function wikiInsRefresh() { const bookId = state.currentBookId; document.querySelectorAll('.wiki-sheet .wk-ins').forEach(r => { r.innerHTML = wikiInsRowHtml(bookId); }); }
         // 作る・直す窓（id があれば直す）
@@ -16572,6 +16594,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (String(k).startsWith('img:')) {   // 画像：書いている所に「![[名前]]」
                 const v = ta.value, a = ta.selectionStart == null ? v.length : ta.selectionStart, b = ta.selectionEnd == null ? a : ta.selectionEnd, ins = '![[' + String(k).slice(4) + ']]';
                 ta.value = v.slice(0, a) + ins + v.slice(b); ta.focus(); ta.setSelectionRange(a + ins.length, a + ins.length); ta.dispatchEvent(new Event('input', { bubbles: true })); return;
+            }
+            if (/^[tb]:/.test(String(k))) {   // 34.10：書き方一覧から。t は書いている所へ（選んだ文字があれば、それを囲む）、b は行として
+                const [x, w] = String(k).slice(2).split('\u0002');
+                if (String(k)[0] === 'b') t = ['', x, w || '\u0000'];
+                else {
+                    const v = ta.value, a = ta.selectionStart == null ? v.length : ta.selectionStart, b = ta.selectionEnd == null ? a : ta.selectionEnd, sel = v.slice(a, b).includes('\n') ? '' : v.slice(a, b), ww = sel || w, i = x.indexOf(w), ins = x.slice(0, i) + ww + x.slice(i + w.length), at = sel || a === b ? a : b;
+                    ta.value = v.slice(0, at) + ins + v.slice(b); ta.focus(); ta.setSelectionRange(at + i, at + i + ww.length); ta.dispatchEvent(new Event('input', { bubbles: true })); return;
+                }
             }
             if (!t && String(k).startsWith('c:')) { const c = wikiInsCustom(state.currentBookId).find(x => x.id === String(k).slice(2)); if (c) { const body = c.body && c.body.trim() ? c.body : '## ▸ ' + c.name + '\n- '; const nm0 = body.match(/\[\[(名前)\]\]/); t = [c.name, body.replace(/\n*$/, '\n'), nm0 ? '名前' : '\u0000']; } }
             if (!t) return;
@@ -18402,6 +18432,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             if (act === 'asof-reset') { wikiState.asOf = null; wikiRender(); return; }
             if (act === 'ins') { wikiInsert(el.dataset.k); return; }
+            if (act === 'wkhelp') { wikiHelpOpen(); return; }
             if (act === 'insnew') { wikiInsEdit(null); return; }
             if (act === 'castsave') { wikiCastSave(); return; }
             if (act === 'castins') { wikiCastIns(); return; }
@@ -18973,8 +19004,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '34.9';
-        const APP_BUILD = '20261211145715';
+        const APP_VERSION = '34.10';
+        const APP_BUILD = '20261211150908';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
