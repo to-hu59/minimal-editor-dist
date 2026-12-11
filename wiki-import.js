@@ -1594,6 +1594,35 @@
   const ITEM_SEC = /^(装備品?|所持品|持ち物|アイテム|インベントリ)([・／\/と](装備品?|所持品|持ち物|アイテム))*$/;
   const marksIn = x => (String(x).match(/\{\{[^}]*\}\}/g) || []).join(' ');
   const markLine = x => /^(\{\{[^}]*\}\}\s*)+$/.test(String(x).trim());
+  // ===== 34.17：「▸ 攻略」の欄（状態・好感度・関係・出来事など）は、人物の本文の「## ▸ 攻略」へ。時点の印つきで足し、今と同じ値は入れない =====
+  const RT_SEC = /^(攻略|好感度)(状態|状況|情報|の?記録|メモ)?$/, RT_MK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, rtEp = x => Number((String(normMarks(x)).match(RT_MK) || [])[1]) || 0;
+  const rtKey = x => (stripMarks(String(x)).replace(/^\s*(?:- |[・●*]\s*)/, '').match(/^([^：:\s][^：:]{0,15}?)\s*[：:]/) || [])[1] || '', rtVal = x => normText(stripMarks(String(x)).replace(/^\s*(?:- |[・●*]\s*)/, '').replace(/^[^：:]{1,16}[：:]\s*/, ''));
+  function pickRtLines(lines) {
+    const out = { rest: [], rows: [] }; let on = false, mark = '', blk = '', label = '';
+    for (const x of lines) {
+      const t = String(x).trim();
+      if (/^(#{1,6}\s|[▸▶►])/.test(t)) { on = RT_SEC.test(bkKey(tHeadKey(t))); mark = on ? marksIn(t) : ''; blk = label = ''; if (!on) out.rest.push(x); continue; }
+      if (!on) { out.rest.push(x); continue; }
+      if (!t) continue; if (markLine(t)) { blk = t; continue; }
+      const b = t.replace(/^(?:- |[・●*]\s*)/, '').trim(), k = rtKey(b); if (k && !rtVal(b)) { label = k; continue; }   // 「出来事：」だけの行：下の行の名前
+      if (k) label = /^(出来事|できごと|イベント)$/.test(k) ? k : '';
+      out.rows.push({ t: k || !label ? b : label + '：' + b, mark: marksIn(b) ? '' : blk || mark });
+    }
+    return out;
+  }
+  function addRtBody(entry, rows, ep) {
+    const L = String(entry.basic || '').replace(/\s+$/, '').split('\n'), isH = l => /^\s{0,3}#{1,4}\s/.test(l), n0 = L.length; let h = L.findIndex(l => isH(l) && RT_SEC.test(bkKey(tHeadKey(l)))), n = 0;
+    for (const r of rows) {
+      const line = '- ' + r.t + (marksIn(r.t) ? '' : r.mark ? ' ' + r.mark : ep > 0 ? ' ' + markOf(ep) : ''), k = rtKey(line), v = rtVal(line), at = rtEp(line);
+      if (h < 0) { if (L.length === 1 && !L[0].trim()) L.length = 0; else L.push(''); L.push('## ▸ 攻略'); h = L.length - 1; }
+      let e = h + 1; while (e < L.length && !isH(L[e])) e++; let z = e; while (z > h + 1 && !L[z - 1].trim()) z--;
+      let same = -1, now = null, blk = 0, dup = false;
+      for (let i = h + 1; i < z; i++) { const t = L[i].trim(); if (!t) { blk = 0; continue; } if (markLine(t)) { blk = rtEp(t); continue; } if (rtKey(t) !== k) continue; same = i; const p = rtEp(t) || blk; if (rtVal(t) === v && (p === at || /^(出来事|できごと|イベント)$/.test(k))) dup = true; if (p <= at && (!now || p >= now.p)) now = { p, v: rtVal(t) }; }
+      if (dup || (k && !/^(出来事|できごと|イベント)$/.test(k) && now && now.v === v)) continue;
+      L.splice(same >= 0 ? same + 1 : z, 0, line); n++;
+    }
+    if (n) entry.basic = L.join('\n') + '\n'; return n;
+  }
   function pickBodySecs(entry, lines, realH) {
     const heads = new Set(String(entry.basic || '').split('\n').filter(l => /^\s{0,3}#{1,2}\s/.test(l)).map(l => bkKey(tHeadKey(l))).filter(Boolean));
     const out = { rest: [], secs: [] }; let cur = null;
@@ -1767,6 +1796,8 @@
           if ((e.category || '') !== 'まとめ') warnings.push('「' + e.name + '」は、見出しごとに使用者や説明を書いたページです。種類を「まとめ」にすると、見出しが小さい項目になります（今の種類：' + (e.category || '未分類') + '）');
         }
       }
+      let rtRows = [];
+      if (lines0.length && !it.digest && (e.category || '') === '人物') { const rt = pickRtLines(lines0); if (rt.rows.length) { rtRows = rt.rows; lines0 = rt.rest; } }   // 34.17：「▸ 攻略」
       if (lines0.length) {
         // かぎかっこのステータスの行は、書いたとおりの形でステータスの欄へ（追記・本文には入れない）
         // 人物の表は、見出しごと本文へ（追記に入れると、つながりにならないので）
@@ -1817,14 +1848,16 @@
         for (const r of relPick.rels) if (addRelBody(e, r, isNew ? 0 : ep) && !isNew) updated.add(e);
         for (const sc of postPick.secs) { if (!isNew && dropMovedLines(e, sc)) updated.add(e); if (addPostBody(e, sc, isNew ? 0 : ep) && !isNew) updated.add(e); }   // 「▸ 人員・役職」「▸ 所属」の行は、本文の同じ見出しへ
       }
+      if (rtRows.length && addRtBody(e, rtRows, ep) && !isNew) updated.add(e);
       for (const js of whole ? [] : it.jobSecs || []) {
         // 30.6：前の版で追記に入った同じ行は、追記から外す（本文の見出しへ移るので、2か所に残さない）
         if (!isNew && dropMovedLines(e, { head: js.title, lines: js.lines.filter(l => !/^(\{\{[^}]*\}\}\s*)+$/.test(String(l).trim()) && !/^\s{0,3}#{1,6}\s/.test(String(l))).map(l => ({ orig: l })) })) updated.add(e);
         if (js.lines.length && mergeJobSec(e, js.title, js.lines) && !isNew) updated.add(e);
       }
-      for (const n of it.notes || []) {
+      for (let n of it.notes || []) {
         let nep = ep;
         if (n.tp) { const x = opts.epOf ? opts.epOf(n.tp) : 0; if (x) nep = x; else warnings.push('「' + it.name + '」の追記の時点（' + (n.tpText || n.tp.text) + '）が見つからないので、取り込む時点に入れました'); }
+        if ((e.category || '') === '人物') { const rt = pickRtLines(n.lines); if (rt.rows.length) { if (addRtBody(e, rt.rows, nep) && !isNew) updated.add(e); n = { ...n, lines: rt.rest }; } }
         const ptn = pickPersonTables(n.lines); for (const tb of ptn.tables) if (addPersonTable(e, tb, nep) && !isNew) updated.add(e);
         const ssN = pickStatSec(ptn.rest);
         const pk = pickStatBr(itemLines(ssN.lines), statKeysOf(e).concat(ssN.keys)), brKeys = new Set(pk.groups.map(g => g.key));
