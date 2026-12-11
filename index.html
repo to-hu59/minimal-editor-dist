@@ -447,6 +447,25 @@
             .wiki-sheet .hb-pcds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .wiki-sheet .hb-wcds { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wiki-sheet .hb-ctiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 14px; } .wiki-sheet .hb-nav { margin: 0 0 40px; } .wiki-sheet .hb-fcs { grid-template-columns: minmax(0, 1fr); } .wiki-sheet .hb-ctile span { font-size: 14px; overflow-wrap: anywhere; }
         }
         .wiki-sheet .hb input[type=text], .wiki-sheet .hb select, .wiki-sheet .hb textarea { background: var(--hb-card); color: var(--hb-ink); border-color: var(--hb-line); }
+        /* 34.1：運命の記録を書く画面 */
+        #ftq { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.4); display: flex; align-items: flex-end; justify-content: center; } .ftq { width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; background: #f5ede0; color: #3b2f1e; border-radius: 18px 18px 0 0; padding: 16px 16px calc(env(safe-area-inset-bottom,0px) + 14px); font: 400 15px/1.5 sans-serif; }
+        .ftq h3 { margin: 0 0 10px; font: 700 17px/1.4 sans-serif; } .ftq > b { display: block; margin: 10px 0 5px; font-size: 13px; color: #6d5a3c; } .ftq input { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #c9b88f; border-radius: 12px; background: #fff; color: inherit; font-size: 16px; } .ftq #ftq-wn { margin-top: 6px; } .ftq [hidden] { display: none; }
+        .ftq-c { display: flex; flex-wrap: wrap; gap: 6px; } .ftq-c button { min-height: 36px; padding: 5px 13px; border: 1px solid #c9b88f; border-radius: 20px; background: #fff; color: inherit; font-size: 14px; overflow-wrap: anywhere; } .ftq-c button[aria-pressed="true"] { background: #23594e; border-color: #23594e; color: #fff; font-weight: 700; } .ftq-c i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: #6b6394; } .ftq-c i.hb-st-x { background: #b03a4a; } .ftq-c i.hb-st-chg { background: #93681a; } .ftq-c i.hb-st-new { background: #4a7a2a; }
+        .ftq-p { margin: 12px 0 10px; padding: 8px 12px; border: 1px dashed #c9b88f; border-radius: 12px; background: #fff; overflow-wrap: anywhere; } .ftq-p span { font-size: 12px; color: #6d5a3c; } .ftq-p em { display: block; font-style: normal; font-size: 13px; color: #a03030; } .ftq-b { display: flex; gap: 8px; } .ftq-b button { min-height: 44px; padding: 8px 18px; border: 1px solid #c9b88f; border-radius: 12px; background: #fff; color: inherit; font-size: 15px; } .ftq-b button[data-k="ok"] { flex: 1; background: #23594e; border-color: #23594e; color: #fff; font-weight: 700; } .ftq-b button:disabled { opacity: .45; } .ftq .ftq-o { display: block; margin: 10px auto 0; padding: 4px 10px; font-size: 13px; color: #23594e; text-decoration: underline; } .ftq button:focus-visible, .ftq input:focus-visible { outline: 2px solid #23594e; outline-offset: 1px; }
+        .wiki-sheet .ft { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); grid-template-rows: auto auto 1fr; gap: 6px 14px; align-items: start; } .wiki-sheet .ft-l { grid-column: 1; grid-row: 1 / 4; min-width: 0; } .wiki-sheet .ft-tabs, .wiki-sheet .ft-r, .wiki-sheet .ft-c { grid-column: 2; min-width: 0; }
+        .wiki-sheet .ft-ins { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; } .wiki-sheet .ft-ins > span { font: 700 13px/1 sans-serif; color: #6d5a3c; width: 56px; } .wiki-sheet .ft-ins button, .wiki-sheet #ft-cand button { font-size: 13px; line-height: 1.2; min-height: 34px; padding: 6px 12px; border-radius: 999px; border: 1px solid #c9b88f; background: #fff; color: #3b2f1e; cursor: pointer; } .wiki-sheet .ft-ins button i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--s); padding: 0; } .wiki-sheet .ft-ins button.on { background: #23594e; border-color: #23594e; color: #fff; }
+        .wiki-sheet #ft-ta { display: block; width: 100%; box-sizing: border-box; margin: 0; height: calc(100vh - 290px); height: calc(100dvh - 290px); min-height: 300px; resize: vertical; background: #fff; border: 1px solid #c9b88f; border-radius: 10px; padding: 10px 12px; font: 16px/1.85 sans-serif; color: #2a2118; }
+        .wiki-sheet .ft-tabs { display: flex; align-items: center; } .wiki-sheet .ft-tabs button { flex: none; white-space: nowrap; font: 700 14px/1.2 sans-serif; min-height: 36px; padding: 6px 15px; border: 1px solid #23594e; background: #fff; color: #23594e; margin-left: -1px; cursor: pointer; } .wiki-sheet .ft-tabs button[data-v="w"] { display: none; } .wiki-sheet .ft-tabs button[data-v="z"] { border-radius: 9px 0 0 9px; } .wiki-sheet .ft-tabs button[data-v="k"] { border-radius: 0 9px 9px 0; } .wiki-sheet .ft-tabs button.pc { background: #23594e; color: #fff; } .wiki-sheet .ft-tabs label { margin: 0 0 0 auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6d5a3c; min-width: 0; } .wiki-sheet .ft-tabs select { width: auto; max-width: 150px; margin: 0; padding: 6px 8px; font-size: 14px; }
+        .wiki-sheet #ft-fig .hb { margin: 0; min-height: 0; border-radius: 10px; overflow: hidden; } .wiki-sheet #ft-fig .hb-bd { padding: 14px 14px 16px; }
+        .wiki-sheet #ft-ck { border: 1px solid #d9cdb8; border-radius: 10px; background: #faf5ea; padding: 8px 12px; font-size: 14px; line-height: 1.6; color: #3b2f1e; } .wiki-sheet #ft-ck > b { color: #23594e; } .wiki-sheet #ft-ck button { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid #e3d7bd; background: none; padding: 7px 0; margin-top: 5px; font-size: 14px; color: #3b2f1e; cursor: pointer; } .wiki-sheet #ft-ck button b { color: #a33a2c; margin-right: 8px; }
+        .wiki-sheet #ft-cand { margin-top: 8px; border: 1px dashed #c9b88f; border-radius: 10px; padding: 8px 12px 10px; font-size: 13px; color: #6d5a3c; } .wiki-sheet #ft-cand button { margin: 6px 6px 0 0; }
+        .wiki-sheet .ft-help dl { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); gap: 0 12px; margin: 0; font-size: 14px; line-height: 1.6; color: #3b2f1e; } .wiki-sheet .ft-help dt, .wiki-sheet .ft-help dd { margin: 0; padding: 5px 0; border-top: 1px solid #e3d7bd; overflow-wrap: anywhere; } .wiki-sheet .ft-help dt { font-weight: 700; }
+        .wiki-sheet .ft-s0 { margin: 4px 0 8px; font-size: 14px; line-height: 1.6; color: #6d5a3c; } .wiki-sheet .ft-s0 > b { display: block; font-size: 17px; color: #3b2f1e; } .wiki-sheet .ft-st { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-bottom: 12px; } .wiki-sheet .ft-st button { display: flex; flex-direction: column; text-align: left; border: 1px solid #c9b88f; border-radius: 12px; background: #fff; padding: 12px 14px; color: #3b2f1e; font-size: 13px; line-height: 1.6; cursor: pointer; } .wiki-sheet .ft-st b { font-size: 16px; color: #23594e; } .wiki-sheet .ft-st em { font-style: normal; margin-top: 6px; white-space: pre-wrap; color: #6d5a3c; }
+        @media (max-width: 860px) {
+            .wiki-sheet .ft { display: block; } .wiki-sheet .ft-tabs { margin-bottom: 8px; } .wiki-sheet .ft-tabs button[data-v="w"] { display: block; border-radius: 9px 0 0 9px; margin-left: 0; } .wiki-sheet .ft-tabs button[data-v="z"] { border-radius: 0; } .wiki-sheet .ft-tabs button.pc { background: #fff; color: #23594e; } .wiki-sheet .ft-tabs button.on { background: #23594e; color: #fff; } .wiki-sheet .ft-tabs label span { display: none; }
+            .wiki-sheet .ft[data-tab="w"] .ft-r, .wiki-sheet .ft[data-tab="w"] .ft-tabs label, .wiki-sheet .ft[data-tab="z"] .ft-l, .wiki-sheet .ft[data-tab="k"] .ft-l { display: none; } .wiki-sheet .ft-c { margin-top: 8px; }
+            .wiki-sheet .ft-ins { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-right: -14px; } .wiki-sheet .ft-ins > span { width: auto; } .wiki-sheet .ft-ins > * { flex: none; } .wiki-sheet #ft-ta { height: calc(100vh - 360px); height: calc(100dvh - 360px); min-height: 260px; } .wiki-sheet .ft-help dl { display: block; } .wiki-sheet .ft-help dd { border: 0; padding: 0 0 6px; }
+        }
         .wiki-sheet .wk-plinks { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
         .wiki-sheet .wk-plinks button { border: 1px solid #c9b88f; background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; min-height: 34px; color: #3b2f1e; cursor: pointer; }
         .wiki-sheet .wk-nav { margin-top: 12px; border: 1px solid #b9a77f; border-radius: 10px; overflow: hidden; background: #fff; }
@@ -1552,6 +1571,12 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .classification-choice.is-genre[aria-pressed=true] { background:#b8923f40; border-color:#b8923f; }
 #new-class-selected .classification-choice.is-genre { background:#b8923f22; color:#7a5a14; border-color:#b8923f88; }
 .classification-choice:focus-visible { outline:2px solid #23594e; outline-offset:1px; }
+.label-box { font-size:12px; } .label-chips { display:flex; flex-wrap:wrap; gap:4px; } .label-chips:not(:empty) { margin-bottom:6px; }
+.label-chips button { min-height:34px; padding:4px 10px; border:1px solid #23594e66; border-radius:20px; background:#23594e15; color:#23594e; font-size:12px; overflow-wrap:anywhere; text-align:left; }
+.label-entry { display:flex; gap:4px; } .label-entry select, .label-entry input { flex:1 1 0; min-width:0; width:0; min-height:38px; padding:4px 8px; border:1px solid #d9cfbf; border-radius:10px; background:#fff; color:#4b3f35; font-size:12px; }
+.label-entry button { flex:none; min-height:38px; padding:4px 12px; border:1px solid #d9cfbf; border-radius:10px; background:#fff; color:#23594e; font-weight:700; font-size:12px; }
+.label-box button:focus-visible, .label-entry select:focus-visible, .label-entry input:focus-visible { outline:2px solid #23594e; outline-offset:1px; }
+#inline-label { cursor:pointer; } #inline-label-box { margin:2px 0 6px; } .is-reordering #inline-label-box { display:none; }
 .classification-entry { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; }
 .classification-entry input { flex:1; min-width:100px; width:100px; border:1px solid #d9cfbf; border-radius:8px; padding:6px; }
 .classification-entry button,.classification-entry select { min-height:40px; padding:4px 8px; font-size:12px; }
@@ -1754,7 +1779,9 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                             <textarea id="inline-title" rows="1" class="inline-book-text w-full bg-transparent px-1 py-0.5 text-sm text-softText" placeholder="タイトル (例: test2)"></textarea>
                             <textarea id="inline-original" rows="1" class="inline-book-text w-full bg-transparent px-1 py-0.5 text-sm text-softText" placeholder="原題"></textarea>
                             <input type="text" id="inline-author" class="inline-book-text w-full bg-transparent px-1 py-0.5 text-sm text-softText truncate" placeholder="作者名">
-                            <textarea id="inline-label" rows="1" class="inline-book-text w-full bg-transparent px-1 py-0.5 text-sm text-softText" placeholder="レーベル"></textarea>
+                            <textarea id="inline-label" rows="1" readonly role="button" aria-expanded="false" aria-controls="inline-label-box" title="押すと、レーベルを選べます" class="inline-book-text w-full bg-transparent px-1 py-0.5 text-sm text-softText" placeholder="レーベル"></textarea>
+                            <div id="inline-label-box" class="label-box" hidden><div class="label-chips" role="group" aria-label="この作品のレーベル"></div>
+                                <div class="label-entry"><select aria-label="登録ずみのレーベルから選ぶ"></select><input type="text" placeholder="新しい名前" aria-label="新しいレーベル"><button type="button">追加</button></div></div>
                             <div id="abbr-view" class="px-1 text-[11px] text-softMuted" style="display:none"></div>
                             <details id="abbr-box" class="px-1 text-[11px] text-softMuted">
                                 <summary style="cursor:pointer">略称</summary>
@@ -2225,6 +2252,10 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <i class="fa-solid fa-layer-group text-woodAccent text-sm w-5 text-center"></i>
                     <span id="btn-sheet-bulk-in-label">部なしの話を、ここへ入れる（範囲）</span>
                 </button>
+                <button type="button" id="btn-sheet-hide-part" onclick="hidePartSheet()" class="hidden w-full py-3 px-3 rounded-2xl hover:bg-kinariDark/60 flex items-center space-x-3 text-xs font-bold text-softText active:scale-98 transition text-left">
+                    <i class="fa-solid fa-folder-minus text-woodAccent text-sm w-5 text-center"></i>
+                    <span id="btn-sheet-hide-part-label">部なしにする（中身は残す）</span>
+                </button>
                 <button type="button" id="btn-sheet-edit-item" class="w-full py-3 px-3 rounded-2xl hover:bg-kinariDark/60 flex items-center space-x-3 text-xs font-bold text-softText active:scale-98 transition text-left">
                     <i class="fa-solid fa-pen text-woodAccent text-sm w-5 text-center"></i>
                     <span>名前・形式を変更</span>
@@ -2694,6 +2725,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 34.1（2026-12-11）</b><br>Wiki に「運命の記録」を書く画面を作りました。世界（人生・周・筋）と出来事を1行ずつ書くと、分岐図と「くらべる」の表がその場で出ます。TOP の「運命の分岐」と物語年表にも出ます。書き方は、画面の中の「書き方一覧」で見られます。<br>読む画面で言葉を選ぶと「運命に足す」が出ます。世界と起き方を選ぶと、今読んでいる話の印つきで記録に1行入ります。<br>部の「⋮」に「部なしにする」を足しました。話・巻・あらすじは残ります。部を全部消したあとも、部なしのまま話や巻を足せます。ebook の部の「追加」に、単話用の「話を追加」が出ていた点も直しました。<br>レーベルを複数選べるようにしました。登録ずみのものは一覧から選び、ないものは打って足します。作品ページのレーベルも、押すと同じ形で選べます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34（2026-12-11）</b><br>Wiki に、作品ごとの TOP（玄関）を作れるようにしました。Wiki の表紙の「TOP（玄関）を作る」で形（プレーン・回帰・芸能・成り上がり）を選ぶと、Wiki を開いたとき最初に TOP が出ます。<br>景色の上に、作品概要・いまの進み・もくじ・相関図・主な登場人物・物語年表・地図・実績・用語などが並びます。中身は、今の Wiki のページから集めます。まだ読んでいない話の中身は出ません。<br>「組み立てる」で、部品を足す・外す・並べかえる・幅を変えることができます。見た目は4つから選べます。背景・大きな人物・人物の顔には、画像の棚の絵を使えます（なければ描いた景色と影の絵が出ます）。<br>今までの表紙と項目は「すべての項目・道具」から今までどおり使えます。TOP の設定は Drive の同期とバックアップにも入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 33.5（2026-12-10）</b><br>Wiki の芸能系のページを見やすくしました。「お仕事」に番宣の行（または「### 番宣」の小見出し）があると、出演と番宣の2列のカードに分かれます。「ネットの反応」は「出どころ（空気）：「コメント」」の行が、出どころ・空気の札（緑＝熱狂など／赤＝炎上など／黄＝そのほか）・コメントのカードになり、空気の移り変わりも1行で出ます。先の話のカードは出ません。本文のひな形に「芸能系のページ」（概要・関係・お仕事・出演作・功績・ネットの反応・年表の空の見出し）を足しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 33.4（2026-12-09）</b><br>Wiki のステータス画面：「歌唱力 - A」「ダンス：B+」のような文字のランク（G〜S・SS・SSS・EX）も、3つ以上あればレーダー図になります。上がった・下がったは矢印で出ます。図のランクを押すと、いつから何にするかを選んで書き足せます。数字の能力値が3つ以上あるページは、今までどおりです。血液型や組の行は図に入れません。</div>
@@ -3005,15 +3037,14 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                         <input type="text" id="new-book-title" placeholder="作品のタイトルを入力" class="w-full bg-white border border-woodBorder rounded-xl px-3 py-2 text-xs text-softText outline-none focus:border-woodAccent">
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block font-bold text-softText mb-1">作者名</label>
-                            <input type="text" id="new-book-author" placeholder="作者名" class="w-full bg-white border border-woodBorder rounded-xl px-3 py-2 text-xs text-softText outline-none focus:border-woodAccent">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-softText mb-1">レーベル</label>
-                            <input type="text" id="new-book-label" placeholder="文庫・レーベル名" class="w-full bg-white border border-woodBorder rounded-xl px-3 py-2 text-xs text-softText outline-none focus:border-woodAccent">
-                        </div>
+                    <div>
+                        <label class="block font-bold text-softText mb-1">作者名</label>
+                        <input type="text" id="new-book-author" placeholder="作者名" class="w-full bg-white border border-woodBorder rounded-xl px-3 py-2 text-xs text-softText outline-none focus:border-woodAccent">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-softText mb-1" for="new-book-label">レーベル（複数可）</label>
+                        <div id="new-label-box" class="label-box"><div class="label-chips" role="group" aria-label="選んだレーベル"></div>
+                            <div class="label-entry"><select aria-label="登録ずみのレーベルから選ぶ"></select><input type="text" id="new-book-label" placeholder="新しい名前" aria-label="新しいレーベル"><button type="button">追加</button></div></div>
                     </div>
                     <div>
                         <label class="block font-bold text-softText mb-1">原題</label>
@@ -5252,6 +5283,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             document.getElementById('inline-author').value = book.author || '';
             document.getElementById('inline-original').value = book.original || '';
             document.getElementById('inline-label').value = book.label || '';
+            { const lb = document.getElementById('inline-label-box'); if (lb.dataset.book !== book.id) { lb.dataset.book = book.id; lb.hidden = true; lb.querySelector('input').value = ''; document.getElementById('inline-label').setAttribute('aria-expanded', 'false'); } lb._paint?.(); }
             abbrLoad(book);
             document.getElementById('inline-genre').value = book.genre || '';
             fitInlineTextareas(); requestAnimationFrame(fitInlineTextareas);
@@ -5732,9 +5764,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
 
             const container = document.getElementById('detail-accordion-container');
             updateTocViewControls();
+            ensurePartless(book);
 
             if (!book.parts || book.parts.length === 0) {
-                container.innerHTML = '<div class="p-8 text-center text-xs text-softMuted bg-white rounded-2xl border border-woodBorder font-sans">部がまだありません。上の「＋ 追加」から、部を追加してください。</div>';
+                container.innerHTML = '<div class="p-8 text-center text-xs text-softMuted bg-white rounded-2xl border border-woodBorder font-sans">部がまだありません。上の「＋ 追加」から、部か、部なしの話・巻を足せます。</div>';
                 return;
             }
 
@@ -5747,7 +5780,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 // 部なし（隠れた部）：見出しを出さず、話・巻を直接並べる。中身がなく、ほかに部があるときは出さない
                 if (part.hidden) {
                     const empty = !(part.chapters || []).length && !(part.volumes || []).length;
-                    if (empty && book.parts.some(p => !p.hidden)) return '';
+                    if (empty && book.parts.some(p => !p.hidden && (!typeC || (p.formatType || 'simple') === tocTab))) return '';
                     return `<div class="part-accordion-card toc-part-hidden" data-part-idx="${pIdx}">${reorderMode ? '<div class="flex items-center justify-between px-1 pb-1"><span class="text-[11px] text-softMuted">部なし</span><span class="drag-handle-part" title="ドラッグで並べ替え"><i class="fa-solid fa-grip-vertical"></i></span></div>' : ''}<div id="part-items-container-${pIdx}" class="block font-sans">${renderPartInnerContent(part, pIdx, part.formatType || 'simple')}</div></div>`;
                 }
                 const partKey = `${book.id}_part_${pIdx}`;
@@ -5806,8 +5839,49 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             document.getElementById('modal-volume-title').value = vol.title;
             addItemPrefill(vol.chapters, '1章');
         }
+        // 部なし：話・巻の入れ先（隠れた部）が、いつも1つはあるようにする。C は単話と ebook の両方。D は部ごとに形が決まるので作らない。作ったら true
+        function ensurePartless(book) {
+            if (!book) return false;
+            const st = book.structureType; if (!book.parts) book.parts = [];
+            const need = st === 'mixed_type' ? ['simple', 'ebook'].filter(f => !book.parts.some(p => (p.formatType || 'simple') === f)) : st === 'mixed_parts' ? [] : book.parts.length ? [] : [st === 'ebook' ? 'ebook' : 'simple'];
+            need.forEach(f => book.parts.push({ partName: '', formatType: f, hidden: true, chapters: [], volumes: [] }));
+            return need.length > 0;
+        }
+        // この部を、部なしにできるか（D は、残りの部もみな同じ形のときだけ。そのとき作品の形も「単話だけ」「ebookだけ」に変える）
+        function canHidePart(book, i) {
+            const p = book && book.parts[i]; if (!p || p.hidden) return false;
+            return book.structureType !== 'mixed_parts' || book.parts.every(q => (q.formatType || 'simple') === (p.formatType || 'simple'));
+        }
+        // 部なしにする：部の見出しだけをなくす。話・巻・あらすじ・まとまりは残す。前からある「部なし」とは、目次の順でつなぐ
+        window.hidePartSheet = function() {
+            const book = state.books.find(b => b.id === state.currentBookId), t = state.sheetTarget;
+            if (!book || !t || !canHidePart(book, t.partIdx)) return;
+            const snap = bookShapeSnap(book), part = book.parts[t.partIdx], fmt = part.formatType || 'simple', key = fmt === 'ebook' ? 'volumes' : 'chapters';
+            if (book.structureType === 'mixed_parts') book.structureType = fmt === 'ebook' ? 'ebook' : 'simple';
+            const at = book.parts.findIndex(q => q.hidden && (q.formatType || 'simple') === fmt), hid = at >= 0 ? book.parts[at] : null;
+            if (!hid) { part.hidden = true; part.partName = ''; }
+            else {
+                const a = at < t.partIdx ? hid : part, b = a === hid ? part : hid, n = (a[key] || []).length;
+                const groups = (a.groups || []).concat((b.groups || []).map(g => Object.assign({}, g, { from: g.from + n, to: g.to + n })));
+                const sum = [a.summary, b.summary].filter(x => x && String(x).trim()).join('\n\n'), stash = (a.volStash || []).concat(b.volStash || []);
+                const items = (a[key] || []).concat(b[key] || []);
+                hid[key] = items;
+                if (groups.length) hid.groups = groups; if (sum) hid.summary = sum; if (stash.length) hid.volStash = stash;
+                if (a.epStart) hid.epStart = a.epStart; else delete hid.epStart;
+                book.parts.splice(t.partIdx, 1);
+            }
+            closeBottomSheet(); save(); updateDetailStats(); renderDetailAccordion(); try { renderShelf(); } catch (e) {}
+            bookShapeUndo(book.id, snap, '部なしにしました');
+        };
+        // D で部を全部消したあと：部なしの作品（単話だけ・ebookだけ）に変えて、そのまま足す
+        window.bookToPartless = function(fmt) {
+            const book = state.books.find(b => b.id === state.currentBookId); if (!book || (book.parts || []).length) return;
+            book.structureType = fmt === 'ebook' ? 'ebook' : 'simple'; ensurePartless(book);
+            save(); updateDetailStats(); renderDetailAccordion(); openAddItemModalForPart(0, fmt === 'ebook' ? 'ebook' : 'chapter');
+        };
         function openAddMenu() {
             const book = state.books.find(b => b.id === state.currentBookId); if (!book) return;
+            if (ensurePartless(book)) { save(); renderDetailAccordion(); }
             const parts = book.parts || [];
             const old = document.getElementById('modal-add-menu'); if (old) old.remove();
             const m = document.createElement('div'); m.id = 'modal-add-menu';
@@ -5826,10 +5900,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const vols = p.volumes || [], vi = vols.length ? Math.min(Math.max(selV < 0 ? vols.length - 1 : selV, 0), vols.length - 1) : -1;
                     if (fmt === 'ebook' && vi >= 0) rows.push(['この巻に、章を追加（' + vols[vi].title + '）', 'openAddItemToVolume(' + sel + ', ' + JSON.stringify(vols[vi].id).split('"').join("'") + ')'], ['この巻に、章をまとめて作る（箱だけ）', 'openBulkAdd(' + sel + ", 'ebook', " + JSON.stringify(vols[vi].id).split('"').join("'") + ')']);
                     if (fmt === 'ebook') rows.push(['章・巻を追加', "openAddItemModalForPart(" + sel + ", 'ebook')"], ['巻・章をまとめて作る（箱だけ）', "openBulkAdd(" + sel + ", 'ebook')"]); if (fmt === 'ebook' && vols.length > 1) rows.push(['いまある巻に、章を足す（まとめて）', "openBulkAdd(" + sel + ", 'ebook', '__all')"]);
-                    else rows.push(['話を追加', "openAddItemModalForPart(" + sel + ", 'chapter')"], ['話をまとめて作る（箱だけ）', "openBulkAdd(" + sel + ", 'simple')"]);
+                    if (fmt !== 'ebook') rows.push(['話を追加', "openAddItemModalForPart(" + sel + ", 'chapter')"], ['話をまとめて作る（箱だけ）', "openBulkAdd(" + sel + ", 'simple')"]);
                     rows.push(['貼り付けて追加', 'pasteQuickAddChapter(' + sel + ')'], ['まとめて貼り付け（見出しで分ける）', 'pasteBulkForPart(' + sel + (fmt === 'ebook' && vi >= 0 ? ", '" + vols[vi].id + "'" : '') + ')'], ['ファイルから', 'importFileForPart(' + sel + ')']);
                     if (mixedD && empty) rows.push(fmt === 'ebook' ? ['話を追加（この部を単話にする）', "switchEmptyPart(" + sel + ", 'simple')"] : ['巻を追加（この部をebookにする）', "switchEmptyPart(" + sel + ", 'ebook')"], fmt === 'ebook' ? ['話をまとめて作る（この部を単話にする）', "switchEmptyPart(" + sel + ", 'simple', true)"] : ['巻をまとめて作る（この部をebookにする）', "switchEmptyPart(" + sel + ", 'ebook', true)"]);
                 }
+                else rows.push(['部なしで、話を追加（単話だけの作品にする）', "bookToPartless('simple')"], ['部なしで、章・巻を追加（ebookだけの作品にする）', "bookToPartless('ebook')"]);
                 m.innerHTML = '<div class="bg-kinari rounded-t-3xl sm:rounded-3xl w-full max-w-sm border border-woodBorder shadow-2xl p-4 space-y-2 max-h-[85vh] overflow-y-auto font-sans">'
                     + '<div class="flex items-center justify-between"><h3 class="text-xs font-bold text-softText">追加</h3><button type="button" data-act="close" class="text-softMuted p-1"><i class="fa-solid fa-xmark"></i></button></div>'
                     + '<button type="button" data-act="part" class="' + btn + '">＋ 部を追加</button>'
@@ -6546,6 +6621,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             document.getElementById('btn-sheet-reorder').classList.toggle('hidden', !['part', 'volume', 'chapter'].includes(type));
             document.getElementById('btn-sheet-reorder-label').textContent = type === 'part' ? '並べ替え（部・話）' : type === 'volume' ? '並べ替え（この巻を動かす）' : '並べ替え（この話を動かす）';
             document.getElementById('btn-sheet-new-part').classList.toggle('hidden', type !== 'hidden');
+            document.getElementById('btn-sheet-hide-part').classList.toggle('hidden', !(type === 'part' && canHidePart(book, partIdx)));
+            document.getElementById('btn-sheet-hide-part-label').textContent = book.structureType === 'mixed_parts' ? '部なしにする（' + (formatType === 'ebook' ? 'ebook' : '単話') + 'だけの作品に変える）' : '部なしにする（中身は残す）';
             // 話・巻の⋮：別の部（または部なし）へ動かす。動かす先は、形式が合う部だけ。部の⋮：部なしの話を、範囲で入れる
             {
                 const hid = book.parts.findIndex(p => p.hidden);
@@ -6855,13 +6932,15 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (!book) return;
 
             const { type, partIdx, volId, chapId, title } = state.sheetTarget;
+            const dp = type === 'part' ? book.parts[partIdx] : null, dn = dp ? (dp.chapters || []).length : 0, dv = dp ? (dp.volumes || []).length : 0;
+            const partWarn = dn || dv ? `<br><strong class="text-rose-500">中の${dv ? dv + '巻' : ''}${dn ? dn + '話' : ''}も消えます。</strong>${canHidePart(book, partIdx) ? '<br>中身を残すときは、「部なしにする」を使ってください。' : ''}` : '';
 
             showDeleteConfirmModal(
                 '項目の削除確認',
-                `「<strong class="text-softText">${escapeHtml(title)}</strong>」を本当に削除しますか？<br>この操作は取り消せません。`,
+                `「<strong class="text-softText">${escapeHtml(title)}</strong>」を本当に削除しますか？<br>この操作は取り消せません。${partWarn}`,
                 () => {
                     if (type === 'part') {
-                        book.parts.splice(partIdx, 1);
+                        book.parts.splice(partIdx, 1); ensurePartless(book);
                     } else if (type === 'volume') {
                         const vols = book.parts[partIdx]?.volumes;
                         if (vols) {
@@ -13316,8 +13395,198 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 物語の記録（運命：世界・出来事の発生・介入・つながり・真相・現在地）は、TOP の設定とは別に story に持つ（設計案 7-7）。
         function wikiHubs(bookId) { return ((wJson(WIKI_KEY, {})[bookId]) || {}).hubs || null; }
         function wikiSetHubs(bookId, hubs) { const all = wJson(WIKI_KEY, {}, true); all[bookId] = Object.assign({ entries: [] }, all[bookId], { hubs }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
-        function wikiStory(bookId) { return ((wJson(WIKI_KEY, {})[bookId]) || {}).story || null; }
+        function wikiStory(bookId) { const s = ((wJson(WIKI_KEY, {})[bookId]) || {}).story || null; return s && typeof s.text === 'string' ? (s.text.trim() ? wkMemoGet(wikiStory, 'st', bookId, () => fateParse(s.text, wikiEntries(bookId), state.books.find(b => b.id === bookId)).story) : null) : s; }   // 34.1：文章（text）から読み取る
         function wikiSetStory(bookId, story) { const all = wJson(WIKI_KEY, {}, true); all[bookId] = Object.assign({ entries: [] }, all[bookId], { story }); const ok = wSave(WIKI_KEY, all); driveDirty(); return ok; }
+        function wikiStoryPut(bookId, part) { const o = ((wJson(WIKI_KEY, {}, true)[bookId]) || {}).story, k = {}; for (const x in o || {}) if (typeof o[x] === 'string') k[x] = o[x]; return wikiSetStory(bookId, Object.assign({ text: '' }, k, part)); }   // 同じ入れ物の、ほかの文章の記録は残して、part だけを書きかえる
+        // ===== 34.1：運命の記録を書く画面。1作品に1枚の文章（story.text）だけを保存し、世界・出来事・介入などは、見るたびに文章から読み取る =====
+        const FATE_ST = { '起きた': '起きた', '回避': '回避', '起きなかった': '起きなかった', '改変': '改変', '変わった': '改変', '新しく起きた': '新しく起きた', '新しく': '新しく起きた', '変わらない': '変わらない', '消えた': '消えた', '予想': '予想', '予定': '予定', '未確定': '未確定' };
+        const FATE_LK = /\{\{\s*第?\s*(\d{1,4})\s*話(?:\s*から)?\s*\}\}/, FATE_SUB = /^(介入|そのあと|世界が変わる|当時の理解|あとでわかった)\s*[:：]\s*(.*)$/;
+        function fateParse(text, entries, book) {
+            const S = { worlds: [], occ: [], acts: [], links: [], truths: [], pos: [] }, bad = [], waves = [], turns = [], ix = new Map();
+            for (const e of entries) for (const n of [e.name].concat(e.aliases || [])) { const k = String(n || '').trim(); if (k && !ix.has(k)) ix.set(k, e.id); }
+            const plain = t => String(t).replace(/\[\[|\]\]/g, '').trim(), err = (i, t) => bad.push([i + 1, t]);
+            let w = null, o = null, last = 0;
+            wikiSrcNorm(book, text).split('\n').forEach((raw, i) => {
+                const m0 = raw.match(FATE_LK), ep = m0 ? Number(m0[1]) : 0, l = raw.replace(/\s*\{\{[^}]*\}\}/g, '').trim(); if (!l) { if (ep) last = ep; return; }   // 印だけの行：その下から
+                let m = l.match(/^#{1,4}\s*(.+)$/);
+                if (m) {
+                    const p = m[1].match(/^(.*?)\s*[（(]([^（）()]*)[）)]$/), name = plain(p && p[1] ? p[1] : m[1]); let via = '', from = S.worlds.length ? S.worlds[S.worlds.length - 1].id : '';
+                    if (p && p[1]) for (const x of p[2].split(/[・、,]/).map(y => y.trim()).filter(Boolean)) { const f = x.match(/^(.+)から$/); if (!f) { via = via ? via + '・' + x : x; continue; } const g = S.worlds.find(y => y.name === plain(f[1])); if (g) from = g.id; else err(i, '「' + plain(f[1]) + '」という世界が、これより上にありません'); }
+                    w = { id: 'w' + (S.worlds.length + 1), name, from, via, ep, ln: i }; S.worlds.push(w); o = null; last = ep; return;
+                }
+                m = l.match(/^[-*・●]\s*(.*)$/); const t = m ? m[1].trim() : l, sb = t.match(FATE_SUB); if (m && !t) return;
+                if (sb) {
+                    const v = sb[2].trim(), e2 = ep || (o && o.ep) || 0; if (!o) { err(i, '上に出来事の行がありません'); return; } if (!v) return;
+                    if (sb[1] === '介入') {
+                        const p = v.split(/[\s　、。]*(?=(?:目的|結果)\s*[:：])/), get = k => { const x = p.find(y => y.startsWith(k)); return x ? plain(x.replace(/^..\s*[:：]\s*/, '')) : ''; }, who = /^(目的|結果)/.test(p[0]) ? [] : p[0].split(/[、,・]/).map(plain).filter(Boolean).map(n => ix.get(n) || n);
+                        S.acts.push({ id: 'a' + S.acts.length, occ: o.id, who, aim: get('目的'), result: get('結果'), ep: e2 });
+                    } else if (sb[1] === 'そのあと') waves.push([o, plain(v), e2, i]); else if (sb[1] === '世界が変わる') turns.push([o, plain(v), e2, i]);
+                    else { let q = S.truths.find(x => x.about === o.id); if (!q) S.truths.push(q = { about: o.id, text: '' }); if (sb[1] === '当時の理解') { q.text = plain(v); q.ep = e2; } else { q.fix = plain(v); q.fixed = e2; if (!q.text) q.ep = e2; } }
+                    return;
+                }
+                if (!m) { err(i, 'この行は図に出ません（出来事は「- 」で始めます）'); return; }
+                if (/^\s/.test(raw)) { err(i, 'この行は図に出ません（1段下げた行に書けるのは、介入・そのあと など）'); return; }
+                if (!w) { err(i, '先に「## 世界の名前」の行が要ります'); return; }
+                const g = t.match(/^([^:：]{2,6}?)\s*[:：]\s*(.*)$/), st = g && FATE_ST[g[1]], name = plain(st ? g[2] : t); if (!name) { err(i, '出来事の名前がありません'); return; }
+                o = { id: 'o' + S.occ.length, label: name, event: ix.get(name) || '', world: w.id, state: st || '起きた', ep: ep || last, ln: i }; last = o.ep; S.occ.push(o);
+            });
+            // 話数の印のない世界は、その中でいちばん早い出来事から見える（先の話の世界の名前が、先に出てしまわないように）
+            for (const x of S.worlds) { if (!x.ep) { const E = S.occ.filter(y => y.world === x.id).map(y => y.ep); if (E.length) x.ep = Math.min(...E); } S.pos.push({ ep: x.ep, world: x.id }); }
+            for (const [a, n, ep, i] of waves) { const T = S.occ.filter(x => x.label === n && x !== a), t = T.find(x => x.world === a.world) || T.pop(); if (t) S.links.push({ from: a.id, to: t.id, kind: '因果', ep }); else err(i, '「' + n + '」という出来事の行がありません'); }
+            for (const [a, n, ep, i] of turns) { const t = S.worlds.find(x => x.name === n), act = S.acts.filter(x => x.occ === a.id).pop(); if (t) S.links.push({ from: act ? act.id : a.id, to: t.id, kind: '変化', ep }); else err(i, '「' + n + '」という世界がありません'); }
+            { const seen = new Map(); for (const x of S.occ) { const y = seen.get(x.label); if (y && y.world !== x.world) S.links.push({ from: x.id, to: y.id, kind: '対応', ep: x.ep }); seen.set(x.label, x); } }   // 同じ名前の出来事は、世界がちがっても同じ事件
+            return { story: S, bad: bad.sort((a, b) => a[0] - b[0]) };
+        }
+        const FATE_DRAFT = 'yomimono_fate_draft_v1_', FATE_TPL = [
+            ['回帰・二周目', '前の人生と、今の人生をくらべる', '## 一度目の人生\n- 出来事\n\n## 二度目の人生（回帰）\n- 回避：出来事\n'],
+            ['ループ', '何周もくり返す', '## 1周目\n- 出来事\n\n## 2周目（ループ）\n- 出来事\n'],
+            ['原作を変える', '本来の筋と、変わった筋', '## 原作の流れ\n- 出来事\n\n## 今の流れ（憑依）\n- 改変：出来事\n'],
+            ['一本道', '回帰のない作品の、大きな出来事', '## 物語\n- 出来事\n- 予想：次の出来事\n']];
+        const FATE_HELP = [['## 世界の名前', '世界（人生・周・筋）。下に出来事を並べます'], ['## 世界の名前（回帰）', '（ ）に、どうやって来た世界か。回帰・ループ・憑依など'], ['## 世界の名前（○○から・帰還）', '1つ前ではない世界から来たとき'], ['- 出来事', '起きたこと。1行に1つ'], ['- 回避：出来事', '起き方。回避・起きなかった・改変・新しく起きた・変わらない・消えた・予想・予定・未確定'], ['- 介入：[[名前]]　目的：　結果：', '出来事の下に。だれが何のために手を出して、どうなったか'], ['- そのあと：出来事', '出来事の下に。それが元で起きた、別の出来事'], ['- 世界が変わる：世界の名前', '出来事の下に。それが元で変わった世界'], ['- 当時の理解：', '出来事の下に。そのとき思われていたこと'], ['- あとでわかった： {{85話から}}', '出来事の下に。その話まで読むと、当時の理解と入れかわります'], ['{{8話から}}', '行の終わりに。その話まで読むと出ます。書かない行は、上の行と同じ話になります（世界が変わると、最初から数え直し）']];
+        function fateRaw(bookId) { const s = ((wJson(WIKI_KEY, {})[bookId]) || {}).story; return s && typeof s.text === 'string' ? s.text : ''; }
+        function fateTa() { return document.getElementById('ft-ta'); }
+        function fateDirty() { const f = wikiState.fate; if (wikiState.view !== 'fate' || !f) return false; const ta = fateTa(); if (ta) f.text = ta.value; return f.text !== f.orig; }
+        function fateDrop(bookId) { clearTimeout(fateKeep.t); try { KV.removeItem(FATE_DRAFT + bookId); } catch (e) {} }
+        function fateKeep() { clearTimeout(fateKeep.t); const f = wikiState.fate; if (!f) return; try { if (fateDirty()) KV.setItem(FATE_DRAFT + f.book, f.text); else KV.removeItem(FATE_DRAFT + f.book); } catch (e) {} }
+        function fateLeave() { if (!fateDirty()) return true; if (!confirm('運命の記録に、保存していない変更があります。破棄して移りますか？')) return false; fateDrop(wikiState.fate.book); return true; }
+        function fateOpen() {
+            const bookId = state.currentBookId, orig = fateRaw(bookId), bd = document.getElementById('wiki-body'); let text = orig, dr = null; if (!wikiBook()) return;
+            try { dr = KV.getItem(FATE_DRAFT + bookId); } catch (e) {}
+            if (typeof dr === 'string' && dr !== orig) { text = dr; toast('保存していない書きかけを戻しました'); }
+            wikiState.fate = { book: bookId, text, orig, tab: text.trim() && text === orig ? 'z' : 'w', ep: null, back: wikiState.view === 'list' && bd ? bd.scrollTop : 0 }; wikiState.view = 'fate'; wikiState.draft = null; wikiRender(); if (bd) bd.scrollTop = 0;
+        }
+        function fateBack() { const t = (wikiState.fate || {}).back || 0; wikiState.fate = null; wikiState.view = 'list'; wikiRender(); const bd = document.getElementById('wiki-body'); if (bd) bd.scrollTop = t; }
+        function fateSave() {
+            const f = wikiState.fate; if (!f) return; fateDirty();
+            if (fateRaw(f.book) !== f.orig && fateRaw(f.book) !== f.text && !confirm('書いている間に、この作品の運命の記録が変わりました（ほかの端末からの同期など）。今の画面の内容で上書きしますか？')) return;
+            if (wikiStoryPut(f.book, { text: f.text }) === false) { toast('保存できませんでした'); return; }
+            f.orig = f.text; fateDrop(f.book); const n = fateParse(f.text, wikiEntries(f.book), wikiBook()).bad.length, m = hubOn(f.book) ? hubMain(f.book) : null;
+            fateBack();
+            toast('運命の記録を保存しました' + (n ? '（図に出ない行が ' + n + '行あります）' : m && f.text.trim() && !m.blocks.some(b => /^(branch|fate)$/.test(b.type) && !b.hide) ? '。「組み立てる」で「運命の分岐（図）」を足すと、TOP に出ます' : ''));
+        }
+        function fateHtml(bookId) {
+            const f = wikiState.fate, b = (a, t, x) => '<button type="button" data-w="' + a + '"' + (x || '') + '>' + t + '</button>';
+            if (!f.text.trim() && !f.blank) return '<div class="ft-s0"><b>どの形から書き始めますか</b><span>押すと、下のような見出しが入ります。あとから自由に変えられます。</span></div><div class="ft-st">' + FATE_TPL.map((x, i) => '<button type="button" data-w="fate-tpl" data-i="' + i + '"><b>' + x[0] + '</b><span>' + x[1] + '</span><em>' + wEsc(x[2].trim()) + '</em></button>').join('') + '</div><div class="ft-s0">' + b('fate-tpl', '白紙から書く', ' class="wk-mini" data-i="-1"') + '</div>';
+            const dot = s => '<i class="hb-st-' + hubStCls(s) + '"></i>' + s;
+            return '<div class="ft" data-tab="' + f.tab + '"><div class="ft-tabs">' + b('fate-tab', '書く', ' data-v="w"') + b('fate-tab', '分岐図', ' data-v="z"') + b('fate-tab', 'くらべる', ' data-v="k"') + '<label><span>ここまで読んだ形</span><select id="ft-ep"></select></label></div><div class="ft-l">'
+                + '<div class="ft-ins"><span>足す</span>' + b('fate-add', '＋ 世界', ' data-k="world"') + b('fate-add', '＋ 出来事', ' data-k="occ"') + b('fate-add', '＋ 何話から', ' data-k="ep"') + b('fate-add', '＋ [[ ]]', ' data-k="link"') + '</div>'
+                + '<div class="ft-ins"><span>起き方</span>' + ['回避', '起きなかった', '改変', '新しく起きた', '予想'].map(s => b('fate-st', dot(s), ' data-k="' + s + '"')).join('') + '</div>'
+                + '<div class="ft-ins"><span>くわしく</span>' + ['介入', 'そのあと', '世界が変わる', '当時の理解', 'あとでわかった'].map(s => b('fate-sub', '＋ ' + s, ' data-k="' + s + '"')).join('') + '</div>'
+                + '<textarea id="ft-ta" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="運命の記録" placeholder="## 一度目の人生&#10;- 出来事&#10;&#10;## 二度目の人生（回帰）&#10;- 回避：出来事">\n' + wEsc(f.text) + '</textarea>'
+                + '<details class="wk-more ft-help"><summary>書き方一覧</summary><dl>' + FATE_HELP.map(x => '<dt>' + wEsc(x[0]) + '</dt><dd>' + wEsc(x[1]) + '</dd>').join('') + '</dl></details></div><div class="ft-r"><div id="ft-fig"></div></div><div class="ft-c"><div id="ft-ck"></div><div id="ft-cand"></div></div></div>';
+        }
+        // 右の図・読み取りの結果・まだ書いていない出来事を描き直す（書いている欄には触らない）
+        function fatePaint() {
+            const f = wikiState.fate, fig = document.getElementById('ft-fig'); if (!f || !fig) return; clearTimeout(fatePaint.t);
+            const ta = fateTa(), bookId = f.book, book = wikiBook(), entries = wikiEntries(bookId), now = wikiEpisode(bookId) || 0; if (ta) f.text = ta.value;
+            const R = fateParse(f.text, entries, book), S = R.story, cur = f.ep == null ? now : f.ep, m = hubMain(bookId), sty = (m && m.look && m.look.style) || 'archive', tab = f.tab === 'k' ? 'k' : 'z';
+            document.querySelector('#wiki-body .ft').dataset.tab = f.tab; document.querySelectorAll('#wiki-body .ft-tabs button').forEach(x => { x.classList.toggle('on', x.dataset.v === f.tab); x.classList.toggle('pc', x.dataset.v === tab); });
+            const c = { bookId, book, entries, cur, vis: entries.filter(e => { const n = wikiFirstEp(bookId, e); return !n || !cur || n <= cur; }), story: S, m: m || { blocks: [] }, faces: (m && m.faces) || {} };
+            fig.innerHTML = '<div class="hb hb-s-' + wEsc(sty) + (/^(archive|court)$/.test(sty) ? ' hb-dark' : '') + '">' + HUB_DEFS + '<div class="hb-c hb-fr"><div class="hb-bd">' + (!S.worlds.length ? '<div class="hb-mute">「## 世界の名前」と「- 出来事」を書くと、ここに図が出ます</div>' : !S.worlds.some(w => hubVis(c, w)) ? '<div class="hb-mute">この話まででは、まだ何も出ません</div>' : tab === 'k' ? hubFateHtml(c, { id: 'fate', opt: {} }) : hubBranchHtml(c)) + '</div></div></div>';
+            const E = [...new Set([now].concat(S.worlds, S.occ, S.acts, S.links, S.truths.map(t => ({ ep: t.fixed || t.ep }))).map(x => Number(typeof x === 'number' ? x : x.ep) || 0))].filter(Boolean).sort((a, b) => a - b), sel = document.getElementById('ft-ep');
+            if (cur && !E.includes(cur)) E.push(cur);
+            if (sel) { sel.innerHTML = E.map(n => '<option value="' + n + '">' + wEsc(epLabel(book, n)) + (n === now ? '（いま）' : '') + '</option>').join('') + '<option value="0">全部</option>'; sel.value = String(cur); }
+            document.getElementById('ft-ck').innerHTML = '<b>読み取り</b>　世界 ' + S.worlds.length + '・出来事 ' + S.occ.length + (S.acts.length ? '・介入 ' + S.acts.length : '') + (R.bad.length ? R.bad.slice(0, 8).map(x => '<button type="button" data-w="fate-ln" data-n="' + x[0] + '"><b>' + x[0] + '行目</b>' + wEsc(x[1]) + '</button>').join('') + (R.bad.length > 8 ? '<div>ほか ' + (R.bad.length - 8) + '行</div>' : '') : '');
+            const have = new Set(S.occ.map(o => o.label).concat(S.occ.map(o => o.event))), cand = entries.filter(e => /出来事|事件|歴史/.test([e.category].concat(e.groups || []).join(' ')) && !have.has(e.id) && !have.has(e.name) && !wikiHiddenNow(bookId, e)).slice(0, 12), cd = document.getElementById('ft-cand');
+            cd.hidden = !cand.length; cd.innerHTML = cand.length ? '<div>Wiki にあって、まだ書いていない出来事</div>' + cand.map(e => '<button type="button" data-w="fate-cand" data-id="' + wEsc(e.id) + '">＋ ' + wEsc(e.name) + '</button>').join('') : '';
+            fateCaret();
+        }
+        // いまの行（カーソルのある行）と、その親の出来事の行。出来事の下の行（介入など）にいるときは、上の出来事を使う
+        function fateAt() {
+            const ta = fateTa(), v = ta.value, L = v.split('\n'), i = v.slice(0, ta.selectionStart).split('\n').length - 1, isSub = l => /^\s+[-*・●]/.test(l) || FATE_SUB.test(String(l).trim().replace(/^[-*・●]\s*/, ''));
+            let p = i; while (p >= 0 && (isSub(L[p]) || (!L[p].trim() && p === i && i > 0 && isSub(L[i - 1])))) p--;
+            const ev = p >= 0 && /^[-*・●]\s*\S/.test(L[p]) ? p : -1; let e = ev < 0 ? i : ev; while (e + 1 < L.length && isSub(L[e + 1])) e++;
+            return { v, L, i, ev, end: e, pos: k => L.slice(0, k).reduce((n, x) => n + x.length + 1, 0) };
+        }
+        function fateStOf(l) { const m = String(l || '').match(/^([-*・●]\s*)(?:([^:：]{2,6}?)\s*[:：]\s*)?(.*)$/); return m && m[2] && !FATE_ST[m[2]] ? [m[1], '', m[2] + '：' + m[3]] : m ? [m[1], m[2] || '', m[3]] : null; }
+        function fateCaret() { const ta = fateTa(); if (!ta) return; const A = fateAt(), s = A.ev < 0 ? '' : (fateStOf(A.L[A.ev]) || [])[1]; document.querySelectorAll('#wiki-body [data-w="fate-st"]').forEach(x => x.classList.toggle('on', x.dataset.k === (FATE_ST[s] || ''))); }
+        // a〜b を ins に入れかえ、s0〜s1 を選ぶ（端末の「元に戻す」が効く入れ方）
+        function fatePut(a, b, ins, s0, s1) {
+            const ta = fateTa(); if (wikiState.fate.tab !== 'w') { wikiState.fate.tab = 'w'; document.querySelector('#wiki-body .ft').dataset.tab = 'w'; }
+            ta.focus({ preventScroll: true }); ta.setSelectionRange(a, b); let ok = false; try { ok = ins ? document.execCommand('insertText', false, ins) : document.execCommand('delete'); } catch (e) {}
+            if (!ok) ta.setRangeText(ins, a, b, 'end'); ta.setSelectionRange(s0, s1); fateKeep(); fatePaint();
+        }
+        function fateMark(ep) { return '{{' + epMarkText(wikiBook(), ep || wikiEpisode(state.currentBookId) || 1) + 'から}}'; }
+        function fateAddOcc(name, ep, st) {
+            const A = fateAt(), hasW = A.L.slice(0, A.i + 1).some(l => /^\s*#/.test(l)), line = (hasW ? '' : '## 物語\n') + '- ' + (st ? st + '：' : ''), blank = !A.L[A.end].trim(), at = A.pos(A.end) + (blank ? 0 : A.L[A.end].length), ins = (blank ? '' : '\n') + line + name + ' ' + fateMark(ep), s0 = at + (blank ? 0 : 1) + line.length;
+            fatePut(at, at, ins, s0, s0 + name.length);
+        }
+        function fateAct(act, el) {
+            const f = wikiState.fate, d = (el && el.dataset) || {}; if (act === 'fate') { fateOpen(); return; } if (!f) return;
+            if (act === 'fate-tpl') { const t = FATE_TPL[Number(d.i)]; f.text = t ? t[2] : ''; f.blank = true; f.tab = 'w'; wikiRender(); const ta = fateTa(), p = ta.value.indexOf('出来事'); ta.focus({ preventScroll: true }); if (p >= 0) ta.setSelectionRange(p, p + 3); return; }
+            if (act === 'fate-tab') { f.tab = d.v; fatePaint(); return; }
+            if (act === 'fate-ln') { f.tab = 'w'; fatePaint(); const ta = fateTa(), L = ta.value.split('\n'), n = Number(d.n) - 1, a = L.slice(0, n).reduce((x, l) => x + l.length + 1, 0); ta.focus(); ta.setSelectionRange(a, a + (L[n] || '').length); return; }
+            if (act === 'fate-cand') { const e = wikiEntries(f.book).find(x => x.id === d.id); if (e) fateAddOcc(e.name, wikiFirstEp(f.book, e)); return; }
+            const A = fateAt(), ta = fateTa(), a = ta.selectionStart, b = ta.selectionEnd;
+            if (act === 'fate-st') {
+                if (A.ev < 0) { fateAddOcc('出来事', 0, d.k); return; }
+                const p = fateStOf(A.L[A.ev]), same = FATE_ST[p[1]] === d.k, nl = p[0] + (same ? '' : d.k + '：') + p[2], s = A.pos(A.ev); fatePut(s, s + A.L[A.ev].length, nl, s + nl.length, s + nl.length); return;
+            }
+            if (act === 'fate-sub') {
+                if (A.ev < 0) { toast('先に、出来事の行を押してください'); return; }
+                const t = { '介入': ['[[名前]]　目的：　結果：', '名前'], 'そのあと': ['出来事', '出来事'], '世界が変わる': ['世界の名前', '世界の名前'], '当時の理解': ['思われていたこと', '思われていたこと'], 'あとでわかった': ['わかったこと ' + fateMark(), 'わかったこと'] }[d.k], at = A.pos(A.end) + A.L[A.end].length, ins = '\n  - ' + d.k + '：' + t[0], s0 = at + ins.indexOf(t[1], d.k.length + 5);
+                fatePut(at, at, ins, s0, s0 + t[1].length); return;
+            }
+            if (act !== 'fate-add') return;
+            if (d.k === 'occ') { fateAddOcc('出来事'); return; }
+            if (d.k === 'link') { const s = A.v.slice(a, b) || '名前'; fatePut(a, b, '[[' + s + ']]', a + 2, a + 2 + s.length); return; }
+            if (d.k === 'ep') { const l = A.L[A.i], s = A.pos(A.i), body = l.replace(/\s*\{\{[^{}]*\}\}\s*$/, '').replace(/\s+$/, ''), mk = fateMark(), p = s + body.length + (body ? 1 : 0) + 2; fatePut(s, s + l.length, body + (body ? ' ' : '') + mk, p, p + mk.length - (/^\{\{\d+話から/.test(mk) ? 7 : 6)); return; }
+            if (d.k === 'world') { let j = A.i + 1; while (j < A.L.length && !/^\s*#/.test(A.L[j])) j++; while (j > 0 && !A.L[j - 1].trim()) j--; const at = j ? A.pos(j - 1) + A.L[j - 1].length : 0, lead = j ? '\n\n' : ''; fatePut(at, at, lead + '## 世界の名前\n- 出来事 ' + fateMark(), at + lead.length + 3, at + lead.length + 8); }
+        }
+        // ===== 読みながら足す：読む画面で選んだ言葉を、今読んでいる話の印つきで、運命の記録に1行入れる =====
+        // text の中の世界 world（なければ作る）に、出来事を1行足した文章を返す。今の話までの出来事の後ろ・予想の行の前に入れ、前からある行の話数は変えない
+        function fateInsert(text, o, book) {
+            const line = '- ' + (o.st && o.st !== '起きた' ? o.st + '：' : '') + o.name + ' ' + o.mark, S = fateParse(text, [], book).story, L = String(text || '').split('\n'), bare = x => String(x).replace(/\s*[（(][^（）()]*[）)]$/, '').trim();
+            const w = S.worlds.find(x => x.name === o.world) || S.worlds.find(x => x.name === bare(o.world));
+            if (!w) { const t = String(text || '').replace(/\s+$/, ''); return (t ? t + '\n\n' : '') + '## ' + o.world + '\n' + line + '\n'; }
+            const isSub = l => l !== undefined && l.trim() && (/^\s+[-*・●]/.test(l) || FATE_SUB.test(l.trim().replace(/^[-*・●]\s*/, ''))), tail = n => { while (isSub(L[n + 1])) n++; return n; };
+            const E = S.occ.filter(x => x.world === w.id), soft = x => /^(予想|予定|未確定)$/.test(x.state), before = soft({ state: o.st }) ? E.filter(x => x.ep <= o.ep) : E.filter(x => x.ep <= o.ep && !soft(x)), prev = before[before.length - 1], next = E.filter(x => !prev || x.ln > prev.ln)[0];
+            const put = (at, fix) => { const M = L.slice(); if (fix && !/\{\{[^}]*\}\}/.test(M[next.ln])) M[next.ln] = M[next.ln].replace(/\s+$/, '') + ' ' + fateMark(next.ep || 1); M.splice(at + 1, 0, line); return M.join('\n'); };
+            const key = t => fateParse(t, [], book).story.occ.map(x => x.label + '|' + Math.max(1, x.ep)), old = key(text), same = t => { const k = key(t); let i = 0; for (const x of k) if (x === old[i]) i++; return i === old.length && k.length === old.length + 1; };
+            const a = put(prev ? tail(prev.ln) : w.ln, !!next); if (same(a)) return a;
+            return put(E.length ? tail(E[E.length - 1].ln) : w.ln, false);
+        }
+        function readerFateAdd() {
+            const sel = getSelection(), box = document.getElementById('reader-content-text'), book = wikiBook(); if (!book || !sel || sel.isCollapsed || !sel.rangeCount || !box.contains(sel.anchorNode) || !box.contains(sel.focusNode)) return;
+            const frag = sel.getRangeAt(0).cloneContents(); frag.querySelectorAll('rt,rp').forEach(x => x.remove());
+            const clean = t => String(t || '').replace(/\{\{|\}\}|\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim(), picked = clean(frag.textContent).slice(0, 60); if (!picked) return; sel.removeAllRanges();
+            const bookId = book.id, ep = wikiEpisode(bookId) || 1, S = fateParse(fateRaw(bookId), wikiEntries(bookId), book).story, seen = S.worlds.filter(w => !w.ep || w.ep <= ep), last = seen[seen.length - 1];
+            const q = { name: picked, world: last ? last.name : '物語', st: '起きた', ep, mark: fateMark(ep), make: !last };
+            document.getElementById('ftq')?.remove();
+            const ov = document.createElement('div'); ov.id = 'ftq'; const chip = (k, v, t, on) => '<button type="button" data-k="' + k + '" data-v="' + wEsc(v) + '" aria-pressed="' + on + '">' + t + '</button>';
+            ov.innerHTML = '<div class="ftq" role="dialog" aria-modal="true" aria-labelledby="ftq-h"><h3 id="ftq-h">運命の記録に足す</h3><input type="text" id="ftq-n" aria-label="出来事の名前" autocomplete="off"><b>どの世界</b><div class="ftq-c" id="ftq-w"></div><input type="text" id="ftq-wn" aria-label="新しい世界の名前" placeholder="例：二度目の人生（回帰）" autocomplete="off"><b>起き方</b><div class="ftq-c" id="ftq-s"></div><div class="ftq-p"><span>入る行</span><div id="ftq-l"></div><em id="ftq-d"></em></div><div class="ftq-b"><button type="button" data-k="ok">入れる</button><button type="button" data-k="no">やめる</button></div><button type="button" class="ftq-o" data-k="open">運命の記録を開く ›</button></div>';
+            const $ = x => ov.querySelector(x), line = () => '- ' + (q.st === '起きた' ? '' : q.st + '：') + q.name + ' ' + q.mark;
+            const paint = () => {
+                $('#ftq-w').innerHTML = seen.map(w => chip('w', w.name, wEsc(w.name), !q.make && w.name === q.world)).join('') + chip('new', '', '＋ 新しい世界', q.make);
+                $('#ftq-s').innerHTML = ['起きた', '回避', '起きなかった', '改変', '新しく起きた', '予想'].map(x => chip('s', x, (x === '起きた' ? '' : '<i class="hb-st-' + hubStCls(x) + '"></i>') + x, x === q.st)).join('');
+                $('#ftq-wn').hidden = !q.make; text();
+            };
+            const text = () => {
+                $('#ftq-l').innerHTML = (q.make ? '<div>## ' + wEsc(q.world || '（世界の名前）') + '</div>' : '') + '<div>' + wEsc(line()) + '</div>'; $('[data-k="ok"]').disabled = !q.name || !q.world;
+                const w = seen.find(x => x.name === q.world), d = w && S.occ.filter(x => x.world === w.id && x.label === q.name && x.ep <= ep).pop(); $('#ftq-d').textContent = d ? 'この世界には、もう「' + d.label + '」（' + d.state + '）があります' : '';
+            };
+            $('#ftq-n').value = q.name; $('#ftq-wn').value = q.world && q.make ? q.world : ''; paint();
+            const close = () => { ov.remove(); document.removeEventListener('keydown', esc); }, esc = e => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', esc);
+            ov.oninput = e => { if (e.target.id === 'ftq-n') q.name = clean(e.target.value); if (e.target.id === 'ftq-wn') q.world = clean(e.target.value).replace(/^#+\s*/, ''); text(); };
+            ov.onclick = e => {
+                if (e.target === ov) { close(); return; } const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
+                if (k === 'w') { q.make = false; q.world = b.dataset.v; paint(); } else if (k === 'new') { q.make = true; q.world = clean($('#ftq-wn').value); paint(); $('#ftq-wn').focus(); } else if (k === 's') { q.st = b.dataset.v; paint(); }
+                else if (k === 'no') close(); else if (k === 'open') { close(); wikiOpen('list'); fateOpen(); }
+                else if (k === 'ok') {
+                    const now = fateRaw(bookId), next = fateInsert(now, q, book); let dr = null; try { dr = KV.getItem(FATE_DRAFT + bookId); } catch (x) {}
+                    if (wikiStoryPut(bookId, { text: next }) === false) { toast('保存できませんでした'); return; }
+                    const keep = typeof dr === 'string' && dr !== now; try { if (keep) KV.setItem(FATE_DRAFT + bookId, fateInsert(dr, q, book)); } catch (x) {}   // 書きかけが残っているときは、そちらにも入れる（開いたときに、足した行が消えて見えないように）
+                    close();
+                    bulkUndoBar('運命の記録に入れました', () => { if (fateRaw(bookId) !== next) { toast('そのあと記録が変わったので、戻せません。運命の記録の画面で直してください'); return; } wikiStoryPut(bookId, { text: now }); try { if (keep) KV.setItem(FATE_DRAFT + bookId, dr); } catch (x) {} toast('元に戻しました'); });
+                }
+            };
+            document.body.appendChild(ov);
+        }
+        document.addEventListener('input', e => { if (!e.target || e.target.id !== 'ft-ta') return; clearTimeout(fatePaint.t); fatePaint.t = setTimeout(fatePaint, 250); clearTimeout(fateKeep.t); fateKeep.t = setTimeout(fateKeep, 600); });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && wikiState.view === 'fate') fateKeep(); });
+        ['keyup', 'click'].forEach(t => document.addEventListener(t, e => { if (e.target && e.target.id === 'ft-ta') fateCaret(); }));
+        document.addEventListener('mousedown', e => { if (e.target && e.target.closest && e.target.closest('#wiki-body .ft-ins button')) e.preventDefault(); });   // 押しても、書いている欄から離れない（キーボードを閉じない）
+        document.addEventListener('change', e => { if (e.target && e.target.id === 'ft-ep' && wikiState.fate) { const v = Number(e.target.value) || 0; wikiState.fate.ep = v === (wikiEpisode(wikiState.fate.book) || 0) ? null : v; fatePaint(); } });
         function hubMain(bookId) { const h = wikiHubs(bookId); return h && h.main && Array.isArray(h.main.blocks) ? h.main : null; }
         function hubOn(bookId) { const m = hubMain(bookId); return !!(m && m.on); }
         function hubCopy(bookId) { const m = hubMain(bookId); return m ? JSON.parse(JSON.stringify(m)) : null; }
@@ -13513,7 +13782,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function hubTools2(c) {
             const t = []; if (c.entries.some(x => (x.rels || []).length)) t.push(['graph', '相関図', 'graph']);
             if (c.entries.some(x => x.year || (x.events || []).some(ev => ev.year))) t.push(['timeline', '年表', 'clock']);
-            t.push(['map', '地図', 'pin']); return t;
+            t.push(['map', '地図', 'pin']); if (c.story || ((c.m || {}).blocks || []).some(b => HUB_FATE_T.test(b.type) && !b.hide)) t.push(['fate', '運命の記録', 'flag']); return t;
         }
         const hubCatName = k => k === '人物' ? '登場人物' : k;
         function hubNavbar(c, ed) {
@@ -13584,7 +13853,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += list.length ? list.map(o => occRow(o, true)).join('') : '<div class="hb-mute">いまの時点では、変わった出来事はありません</div>';
             } else if (tab === 'flow') {
                 const ch = L.filter(l => l.kind === '変化'), fl = '<div class="hb-flow">' + W.map(w => {
-                    const from = w.from ? hubWorldName(c, w.from) : '', by = ch.filter(l => l.to === w.id).map(l => { const a = A.find(x => x.id === l.from); return a ? hubWho(c, a.who) + 'の介入（' + (a.aim || '') + '）で変わった' : ''; }).filter(Boolean);
+                    const from = w.from ? hubWorldName(c, w.from) : '', by = ch.filter(l => l.to === w.id).map(l => { const a = A.find(x => x.id === l.from); const o = a ? null : O.find(x => x.id === l.from); return a ? (hubWho(c, a.who) || '？') + 'の介入' + (a.aim ? '（' + a.aim + '）' : '') + 'で変わった' : o ? '「' + name(o) + '」で変わった' : ''; }).filter(Boolean);
                     return '<div class="' + (pos && pos.world === w.id ? 'hb-wnow' : '') + '">' + (from ? wEsc(from) + ' ─' + wEsc(w.via || '') + '→ ' : '') + '<b>' + wEsc(w.name || '') + '</b>' + (pos && pos.world === w.id ? '<em class="hb-here">イマココ</em>' : '') + (by.length ? '<div class="hb-act">' + by.map(wEsc).join('／') + '</div>' : '') + '</div>';
                 }).join('') + '</div>';
                 h += fl;
@@ -13649,6 +13918,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ----- 部品の棚。opts：[欄の名前, 見出し, 種類（'area'＝長い文／配列＝えらぶ／'entry'＝項目／'entry:人物'＝その種類の項目／'map'＝地図）] -----
         const HUB_SHELVES = ['基本', '時間・物語', '関係・構造', 'Wikiの基本'];
+        const HUB_FATE_BTN = '<div class="hb-btns"><button type="button" data-w="fate">✎ 運命の記録を書く</button></div>', HUB_FATE_T = /^(branch|fate|board)$/;
         const HUB_MODS = {
             title: { name: 'タイトルカード（表紙）', shelf: '基本', w: 'full', bare: true, opts: [['sub', '小さな英字（例：Record of Return）'], ['copy', 'キャッチコピー', 'area'], ['intro', '作品の紹介（左の「作品概要」。空なら、部のあらすじから）', 'area'], ['bg', '背景の絵（空なら、描いた景色）', 'pic'], ['fig', '人物の大きな絵（題の右）', 'pic']], render: (c, b) => {
                 const bk = c.book || {}, o = b.opt || {}, tags = [bk.genre].concat(bk.tags || []).map(x => String(x || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i), intro = hubIntro(c, b);
@@ -13696,8 +13966,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 return '<div class="hb-text">' + wEsc(t).replace(/\[\[([^\]]+)\]\]/g, (m, nm) => { const e = c.vis.find(x => wEsc(x.name) === nm || (x.aliases || []).some(a => wEsc(a) === nm)); return e ? '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(e.id) + '">' + nm + '</button>' : nm; }).replace(/\n/g, '<br>') + '</div>';
             } },
             head: { name: '見出し（セクション）', shelf: '基本', w: 'full', opts: [['fold', 'はじめからたたむ', ['いいえ', 'はい']]] },
-            fate: { name: '運命の変化（物語の記録）', shelf: '時間・物語', w: 'full', opts: [['mode', '最初に出す見方', ['並べて比較', '変化だけ', '世界の流れ']]], render: hubFateHtml },
-            branch: { name: '運命の分岐（図）', shelf: '時間・物語', w: 'third', title: () => '運命の分岐', more: (b, c) => hubTabOf(b) ? 'data-w="hub-tab" data-b="' + wEsc(b.id) + '" data-v=""' : 'data-w="hub-tab" data-b="' + wEsc(b.id) + '" data-v="cols"', moreT: b => hubTabOf(b) ? '図に戻る' : 'くわしく ›', render: (c, b) => !c.story || !(c.story.worlds || []).length ? '' : hubTabOf(b) ? hubFateHtml(c, b) : hubBranchHtml(c) },
+            fate: { name: '運命の変化（物語の記録）', shelf: '時間・物語', w: 'full', opts: [['mode', '最初に出す見方', ['並べて比較', '変化だけ', '世界の流れ']]], render: (c, b) => { const h = hubFateHtml(c, b); return h && h + HUB_FATE_BTN; } },
+            branch: { name: '運命の分岐（図）', shelf: '時間・物語', w: 'third', title: () => '運命の分岐', more: (b, c) => hubTabOf(b) ? 'data-w="hub-tab" data-b="' + wEsc(b.id) + '" data-v=""' : 'data-w="hub-tab" data-b="' + wEsc(b.id) + '" data-v="cols"', moreT: b => hubTabOf(b) ? '図に戻る' : 'くわしく ›', render: (c, b) => !c.story || !(c.story.worlds || []).length ? '' : (hubTabOf(b) ? hubFateHtml(c, b) : hubBranchHtml(c)) + HUB_FATE_BTN },
             chron: { name: '物語年表', shelf: '時間・物語', w: 'quarter', opts: [['n', '数', ['6', '10', '16']]], render: hubChronHtml },
             board: { name: '運命のすごろく', shelf: '時間・物語', w: 'half', render: hubBoardHtml },
             medals: { name: '実績の記録', shelf: '時間・物語', w: 'third', opts: [['who', 'だれの「前 → 今」（空なら主人公）', 'entry:人物']], render: hubMedalsHtml },
@@ -13823,7 +14093,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (!mod) { if (ed) push('full', hubTools(m, b, i) + '<div class="hb-c hb-mute">この版では出せない部品です（' + wEsc(b.type) + '）。消さずに残しています</div>'); return; }
                 if (b.hide && !ed) return;
                 let inner; try { inner = mod.render(c, b); } catch (x) { inner = '<div class="hb-mute">この部品を出せませんでした</div>'; }
-                if (!inner) { if (!ed) return; inner = '<div class="hb-mute">いまは出すものがありません（' + wEsc(mod.name) + '）。中身ができると出ます</div>'; }
+                if (!inner) { if (!ed) return; inner = '<div class="hb-mute">いまは出すものがありません（' + wEsc(mod.name) + '）。中身ができると出ます</div>' + (HUB_FATE_T.test(b.type) ? HUB_FATE_BTN : ''); }
                 const tt = b.title || (mod.title && mod.title(b)) || mod.name;
                 push(b.type === 'branch' && hubTabOf(b) ? 'full' : b.w || mod.w || 'full', (ed ? hubTools(m, b, i) : '') + '<div class="hb-c' + (mod.bare ? ' hb-bare' : ' hb-fr') + (HUB_LT.has(b.type) ? ' hb-lt' : '') + '">' + (mod.bare ? '' : '<div class="hb-h">' + hubIc(HUB_LOOK[b.type]) + '<b>' + wEsc(tt) + '</b>' + (mod.more ? '<button type="button" class="hb-more" ' + mod.more(b, c) + '>' + wEsc(mod.moreT ? mod.moreT(b) : 'もっと見る ›') + '</button>' : '') + '</div>') + '<div class="hb-bd">' + inner + '</div>' + (mod.bare ? '' : HUB_CN) + '</div>' + opt, b.hide ? ' hb-hid' : '', ' data-hb="' + wEsc(b.type) + '"');
             });
@@ -13853,7 +14123,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (act === 'hub-read') { const bk = wikiBook(); if (!bk) return; const fl = getFlatChapters(bk), nn = epNumbers(bk, fl), i = nn.indexOf(wikiEpisode(bookId) || 0), x = fl[i >= 0 ? i : 0]; if (x) hubReadAt(x.chap.id); return; }
             if (act === 'hub-ch') { hubReadAt(d.ch); return; }
             if (act === 'hub-graph') { wikiState.graph = { focus: d.id || null, hops: 1, cat: '', zoom: 1 }; wikiState.view = 'graph'; wikiRender(); return; }
-            if (act === 'hub-tab') { (wikiState.hubTab = wikiState.hubTab || {})[d.b] = d.v; wikiRender(); return; }
+            if (act === 'hub-tab') { (wikiState.hubTab = wikiState.hubTab || {})[d.b] = d.v; if (wikiState.view === 'fate') fatePaint(); else wikiRender(); return; }
             if (act === 'hub-fold') { const f = wikiState.hubFold = wikiState.hubFold || {}, m = hubMain(bookId), b = m && m.blocks.find(x => x.id === d.b); f[d.b] = !(f[d.b] !== undefined ? f[d.b] : !!(b && (b.opt || {}).fold === 'はい')); wikiRender(); return; }
             if (act === 'hub-edit') { wikiState.hubEdit = true; wikiRender(); return; }
             if (act === 'hub-done') { wikiState.hubEdit = false; wikiState.hubShelf = false; wikiState.hubFaces = false; wikiState.hubOpt = null; wikiRender(); return; }
@@ -14113,7 +14383,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 { const desc = book ? ((book.parts || []).map(p => p.summary).find(Boolean) || book.description || '') : '';
                   h += '<div class="wk-portal"><div class="wk-pt"><b>' + wEsc(book && book.title || '') + '</b><span>Wiki</span><small class="wk-muted">項目 ' + entries.length + '</small></div>' + (desc ? '<div class="wk-pd">' + wEsc(String(desc).replace(/\[\[|\]\]|\{\{[^}]*\}\}|\*\*/g, '').replace(/\s+/g, ' ').slice(0, 140)) + (String(desc).length > 140 ? '…' : '') + '</div>' : '') + '</div>';
                   h += '<input type="text" id="wk-q" placeholder="項目をさがす（名前・別の呼び方・本文）" value="' + wEsc(wikiState.q || '') + '">';
-                  h += '<div class="wk-plinks">' + (entries.some(x => (x.rels || []).length) ? '<button type="button" data-w="graph">相関図</button>' : '') + (entries.some(x => x.year || (x.events || []).some(ev => ev.year)) ? '<button type="button" data-w="timeline">年表</button>' : '') + '<button type="button" data-w="map">地図</button><button type="button" data-w="groups">カテゴリを整える</button><button type="button" data-w="bulk">まとめて選ぶ</button><button type="button" data-w="images">画像の棚</button><button type="button" data-w="import">外で作ったWikiを取り込む</button><button type="button" data-w="new">＋ 項目を追加</button></div>';
+                  h += '<div class="wk-plinks">' + (entries.some(x => (x.rels || []).length) ? '<button type="button" data-w="graph">相関図</button>' : '') + (entries.some(x => x.year || (x.events || []).some(ev => ev.year)) ? '<button type="button" data-w="timeline">年表</button>' : '') + '<button type="button" data-w="map">地図</button>' + (book ? '<button type="button" data-w="fate">運命の記録</button>' : '') + '<button type="button" data-w="groups">カテゴリを整える</button><button type="button" data-w="bulk">まとめて選ぶ</button><button type="button" data-w="images">画像の棚</button><button type="button" data-w="import">外で作ったWikiを取り込む</button><button type="button" data-w="new">＋ 項目を追加</button></div>';
                   if (entries.some(x => x.orig || x.loc)) { const mm = (book && book.wikiNameMode) || ''; h += '<div class="wk-row" style="margin-top:6px;gap:6px;align-items:center"><span class="wk-muted" style="font-size:12px">名前の出し方</span><select id="wk-namemode" style="margin-top:0;width:auto;padding:4px 8px;font-size:13px"><option value=""' + (mm === '' ? ' selected' : '') + '>登録した名前</option><option value="orig"' + (mm === 'orig' ? ' selected' : '') + '>原作の名前</option><option value="loc"' + (mm === 'loc' ? ' selected' : '') + '>日本語版の名前</option></select></div>'; }
                   if (book && (book.parts || []).some(p => p.formatType === 'ebook')) { const en = book.ebookNames || {}; h += '<div class="wk-row" style="margin-top:6px;gap:6px;align-items:center;flex-wrap:wrap"><span class="wk-muted" style="font-size:12px">ebook の呼び方</span><input id="wk-ebvol" type="text" value="' + wEsc(en.vol || '') + '" placeholder="巻" style="margin-top:0;width:5em;padding:4px 8px;font-size:13px"><input id="wk-ebchap" type="text" value="' + wEsc(en.chap || '') + '" placeholder="章（例：CHAPTER）" style="margin-top:0;width:9em;padding:4px 8px;font-size:13px"><span class="wk-muted" style="font-size:12px">例：' + wEsc(ebookNameFmt(en.vol || '巻', 1) + ' ' + ebookNameFmt(en.chap || '章', 3)) + '</span></div>'; }
                   { const nSub = entries.filter(x => wikiIsSub(entries, x)).length; if (nSub) h += '<label class="wk-muted" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px"><input type="checkbox" id="wk-showsub"' + (wikiShowSub() ? ' checked' : '') + '> まとめた項目も表示（' + nSub + '）</label>'; }
@@ -14130,6 +14400,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (entries.some(x => (x.rels || []).length)) h += '<button class="wk-btn" data-w="graph"><span>相関図（関連の図）</span><span>›</span></button>';
                 if (entries.some(x => x.year || (x.events || []).some(ev => ev.year))) h += '<button class="wk-btn" data-w="timeline"><span>年表（時期の順に見る）</span><span>›</span></button>';
                 h += '<button class="wk-btn" data-w="map"><span>地図（絵の上に場所を置く）</span><span>›</span></button>';
+                if (book) h += '<button class="wk-btn" data-w="fate"><span>運命の記録（世界と出来事を行で書くと、分岐図になる）</span><span>›</span></button>';
                 h += '<button class="wk-btn" data-w="groups"><span>カテゴリを整える（重要人物・勢力・第1部…）</span><span>›</span></button>';
                 const tb = termsBook(bookId), dn = Object.keys(tb.dismissed).length;
                 h += '<div class="wk-muted" style="margin-top:14px;font-size:12px">※ Wiki関連の機能は、順次、実装しています（使いながら、少しずつ、足していきます）。</div>';
@@ -14137,6 +14408,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '<button class="wk-btn" data-w="terms-toggle"><span>仮登録：読み終えた話から拾う</span><span>' + (typeof tb.enabled === 'boolean' ? (tb.enabled ? '入' : '切') : '共通（' + (termsEnabledFor(bookId) ? '入' : '切') + '）') + '</span></button>';
                 h += '<button class="wk-btn" data-w="terms-rescan">読み終えた話を、もう一度調べる</button>';
                 h += '<button class="wk-btn" data-w="dismissed">捨てた言葉を見る' + (dn ? '（' + dn + '件）' : '') + '</button>';
+            } else if (wikiState.view === 'fate' && wikiState.fate) {
+                title.textContent = '運命の記録';
+                h += fateHtml(bookId);
             } else if (wikiState.view === 'graph') {
                 title.textContent = '相関図';
                 const g = wikiState.graph = Object.assign({ focus: null, hops: 1, cat: '', zoom: 1 }, wikiState.graph || {});
@@ -14579,8 +14853,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (d.open) delete wikiState.folded[d.dataset.fk]; else wikiState.folded[d.dataset.fk] = true;
                 }, true);
             }
-            { const nw = document.getElementById('wiki-new'); if (nw) nw.hidden = !book || !['list', 'page'].includes(wikiState.view); const sv = document.getElementById('wiki-save'); if (sv) sv.hidden = wikiState.view !== 'detail' || !wikiState.draft; const ed = document.getElementById('wiki-edit'); if (ed) ed.hidden = wikiState.view !== 'page'; const dl = document.getElementById('wiki-del'); if (dl) dl.hidden = !((wikiState.view === 'page' && wikiState.pageId) || (wikiState.view === 'detail' && wikiState.editId)); if (wikiState.view === 'page') { const bd = document.getElementById('wiki-body'); if (bd && wikiState.pageScroll !== wikiState.pageId) { bd.scrollTop = 0; wikiState.pageScroll = wikiState.pageId; } } else wikiState.pageScroll = null; }
+            { const nw = document.getElementById('wiki-new'); if (nw) nw.hidden = !book || !['list', 'page'].includes(wikiState.view); const sv = document.getElementById('wiki-save'); if (sv) sv.hidden = !(wikiState.view === 'detail' && wikiState.draft) && !(wikiState.view === 'fate' && fateTa()); const ed = document.getElementById('wiki-edit'); if (ed) ed.hidden = wikiState.view !== 'page'; const dl = document.getElementById('wiki-del'); if (dl) dl.hidden = !((wikiState.view === 'page' && wikiState.pageId) || (wikiState.view === 'detail' && wikiState.editId)); if (wikiState.view === 'page') { const bd = document.getElementById('wiki-body'); if (bd && wikiState.pageScroll !== wikiState.pageId) { bd.scrollTop = 0; wikiState.pageScroll = wikiState.pageId; } } else wikiState.pageScroll = null; }
             if (wikiState.view === 'detail' && wikiState.draft && wikiState.snapFor !== wikiState.draft) { wikiState.snapFor = wikiState.draft; wikiState.snap = JSON.stringify(wikiState.draft); }
+            if (wikiState.view === 'fate') fatePaint();
         }
         // 31：作品の区切り（部が2つ以上なら部、1つなら巻）と、その終わりの時点。関係の欄のタブに使う
         function wkRelSpans(book) {
@@ -16961,6 +17236,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiSplitAliases(t) { const seen = new Set(); return String(t || '').split(/[,、，;；\n]+/).map(x => x.trim()).filter(x => x && !seen.has(x) && seen.add(x)); }
         function wikiAct(act, el) {
             const bookId = state.currentBookId;
+            if (wikiState.view === 'fate' && act === 'save') { fateSave(); return; }
+            if (wikiState.view === 'fate' && !/^(fate-|hub-tab$)/.test(act) && !fateLeave()) return;
+            if (/^fate(-|$)/.test(act)) { fateAct(act, el); return; }
             if (act === 'reveal-k') { wikiToggleKey(el.dataset.id, el.dataset.k); wikiRender(); return; }
             if (act === 'pending' || act === 'inbox' || act === 'dismissed') { wikiState.view = act; wikiRender(); return; }
             if (act === 'inbox-keep' || act === 'inbox-drop') {
@@ -17204,7 +17482,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 else { A[id] = true; A['asOf:' + id] = wikiState.asOf || null; const bk = wikiBook(); wikiState.asOf = (bk ? epMax(bk) : 0) || null; wikiState.revealed['P:' + id + ':all'] = true; const en = wikiEntries(state.currentBookId).find(x => x.id === id); P[id] = {}; for (const sec of (en && en.sections) || []) P[id][sec.title] = true; P[id]['関連'] = true; P[id]['経歴・変遷'] = true; }
                 wikiRender(); return;
             }
-            if (act === 'page') { const e = wikiEntries(bookId).find(x => x.id === el.dataset.id); if (!e) return; try { wikiViewCount(bookId, e.id); } catch (x) {} wikiState.pageBack = null; wikiState.pageFrom = wikiState.view === 'timeline' ? 'timeline' : (wikiState.view === 'page' ? wikiState.pageFrom : null); wikiState.view = 'page'; wikiState.pageId = e.id; wikiState.draft = null; wikiState.editId = null; wikiState.pendingName = null; wikiState.confirmDel = false; wikiRender(); return; }
+            if (act === 'page') { const e = wikiEntries(bookId).find(x => x.id === el.dataset.id); if (!e) return; try { wikiViewCount(bookId, e.id); } catch (x) {} wikiState.pageBack = null; wikiState.pageFrom = /^(timeline|fate)$/.test(wikiState.view) ? wikiState.view : (wikiState.view === 'page' ? wikiState.pageFrom : null); wikiState.view = 'page'; wikiState.pageId = e.id; wikiState.draft = null; wikiState.editId = null; wikiState.pendingName = null; wikiState.confirmDel = false; wikiRender(); return; }
             if (act === 'open') {
                 const e = wikiEntries(bookId).find(x => x.id === el.dataset.id); if (!e) return;
                 wikiState.view = 'detail'; wikiState.moreOpen = null; wikiState.editId = e.id; wikiState.pendingName = null; wikiState.confirmDel = false;
@@ -17564,11 +17842,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             document.getElementById('wiki-body').addEventListener('input', e => { if (e.target.matches('.wk-note-input')) wikiSizeNoteInput(e.target); });
             window.addEventListener('resize', wikiSizeNoteInputs);
             const wikiDirty = () => {
+                if (wikiState.view === 'fate') return fateDirty();
                 if (wikiState.view !== 'detail' || !wikiState.draft) return false;
                 wikiReadDraft(); const nt = document.getElementById('wk-note');
                 return JSON.stringify(wikiState.draft) !== wikiState.snap || !!(nt && nt.value.trim());
             };
-            const wikiLeaveOk = () => !wikiDirty() || confirm('保存していない変更があります。破棄して戻りますか？');
+            const wikiLeaveOk = () => wikiState.view === 'fate' ? fateLeave() : !wikiDirty() || confirm('保存していない変更があります。破棄して戻りますか？');
             document.getElementById('wiki-close').onclick = () => { if (wikiLeaveOk()) wikiClose(); };
             // 家：本棚（TOP）へ／本：このWikiの作品のページへ
             const wikiGoShelf = () => {
@@ -17647,6 +17926,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (wikiState.view === 'detail' && !wikiState.editId && wikiState.newReturn) { const ret = wikiState.newReturn; wikiState.newReturn = null; wikiState.moreOpen = null; if (ret.list) { wikiState.view = 'list'; } else { wikiState.view = 'page'; wikiState.pageId = ret.pageId; wikiState.pageFrom = ret.pageFrom; } wikiState.pendingName = null; wikiState.draft = null; wikiState.confirmDel = false; wikiRender(); document.getElementById('wiki-body').scrollTop = ret.scrollTop; return; }
                 // 項目のページから作った新しい項目のページ：‹ で、元いたページの元の場所へ
                 if (wikiState.view === 'page' && wikiState.pageBack) { const ret = wikiState.pageBack; wikiState.pageBack = null; if (ret.for === wikiState.pageId && wikiEntries(state.currentBookId).some(x => x.id === ret.pageId)) { wikiState.pageId = ret.pageId; wikiState.pageFrom = ret.pageFrom; wikiRender(); document.getElementById('wiki-body').scrollTop = ret.scrollTop; return; } }
+                if (wikiState.view === 'fate') { fateBack(); return; }
+                if (wikiState.view === 'page' && wikiState.pageFrom === 'fate') { wikiState.pageFrom = null; fateOpen(); return; }
                 if (wikiState.view === 'graph') { wikiState.view = wikiState.graphFrom === 'page' && wikiState.pageId ? 'page' : 'list'; wikiState.graphFrom = null; wikiRender(); return; }
                 if (wikiState.view === 'page' && wikiState.pageFrom === 'timeline') { wikiState.view = 'timeline'; wikiState.pageFrom = null; wikiRender(); return; }
                 { const backId = (wikiState.view === 'detail' && !wikiState.pendingName) ? wikiState.editId : null; wikiState.view = (wikiState.view === 'detail' && wikiState.pendingName) ? 'pending' : (backId ? 'page' : 'list'); wikiState.pageId = backId || wikiState.pageId; }
@@ -17676,7 +17957,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     } else { try { rememberPage(true); } catch (e) {} }
                 } else if (vis('view-detail')) o.screen = 'detail';
                 const ws = document.getElementById('wiki-proto-sheet');
-                if (ws && ws.classList.contains('open')) { const wb = document.getElementById('wiki-body'); o.wiki = { id: wikiState.view === 'page' ? (wikiState.pageId || null) : null, top: wb ? Math.round(wb.scrollTop) : 0 }; }
+                if (ws && ws.classList.contains('open')) { const wb = document.getElementById('wiki-body'); if (wikiState.view === 'fate') fateKeep(); o.wiki = { fate: wikiState.view === 'fate', id: wikiState.view === 'page' ? (wikiState.pageId || null) : null, top: wb ? Math.round(wb.scrollTop) : 0 }; }
                 if (document.getElementById('sum-box')) { const s = sumSnap(); if (s.view === 'edit') s.view = 'page'; else if (s.view === 'redit') s.view = s.rangeId ? 'rpage' : 'list'; else if (!/^(list|part|group|vol|page|rpage|rng)$/.test(s.view)) s.view = 'list'; o.sum = s; }
                 KV.setItem(UPD_RESUME_KEY, JSON.stringify(o));
             } catch (e) {}
@@ -17705,6 +17986,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (o.sum) { state.currentBookId = book.id; sumOpen(null, o.sum); }
                 if (o.wiki) {
                     if (o.screen === 'shelf' && !o.sum) wikiOpenForBook(book.id); else wikiOpen('list');
+                    if (o.wiki.fate) fateOpen();
                     if (o.wiki.id && wikiEntries(book.id).some(x => x.id === o.wiki.id)) wikiAct('page', { dataset: { id: o.wiki.id } });
                     if (o.wiki.top > 0) setTimeout(() => { try { const wb = document.getElementById('wiki-body'); if (wb) wb.scrollTop = o.wiki.top; } catch (e) {} }, 200);
                 }
@@ -17713,8 +17995,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '34';
-        const APP_BUILD = '20261211105304';
+        const APP_VERSION = '34.1';
+        const APP_BUILD = '20261211113138';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -19060,14 +19342,20 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 chip.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5-4-4L4 16z"/><path d="m13 7 4 4"/></svg> ここだけ直す';
                 chip.style.cssText = 'position:fixed;left:50%;transform:translateX(calc(-100% - 5px));bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:60;display:none;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:#23594e;color:#fff;font-weight:700;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3);border:0';
                 chip.onpointerdown = e => e.preventDefault(); chip.onmousedown = e => e.preventDefault();
-                chip.onclick = () => { chip.hidden = true; chip.style.display = 'none'; const c2 = document.getElementById('reader-wiki-chip'); if (c2) c2.style.display = 'none'; readerPartialOpen(); };
+                chip.onclick = () => { chip.hidden = true; chip.style.display = 'none'; const c2 = document.getElementById('reader-wiki-chip'); if (c2) c2.style.display = 'none'; const c3 = document.getElementById('reader-fate-chip'); if (c3) c3.style.display = 'none'; readerPartialOpen(); };
                 document.body.appendChild(chip);
                 const c2 = document.createElement('button'); c2.type = 'button'; c2.id = 'reader-wiki-chip';
                 c2.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M12 8v6M9 11h6"/></svg> Wikiに登録';
                 c2.style.cssText = chip.style.cssText.replace('translateX(calc(-100% - 5px))', 'translateX(5px)').replace('background:#23594e', 'background:#8a6d2b');
                 c2.onpointerdown = e => e.preventDefault(); c2.onmousedown = e => e.preventDefault();
-                c2.onclick = () => { chip.hidden = true; chip.style.display = 'none'; c2.style.display = 'none'; readerWikiRegister(); };
+                c2.onclick = () => { chip.hidden = true; chip.style.display = 'none'; c2.style.display = 'none'; c3.style.display = 'none'; readerWikiRegister(); };
                 document.body.appendChild(c2);
+                const c3 = document.createElement('button'); c3.type = 'button'; c3.id = 'reader-fate-chip';
+                c3.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-5 4-8 5.5"/></svg> 運命に足す';
+                c3.style.cssText = chip.style.cssText.replace('translateX(calc(-100% - 5px))', 'translateX(-50%)').replace('84px', '132px').replace(/background:[^;]+/, 'background:#4a3a86');
+                c3.onpointerdown = e => e.preventDefault(); c3.onmousedown = e => e.preventDefault();
+                c3.onclick = () => { chip.hidden = true; [chip, c2, c3].forEach(x => { x.style.display = 'none'; }); readerFateAdd(); };
+                document.body.appendChild(c3);
             }
             const sel = getSelection(), box = document.getElementById('reader-content-text');
             const editing = !document.getElementById('reader-editor-box').classList.contains('hidden');
@@ -19082,7 +19370,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 } catch (e) { shown = false; }
             }
             chip.hidden = !shown; chip.style.display = shown ? 'inline-flex' : 'none';
-            { const c2 = document.getElementById('reader-wiki-chip'); if (c2) c2.style.display = shown ? 'inline-flex' : 'none'; }
+            for (const id of ['reader-wiki-chip', 'reader-fate-chip']) { const c2 = document.getElementById(id); if (c2) c2.style.display = shown ? 'inline-flex' : 'none'; }
             clearTimeout(partialChipPaint._poll); if (shown || (sel && !sel.isCollapsed && sel.anchorNode && box && box.contains(sel.anchorNode))) partialChipPaint._poll = setTimeout(partialChipPaint, shown ? 500 : 900);   // 出ているあいだは、500ミリ秒ごとに見直す（画面を移ったのに残るのを防ぐ）
         }
         const partialChipSoon = () => { clearTimeout(partialChipPaint._t); partialChipPaint._t = setTimeout(partialChipPaint, 120); };
@@ -21243,6 +21531,14 @@ function setupPaging(){
                 document.getElementById(id).addEventListener('change', handleMetadataChange);
             });
 
+            // レーベル：押すと、下に選ぶ欄が開く
+            {
+                const t = document.getElementById('inline-label'), box = document.getElementById('inline-label-box');
+                labelBoxInit(box, () => labelSplit(t.value), l => { t.value = l.join('、'); handleMetadataChange(); fitInlineTextareas(); });
+                const toggle = () => { if (!box.hidden) box._flush(); else box._paint(); box.hidden = !box.hidden; t.setAttribute('aria-expanded', String(!box.hidden)); };
+                t.addEventListener('click', toggle);
+                t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+            }
             // 表紙画像
             const coverBox = document.getElementById('detail-cover-box');
             const coverInput = document.getElementById('input-detail-cover-file');
@@ -21552,11 +21848,12 @@ function setupPaging(){
 
             document.getElementById('new-class-add').onclick=()=>{addRegistrationClassification(document.getElementById('new-class-label').value);document.getElementById('new-class-label').value='';renderRegistrationClassifications();};
             document.getElementById('new-class-label').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('new-class-add').click();}});
+            labelBoxInit(document.getElementById('new-label-box'), () => registrationLabels.slice(), l => { registrationLabels = l; });
             // 新規本追加
             document.getElementById('btn-add-new-book').addEventListener('click', () => {
                 document.getElementById('new-book-title').value = '';
                 document.getElementById('new-book-author').value = '';
-                document.getElementById('new-book-label').value = '';
+                document.getElementById('new-book-label').value = ''; registrationLabels = []; document.getElementById('new-label-box')._paint();
                 document.getElementById('new-book-original').value = '';
                 document.getElementById('new-book-abbr').value = ''; document.getElementById('new-book-abbr-kind').value = 'mine';
                 registrationClassification={genre:'アクション',tags:['新作']};
@@ -22024,6 +22321,28 @@ function setupPaging(){
              cb.disabled = forced;
              const nm = document.getElementById('new-book-init-part'); if (nm) nm.disabled = !cb.checked;
          }
+         // レーベル：保存は book.label の1つの文字（複数は「、」でつなぐ）。前からの1つだけのものも、そのまま読める
+         function labelSplit(s) { const out = []; String(s || '').split(/[、，,\n]+/).forEach(x => labelPut(out, x)); return out; }
+         function labelPut(list, name) { const v = String(name || '').trim(), k = v.toLowerCase(); if (v && !list.some(x => x.toLowerCase() === k)) list.push(v); }
+         function labelAll() {
+             const n = new Map(); state.books.forEach(b => labelSplit(b.label).forEach(x => { const k = x.toLowerCase(), o = n.get(k); if (o) o.n++; else n.set(k, { name: x, n: 1 }); }));
+             return [...n.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'ja')).map(x => x.name);
+         }
+         // 箱（札・プルダウン・打つ欄）を動かす。get() で今の並び、set(並び) で変えたあとの処理
+         function labelBoxInit(box, get, set) {
+             const chips = box.querySelector('.label-chips'), sel = box.querySelector('select'), inp = box.querySelector('input'), btn = box.querySelector('.label-entry button');
+             const paint = () => {
+                 const cur = get(), has = new Set(cur.map(x => x.toLowerCase())), rest = labelAll().filter(x => !has.has(x.toLowerCase()));
+                 chips.replaceChildren(...cur.map((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x + ' ×'; b.setAttribute('aria-label', x + ' を外す'); b.onclick = () => { const l = get(); l.splice(i, 1); set(l); paint(); }; return b; }));
+                 sel.replaceChildren(new Option(rest.length ? '選ぶ' : 'まだなし', ''), ...rest.map(x => new Option(x, x))); sel.disabled = !rest.length;
+             };
+             const add = text => { const l = get(), all = labelAll(); labelSplit(text).forEach(x => labelPut(l, all.find(y => y.toLowerCase() === x.toLowerCase()) || x)); set(l); paint(); };
+             sel.onchange = () => { if (sel.value) add(sel.value); };
+             btn.onclick = () => { if (inp.value.trim()) add(inp.value); inp.value = ''; inp.focus(); };
+             inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); btn.click(); } });
+             box._paint = paint; box._flush = () => { if (inp.value.trim()) { add(inp.value); inp.value = ''; } }; paint();
+         }
+         let registrationLabels = [];
          function newBookStructure(name) {
              const t = (document.querySelector('#new-book-type [aria-checked="true"]') || {}).dataset?.type || 'D';
              const part = (n, f) => ({ partName: n, formatType: f, chapters: [], volumes: [] });
@@ -22040,7 +22359,7 @@ function setupPaging(){
             if (!title) return toast('タイトルを入力してください');
 
             const author = document.getElementById('new-book-author').value.trim() || '作者名';
-            const label = document.getElementById('new-book-label').value.trim();
+            document.getElementById('new-label-box')._flush?.(); const label = registrationLabels.join('、');   // 打っただけで「追加」を押していないものも入れる
             const original = document.getElementById('new-book-original').value.trim();
             const abbrV = document.getElementById('new-book-abbr').value.trim(), abbrK = document.getElementById('new-book-abbr-kind').value || 'mine';
             const genre = classificationKey(registrationClassification.genre);
