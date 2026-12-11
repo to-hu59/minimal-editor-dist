@@ -2869,6 +2869,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 34.25（2026-12-11）</b><br>まとめて貼り付けやファイルの取り込みで、「23話」のすぐ下に「第23話」があるとき、0字の話ができるのを直しました。同じ番号の見出しは1話にまとまります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.24（2026-12-11）</b><br>人物のページの本文に「## ▸ ルート」と書くと、そのままルートの進みの図や、攻略の相手の札になるようにしました。本人のページには、その人のルートを書きます。主人公のページには「- [[名前]]：進行中・友情・45%」のように、相手を並べて書けます。「✎ 直す」で足した行も、書いてあるページに入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.23（2026-12-11）</b><br>取り込みで、「追記」の中の「## ▸ スキル」の下に「### スキルの名前」と書いたとき、名前が消えるのを直しました。名前と説明は、その範囲の追記に入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.22（2026-12-11）</b><br>取り込みで、「追記　1〜3話」の下に何人も並べたとき、スキルのレベルが人物の「Lv」として入るのを直しました。<br>その形でも、関係・所属・スキルの行はページの欄に入り、「### 小見出し」も範囲に入ります。</div>
@@ -7814,6 +7815,25 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             heads.forEach((h, k) => { const vt = lines[h].t.trim().replace(/^#+\s*/, '').slice(0, 60); out.push({ volNum: impNum(vt), volTitle: vt, chaps: splitIntoChapters(lines.slice(h + 1, k + 1 < heads.length ? heads[k + 1] : lines.length), vt) }); });
             return out;
         }
+        // 34.25：「23話」のすぐ下に「第23話」があるような、中身のない見出しを、同じ番号の話と1つにまとめる（はじめの目次の行も）。題名は、題のあるほう
+        const impBlank = t => !/[\p{L}\p{N}]/u.test(String(t || '')), impUnit = u => /^(ep|episode)?$/.test(u) ? '話' : /^ch/.test(u) ? '章' : u;
+        function impMerge(groups) {
+            const id = c => { const k = c.noNum ? null : epKey(c.title); return k ? (c.head || '') + '|' + k.n + '|' + impUnit(k.u) : ''; }, nz = t => t.replace(/[\s　]/g, ''), top = (t, k) => (k.rest && t.trim().endsWith(k.rest) ? t.trim().slice(0, -k.rest.length).replace(/[\s　.．:：、\-]+$/, '') : t.trim());
+            // a：前にあるほう、b：あとにあるほう、to：残すほう
+            const join = (a, b, to) => {
+                const A = a.title, B = b.title, ka = epKey(A), kb = epKey(B), ra = ka.rest, rb = kb.rest; let T = !ra && rb ? B : A, alt = '';
+                if (ra && rb && nz(ra) !== nz(rb)) { if (nz(rb).includes(nz(ra))) { T = B; alt = top(A, ka) + '　' + rb; } else if (nz(ra).includes(nz(rb))) alt = top(B, kb) + '　' + ra; else if (!impBlank(to.content)) to.content = B.trim() + '\n\n' + to.content; }
+                else { const r = ra || rb; alt = (T === A ? top(B, kb) : top(A, ka)) + (r ? '　' + r : ''); }
+                to.title = T; to.alts = alt ? [T, alt] : null;
+            };
+            groups.forEach(g => {
+                const C = g.chaps, n0 = C.length; for (let i = C.length - 2; i >= 0; i--) if (impBlank(C[i].content) && id(C[i]) && id(C[i]) === id(C[i + 1])) { join(C[i], C[i + 1], C[i + 1]); C.splice(i, 1); }
+                for (let i = C.length - 1; i >= 0; i--) { if (!impBlank(C[i].content) || !id(C[i])) continue; const j = C.findIndex((c, x) => x !== i && !impBlank(c.content) && id(c) === id(C[i])); if (j < 0) continue; if (i < j) join(C[i], C[j], C[j]); else join(C[j], C[i], C[j]); C.splice(i, 1); }
+                g.merged = n0 - C.length;
+            });
+            return groups;
+        }
+        const impStyle = t => /^\s*第/.test(t) ? 1 : /^\s*[A-Za-z#]/.test(t) ? 2 : 0;   // 「第23話」か「23話」か「EP.23」か
         function impBuildPlan(part, groups) {   // 入れる場所を決める：巻は、番号で合わせる／話は、番号か題名で合わせる。空の話は「中身を入れる」、中身がある話は、はじめは「触らない」
             const ebook = part.formatType === 'ebook', used = new Set(), seen = new Map(), bare = t => String(t || '').replace(/\s/g, '');
             groups.forEach(g => {
@@ -7824,9 +7844,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const base = list, hd = ebook && volHeaded(vol), gs = hd ? sumGroups(vol).find(x => x.id === g.gsel) || null : null; if (!gs) g.gsel = '';
                 g.rows = g.chaps.map(chap => {
                     if (hd) { const H = chap.head ? vhMatch(vol, chap.head) : gs; list = H ? sumGroupKids(vol, H) : chap.head ? [] : base; }   // 章の見出しがある巻は、その章の中で合わせる
-                    const n = chap.noNum ? null : impNum(chap.title), k = chap.noNum ? null : epKey(chap.title); let ex = list.find(c => !used.has(c) && ((n != null && impNum(c.title) === n) || String(c.title || '').trim() === String(chap.title || '').trim())) || null;
+                    const n = chap.noNum ? null : impNum(chap.title), k = chap.noNum ? null : epKey(chap.title); const hit = list.filter(c => !used.has(c) && ((n != null && impNum(c.title) === n) || String(c.title || '').trim() === String(chap.title || '').trim())); let ex = (hit.length > 1 && !impBlank(chap.content) && hit.find(c => bare(c.content) === bare(chap.content))) || hit[0] || null;
                     if (!ex && k && hd && list !== base && epRunOn(vol)) ex = base.find(c => { const e = !used.has(c) && epKey(c.title); return e && e.n === k.n && epSameUnit(e, k); }) || null;   // 番号が章をまたいで続く巻：ほかの章にある同じ番号の話
                     if (ex) used.add(ex);
+                    if (chap.alts) { const w = ex || list.concat().reverse().find(c => epKey(c.title)) || base.concat().reverse().find(c => epKey(c.title)), [a, b] = chap.alts; chap.title = w ? (impStyle(a) !== impStyle(w.title) && impStyle(b) === impStyle(w.title) ? b : a) : a; if (impStyle(chap.title) === 2 && !(w && impStyle(w.title) === 2) && impStyle(b) !== 2) chap.title = b; }   // 34.25：前からの話の書き方（第23話・23話）にそろえる
                     const act = !ex ? 'new' : impEmpty(ex) ? 'fill' : 'skip', r = { chap, ex, act, chk: act !== 'skip' };
                     // 貼った文章の中に、同じ話が2回あるとき：中身も同じなら、2つめははじめから外しておく
                     const key = (vol ? vol.id : 'n' + g.volNum) + '|' + (chap.head || '') + '|' + (k ? k.n + k.u : chap.title), up = seen.get(key) || []; seen.set(key, up.concat(chap));
@@ -7897,11 +7918,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     ov.innerHTML = '<div class="bg-kinari rounded-2xl border border-woodBorder text-xs" style="width:100%;max-width:460px;max-height:85vh;display:flex;flex-direction:column"><div style="padding:14px 16px 4px;font-weight:700;font-size:13px">取り込む話を選ぶ</div><div style="padding:0 16px 6px;color:#7a6a52;word-break:break-all">' + E(fileName) + '</div>'
                         + '<div style="padding:0 16px 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>形式：</span><select id="ip-mode" style="padding:3px 6px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="auto"' + (mode === 'auto' ? ' selected' : '') + '>自動で判別（巻・章・話）</option><option value="flat"' + (mode === 'flat' ? ' selected' : '') + '>話だけ</option><option value="single"' + (mode === 'single' ? ' selected' : '') + '>1つの話にまとめる</option></select></div>'
                         + '<label style="padding:0 16px 6px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ip-title"' + (titleToo ? ' checked' : '') + '><span>題名も、' + (opts.src || 'ファイル') + 'の見出しに変える（空の話に入れるとき）</span></label>'
+                        + (mg => mg ? '<div id="ip-mg" style="padding:0 16px 6px;color:#23594e">同じ番号の見出しは、1話にまとめました（' + mg + 'か所）</div>' : '')(groups.reduce((a, g) => a + (g.merged || 0), 0))
                         + '<div style="overflow:auto;padding:0 16px;flex:1">' + (body || '<div style="padding:12px 0;color:#7a6a52">取り込める話が、見つかりませんでした</div>') + '</div>'
                         + '<div style="padding:10px 16px 4px;color:#7a6a52">中身を入れる ' + fillN + '話／新しく追加 ' + newN + '話</div>'
                         + '<div style="padding:8px 16px 14px;display:flex;gap:8px;justify-content:flex-end"><button type="button" id="ip-cancel" class="px-4 py-2 rounded-xl border border-woodBorder bg-white">やめる</button><button type="button" id="ip-go" class="px-4 py-2 rounded-xl text-white font-bold" style="background:#b8923f;opacity:' + (fillN + newN ? 1 : .45) + '"' + (fillN + newN ? '' : ' disabled') + '>取り込む</button></div></div>';
                 };
-                const rebuild = () => { groups = impParse(lines, fileTitle, mode, ebook); if (opts.fix) opts.fix(groups); impBuildPlan(part, groups); paint(); };
+                const rebuild = () => { groups = impMerge(impParse(lines, fileTitle, mode, ebook)); if (opts.fix) opts.fix(groups); impBuildPlan(part, groups); paint(); };
                 ov.addEventListener('change', e => {
                     const t = e.target;
                     if (t.id === 'ip-mode') { mode = t.value; rebuild(); return; }
@@ -20001,8 +20023,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '34.24';
-        const APP_BUILD = '20261211220629';
+        const APP_VERSION = '34.25';
+        const APP_BUILD = '20261211221846';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
