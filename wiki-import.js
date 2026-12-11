@@ -352,25 +352,28 @@
   }
   // 見出しの次の行が「【名前】」か：「追記　41〜51話」の下に、何人も並べた形
   function headNext(L, i) { let j = i + 1; while (j < L.length && !L[j].trim()) j++; const n = String(L[j] || '').trim(), m = /^【([^】]{1,40})】$/.exec(n); return !!m && !isSubBr(n) && !noteHead(n) && !timeHead(n); }
+  // 34.21：「追記　1〜3話」のすぐ下が「## ▸ 見出し」か：1人の中で、次の追記までの見出しを、その範囲に入れる形
+  function secNext(L, i) { let j = i + 1; while (j < L.length && !L[j].trim()) j++; return /^#{1,6}\s+[▸▶►]/.test(String(L[j] || '').trim()); }
   function rawBlocks(src, isItem, orig) {
-    const blocks = []; let cur = null, inNote = false, secLv = 0, turn = false; const SL = String(src || '').split('\n');
+    const blocks = []; let cur = null, inNote = false, inner = false, secLv = 0, turn = false; const SL = String(src || '').split('\n');
     const O = String(orig == null ? src || '' : orig).split('\n');
     for (const [li, line] of String(src || '').split('\n').entries()) {
       const t = line.trim(), raw = O[li] == null ? line : O[li];
-      if (PG_LINE.test(t)) { inNote = false; secLv = 0; if (cur) cur.lines.push(raw); continue; }
+      if (PG_LINE.test(t)) { inNote = inner = false; secLv = 0; if (cur) cur.lines.push(raw); continue; }
       const mh = t.match(/^(#{1,6})\s+(.*)$/);
       const bare = !mh && t && t.length <= 30 && !/^([*\-・●•]|\d+[.)、])\s*/.test(t) ? cleanHead(t) : '';
-      if (cur && bare && !/^[\[［]/.test(t) && STAT_HEAD.test(stripMarks(bare).replace(/\s+/g, ''))) { inNote = false; cur.lines.push('## ▸ ステータス'); continue; }
+      if (cur && bare && !/^[\[［]/.test(t) && STAT_HEAD.test(stripMarks(bare).replace(/\s+/g, ''))) { if (inner) { inNote = true; continue; } inNote = false; cur.lines.push('## ▸ ステータス'); continue; }
       const bm = t.match(/^【([^】]{1,40})】\s*$/);
       if (bm) {
         const nm = splitName(bm[1]).name;
-        if (!(cur && SUB_BR.test(nm)) && isItem(nm)) { cur = { name: nm, lines: [] }; if (turn) cur = null; else blocks.push(cur); inNote = false; continue; }
+        if (!(cur && SUB_BR.test(nm)) && isItem(nm)) { cur = { name: nm, lines: [] }; if (turn) cur = null; else blocks.push(cur); inNote = inner = false; continue; }
       }
       { const sh = t.match(SYN_HEAD); if (sh && noteTimepoint(sh[1])) { cur = null; continue; } }
-      { const nh = t.includes('追記') && noteHead(t); if (nh && nh.tp && !nh.text && headNext(SL, li)) { turn = true; cur = null; continue; } if (cur && nh) { inNote = true; continue; } }   // 「追記　〇時点」の下は、本文でなく追記に入る
+      { const nh = t.includes('追記') && noteHead(t); if (nh && nh.tp && !nh.text && headNext(SL, li)) { turn = true; cur = null; continue; } if (cur && nh) { inNote = true; inner = !!nh.tp && !nh.text && secNext(SL, li); continue; } }   // 「追記　〇時点」の下は、本文でなく追記に入る
       if (mh) {
         const h = cleanHead(mh[2]), lv = mh[1].length, k = kindOf(h);
-        inNote = false;
+        if (inner && cur && (/^[▸▶►]/.test(h) || !inNote || !k)) { if (lv <= 2 || /^[▸▶►]/.test(h)) inNote = !JOB_SEC.test(tHeadKey(h)); if (!inNote) cur.lines.push(raw); continue; }
+        inNote = inner = false;
         if (!/^[▸▶►]/.test(h) && ((k && (lv <= 2 || BARE_HEAD.test(h))) || (secLv && lv <= secLv))) { cur = null; secLv = k ? lv : secLv; continue; }
       } else if (!bm && bare && BARE_HEAD.test(bare)) { cur = null; continue; }
       if (cur && !inNote) cur.lines.push(raw);
@@ -554,14 +557,14 @@
       const line = lines[i].trim();
       if (!line) continue;
       if (PG_LINE.test(line)) { noteCur = null; jobSec = null; bagOwner = null; continue; }
-      if (jobSec && jobSec.owner !== block) jobSec = null;
+      if (jobSec && (jobSec.owner !== block || (jobSec.inner && line.includes('追記') && (noteHead(line) || {}).tp))) jobSec = null;
       if (jobSec) { const jm = line.match(/^(#{1,6})\s/); if ((jm && jm[1].length <= 2) || (/^【[^】]{1,40}】\s*$/.test(line) && !isSubBr(line))) jobSec = null; else { jobSec.lines.push(line); continue; } }
       if (noteCur && noteCur.owner !== block) noteCur = null;
       if (!block && !turn && out.timepoint && out.timepoint.note && line === out.timepoint.line) continue;   // いちばん上の「追記　10〜30話」
       if (BLOCK_KINDS.includes(kind)) {
         const nh = line.includes('追記') ? noteHead(line) : null;
         if (nh && nh.tp && !nh.text && headNext(lines, i)) { turn = nh; noteCur = null; block = null; brBlock = null; continue; }   // 「追記　41〜51話」のすぐ下に「【名前】」：次の追記の見出しまで、どの人もその時点
-        if (nh && block) { noteOpen(block, nh); continue; }
+        if (nh && block) { const inr = !!nh.tp && !nh.text && !turn && !opt.html && secNext(lines, i); noteOpen(block, nh, inr ? { turn: true, inner: true, bul: [] } : null); continue; }
         // 「追記」と書かない「### 41話」「【41〜51話】」「41話：」：下に文があるときだけ。項目の中の見出しの下では、今までどおり小見出し
         const th = block && !opt.html && !turn ? timeHead(line) : null;
         if (th && textNext(i)) {
@@ -570,7 +573,10 @@
           if (inSec && /^(?:#{3,6}\s|【)/.test(line)) { noteCur = null; addLine(block, '**' + cleanHead(line) + '**', blockPri); continue; }
         }
       }
-      if (noteCur && noteCur.turn) { const x = line.match(/^(#{1,6})\s+(.*)$/), t = x && cleanHead(x[2]); if (x && (/^[▸▶►]/.test(t) || (x[1].length > kindLv && !kindOf(t) && !looksLikeEntity(t)))) { noteCur.lines.push(/^[▸▶►]/.test(t) || x[1].length <= 2 ? '## ▸ ' + t.replace(/^[▸▶►]\s*/, '') : '**' + t + '**'); continue; } }
+      if (noteCur && noteCur.turn) { const x = line.match(/^(#{1,6})\s+(.*)$/), t = x && cleanHead(x[2]);
+        if (x && noteCur.inner && /^[▸▶►]/.test(t) && JOB_SEC.test(tHeadKey(t))) { jobSec = { owner: block, title: t.replace(/^[▸▶►]\s*/, '').replace(/\s*\{\{[^}]*\}\}\s*/g, '').trim(), lines: [], inner: true }; (block.jobSecs = block.jobSecs || []).push(jobSec); continue; }
+        if (x && noteCur.inner && brBlock === block && (kind === 'none' || kind === 'wikitext') && x[1].length >= 3 && x[1].length > kindLv && !kindOf(t)) { noteCur.lines.push('**' + t.replace(/^[▸▶►]\s*/, '') + '**'); continue; }
+        if (x && (/^[▸▶►]/.test(t) || (x[1].length > kindLv && !kindOf(t) && !looksLikeEntity(t)))) { noteCur.lines.push(/^[▸▶►]/.test(t) || x[1].length <= 2 ? '## ▸ ' + t.replace(/^[▸▶►]\s*/, '') : '**' + t + '**'); continue; } }
       if (noteCur && /^#{1,6}\s/.test(line)) noteCur = null;
       if (block && /^(?:#{1,6}\s|[■□◆◇▼▶▸►])/.test(line)) inSec = true;
       if (line.startsWith('@@LEAD ')) { if (synCur) synCur.sub = line.slice(7).trim(); else out.synopsis.sub = line.slice(7).trim(); continue; }
@@ -647,7 +653,7 @@
         const one = brOne(line);
         if (one) { if (BAG_HEAD.test(line)) bagOwner = block; else if (isStatBr(line)) bagOwner = null; }
         const asIs = bagOwner === block && !one;
-        if (noteCur && noteCur.owner === block) { noteCur.lines.push(asIs ? line : item); continue; }
+        if (noteCur && noteCur.owner === block) { if (noteCur.bul && !asIs && /^[-*・●•]\s/.test(line)) noteCur.bul.push(item); noteCur.lines.push(asIs ? line : item); continue; }
         if (asIs) { if (blockPri > block.pri) { block.lines = []; block.pri = blockPri; } block.lines.push(line); continue; }
         if (/^[-*・●•]\s/.test(line) && !(block.bul = block.bul || []).includes(item)) block.bul.push(item);   // 「- 」の付いていた行（まとめのページ・一覧を本文へ入れるときに、付け直す）
         addLine(block, item, blockPri); continue;
@@ -2011,7 +2017,14 @@
         if ((e.category || '') === '人物') { const rt = pickRtLines(n.lines); if (rt.rows.length) { if (addRtBody(e, rt.rows, nep) && !isNew) updated.add(e); n = { ...n, lines: rt.rest }; } }
         const ptn = pickPersonTables(n.lines); for (const tb of ptn.tables) if (addPersonTable(e, tb, nep) && !isNew) updated.add(e);
         const ssN = pickStatSec(ptn.rest);
-        const pk = pickStatBr(itemLines(ssN.lines), statKeysOf(e).concat(ssN.keys)), brKeys = new Set(pk.groups.map(g => g.key));
+        const relN = n.inner ? pickRelLines(itemLines(ssN.lines), e.name, relFind) : null, postN = relN ? pickPostLines(relN.rest, e.name, relFind, (e.category || '') === '人物', n.bul) : null;   // 34.21
+        const pk = pickStatBr(postN ? postN.rest : itemLines(ssN.lines), statKeysOf(e).concat(ssN.keys)), brKeys = new Set(pk.groups.map(g => g.key));
+        if (postN) {
+          for (const r of relN.rels) if (addRelBody(e, r, nep) && !isNew) updated.add(e);
+          for (const sc of postN.secs) { if (!isNew && dropMovedLines(e, sc)) updated.add(e); if (addPostBody(e, sc, nep) && !isNew) updated.add(e); }
+          const hb = pk.groups.some(g => STAT_KEYS.includes(g.key)), ab = pk.rest.filter(x => isAbilityLine(x, k => !!resolve(k)) && !(hb && isStatProse(x)));
+          if (ab.length) { pk.rest = pk.rest.filter(x => !ab.includes(x)); if (addSectionLines(e, '能力', ab, nep) && !isNew) updated.add(e); }
+        }
         histGroups(e, pk, ssN.hist);   // 30.9
         if (addStatAll(e, pk, nep, isNew) && !isNew) updated.add(e);
         if (addStatKv(e, ssN.kv, nep, false, new Set(pk.groups.map(g => g.key))) && !isNew) updated.add(e);
