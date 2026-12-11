@@ -698,6 +698,8 @@
 .wiki-sheet .wk-rowhist { margin: 0 0 4px 14px; border: 0; background: none; padding: 0; } .wiki-sheet .wk-rowhist > summary { cursor: pointer; font-size: 11.5px; color: #9a8a6a; padding: 1px 0; } .wiki-sheet .wk-rowhist-b { font-size: 12.5px; color: #7a6a4a; padding: 2px 0 4px; } .wiki-sheet .wk-rowhist-b b { color: #23594e; }
 .wk-info-raw > :first-child { margin-top: 0; }
 .wk-pitems { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 12px; font-size: 14px; border-top: 1px solid rgba(0,0,0,.06); }
+.wk-pitems.v { flex-direction: column; gap: 2px; } .wk-pitems.v > span { padding-left: 1em; text-indent: -1em; }
+.wk-plines { display: block; } .wk-pl { display: block; line-height: 1.7; } .wk-pl.b { padding-left: 1em; text-indent: -1em; } .wk-pl.b::before { content: '・'; } .wk-pl .wk-pep { margin-left: 8px; text-indent: 0; }
 .wk-cur { margin: 4px 0 2px; font-size: 15px; font-weight: 700; color: #23594e; }
 details.wk-cur > summary { cursor: pointer; list-style: none; }
 details.wk-cur > summary::-webkit-details-marker { display: none; }
@@ -2827,6 +2829,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 34.15（2026-12-11）</b><br>Wikiの人物のプロフィールで、「特徴」のような言葉だけの行の下に文を並べると、左に「特徴」、右に文が1行ずつ出るようにしました（今までは横に1行でつながっていました）。<br>プロフィールの中で字下げをしても、ほかの行は表の形のまま出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.14（2026-12-11）</b><br>話を足すと、番号の順の場所へ入るようにしました（今までは、いつも巻のいちばん後ろ）。章の見出しがある巻では、入れる章も選べます。<br>同じ番号の話がもうあるときは、空の箱ならその中へ入れ、中身があれば、どうするかを聞きます。貼った文章に同じ話が2回あるときは、2つめのチェックを外しておきます。<br>話の「⋮」に「別の章へ移す」を足しました。「01.タイトル」の行も、章の見出しとして読めます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.13（2026-12-11）</b><br>ebookの巻の中に「1章 タイトル」の見出しを入れて、話をその下にまとめられるようにしました。話の「⋮」の「ここから新しい章」か、巻の「⋮」から作れます。<br>Wikiやあらすじでは「1巻 1章 2話」と出ます。章ごとのあらすじも書けます。<br>ファイルの取り込みと貼り付けは「1巻」「1章 タイトル」「1話」の3段にも分けられます。<br>Wikiの取り込みで「3〜20話まとめ」「1〜3章」のように範囲で書いた時点も読めるようにしました（終わりの話・章の時点になります）。<br>読む画面の枠で、はじめと終わりの空いた行を出さないようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.12（2026-12-11）</b><br>ZIPの中に取り込み用のZIPが入っているときは、そちらを先に読むようにしました（Wiki・あらすじ・画像の棚）。<br>Wikiの分類ごとの表の「選んで消す」を緑の帯へ移し、下のすき間をなくしました。</div>
@@ -8655,6 +8658,20 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 return '<div class="wk-info-sh wk-info-sub">' + wEsc(title) + '</div><div class="wk-info-raw">' + html + '</div>';
             }).join('');
         }
+        // 34.15：プロフィールの中で、下に文が続く見出しのような言葉（「特徴」だけの行・「特徴：」だけの行）
+        const WK_PL_KNOWN = /^(特徴|身体的特徴|外見|容姿|見た目|服装|体格|性格|人柄|能力|特技|特性|趣味|好み|好きな(もの|こと|食べ物)|嫌いな(もの|こと|食べ物)|苦手な(もの|こと)|弱点|長所|短所|口調|口ぐせ|口癖|くせ|癖|習慣|行動|経歴|生い立ち|過去|背景|目的|目標|動機|秘密|設定|裏設定|家族|家族構成|交友関係|評価|評判|余談|補足|備考|メモ|その他)$/;
+        const WK_PL_ONE = /^(性別|年齢|歳|身長|体重|誕生日|種族|身分|地位|職業|血液型|出身|出身地|国籍|別名|異名|名前|本名|呼び名|別の呼び方|所属|レベル|初登場)$/;   // 1行で書くもの。空のままでも、下の行は入れない
+        const wkPlW = l => (String(l).match(/^[\s　]*/)[0].replace(/[\t　]/g, '  ')).length, wkPlBul = t => /^\s*[-*・●]\s*/.test(t), wkPlLong = t => /[。、]/.test(t) || t.replace(/\{\{[^}]*\}\}/g, '').trim().length > 14;
+        // sec の i 行目（言葉だけの行）の下に、その中身の行が続いているか。k：言葉、colon：「：」つき、start：ばらの行の始まり
+        function wkPlHas(sec, i, k, colon, start) {
+            const known = WK_PL_KNOWN.test(k), bul = wkPlBul(sec[i]), w = wkPlW(sec[i]); let j = i + 1;
+            for (; j < sec.length; j++) { const t = sec[j].trim(); if (!t) { if (known || !bul) continue; return false; } if (/^\{\{[^}]*から\s*\}\}$/.test(t)) continue; break; }
+            if (j >= sec.length || /^\s{0,3}#{1,4}\s/.test(sec[j]) || /^\s*[※＊▸▶►|]/.test(sec[j])) return false;
+            if (wkPlW(sec[j]) >= w + 2) return true;
+            const nx = sec[j].trim(); if (/^(?:[-*・●]\s*)?[^：:\s][^：:]{0,19}[：:]/.test(nx)) return false;
+            if (colon && WK_PL_ONE.test(k)) return false;
+            return known || (!bul && wkPlBul(nx)) || ((colon || start) && wkPlLong(nx));
+        }
         function wikiProfileAt(bookId, e, cur) {
             const book = state.books.find(b => b.id === bookId), L = wikiSrcNorm(book, String(e.basic || '')).split('\n'), LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/;
             const groups = [];
@@ -8665,19 +8682,32 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const head = L[hi].trim(); let i = hi + 1;
                 while (i < L.length && !((L[i].match(/^\s{0,3}(#{1,4})\s/) || [, '#####'])[1].length <= lv)) i++;
                 const sec = L.slice(hi + 1, i);
-                if (sec.some(l => /^\s*[\[【［]/.test(l) || /^\s{2,}[-*・●]\s/.test(l))) { if (sec.some(l => l.trim())) groups.push({ title, head, raw: sec.join('\n'), rows: [], items: [], notes: [] }); hi = i - 1; continue; }
-                const subs = []; let g = { title, head, stat, map: new Map(), order: [], items: [], notes: [] }, blk = 0, skip = false; subs.push(g);
-                for (const raw0 of sec) {
+                const nest = sec.some(l => /^\s{2,}[-*・●]\s/.test(l)), prof = /プロフィール/.test(title) && !stat && !(nest && sec.some(l => /^\s*(?:\||>|```|\d+[.)]\s|[▸▶►])/.test(l)));   // 表・引用・▸ と字下げが混ざる欄は、書いたままの形で出す
+                if (sec.some(l => /^\s*[\[【［]/.test(l)) || (nest && !prof)) { if (sec.some(l => l.trim())) groups.push({ title, head, raw: sec.join('\n'), rows: [], items: [], notes: [] }); hi = i - 1; continue; }
+                const subs = []; let g = { title, head, stat, map: new Map(), order: [], items: [], notes: [] }, blk = 0, skip = false, lab = null, loose = false; subs.push(g);
+                const addLine = (v, ep, w, end) => { if (!lab.n++) lab.cw = w; if (!v || (end && end <= cur)) return; if (!g.lines) g.lines = new Map(); if (!g.lines.has(lab.k)) g.lines.set(lab.k, []); g.lines.get(lab.k).push({ v, ep: ep || lab.ep, d: Math.max(0, Math.min(3, Math.floor((w - lab.cw) / 2))) }); };
+                for (let si = 0; si < sec.length; si++) {
+                    const raw0 = sec[si];
                     const sh = raw0.match(/^\s{0,3}(#{1,4})\s+(.*)$/);
-                    if (sh) { const sk = sh[2].match(LK); skip = !!(sk && Number(sk[1]) > cur); blk = 0; g = { title: sh[2].replace(/^[▸▶►]\s*/, '').replace(LK, '').replace(WIKI_END_RE, '').trim(), sub: true, stat: stat || /ステータス|スキル/.test(sh[2]), map: new Map(), order: [], items: [], notes: [] }; subs.push(g); continue; }
+                    if (sh) { lab = null; loose = false; const sk = sh[2].match(LK); skip = !!(sk && Number(sk[1]) > cur); blk = 0; g = { title: sh[2].replace(/^[▸▶►]\s*/, '').replace(LK, '').replace(WIKI_END_RE, '').trim(), sub: true, stat: stat || /ステータス|スキル/.test(sh[2]), map: new Map(), order: [], items: [], notes: [] }; subs.push(g); continue; }
                     if (skip) continue;
-                    const ln = raw0.trim(); if (!ln) { blk = 0; continue; }
+                    const ln = raw0.trim(); if (!ln) { blk = 0; loose = false; if (lab && !(lab.open && !lab.n && lab.gap)) lab = null; continue; }
                     const only = ln.match(/^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/); if (only) { blk = Number(only[1]); continue; }
                     const lk = ln.match(LK), em = ln.match(WIKI_END_RE), ep = lk ? Number(lk[1]) : blk, end = em ? Number(em[1]) : 0, endL = em ? (em[2] || '終わり') : '';
                     const body = ln.replace(LK, '').replace(WIKI_END_RE, '').trim();
                     if (/^[※＊]/.test(body)) { if (!ep || ep <= cur) g.notes.push(wikiPlainMarks(body)); continue; }
                     const m = body.match(/^(?:[-*・●]\s*)?([^：:\s][^：:]{0,19})[：:]\s*(.*)$/);
-                    if (m) { const k = wikiPlainMarks(m[1]).trim(), v0 = wikiPlainMarks(m[2]).trim(), epv = !v0 && !g.stat && !!lk && !em, v = epv ? epLabel(book, Number(lk[1])) : (/^\{\{[^{}]+\}\}$/.test(v0) && /初登場|初出|登場/.test(k) ? v0.slice(2, -2).trim() : v0); /* 30.13：値が時点の印だけ */ if (!g.map.has(k)) { g.map.set(k, []); g.order.push(k); }
+                    if (prof && !g.stat) {
+                        const w = wkPlW(raw0), bul = wkPlBul(body), b1 = body.replace(/^(?:[-*・●]|[▸▶►])\s*/, ''), t = /^!\[\[/.test(b1) ? b1.trim() : wikiPlainMarks(b1).trim(), isL = !m && t && t.length <= 12 && !/[。．、，,!！?？「」『』（）()\[\]…→]/.test(t);
+                        if (lab && w >= lab.w + 2) { addLine(t, ep, w, end); continue; }   // 字下げ：上の行の中身
+                        const flat = lab && lab.open && !lab.deep && !m, newL = isL && (!flat || WK_PL_KNOWN.test(t) || (!bul && lab.bul)) && wkPlHas(sec, si, t, false, !loose);
+                        if (flat && !newL) { addLine(t, ep, w, end); continue; }
+                        lab = null;
+                        if (newL) { if (!g.map.has(t)) { g.map.set(t, []); g.order.push(t); } lab = { k: t, w, open: true, n: 0, ep, gap: WK_PL_KNOWN.test(t) || !bul, bul: wkPlBul(sec.slice(si + 1).find(l => l.trim() && !/^\s*\{\{[^}]*\}\}\s*$/.test(l)) || '') }; loose = false; continue; }
+                        loose = !m;
+                        if (m) { const k = wikiPlainMarks(m[1]).trim(), op = !wikiPlainMarks(m[2]).trim() && !em && wkPlHas(sec, si, k, true, false); lab = { k, w, open: op, n: 0, ep, gap: WK_PL_KNOWN.test(k) || !bul, bul: true }; }
+                    }
+                    if (m) { const k = wikiPlainMarks(m[1]).trim(), v0 = wikiPlainMarks(m[2]).trim(), epv = !v0 && !g.stat && !!lk && !em && !(lab && lab.open), v = epv ? epLabel(book, Number(lk[1])) : (/^\{\{[^{}]+\}\}$/.test(v0) && /初登場|初出|登場/.test(k) ? v0.slice(2, -2).trim() : v0); /* 30.13：値が時点の印だけ */ if (!g.map.has(k)) { g.map.set(k, []); g.order.push(k); }
                         // 「爵位：男爵 → 伯爵 {{40話から}}」：→ の右がいまの値、左は前の値（それぞれに {{N話から}} を付けてもよい）
                         const m2 = !g.stat && ln.replace(WIKI_END_RE, '').match(/^(?:[-*・●]\s*)?[^：:\s][^：:]{0,19}[：:]\s*(.*)$/), segs = m2 && /[→⇒]/.test(m2[1].replace(/\[\[[^\]]*\]\]/g, '')) ? m2[1].split(/\s*[→⇒]\s*/).filter(s => s.trim()) : null;
                         if (segs && segs.length > 1) { const own = segs.map(s => s.match(LK)), any = own.some(Boolean); let prev = 0; segs.forEach((s, j) => { const last = j === segs.length - 1, pe = own[j] ? Number(own[j][1]) : (last && !any ? ep : prev); prev = pe; g.map.get(k).push(Object.assign({ v: wikiPlainMarks(s.replace(LK, '')).trim(), ep: pe }, last ? { end, endL } : { end: 0, endL: '' })); }); continue; }
@@ -8687,7 +8717,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 }
                 subs.forEach(x => {
                     // 終わった行（{{N話で 達成}} など）は、消さずに、線を引いて「達成（N話）」
-                    x.rows = x.order.map(k => { const hs = x.map.get(k).slice().sort((a, b) => a.ep - b.ep), vis = hs.filter(y => !y.ep || y.ep <= cur), now = vis[vis.length - 1]; if (!now) return null; const done = now.end && now.end <= cur; return { k, v: now.v, ep: now.epv ? 0 : now.ep, hist: vis, end: done ? now.end : 0, endL: done ? now.endL : '' }; }).filter(Boolean);
+                    x.rows = x.order.map(k => { const hs = x.map.get(k).slice().sort((a, b) => a.ep - b.ep), vis = hs.filter(y => !y.ep || y.ep <= cur), ls = ((x.lines && x.lines.get(k)) || []).filter(y => !y.ep || y.ep <= cur), now = vis[vis.length - 1] || (ls.length ? { v: '', ep: 0 } : null); if (!now) return null; const done = now.end && now.end <= cur, ep = now.epv ? 0 : !now.v && ls.length ? (ls.every(y => y.ep === ls[0].ep) ? ls[0].ep : 0) : now.ep; return { k, v: now.v, ep, hist: vis, end: done ? now.end : 0, endL: done ? now.endL : '', lines: ls.length ? ls.map(y => ({ v: y.v, ep: y.ep === ep ? 0 : y.ep, d: y.d })) : null }; }).filter(Boolean);
                     if (x.rows.length || x.items.length || x.notes.length) groups.push({ title: x.title, head: x.head || null, sub: !!x.sub, stat: x.stat, rows: x.rows, items: x.items, notes: x.notes });
                     else if (!x.sub && subs.length > 1) groups.push({ title: x.title, head: x.head, stat: x.stat, rows: [], items: [], notes: [] });
                 });
@@ -15811,9 +15841,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                               }
                               const gHead = (g.sub ? '<div class="wk-info-sh wk-info-sub">' + wEsc(g.title) + '</div>' : gi > 0 || infoSecs.length || !/プロフィール/.test(g.title) ? '<div class="wk-info-sh">' + wEsc(g.title) + '</div>' : '');
                               const gCard = wikiStatCard(bookId, e, g, typeof profCur !== 'undefined' ? profCur : cur, profG); if (gCard) stAny = true;
-                              const gBody = g.rows.map(r => { const val = WK_WORKS_RE.test(r.k) ? wikiWorksHtml(bookId, eAll, r.v, typeof profCur !== 'undefined' ? profCur : cur) : g.stat ? wikiLinkify(bookId, String(r.v || '').replace(/\[\[|\]\]/g, ''), e.id) : wikiLinkify(bookId, String(r.v || '').replace(/\[\[|\]\]/g, ''), e.id); return '<div class="wk-prow' + (r.end ? ' wk-pdone' : '') + '"><span class="wk-pk">' + (/\[\[/.test(r.k) ? wikiLinkify(bookId, String(r.k).replace(/\[\[|\]\]/g, ''), e.id) : wEsc(r.k)) + '</span><span class="wk-pv">' + (r.end ? '<s>' + val + '</s> <span class="wk-pend">' + wEsc(r.endL) + '（' + lb(r.end) + '）</span>' : val) + '</span>' + (r.ep && !r.end ? '<span class="wk-pep">' + lb(r.ep) + '〜</span>' : '') + '</div>' + (new Set(r.hist.map(x => x.v)).size > 1 ? '<details class="wk-rowhist"><summary>過去（' + (r.hist.filter((x, j) => j === 0 || x.v !== r.hist[j - 1].v).length - 1) + '）</summary><div class="wk-rowhist-b">' + r.hist.filter((x, j) => j === 0 || x.v !== r.hist[j - 1].v).map((x, j, a) => (j === a.length - 1 ? '<b>' + wEsc(x.v) + '</b>' : wEsc(x.v)) + (x.ep ? '<small>（' + lb(x.ep) + '）</small>' : '')).join('<span class="wk-hist-a">→</span>') + '</div></details>' : ''); }).join('')
+                              const gBody = g.rows.map(r => { const val = WK_WORKS_RE.test(r.k) ? wikiWorksHtml(bookId, eAll, r.v, typeof profCur !== 'undefined' ? profCur : cur) : g.stat ? wikiLinkify(bookId, String(r.v || '').replace(/\[\[|\]\]/g, ''), e.id) : wikiLinkify(bookId, String(r.v || '').replace(/\[\[|\]\]/g, ''), e.id); return '<div class="wk-prow' + (r.end ? ' wk-pdone' : '') + '"><span class="wk-pk">' + (/\[\[/.test(r.k) ? wikiLinkify(bookId, String(r.k).replace(/\[\[|\]\]/g, ''), e.id) : wEsc(r.k)) + '</span><span class="wk-pv">' + (r.end ? '<s>' + val + '</s> <span class="wk-pend">' + wEsc(r.endL) + '（' + lb(r.end) + '）</span>' : val) + (r.lines ? '<span class="wk-plines">' + r.lines.map(x => /^!\[\[/.test(x.v) ? wikiRich(bookId, x.v, e.id, { toc: false }) : '<span class="wk-pl' + (r.lines.length > 1 ? ' b' : '') + '"' + (x.d ? ' style="margin-left:' + x.d + 'em"' : '') + '>' + wikiLinkify(bookId, x.v, e.id) + (x.ep ? '<small class="wk-pep">' + lb(x.ep) + '〜</small>' : '') + '</span>').join('') + '</span>' : '') + '</span>' + (r.ep && !r.end ? '<span class="wk-pep">' + lb(r.ep) + '〜</span>' : '') + '</div>' + (new Set(r.hist.map(x => x.v)).size > 1 ? '<details class="wk-rowhist"><summary>過去（' + (r.hist.filter((x, j) => j === 0 || x.v !== r.hist[j - 1].v).length - 1) + '）</summary><div class="wk-rowhist-b">' + r.hist.filter((x, j) => j === 0 || x.v !== r.hist[j - 1].v).map((x, j, a) => (j === a.length - 1 ? '<b>' + wEsc(x.v) + '</b>' : wEsc(x.v)) + (x.ep ? '<small>（' + lb(x.ep) + '）</small>' : '')).join('<span class="wk-hist-a">→</span>') + '</div></details>' : ''); }).join('')
                                 + (g.notes && g.notes.length ? g.notes.map(x => '<div class="wk-pnote">' + wikiLinkify(bookId, String(x).replace(/[[|]]/g, ''), e.id) + '</div>').join('') : '')
-                                + (g.items.length ? '<div class="wk-pitems">' + g.items.map(x => /^!\[\[/.test(x.v) ? wikiRich(bookId, x.v, e.id, { toc: false }) : '<span>・' + wikiLinkify(bookId, String(x.v).replace(/\[\[|\]\]/g, ''), e.id) + '</span>').join('') + '</div>' : '')
+                                + (g.items.length ? '<div class="wk-pitems' + (g.items.some(x => /。$/.test(x.v)) ? ' v' : '') + '">' + g.items.map(x => /^!\[\[/.test(x.v) ? wikiRich(bookId, x.v, e.id, { toc: false }) : '<span>・' + wikiLinkify(bookId, String(x.v).replace(/\[\[|\]\]/g, ''), e.id) + '</span>').join('') + '</div>' : '')
                                 ;
                               return gHead + (gCard ? gCard + '<details class="wk-rowhist wk-stat-past"><summary>過去の変化を見る（表）</summary>' + gBody + '</details>' : gBody);
                             }); return wkFoldGroups(gH, profG, stAny); })() : '') + '</div>' : '');
@@ -19436,8 +19466,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '34.14';
-        const APP_BUILD = '20261211171252';
+        const APP_VERSION = '34.15';
+        const APP_BUILD = '20261211173451';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
