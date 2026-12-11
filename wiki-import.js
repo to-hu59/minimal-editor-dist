@@ -58,7 +58,7 @@
   // 「追記」と書いてある見出し → { tp, tpText, text：同じ行に続けて書いた文 }。見出しでなければ null
   function noteHead(line) {
     const t = String(line || '').trim(); if (!t.includes('追記') || /^([*\-・●•]|\d+[.)、])\s*/.test(t)) return null;
-    let m = /^(?:#{1,6}\s*)?[【\[［〔■□◆◇▼▶]?\s*追記\s*([】\]］〕]\s*)?(.*)$/.exec(t);
+    let m = /^(?:#{1,6}\s*)?[【\[［〔■□◆◇▼▶▸►]?\s*追記\s*([】\]］〕]\s*)?(.*)$/.exec(t);   // 34.30：「## ▸ 追記　1〜3話」も
     if (m) {
       const r = m[2], q = r.replace(/^[\s　：:（(【\[]+/, ''), sp = noteSpan(q);
       if (sp && sp.from === 0) {
@@ -71,7 +71,7 @@
       const keep = body && !/^[\s　]*[（(【\[]/.test(r) && !(tp && NOTE_WORD.test(rgBare(rgHalf(body).replace(rgHalf(tp.text), ''))));
       return { tp, tpText: tp && !keep ? tpWord(r) : tp ? tpWord(tp.text) : '', text: keep ? body : '' };
     }
-    m = /^(?:#{1,6}\s*)?[【\[［〔■□◆◇▼▶]?\s*(.{1,40}?)\s*追記(?:分|事項|情報|内容|まとめ)?\s*[】\]］〕]?\s*(?:[：:]\s*(.*))?$/.exec(t);
+    m = /^(?:#{1,6}\s*)?[【\[［〔■□◆◇▼▶▸►]?\s*(.{1,40}?)\s*追記(?:分|事項|情報|内容|まとめ)?\s*[】\]］〕]?\s*(?:[：:]\s*(.*))?$/.exec(t);
     const sp = m && noteOnly(m[1]); return sp ? { tp: sp.tp, tpText: tpWord(sp.tp.text), text: (m[2] || '').trim() } : null;
   }
   // 「追記」と書かない、時点だけの見出し（「### 41話」「【41〜51話】」「■41話」「41話：」「41話 判明」）。plain：飾りのない行
