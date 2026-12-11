@@ -2827,6 +2827,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 34.14（2026-12-11）</b><br>話を足すと、番号の順の場所へ入るようにしました（今までは、いつも巻のいちばん後ろ）。章の見出しがある巻では、入れる章も選べます。<br>同じ番号の話がもうあるときは、空の箱ならその中へ入れ、中身があれば、どうするかを聞きます。貼った文章に同じ話が2回あるときは、2つめのチェックを外しておきます。<br>話の「⋮」に「別の章へ移す」を足しました。「01.タイトル」の行も、章の見出しとして読めます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.13（2026-12-11）</b><br>ebookの巻の中に「1章 タイトル」の見出しを入れて、話をその下にまとめられるようにしました。話の「⋮」の「ここから新しい章」か、巻の「⋮」から作れます。<br>Wikiやあらすじでは「1巻 1章 2話」と出ます。章ごとのあらすじも書けます。<br>ファイルの取り込みと貼り付けは「1巻」「1章 タイトル」「1話」の3段にも分けられます。<br>Wikiの取り込みで「3〜20話まとめ」「1〜3章」のように範囲で書いた時点も読めるようにしました（終わりの話・章の時点になります）。<br>読む画面の枠で、はじめと終わりの空いた行を出さないようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.12（2026-12-11）</b><br>ZIPの中に取り込み用のZIPが入っているときは、そちらを先に読むようにしました（Wiki・あらすじ・画像の棚）。<br>Wikiの分類ごとの表の「選んで消す」を緑の帯へ移し、下のすき間をなくしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.11（2026-12-11）</b><br>Wikiの取り込みで、「# 用語」だけの見出しの下も、用語の項目として読めるようにしました。</div>
@@ -3231,13 +3232,19 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 
                     <div id="modal-volume-wrap" class="hidden">
                         <label class="block font-bold text-softText mb-1">巻のタイトル</label>
-                        <input type="text" id="modal-volume-title" placeholder="例: 1巻 はじまり" class="w-full bg-white border border-woodBorder rounded-xl px-3 py-2 text-xs text-softText outline-none focus:border-woodAccent">
+                        <input type="text" id="modal-volume-title" oninput="addItemPlace()" placeholder="例: 1巻 はじまり" class="w-full bg-white border border-woodBorder rounded-xl px-3 py-2 text-xs text-softText outline-none focus:border-woodAccent">
+                    </div>
+
+                    <div id="modal-head-wrap" class="hidden">
+                        <label class="block font-bold text-softText mb-1" for="modal-head-sel">入れる章</label>
+                        <select id="modal-head-sel" onchange="addItemPlace('head')" class="w-full bg-white border border-woodBorder rounded-xl px-3 py-2 text-xs text-softText outline-none"></select>
                     </div>
 
                     <div>
                         <label class="block font-bold text-softText mb-1" id="modal-title-label">タイトル</label>
-                        <input type="text" id="modal-chapter-title" placeholder="例: 1話 小さな始まり" class="w-full bg-white border border-woodBorder rounded-xl px-3 py-2 text-xs text-softText outline-none focus:border-woodAccent">
+                        <input type="text" id="modal-chapter-title" oninput="addItemPlace()" placeholder="例: 1話 小さな始まり" class="w-full bg-white border border-woodBorder rounded-xl px-3 py-2 text-xs text-softText outline-none focus:border-woodAccent">
                         <button type="button" id="modal-chapter-cont" class="hidden mt-1.5 px-2.5 py-1 bg-white border border-woodBorder rounded-lg text-[11px] font-bold text-softText active:scale-95" onclick="const ct=document.getElementById('modal-chapter-title');ct.value=this.dataset.v;this.classList.add('hidden');ct.focus();"></button>
+                        <div id="modal-add-where" class="mt-1 text-[11px] text-softMuted leading-relaxed" aria-live="polite"></div>
                     </div>
 
                     <div>
@@ -5984,7 +5991,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 ${g ? '' : `<label class="block"><span class="font-bold">章の名前</span><input type="text" id="vh-name" class="${inp} w-full mt-1" value="${escapeHtml(vhNextTitle(v, chs.length + 1))}" placeholder="例：1章 はじまりの町"></label>`}
                 <label class="block"><span class="font-bold">話の番号の形</span><input type="text" id="vh-fmt" class="${inp} w-full mt-1" value="${escapeHtml(ex)}"></label>
                 <div class="flex items-center gap-2"><input type="text" inputmode="numeric" id="vh-from" class="${inp} w-16 text-center" value="${from}"><span>〜</span><input type="text" inputmode="numeric" id="vh-to" class="${inp} w-16 text-center" value="${from + 2}"><span class="text-softMuted">の番号</span></div>
-                <div id="vh-note" class="p-2.5 rounded-xl bg-white border border-woodBorder/70 text-[11px] leading-relaxed"></div>
+                <div id="vh-note" class="p-2.5 rounded-xl bg-white border border-woodBorder/70 text-[11px] leading-relaxed"></div><div id="vh-warn" class="text-[11px] leading-relaxed" style="color:#a5402d"></div>
                 <div class="flex justify-end gap-2 pt-1"><button type="button" id="vh-no" class="px-4 py-2 rounded-xl border border-woodBorder bg-white font-bold">やめる</button><button type="button" id="vh-ok" class="px-4 py-2 rounded-xl bg-woodAccent text-white font-bold disabled:opacity-40">作る</button></div></div>`;
             document.body.appendChild(m); const q = s => m.querySelector(s);
             const plan = () => {
@@ -5993,17 +6000,124 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const have = new Set(H ? H.ids.map(k => String(chs[k].title).trim()) : []), list = []; let skip = 0; for (let n = a; n <= b; n++) { const t = numFormMake(f, n).trim(); if (have.has(t)) skip++; else list.push(t); }
                 return { list, skip };
             };
-            const note = () => { const P = plan(), L = P.list || []; q('#vh-note').textContent = P.err || (L.length + '話ができます' + (P.skip ? '（同じ名前がすでにある' + P.skip + '件は作りません）' : '') + (L.length ? '：' + (L.length > 6 ? L.slice(0, 5).concat('…', L[L.length - 1]) : L).join('・') : '')); q('#vh-ok').disabled = !L.length; return P; };
+            const note = () => { const P = plan(), L = P.list || [], ks = g && epRunOn(v) ? L.filter(t => { const k = epKey(t); return k && chs.some((c, i) => { const e = !H.ids.includes(i) && epKey(c.title); return e && e.n === k.n && epSameUnit(e, k); }); }) : []; q('#vh-warn').textContent = ks.length ? '「' + ks.slice(0, 5).join('・') + (ks.length > 5 ? '…' : '') + '」は、ほかの章にもうあります。作ると二重になります' : ''; q('#vh-note').textContent = P.err || (L.length + '話ができます' + (P.skip ? '（同じ名前がすでにある' + P.skip + '件は作りません）' : '') + (L.length ? '：' + (L.length > 6 ? L.slice(0, 5).concat('…', L[L.length - 1]) : L).join('・') : '')); q('#vh-ok').disabled = !L.length; return P; };
             note(); m.addEventListener('input', note); q('#vh-no').onclick = () => m.remove(); m.addEventListener('click', e => { if (e.target === m) m.remove(); });
             q('#vh-ok').onclick = () => {
                 const P = note(); if (!P.list || !P.list.length) return; const name = g ? '' : (q('#vh-name').value.trim() || vhNextTitle(v, chs.length + 1)); m.remove();
                 vhDo(book, g ? P.list.length + '話を足しました' : '「' + name + '」と' + P.list.length + '話を作りました', () => {
-                    const list = v.chapters || (v.chapters = []), box = P.list.map(t => ({ id: bulkNewId('chap'), title: t, favorite: false, content: '' })), k = g ? g.to : list.length;
-                    list.splice(k, 0, ...box); volGSync(v); if (!g) vhCut(v, k + 1, name, true);
+                    const list = v.chapters || (v.chapters = []), box = P.list.map(t => ({ id: bulkNewId('chap'), title: t, favorite: false, content: '' })), k = list.length;
+                    if (g) { box.forEach(c => epPut(v, c, epSpot(v, c.title, g.id))); return; }
+                    list.splice(k, 0, ...box); volGSync(v); vhCut(v, k + 1, name, true);
                 });
             };
         }
         window.vhBoxes = vhBoxes;
+        // ===== 34.14：話を足す場所（番号の順）・同じ番号の話・別の章へ移す =====
+        // o は、巻か単話の部（どちらも chapters と groups を持つ）
+        // 題名の頭の番号と数え方：「６話 再会」→ 6・話。「1．題」のように数え方がなければ ''。番号がなければ null
+        function epKey(t) {
+            t = String(t || '').trim(); const h = titleHead(t);
+            if (h && !isNaN(h.n)) return { n: h.n, u: (/[話章巻回部節幕]/.exec(h.form.post) || [''])[0], rest: h.rest.trim(), zen: h.form.zen };
+            const m = /^(Episode|EP|CHAPTER|CHAP|CH)[\s.．]*([0-9０-９]{1,4})(?![0-9０-９])[\s　.．:：、\-]*([\s\S]*)$/i.exec(t);
+            return m ? { n: numInt(m[2]), u: m[1].toLowerCase(), rest: m[3].trim(), zen: /[０-９]/.test(m[2]) } : null;
+        }
+        const epSameUnit = (a, b) => !a.u || !b.u || a.u === b.u;
+        const epWide = (t, zen) => zen == null || !epKey(t) ? t : String(t).replace(/[0-9０-９]+/, d => numW(numInt(d), zen).padStart(d.length, zen ? '０' : '0'));   // 頭の番号の全角・半角をそろえる
+        // 今ある話に入れるときの題名：貼ったほうが番号だけなら、今の題名を残す
+        function epTitleOver(cur, nw) { const a = epKey(cur), b = epKey(nw); if (!a || !b || a.n !== b.n) return nw; return !b.rest && a.rest ? cur : epWide(nw, a.zen); }
+        // 話の番号が、章をまたいで続いているか（2つめからの章に番号があって、1話がない）
+        function epRunOn(o) {
+            const chs = o.chapters || [], ns = sumGroups(o).slice(1).map(g => chs.slice(g.from - 1, g.to).map(c => epKey(c.title)).filter(Boolean).map(k => k.n));
+            return ns.some(x => x.length) && !ns.some(x => x.includes(1));
+        }
+        // 番号を見る範囲：選んだ章の中。番号が章ごとに1からなら、最後の章。ほかは全部（番号が1に戻るところがあれば、その後ろ）
+        function epScope(o, g) {
+            const chs = o.chapters || [], gs = sumGroups(o); if (g) return { a: g.from - 1, b: g.to };
+            if (gs.length > 1) return { a: epRunOn(o) ? 0 : gs[gs.length - 1].from - 1, b: chs.length };
+            let a = 0, big = false; chs.forEach((c, i) => { const k = epKey(c.title); if (!k) return; if (k.n === 1 && big) { a = i; big = false; } else if (k.n > 1) big = true; });
+            return { a, b: chs.length };
+        }
+        const epIsPart = o => 'partName' in o;
+        // 入れる場所：{ at：何番目の前か, same：同じ番号の話, g：入る章, zen：となりの番号が全角か }
+        function epSpot(o, title, gid) {
+            if (!o.chapters) o.chapters = []; if (!epIsPart(o)) volGSync(o);
+            const chs = o.chapters, gs = sumGroups(o), g0 = gid ? gs.find(g => g.id === gid) || null : null, S = epScope(o, g0), k = epKey(title), at1 = i => gs.find(g => i + 1 >= g.from && i + 1 <= g.to) || null;
+            let at = S.b, same = null, lo = -1, ln = -1, hi = -1, hn = Infinity;
+            if (k) for (let i = S.a; i < S.b; i++) {
+                const e = epKey(chs[i].title); if (!e || !epSameUnit(e, k)) continue;
+                if (e.n === k.n && (!same || (impEmpty(chs[i]) && !impEmpty(same)))) same = chs[i];
+                if (e.n <= k.n && e.n >= ln) { lo = i; ln = e.n; } else if (e.n > k.n && e.n < hn) { hi = i; hn = e.n; }
+            }
+            if (hi >= 0) at = lo >= 0 ? lo + 1 : hi;
+            const near = lo >= 0 ? lo : hi >= 0 ? hi : S.b - 1, nk = near >= 0 && chs[near] ? epKey(chs[near].title) : null;
+            const g = g0 || (epIsPart(o) && at >= chs.length ? null : near >= 0 ? at1(hi >= 0 && lo < 0 ? hi : at - 1) : null);   // 単話の部では、終わりに足した話は章に入れない（今までどおり）
+            return { at, same, g, zen: nk ? nk.zen : null };
+        }
+        // その話のすぐあと（before なら、すぐ前）
+        function epBeside(o, item, before) { const i = o.chapters.indexOf(item), at = i + (before ? 0 : 1); return { at, g: epIsPart(o) && at >= o.chapters.length ? null : sumGroupOf(o, i + 1), zen: null }; }
+        function epPut(o, item, S) {
+            o.chapters.splice(S.at, 0, item);
+            for (const x of o.groups || []) { if (x === S.g) x.to++; else if (x.from - 1 >= S.at) { x.from++; x.to++; } else if (x.to > S.at) x.to++; }
+            if (!epIsPart(o) && (o.groups || []).length) o.gids = o.chapters.map(c => c.id);
+        }
+        // 新しい章を作って入れる：章の番号の順。なければ巻の終わり
+        function epPutHead(v, item, title) {
+            volGSync(v); const n = vhNo(title), nx = n ? sumGroups(v).find(g => vhNo(g.title) > n) : null, at = nx ? nx.from - 1 : v.chapters.length;
+            epPut(v, item, { at, g: null }); (v.groups = v.groups || []).push({ id: 'vg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, from: at + 1, to: at + 1, text: '' }); v.groups = sumGroups(v); v.gids = v.chapters.map(c => c.id);
+        }
+        // 「「5話」のあと・01.はじまりの町」
+        function epWhere(o, S) { const p = o.chapters[S.at - 1], end = S.at >= o.chapters.length, gn = S.g ? sumGroupName(o, S.g) : ''; return [S.at ? (end ? 'いちばん後ろ' : '「' + (p.title || '名前なし') + '」のあと') : o.chapters.length ? 'いちばん前' : '', gn].filter(Boolean).join('・'); }
+        // 同じ番号の話があるとき、どうするかを聞く → 'over'（中身を入れかえる）／'new'（別の話として足す）／''（やめる）
+        function epAskSame(o, ex, title, content) {
+            return new Promise(resolve => {
+                document.getElementById('ep-same')?.remove(); const bare = t => String(t || '').replace(/\s/g, ''), has = !!bare(content), eq = has && bare(content) === bare(ex.content), gn = (g => g ? sumGroupName(o, g) : '')(sumGroupOf(o, o.chapters.indexOf(ex) + 1));
+                const m = document.createElement('div'); m.id = 'ep-same'; m.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:12px';
+                const btn = 'w-full text-left px-4 py-3 bg-white border border-woodBorder rounded-xl text-xs font-bold text-softText', E = escapeHtml, len = t => bare(t).length.toLocaleString() + '字';
+                m.innerHTML = '<div class="bg-kinari rounded-2xl border border-woodBorder w-full max-w-sm p-4 space-y-2 text-xs text-softText shadow-2xl"><div class="font-bold text-sm">「' + E(ex.title) + '」は、もうあります</div>'
+                    + '<div class="text-[11px] leading-relaxed text-softMuted">今の話：' + E(ex.title) + '（' + (impEmpty(ex) ? '空' : len(ex.content)) + (gn ? '・' + E(gn) : '') + '）<br>足す話：' + E(title) + '（' + (has ? len(content) : '空') + '）' + (eq ? '<br><b class="text-softText">中身は同じです</b>' : '') + '</div>'
+                    + (has && !eq ? '<button type="button" data-v="over" class="' + btn + '">今の「' + E(ex.title) + '」の中身を入れかえる</button>' : '') + '<button type="button" data-v="new" class="' + btn + '">別の話として足す</button><button type="button" data-v="" class="' + btn + '">やめる（何も変えない）</button></div>';
+                document.body.appendChild(m); m.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b && e.target !== m) return; m.remove(); resolve(b ? b.dataset.v : ''); });
+            });
+        }
+        // 1話だけ足す：番号の順の場所へ。空の箱があればその中へ。中身のある同じ番号の話があれば聞く。足したら true。fit：番号の全角・半角を、となりの話にそろえる
+        async function epAddOne(book, o, title, content, gid, fit) {
+            let S = epSpot(o, title, gid), how = 'new'; const ex = S.same;
+            if (ex) {
+                const a = epKey(ex.title), b = epKey(title), fill = impEmpty(ex) && String(content || '').trim() && (!a.rest || !b.rest || a.rest === b.rest);
+                how = fill ? 'fill' : await epAskSame(o, ex, title, content); if (!how) return false;
+                S = epSpot(o, title, gid);
+            }
+            const snap = bookShapeSnap(book), end = S.at >= o.chapters.length, nt = how === 'new' ? (fit ? epWide(title, S.zen) : title) : epTitleOver(ex.title, title); let msg;
+            if (how === 'new') { const put = () => epPut(o, { id: 'chap_' + Math.random().toString(36).substring(2, 9), title: nt, favorite: false, content }, S); msg = end && !S.g ? '' : '「' + nt + '」を足しました（' + epWhere(o, S) + '）'; if (end && !(o.groups || []).length) put(); else vhKeepMarks(book, put); }
+            else { ex.title = nt; ex.content = content; msg = (how === 'fill' ? '空の「' + nt + '」に、中身を入れました' : '「' + nt + '」の中身を入れかえました'); }
+            save(); updateDetailStats(); renderDetailAccordion(); if (msg) bookShapeUndo(book.id, snap, msg, true); else toast('話を追加しました');
+            return true;
+        }
+        // 「話の追加」の窓：入れる章を選ぶ欄と、入る場所の案内
+        function addItemOwner() {
+            const book = state.books.find(b => b.id === state.currentBookId), part = book && book.parts[state.targetAddPartIdx]; if (!part) return {};
+            if ((part.formatType || 'simple') !== 'ebook') return { book, part, o: part };
+            const vt = document.getElementById('modal-volume-title').value.trim(); return { book, part, vt, o: (part.volumes || []).find(v => v.title === vt) || null };
+        }
+        window.addItemPlace = function(from) {
+            const { part, o } = addItemOwner(), wrap = document.getElementById('modal-head-wrap'), sel = document.getElementById('modal-head-sel'), w = document.getElementById('modal-add-where'); if (!part || !wrap) return;
+            const ti = document.getElementById('modal-chapter-title'), gs = o ? sumGroups(o) : [], ebook = part.formatType === 'ebook', on = gs.length && (!ebook || volHeaded(o));
+            if (sel.dataset.o !== (o ? o.id || 'part' : '') + gs.map(g => g.id + g.title).join()) { sel.dataset.o = (o ? o.id || 'part' : '') + gs.map(g => g.id + g.title).join(); sel.innerHTML = '<option value="">番号に合わせる（おまかせ）</option>' + gs.map(g => '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(sumGroupName(o, g)) + '</option>').join(''); }
+            wrap.classList.toggle('hidden', !on); if (!on) sel.value = '';
+            if (ebook) { document.getElementById('modal-add-item-title').textContent = on ? '話・巻の追加' : '章・巻の追加'; document.getElementById('modal-title-label').textContent = on ? '話タイトル' : '章タイトル'; ti.placeholder = on ? '例: 1話 小さな始まり' : '例: 1章 始まり'; }
+            if (from === 'head' && ti.value === ti.dataset.auto) { const g = gs.find(g => g.id === sel.value); addItemPrefill(g ? o.chapters.slice(g.from - 1, g.to) : o.chapters, '1話'); return; }
+            if (!o) { w.textContent = (part.volumes || []).length && document.getElementById('modal-volume-title').value.trim() ? '同じ名前の巻がないので、新しい巻を作って入れます' : ''; return; }
+            const t = ti.value.trim(), S = epSpot(o, t, sel.value), ex = t ? S.same : null;
+            w.textContent = ex ? (impEmpty(ex) ? '空の「' + ex.title + '」があります。本文を書いて足すと、その中に入ります' : '「' + ex.title + '」は、もうあります。追加を押すと、どうするかを聞きます') : (s => s ? '入る場所：' + s : '')(epWhere(o, S));
+            w.style.color = ex && !impEmpty(ex) ? '#a5402d' : '';
+        };
+        // 話を、同じ巻の別の章へ移す（章の中は、番号の順）
+        function moveChapToHead(volId, cid, gid) {
+            const book = state.books.find(b => b.id === state.currentBookId), v = volById(book, volId); if (!v) return;
+            volGSync(v); const c = (v.chapters || []).find(x => x.id === cid), g = (v.groups || []).find(x => x.id === gid); if (!c || !g) return;
+            closeBottomSheet();
+            vhDo(book, '「' + (c.title || '話') + '」を「' + sumGroupName(v, g) + '」へ移しました', () => { v.chapters.splice(v.chapters.indexOf(c), 1); volGSync(v); epPut(v, c, epSpot(v, c.title, gid)); });
+        }
         // 取り込みの時点（1巻 1章・1巻 1章 2話）→ 話の id と、章の見出し
         // 取り込みの時点の終わり：「1巻まとめ」＝巻の最後の話／「1巻 1〜5話」＝巻の中の5話／「1〜3章」＝3章（巻が書いていないので、1つに決まるときだけ）→ 話の id
         function vhRangeEnd(book, tp) {
@@ -6032,6 +6146,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== ファイルの取り込み：「1巻」「1章 タイトル」「1話」の3段。この形でなければ null（今までの分け方） =====
         const IMP_HN = '[0-9０-９一二三四五六七八九十]+', IMP_CH3 = new RegExp('^\\s*(?:第?\\s*' + IMP_HN + '\\s*章|(?:CHAPTER|CH)[\\s.．]*[0-9０-９]+|序章|終章)', 'i'), IMP_EP3 = new RegExp('^\\s*(?:第?\\s*' + IMP_HN + '\\s*話|(?:Episode|EP)[\\s.．]*[0-9０-９]+|プロローグ|エピローグ|番外編?)', 'i');
+        const IMP_CH1 = /^(?:[0-9０-９]{1,3}\s*[.．、:：)）・]\s*(?![0-9０-９])\S|[0０][0-9０-９]{1,2}[\s　]+(?![0-9０-９])\S)/;
         function impParse3(lines, fileTitle) {
             const ok = t => t && t.length <= 60 && !/[。、]$/.test(t), out = [];
             // 「1巻 1章 タイトル」「1巻 1章 1話」のような1行も、巻・章・話に分ける
@@ -6044,8 +6159,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 out.push(...w);
             }
             const nx = i => { for (let j = i + 1; j < out.length; j++) if (out[j].k || out[j].t.trim()) return j; return -1; };
+            // 34.14：「01.タイトル」「1．タイトル」のすぐ下が話の見出しなら、章の見出しと見る（番号は前の章より小さくならない。番号の行が続くのは本文の箇条書き）
+            let hit = false, no1 = 0; out.forEach((x, i) => { const t = x.k ? '' : x.t.replace(/^\s*#+\s*/, '').trim(); if (!t || t.length > 40 || !ok(t) || !IMP_CH1.test(t)) return; const j = nx(i), n = vhNo(t); if (j < 0 || out[j].k !== 'e' || !n || n < no1) return; let q = i - 1; while (q >= 0 && !out[q].k && !out[q].t.trim()) q--; if (q >= 0 && !out[q].k && (IMP_CH1.test(out[q].t.trim()) || (q === i - 1 && !/^[0０]/.test(t)))) return; no1 = n; x.k = 'c'; x.t = t; hit = true; });
             // 章の見出しのすぐ下（題だけの行が1つあってもよい）に、話の見出しがあるところが1つでもあれば、3段と見る
-            let hit = false; out.forEach((x, i) => { if (x.k !== 'c') return; const j = nx(i); if (j < 0) return; if (out[j].k === 'e') hit = true; else if (!out[j].k && ok(out[j].t.trim()) && out[j].t.trim().length <= 40 && /^\s*(?:第?\s*\S+\s*章|[A-Za-z]+[\s.．]*\S+)\s*$/.test(x.t)) { const k = nx(j); if (k >= 0 && out[k].k === 'e') { x.t += '　' + out[j].t.trim(); out[j] = { k: '', t: '' }; hit = true; } } });
+            out.forEach((x, i) => { if (x.k !== 'c') return; const j = nx(i); if (j < 0) return; if (out[j].k === 'e') hit = true; else if (!out[j].k && ok(out[j].t.trim()) && out[j].t.trim().length <= 40 && /^\s*(?:第?\s*\S+\s*章|[A-Za-z]+[\s.．]*\S+)\s*$/.test(x.t)) { const k = nx(j); if (k >= 0 && out[k].k === 'e') { x.t += '　' + out[j].t.trim(); out[j] = { k: '', t: '' }; hit = true; } } });
             if (!hit) return null;
             const groups = []; let G = null, head = '', cur = null, pre = [];
             const grp = (n, t) => { G = n == null ? null : groups.find(g => g.volNum === n); if (!G) { G = { volNum: n, volTitle: t, chaps: [] }; groups.push(G); } };
@@ -6185,7 +6302,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const book = state.books.find(b => b.id === state.currentBookId), part = book && book.parts[pIdx], vol = part && (part.volumes || []).find(v => v.id === volId); if (!vol) return;
             openAddItemModalForPart(pIdx, 'ebook');
             document.getElementById('modal-volume-title').value = vol.title;
-            addItemPrefill(vol.chapters, '1章');
+            document.getElementById('modal-head-sel').value = ''; addItemPrefill(vol.chapters, '1章');
         }
         // 部なし：話・巻の入れ先（隠れた部）が、いつも1つはあるようにする。C は単話と ebook の両方。D は部ごとに形が決まるので作らない。作ったら true
         function ensurePartless(book) {
@@ -6249,7 +6366,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (fmt === 'ebook' && vi >= 0) rows.push(['この巻に、章を追加（' + vols[vi].title + '）', 'openAddItemToVolume(' + sel + ', ' + JSON.stringify(vols[vi].id).split('"').join("'") + ')'], ['この巻に、章をまとめて作る（箱だけ）', 'openBulkAdd(' + sel + ", 'ebook', " + JSON.stringify(vols[vi].id).split('"').join("'") + ')']);
                     if (fmt === 'ebook') rows.push(['章・巻を追加', "openAddItemModalForPart(" + sel + ", 'ebook')"], ['巻・章をまとめて作る（箱だけ）', "openBulkAdd(" + sel + ", 'ebook')"]); if (fmt === 'ebook' && vols.length > 1) rows.push(['いまある巻に、章を足す（まとめて）', "openBulkAdd(" + sel + ", 'ebook', '__all')"]);
                     if (fmt !== 'ebook') rows.push(['話を追加', "openAddItemModalForPart(" + sel + ", 'chapter')"], ['話をまとめて作る（箱だけ）', "openBulkAdd(" + sel + ", 'simple')"]);
-                    rows.push(['貼り付けて追加', 'pasteQuickAddChapter(' + sel + ')'], ['まとめて貼り付け（見出しで分ける）', 'pasteBulkForPart(' + sel + (fmt === 'ebook' && vi >= 0 ? ", '" + vols[vi].id + "'" : '') + ')'], ['ファイルから', 'importFileForPart(' + sel + ')']);
+                    rows.push(['貼り付けて追加', 'pasteQuickAddChapter(' + sel + (fmt === 'ebook' && vi >= 0 ? ", '" + vols[vi].id + "'" : '') + ')'], ['まとめて貼り付け（見出しで分ける）', 'pasteBulkForPart(' + sel + (fmt === 'ebook' && vi >= 0 ? ", '" + vols[vi].id + "'" : '') + ')'], ['ファイルから', 'importFileForPart(' + sel + ')']);
                     if (mixedD && empty) rows.push(fmt === 'ebook' ? ['話を追加（この部を単話にする）', "switchEmptyPart(" + sel + ", 'simple')"] : ['巻を追加（この部をebookにする）', "switchEmptyPart(" + sel + ", 'ebook')"], fmt === 'ebook' ? ['話をまとめて作る（この部を単話にする）', "switchEmptyPart(" + sel + ", 'simple', true)"] : ['巻をまとめて作る（この部をebookにする）', "switchEmptyPart(" + sel + ", 'ebook', true)"]);
                 }
                 else rows.push(['部なしで、話を追加（単話だけの作品にする）', "bookToPartless('simple')"], ['部なしで、章・巻を追加（ebookだけの作品にする）', "bookToPartless('ebook')"]);
@@ -7012,8 +7129,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         if (v.id === volId || (p.formatType || 'simple') !== 'ebook') return;
                         dests.push({ i: 'v:' + v.id, label: (ebookParts > 1 && !p.hidden ? (p.partName || `第${i + 1}部`) + ' › ' : '') + (v.title || '巻') + ' へ移す' });
                     }));
+                    const mv = volById(book, volId), hs = volHeaded(mv) ? (volGSync(mv), sumGroups(mv)) : [], own = hs.length ? sumGroupOf(mv, mv.chapters.findIndex(c => c.id === chapId) + 1) : null, toG = hs.filter(g => g !== own);
+                    toG.slice().reverse().forEach(g => dests.unshift({ i: 'g:' + g.id, label: '「' + sumGroupName(mv, g) + '」へ移す' }));
                     if (dests.length) {
-                        document.getElementById('btn-sheet-move-label').textContent = '別の巻へ移す…（この章）';
+                        document.getElementById('btn-sheet-move-label').textContent = toG.length ? (dests.length > toG.length ? '別の章・巻へ移す…（この話）' : '別の章へ移す…（この話）') : '別の巻へ移す…（この' + epUnitOf(book, volId) + '）';
                         moveBtn.classList.remove('hidden');
                         state.sheetTarget = { type, partIdx, volId, chapId, title: targetTitle, formatType, dests };
                     }
@@ -7044,16 +7163,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const old = document.getElementById('modal-move-chooser'); if (old) old.remove();
             const m = document.createElement('div'); m.id = 'modal-move-chooser';
             m.className = 'fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center';
-            m.innerHTML = '<div class="bg-kinari rounded-t-3xl sm:rounded-3xl w-full max-w-sm border border-woodBorder shadow-2xl p-4 space-y-2 font-sans max-h-[85vh] overflow-y-auto"><div class="flex items-center justify-between"><h3 class="text-xs font-bold text-softText">' + (t.type === 'volume' ? 'この巻を、どこへ移しますか？' : t.volId ? 'この章を、どの巻へ移しますか？' : 'この話を、どこへ移しますか？') + '</h3><button type="button" data-close="1" class="text-softMuted p-1"><i class="fa-solid fa-xmark"></i></button></div>'
+            m.innerHTML = '<div class="bg-kinari rounded-t-3xl sm:rounded-3xl w-full max-w-sm border border-woodBorder shadow-2xl p-4 space-y-2 font-sans max-h-[85vh] overflow-y-auto"><div class="flex items-center justify-between"><h3 class="text-xs font-bold text-softText">' + (t.type === 'volume' ? 'この巻を、どこへ移しますか？' : t.volId ? (t.dests.some(d => String(d.i).startsWith('g:')) ? 'この話を、どこへ移しますか？' : 'この' + epUnitOf(state.books.find(b => b.id === state.currentBookId), t.volId) + 'を、どの巻へ移しますか？') : 'この話を、どこへ移しますか？') + '</h3><button type="button" data-close="1" class="text-softMuted p-1"><i class="fa-solid fa-xmark"></i></button></div>'
                 + t.dests.map(d => '<button type="button" data-dest="' + d.i + '" class="w-full text-left px-4 py-3 bg-white border border-woodBorder rounded-xl text-xs font-bold text-softText active:scale-[0.99]">' + escapeHtml(d.label) + '</button>').join('') + '</div>';
             document.body.appendChild(m);
             m.addEventListener('click', e => {
                 if (e.target === m || e.target.closest('[data-close]')) { m.remove(); return; }
                 const b = e.target.closest('[data-dest]'); if (!b) return; m.remove();
-                if (b.dataset.dest.startsWith('v:')) moveChapToVolume(b.dataset.dest.slice(2)); else moveSheetItem(Number(b.dataset.dest));
+                if (b.dataset.dest.startsWith('g:')) moveChapToHead(t.volId, t.chapId, b.dataset.dest.slice(2)); else if (b.dataset.dest.startsWith('v:')) moveChapToVolume(b.dataset.dest.slice(2)); else moveSheetItem(Number(b.dataset.dest));
             });
         };
-        // 巻の中の章を、別の巻のいちばん後ろへ動かす（まとめ・お気に入り・読んだ印は章についたまま）
+        // 巻の中の章を、別の巻の番号の順の場所へ動かす（まとめ・お気に入り・読んだ印は章についたまま）
         window.moveChapToVolume = function(dstVolId) {
             const book = state.books.find(b => b.id === state.currentBookId), t = state.sheetTarget;
             if (!book || !t || !t.volId || !t.chapId) return;
@@ -7061,10 +7180,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             book.parts.forEach(p => (p.volumes || []).forEach(v => { if (v.id === t.volId) src = v; if (v.id === dstVolId) dst = v; }));
             if (!src || !dst || src === dst) return;
             const idx = (src.chapters || []).findIndex(c => c.id === t.chapId); if (idx < 0) return;
-            const [chap] = src.chapters.splice(idx, 1);
-            (dst.chapters = dst.chapters || []).push(chap);
-            save(); closeBottomSheet(); renderDetailAccordion(); updateDetailStats();
-            toast('「' + (dst.title || '巻') + '」のいちばん後ろへ移しました（並べ替えで場所を変えられます）');
+            closeBottomSheet(); const c0 = src.chapters[idx], W = epWhere(dst, epSpot(dst, c0.title));
+            vhDo(book, '「' + (dst.title || '巻') + '」へ移しました' + (W ? '（' + W + '）' : ''), () => { const [chap] = src.chapters.splice(idx, 1); volGSync(src); epPut(dst, chap, epSpot(dst, chap.title)); });
         };
         // 話・巻を、動かす先の部（-1 なら、新しい部を作る）へ動かす。話は単話の部の間、巻は ebook の部の間
         // 部の識別（並べ替えても変わらない目印）
@@ -7377,7 +7494,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 document.getElementById('modal-chapter-title').placeholder = '例: 1話 小さな始まり';
             }
 
-            document.getElementById('modal-volume-title').value = '';
+            document.getElementById('modal-volume-title').value = ''; document.getElementById('modal-head-sel').value = '';
             document.getElementById('modal-chapter-title').value = '';
             document.getElementById('modal-chapter-content').value = '';
             // 次の番号だけ入れる（ebook は、いちばん後ろの巻に）
@@ -7387,42 +7504,28 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         };
         // 前の題名から、次の番号だけを入れる（「1．始まり」の次は「2．」）。前が「再会①」なら、「再会②にする」のボタンも出す
         function addItemPrefill(list, unitEx) {
-            const last = (list || []).slice(-1)[0], nx = nextTitleHead(last && last.title, (list || []).length, unitEx);
+            let last = (list || []).slice(-1)[0]; const kl = last && epKey(last.title);   // 並びの途中に小さい番号があっても、いちばん大きい番号の次
+            if (kl) { const S = epScope({ chapters: list }); for (let i = S.a; i < S.b; i++) { const e = epKey(list[i].title); if (e && e.u === kl.u && e.n > epKey(last.title).n) last = list[i]; } }
+            const nx = nextTitleHead(last && last.title, (list || []).length, unitEx);
             const ct = document.getElementById('modal-chapter-title'), cb = document.getElementById('modal-chapter-cont');
             ct.value = nx.head;
             if (cb) { if (nx.cont) { const full = joinHead(nx.head, nx.cont); cb.dataset.v = full; cb.textContent = '「' + full + '」にする'; cb.classList.remove('hidden'); } else cb.classList.add('hidden'); }
+            ct.dataset.auto = ct.value; addItemPlace();
             setTimeout(() => { try { ct.focus(); ct.setSelectionRange(ct.value.length, ct.value.length); } catch (e) {} }, 60);
         }
 
-        window.pasteQuickAddChapter = async function(partIdx) {
+        window.pasteQuickAddChapter = async function(partIdx, volId) {
             try {
                 const text = await navigator.clipboard.readText();
                 if (!text.trim()) return toast('クリップボードにテキストがありません');
-                
-                const lines = text.trim().split('\n');
-                const title = lines[0].substring(0, 30) || '貼り付けた話';
-                const content = text;
-
-                const book = state.books.find(b => b.id === state.currentBookId);
-                const part = book.parts[partIdx];
-
+                const title = text.trim().split('\n')[0].trim().substring(0, 30) || '貼り付けた話';
+                const book = state.books.find(b => b.id === state.currentBookId), part = book.parts[partIdx]; let o = part;
                 if (part.formatType === 'ebook') {
                     if (!part.volumes) part.volumes = [];
-                    let vol = part.volumes[0];
-                    if (!vol) {
-                        vol = { id: 'vol_' + Math.random().toString(36).substring(2, 9), title: '1巻', chapters: [] };
-                        part.volumes.push(vol);
-                    }
-                    vol.chapters.push({ id: 'chap_' + Math.random().toString(36).substring(2, 9), title, favorite: false, content });
-                } else {
-                    if (!part.chapters) part.chapters = [];
-                    part.chapters.push({ id: 'chap_' + Math.random().toString(36).substring(2, 9), title, favorite: false, content });
+                    o = part.volumes.find(v => v.id === volId) || part.volumes[0];
+                    if (!o) { o = { id: 'vol_' + Math.random().toString(36).substring(2, 9), title: '1巻', chapters: [] }; part.volumes.push(o); }
                 }
-
-                save();
-                updateDetailStats();
-                renderDetailAccordion();
-                toast('クリップボードから話を追加しました');
+                await epAddOne(book, o, title, text, '', true);
             } catch(e) {
                 toast('クリップボードの読み取り権限がありません');
             }
@@ -7566,7 +7669,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (!vol) { vol = { id: 'vol_' + Math.random().toString(36).substring(2, 9), title: '1巻', chapters: [] }; part.volumes.push(vol); }
                 list = vol.chapters;
             } else { if (!part.chapters) part.chapters = []; list = part.chapters; }
-            chaps.forEach(c => list.push({ id: 'chap_' + Math.random().toString(36).substring(2, 9), title: c.title, favorite: false, content: c.content }));
+            const o = part.formatType === 'ebook' ? part.volumes[0] : part; if (!o.chapters) o.chapters = list;
+            chaps.forEach(c => { const S = epSpot(o, c.title); if (S.same && impEmpty(S.same)) { S.same.title = epTitleOver(S.same.title, c.title); S.same.content = c.content; } else epPut(o, { id: 'chap_' + Math.random().toString(36).substring(2, 9), title: c.title, favorite: false, content: c.content }, S); });
         }
         // ===== ファイルから取り込む：巻・話・題名を判別して、入れる場所を決める。空の話には、題名と中身を入れる =====
         const impNum = t => { const m = String(t || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).match(/\d+/); return m ? Number(m[0]) : null; };
@@ -7584,39 +7688,56 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return out;
         }
         function impBuildPlan(part, groups) {   // 入れる場所を決める：巻は、番号で合わせる／話は、番号か題名で合わせる。空の話は「中身を入れる」、中身がある話は、はじめは「触らない」
-            const ebook = part.formatType === 'ebook', used = new Set();
+            const ebook = part.formatType === 'ebook', used = new Set(), seen = new Map(), bare = t => String(t || '').replace(/\s/g, '');
             groups.forEach(g => {
                 let vol = null, list;
                 if (ebook) { const vs = part.volumes || []; vol = g.volNum != null ? (vs.find(v => impNum(v.title) === g.volNum) || null) : g.volSel === '' ? null : (vs.find(v => v.id === g.volSel) || vs[0] || null); list = vol ? (vol.chapters || []) : []; }
                 else list = part.chapters || [];
-                g.vol = vol;
-                const base = list, hd = ebook && volHeaded(vol);
+                g.vol = vol; if (vol) volGSync(vol);
+                const base = list, hd = ebook && volHeaded(vol), gs = hd ? sumGroups(vol).find(x => x.id === g.gsel) || null : null; if (!gs) g.gsel = '';
                 g.rows = g.chaps.map(chap => {
-                    if (hd) { const H = chap.head && vhMatch(vol, chap.head); list = chap.head ? (H ? sumGroupKids(vol, H) : []) : base; }   // 章の見出しがある巻は、その章の中で合わせる
-                    const n = chap.noNum ? null : impNum(chap.title), ex = list.find(c => !used.has(c) && ((n != null && impNum(c.title) === n) || String(c.title || '').trim() === String(chap.title || '').trim())) || null;
+                    if (hd) { const H = chap.head ? vhMatch(vol, chap.head) : gs; list = H ? sumGroupKids(vol, H) : chap.head ? [] : base; }   // 章の見出しがある巻は、その章の中で合わせる
+                    const n = chap.noNum ? null : impNum(chap.title), k = chap.noNum ? null : epKey(chap.title); let ex = list.find(c => !used.has(c) && ((n != null && impNum(c.title) === n) || String(c.title || '').trim() === String(chap.title || '').trim())) || null;
+                    if (!ex && k && hd && list !== base && epRunOn(vol)) ex = base.find(c => { const e = !used.has(c) && epKey(c.title); return e && e.n === k.n && epSameUnit(e, k); }) || null;   // 番号が章をまたいで続く巻：ほかの章にある同じ番号の話
                     if (ex) used.add(ex);
-                    const act = !ex ? 'new' : impEmpty(ex) ? 'fill' : 'skip';
-                    return { chap, ex, act, chk: act !== 'skip' };
+                    const act = !ex ? 'new' : impEmpty(ex) ? 'fill' : 'skip', r = { chap, ex, act, chk: act !== 'skip' };
+                    // 貼った文章の中に、同じ話が2回あるとき：中身も同じなら、2つめははじめから外しておく
+                    const key = (vol ? vol.id : 'n' + g.volNum) + '|' + (chap.head || '') + '|' + (k ? k.n + k.u : chap.title), up = seen.get(key) || []; seen.set(key, up.concat(chap));
+                    if (up.length) { r.dup = up.some(c => bare(c.content) === bare(chap.content)) ? 'same' : 'num'; if (r.dup === 'same') { if (ex) used.delete(ex); r.ex = null; r.act = 'new'; r.chk = false; } }
+                    return r;
                 });
             });
+        }
+        // 新しい話の行に書く、入る場所（章の見出しつきの行は、上に章の名前が出ている）
+        function impWhere(part, g, r) {
+            const o = part.formatType === 'ebook' ? g.vol : part; if (!o || r.chap.noNum) return ''; const H = r.chap.head ? vhMatch(o, r.chap.head) : null; if (r.chap.head && !H) return '';
+            const S = epSpot(o, r.chap.title, H ? H.id : g.gsel); return S.at >= o.chapters.length && !S.g ? '' : '（' + epWhere(o, r.chap.head ? Object.assign({}, S, { g: null }) : S) + '）';
         }
         function impApply(part, groups, titleToo) {   // 戻り値：{ filled：中身を入れた話, added：足した話 }
             let filled = 0, added = 0; const rid = p => p + Math.random().toString(36).substring(2, 9);
             groups.forEach(g => {
                 const sel = g.rows.filter(r => r.chk && r.act !== 'skip'); if (!sel.length) return;
-                let list, vol = null;
+                let o = part, vol = null;
                 if (part.formatType === 'ebook') {
                     if (!part.volumes) part.volumes = [];
                     vol = g.vol; if (!vol) { vol = { id: rid('vol_'), title: g.volTitle || ((g.volNum || part.volumes.length + 1) + '巻'), chapters: [] }; part.volumes.push(vol); }
-                    if (!vol.chapters) vol.chapters = []; list = vol.chapters;
-                } else { if (!part.chapters) part.chapters = []; list = part.chapters; }
-                sel.forEach(r => {
-                    if ((r.act === 'fill' || r.act === 'overwrite') && r.ex) { r.ex.content = r.chap.content; if (titleToo) r.ex.title = r.chap.title; filled++; const i = vol && r.chap.head ? list.indexOf(r.ex) + 1 : 0; if (i && !vhMatch(vol, r.chap.head)) { volGSync(vol); vhCut(vol, i, r.chap.head); } }
-                    else if (vol && r.chap.head) {   // 章の見出しつき：その章の終わりに足す。なければ、巻の終わりに新しい章
-                        volGSync(vol); const H = vhMatch(vol, r.chap.head); list.splice(H ? H.to : list.length, 0, { id: rid('chap_'), title: r.chap.title, favorite: false, content: r.chap.content }); volGSync(vol); if (!H) vhCut(vol, list.length, r.chap.head); added++;
-                    }
-                    else { list.push({ id: rid('chap_'), title: r.chap.title, favorite: false, content: r.chap.content }); added++; }
-                });
+                    o = vol;
+                }
+                if (!o.chapters) o.chapters = [];
+                // 同じ章の見出しが続くところごとに：番号のある話は番号の順、番号のない話（幕間など）は貼った並びのまま、となりの話のそばへ
+                for (let i = 0, j; i < sel.length; i = j) {
+                    const hd = (vol && sel[i].chap.head) || ''; j = i; while (j < sel.length && ((vol && sel[j].chap.head) || '') === hd) j++;
+                    const rows = sel.slice(i, j), gid = () => { const H = hd ? vhMatch(vol, hd) : null; return H ? H.id : hd ? '' : g.gsel || ''; }, num = r => !r.chap.noNum && !!epKey(r.chap.title);
+                    const put = (r, S) => { r.it = { id: rid('chap_'), title: r.chap.title, favorite: false, content: r.chap.content }; added++; if (hd && !gid()) { epPutHead(vol, r.it, hd); return; } S = S || epSpot(o, r.chap.noNum ? '' : r.chap.title, gid()); if (!r.chap.noNum) r.it.title = epWide(r.it.title, S.zen); epPut(o, r.it, S); };
+                    rows.forEach(r => {
+                        if ((r.act === 'fill' || r.act === 'overwrite') && r.ex) { r.ex.content = r.chap.content; if (titleToo) r.ex.title = r.chap.noNum ? r.chap.title : epTitleOver(r.ex.title, r.chap.title); filled++; r.it = r.ex; if (hd && !vhMatch(vol, hd)) { volGSync(vol); vhCut(vol, o.chapters.indexOf(r.ex) + 1, hd); } }
+                        else if (num(r)) put(r);
+                    });
+                    rows.forEach((r, x) => {
+                        if (r.it) return; const prev = (rows[x - 1] || {}).it, next = (rows.slice(x + 1).find(y => y.it) || {}).it, last = /^\s*(?:エピローグ|終章|最終|あとがき)/.test(r.chap.title);
+                        put(r, next ? (prev ? epBeside(o, prev) : epBeside(o, next, true)) : prev && !last ? epBeside(o, prev) : null);
+                    });
+                }
             });
             return { filled, added };
         }
@@ -7631,16 +7752,17 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const vsOpts = g => (part.volumes || []).map(v => '<option value="' + E(v.id) + '"' + (g.vol && g.vol.id === v.id ? ' selected' : '') + '>' + E(v.title) + '</option>').join('') + '<option value=""' + (g.vol ? '' : ' selected') + '>（新しい巻を作る）</option>';
                     let body = '', fillN = 0, newN = 0;
                     groups.forEach((g, gi) => {
-                        const head = g.volTitle ? E(g.volTitle) + (ebook ? (g.vol ? '　→ 今の「' + E(g.vol.title) + '」に入れる' : '　→ 新しい巻を作る') : '') : (ebook ? '入れる巻：<select data-vsel="' + gi + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff">' + vsOpts(g) + '</select>' : '');
+                        const gsel = ebook && g.vol && volHeaded(g.vol) && g.rows.some(r => !r.chap.head) ? '<span style="white-space:nowrap">入れる章：<select data-gsel="' + gi + '" style="max-width:190px;padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="">番号に合わせる</option>' + sumGroups(g.vol).map(x => '<option value="' + E(x.id) + '"' + (x.id === g.gsel ? ' selected' : '') + '>' + E(sumGroupName(g.vol, x)) + '</option>').join('') + '</select></span>' : '';
+                        const head = (g.volTitle ? E(g.volTitle) + (ebook ? (g.vol ? '　→ 今の「' + E(g.vol.title) + '」に入れる' : '　→ 新しい巻を作る') : '') : (ebook ? '入れる巻：<select data-vsel="' + gi + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff">' + vsOpts(g) + '</select>' : '')) + (gsel ? '　' + gsel : '');
                         if (head) body += '<div style="margin-top:10px;padding:4px 10px;border-radius:10px;background:#b8923f22;color:#7a5a14;font-weight:700">' + head + '</div>';
                         let hd0 = '', open = false;
                         g.rows.forEach((r, ri) => {
                             if ((r.chap.head || '') !== hd0) { hd0 = r.chap.head || ''; if (open) body += '</div>'; open = !!hd0; if (hd0) body += '<div class="ip-head" style="margin-top:6px;padding:2px 10px;font-weight:700;color:#23594e">' + E(hd0) + '</div><div style="padding-left:12px">'; }
                             const on = r.chk && r.act !== 'skip'; if (on) { if (r.act === 'new' || r.act === 'append') newN++; else fillN++; }
                             let st;
-                            if (r.act === 'new') st = '→ 新しい話として追加';
+                            if (r.act === 'new') st = r.dup === 'same' && !r.chk ? '→ 上の「' + E(r.chap.title) + '」と同じ話なので、入れません' : '→ 新しい話として追加' + E(impWhere(part, g, r)) + (r.dup ? '<br>上にも「' + E(r.chap.title) + '」があります' + (r.dup === 'same' ? '（中身も同じ）' : '（中身はちがいます）') : '');
                             else if (r.act === 'fill') st = '→ 今の「' + E(r.ex.title) + '」（空）に、中身を入れる';
-                            else st = '→ 今の「' + E(r.ex.title) + '」には、中身があります：<select data-act="' + gi + ',' + ri + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="skip"' + (r.act === 'skip' ? ' selected' : '') + '>触らない</option><option value="overwrite"' + (r.act === 'overwrite' ? ' selected' : '') + '>上書きする</option><option value="append"' + (r.act === 'append' ? ' selected' : '') + '>別の話として追加</option></select>';
+                            else st = '→ 今の「' + E(r.ex.title) + '」には、中身があります' + (r.chap.content.replace(/\s/g, '') === String(r.ex.content).replace(/\s/g, '') ? '（同じ中身）' : '') + '：<select data-act="' + gi + ',' + ri + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="skip"' + (r.act === 'skip' ? ' selected' : '') + '>触らない</option><option value="overwrite"' + (r.act === 'overwrite' ? ' selected' : '') + '>上書きする</option><option value="append"' + (r.act === 'append' ? ' selected' : '') + '>別の話として追加</option></select>';
                             body += '<label style="display:flex;gap:8px;align-items:flex-start;padding:7px 2px;border-bottom:1px solid #e3d9c4"><input type="checkbox" data-chk="' + gi + ',' + ri + '"' + (r.chk && r.act !== 'skip' ? ' checked' : '') + (r.act === 'skip' ? ' disabled' : '') + ' style="margin-top:3px"><span style="flex:1;min-width:0"><b>' + E(r.chap.title) + '</b><span style="color:#9a8a72;font-size:10px">（' + r.chap.content.length.toLocaleString() + '字）</span><br><span style="color:#7a6a52;font-size:11px">' + st + '</span></span></label>';
                         });
                         if (open) body += '</div>';
@@ -7658,6 +7780,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (t.id === 'ip-mode') { mode = t.value; rebuild(); return; }
                     if (t.id === 'ip-title') { titleToo = t.checked; return; }
                     if (t.dataset.vsel !== undefined) { groups[Number(t.dataset.vsel)].volSel = t.value; impBuildPlan(part, groups); paint(); return; }
+                    if (t.dataset.gsel !== undefined) { groups[Number(t.dataset.gsel)].gsel = t.value; impBuildPlan(part, groups); paint(); return; }
                     if (t.dataset.act !== undefined) { const [g, r] = t.dataset.act.split(',').map(Number), row = groups[g].rows[r]; row.act = t.value; row.chk = t.value !== 'skip'; paint(); return; }
                     if (t.dataset.chk !== undefined) { const [g, r] = t.dataset.chk.split(',').map(Number); groups[g].rows[r].chk = t.checked; paint(); }
                 });
@@ -7676,7 +7799,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 catch (err) { toast(err.code === 'doc' ? '古い形式（.doc）は読めません。Wordで「名前を付けて保存」から、.docx にして、取り込んでください' : '「' + file.name + '」を読めませんでした'); continue; }
                 const fileTitle = file.name.replace(/\.[^/.]+$/, ''), plan = await importPlanDialog(part, file.name, lines, fileTitle);
                 if (!plan) continue;
-                const go = () => impApply(part, plan.groups, plan.titleToo), r = plan.groups.some(g => g.chaps.some(c => c.head)) ? vhKeepMarks(book, go) : go(); added += r.added; filled += r.filled;
+                const go = () => impApply(part, plan.groups, plan.titleToo), r = part.formatType === 'ebook' ? vhKeepMarks(book, go) : go(); added += r.added; filled += r.filled;
             }
             return { added, filled, toastTail };
         }
@@ -7714,6 +7837,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 try {
                     const t = await navigator.clipboard.readText();
                     if (!t.trim()) return toast('コピーした文章がありません');
+                    const bare = x => x.replace(/\s/g, ''); if (bare(area.value).includes(bare(t))) return toast('同じ文章が、もう入っています');
                     area.value = area.value.trim() ? area.value.replace(/\n*$/, '') + '\n\n' + t : t; count();
                 } catch (e) { toast('読み取れないときは、欄を長押しして貼ってください'); }
             };
@@ -7737,7 +7861,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 });
                 const plan = await importPlanDialog(part, '貼り付けた文章', lines, title, { src: '貼った文章', fix });
                 if (!plan) return;   // やめたら、貼る画面に戻る
-                const go = () => impApply(part, plan.groups, plan.titleToo), r = plan.groups.some(g => g.chaps.some(c => c.head)) ? vhKeepMarks(book, go) : go();
+                const go = () => impApply(part, plan.groups, plan.titleToo), r = part.formatType === 'ebook' ? vhKeepMarks(book, go) : go();
                 ov.remove();
                 if (r.added || r.filled) { save(); updateDetailStats(); renderDetailAccordion(); savedToast(impMsg(r)); }
             };
@@ -19312,8 +19436,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '34.13';
-        const APP_BUILD = '20261211164100';
+        const APP_VERSION = '34.14';
+        const APP_BUILD = '20261211171252';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -23368,8 +23492,8 @@ function setupPaging(){
             const titles = Array.isArray(v.titles) ? v.titles : expandTitles(v.titles), n = Math.max(b - a + 1, titles.length);
             if (n > BULK_MAX) { plan.error = `一度に作れるのは ${BULK_MAX} までです`; return plan; }
             if (titles.length > b - a + 1) plan.extended = a + n - 1;
-            const have = new Set((existing || []).map(c => String(c.title).trim()));
-            for (let i = 0; i < n; i++) { const t = joinHead(numFormMake(f, a + i), titles[i]); if (have.has(t)) plan.skipped++; else { plan.chapters.push(t); have.add(t); } }
+            const nz = t => String(t).trim().replace(/[０-９]/g, c => NUM_ZEN.indexOf(c)), have = new Set((existing || []).map(c => nz(c.title)));
+            for (let i = 0; i < n; i++) { const t = joinHead(numFormMake(f, a + i), titles[i]); if (have.has(nz(t))) plan.skipped++; else { plan.chapters.push(t); have.add(nz(t)); } }
             plan.lines = plan.chapters.slice(); plan.count = plan.chapters.length;
             return plan;
         }
@@ -23540,7 +23664,7 @@ function setupPaging(){
                 const w = where(), isNew = w === '__new', isAll = w === '__all';
                 q('bulk-sec-chap').classList.toggle('hidden', isNew || isAll); if (q('bulk-sec-vol')) q('bulk-sec-vol').classList.toggle('hidden', !isNew); if (q('bulk-sec-all')) q('bulk-sec-all').classList.toggle('hidden', !isAll);
                 plan = isAll ? bulkAllPlan(vols, { vi0: g('bulk-avfrom'), vi1: g('bulk-avto'), fmt: g('bulk-afmt'), from: g('bulk-afrom'), to: g('bulk-ato') }) : isNew ? bulkVolPlan(part, { vfmt: g('bulk-vfmt'), vfrom: g('bulk-vfrom'), vto: g('bulk-vto'), cfmt: g('bulk-cfmt'), cfrom: g('bulk-cfrom'), cto: g('bulk-cto'), through: !!(q('bulk-through') || {}).checked })
-                    : bulkChapPlan(chapListOf(w), { fmt: g('bulk-fmt'), from: g('bulk-from'), to: g('bulk-to'), titles: rowTitles() });
+                    : bulkChapPlan((o => { if (!o) return []; const S = epScope(o); return (o.chapters || []).slice(S.a, S.b); })(format === 'simple' ? part : vols.find(v => v.id === w)), { fmt: g('bulk-fmt'), from: g('bulk-from'), to: g('bulk-to'), titles: rowTitles() });
                 const pv = q('bulk-preview'), ok = q('bulk-ok');
                 if (plan.error) { pv.innerHTML = `<span class="text-red-700">${escapeHtml(plan.error)}</span>`; ok.disabled = true; return; }
                 const Ls = plan.lines, show = isAll ? (Ls.length > 14 ? Ls.slice(0, 12).concat(['…'], Ls.slice(-1)) : Ls) : Ls.length > 8 ? Ls.slice(0, 6).concat(['…'], Ls.slice(-1)) : Ls;
@@ -23570,18 +23694,18 @@ function setupPaging(){
             q('bulk-close').onclick = close; q('bulk-cancel').onclick = close;
             q('bulk-ok').onclick = () => {
                 refresh(); if (plan.error || !plan.count) return;
-                const snap = JSON.stringify({ chapters: part.chapters, volumes: part.volumes }), w = where();
+                const snap = JSON.stringify({ chapters: part.chapters, volumes: part.volumes, groups: part.groups }), w = where(), putIn = (o, t) => epPut(o, box(t), epSpot(o, t));
                 const box = t => ({ id: bulkNewId('chap'), title: t, favorite: false, content: '' });
-                if (format === 'simple') { if (!part.chapters) part.chapters = []; plan.chapters.forEach(t => part.chapters.push(box(t))); }
+                if (format === 'simple') { if (!part.chapters) part.chapters = []; plan.chapters.forEach(t => putIn(part, t)); }
                 else if (w === '__all') { plan.vols.forEach(x => { const vol = vols.find(v => v.id === x.id); if (!vol) return; if (!vol.chapters) vol.chapters = []; x.chapters.forEach(c => bulkInsertByNum(vol.chapters, box(c.t), c.n, plan.f)); }); }
-                else if (w !== '__new') { const vol = vols.find(v => v.id === w); if (!vol) return; if (!vol.chapters) vol.chapters = []; plan.chapters.forEach(t => vol.chapters.push(box(t))); }
+                else if (w !== '__new') { const vol = vols.find(v => v.id === w); if (!vol) return; plan.chapters.forEach(t => putIn(vol, t)); }
                 else {
                     if (!part.volumes) part.volumes = [];
                     plan.vols.forEach(x => {
                         let vol = part.volumes.find(v => String(v.title).trim() === x.title);
                         if (!vol) { vol = { id: bulkNewId('vol'), title: x.title, favorite: false, chapters: [] }; part.volumes.push(vol); }
                         if (!vol.chapters) vol.chapters = [];
-                        x.chapters.forEach(t => vol.chapters.push(box(t)));
+                        x.chapters.forEach(t => putIn(vol, t));
                     });
                 }
                 save(); updateDetailStats(); renderDetailAccordion(); close();
@@ -23589,6 +23713,7 @@ function setupPaging(){
                     const sn = JSON.parse(snap);
                     if (sn.chapters === undefined) delete part.chapters; else part.chapters = sn.chapters;
                     if (sn.volumes === undefined) delete part.volumes; else part.volumes = sn.volumes;
+                    if (sn.groups === undefined) delete part.groups; else part.groups = sn.groups;
                     save(); updateDetailStats(); renderDetailAccordion(); toast('元に戻しました');
                 });
             };
@@ -23603,38 +23728,14 @@ function setupPaging(){
             document.getElementById('modal-add-item').classList.add('hidden');
             openBulkAdd(pIdx, ebook ? 'ebook' : 'simple', vol ? vol.id : null);
         };
-        function handleConfirmAddItem() {
-            const book = state.books.find(b => b.id === state.currentBookId);
-            if (!book) return;
-
-            const part = book.parts[state.targetAddPartIdx];
-            if (!part) return;
-
-            const format = part.formatType || 'simple';
-            const chapTitle = document.getElementById('modal-chapter-title').value.trim() || '無題';
-            const chapContent = document.getElementById('modal-chapter-content').value;
-
-            if (format === 'ebook') {
-                const volTitle = document.getElementById('modal-volume-title').value.trim() || '1巻 はじまり';
-                if (!part.volumes) part.volumes = [];
-
-                let vol = part.volumes.find(v => v.title === volTitle);
-                if (!vol) {
-                    vol = { id: 'vol_' + Math.random().toString(36).substring(2, 9), title: volTitle, favorite: false, chapters: [] };
-                    part.volumes.push(vol);
-                }
-
-                vol.chapters.push({ id: 'chap_' + Math.random().toString(36).substring(2, 9), title: chapTitle, favorite: false, content: chapContent });
-            } else {
-                if (!part.chapters) part.chapters = [];
-                part.chapters.push({ id: 'chap_' + Math.random().toString(36).substring(2, 9), title: chapTitle, favorite: false, content: chapContent });
+        async function handleConfirmAddItem() {
+            const { book, part, vt, o } = addItemOwner(); if (!book || !part) return;
+            const chapTitle = document.getElementById('modal-chapter-title').value.trim() || '無題', chapContent = document.getElementById('modal-chapter-content').value; let t = o;
+            if (!t) {
+                t = { id: 'vol_' + Math.random().toString(36).substring(2, 9), title: vt || '1巻 はじまり', favorite: false, chapters: [] };
+                (part.volumes = part.volumes || []).push(t);
             }
-
-            save();
-            updateDetailStats();
-            renderDetailAccordion();
-            document.getElementById('modal-add-item').classList.add('hidden');
-            toast('話を追加しました');
+            if (await epAddOne(book, t, chapTitle, chapContent, document.getElementById('modal-head-sel').value)) document.getElementById('modal-add-item').classList.add('hidden');
         }
 
          // 作品のタイプ：A=単話のみ／B=ebookのみ／C=単話＋ebook（目次はタブで切替）／D=部ごとに単話／ebook
