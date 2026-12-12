@@ -535,6 +535,44 @@
         .wiki-sheet .ft-cap { font-size: 15px; color: #23594e; } .wiki-sheet .ft-sys .ft-tabs button { display: none; } .wiki-sheet .ft-sys .ft-ins > span { width: 62px; }
         @media (max-width: 860px) { .wiki-sheet .ft-cap { display: none; } .wiki-sheet .ft-sys .ft-tabs button { display: block; } .wiki-sheet .ft-sys .ft-tabs button[data-v="z"] { border-radius: 0 9px 9px 0; } .wiki-sheet .gm-ch { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 16px 6px; } .wiki-sheet .ft-sys .ft-ins > span { width: auto; } }
         .wiki-sheet .wk-plinks { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+        /* 36：Wiki 全体の作中掲示板 */
+        .wiki-sheet .wk-bb-top { flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 0; }
+        .wiki-sheet .wk-bb-top select { width: auto; margin-top: 0; }
+        .wiki-sheet .wk-bb-addb { margin-left: auto; font-weight: 700; }
+        .wiki-sheet #wk-bb-q { margin-top: 8px; }
+        .wiki-sheet .wk-bb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+        .wiki-sheet .wk-bb-chips .wk-fc small { margin-left: 5px; font-size: 11px; opacity: .7; }
+        .wiki-sheet .wk-bb-list { border: 1px solid #d8cba9; border-radius: 10px; background: #fffdf7; overflow: hidden; }
+        .wiki-sheet .wk-bb + .wk-bb { border-top: 1px solid #eadfc4; }
+        .wiki-sheet .wk-bb-row { display: grid; grid-template-columns: 6.4em minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; width: 100%; text-align: left; background: none; border: 0; padding: 8px 10px; cursor: pointer; color: #2a2118; font: inherit; }
+        .wiki-sheet .wk-bb-row:hover { background: #f6efdd; }
+        .wiki-sheet .wk-bb.on > .wk-bb-row { background: #efe5cc; }
+        .wiki-sheet .wk-bb-pl { font-size: 11px; font-weight: 700; background: #dce6df; color: #1f3a2f; border-radius: 4px; padding: 2px 6px; white-space: nowrap; justify-self: start; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .wiki-sheet .wk-bb-pl.k-tl { background: #e1e7f3; color: #2b3e6b; }
+        .wiki-sheet .wk-bb-pl.k-video { background: #f3e1e1; color: #6b2b2b; }
+        .wiki-sheet .wk-bb-pl.k-news { background: #ebe4f3; color: #4a2b6b; }
+        .wiki-sheet .wk-bb-t { min-width: 0; line-height: 1.45; }
+        .wiki-sheet .wk-bb-t b { font-size: 14px; }
+        .wiki-sheet .wk-bb-t em { font-style: normal; font-weight: 700; font-size: 12px; color: #23594e; margin-left: 4px; }
+        .wiki-sheet .wk-bb-t small { display: block; font-size: 12px; color: #7a6c57; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+        .wiki-sheet .wk-bb-b { display: inline-block; font-size: 10px; font-weight: 700; border-radius: 4px; padding: 1px 5px; margin-left: 5px; vertical-align: 1px; }
+        .wiki-sheet .wk-bb-b.me { background: #e8a92a; color: #3a2600; }
+        .wiki-sheet .wk-bb-b.st { background: #3d6fb8; color: #fff; }
+        .wiki-sheet .wk-bb-m { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 12px; color: #6b5d48; white-space: nowrap; }
+        .wiki-sheet .wk-bb-ep { font-size: 11px; background: #23352c; color: #fff; border-radius: 999px; padding: 1px 8px; }
+        .wiki-sheet .wk-bb-body { padding: 2px 10px 10px; background: #fbf7ec; border-top: 1px dashed #e2d5b5; }
+        .wiki-sheet .wk-bb-body .wk-fx { max-width: none; }
+        .wiki-sheet .wk-bb-act { display: flex; flex-wrap: wrap; gap: 6px; }
+        .wiki-sheet .wk-bb-form, .wiki-sheet .wk-bb-rp { display: grid; gap: 6px; border: 1px solid #d8cba9; background: #fffdf7; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+        .wiki-sheet .wk-bb-fr { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .wiki-sheet .wk-bb-fr label { font-size: 12px; color: #6b5d48; min-width: 4.2em; }
+        .wiki-sheet .wk-bb-fr input[type=text], .wiki-sheet .wk-bb-fr select { flex: 1 1 10em; width: auto; min-width: 8em; margin-top: 0; }
+        .wiki-sheet .wk-bb-fr input[type=number] { width: 10.5em; box-sizing: border-box; border: 1px solid #cdbf9f; border-radius: 10px; padding: 7px 8px; font-size: 14px; background: #fff; }
+        .wiki-sheet .wk-bb-form textarea { min-height: 6.5em; margin-top: 0; }
+        .wiki-sheet .wk-bb-ok { background: #23352c; color: #fff; border-color: #23352c; font-weight: 700; }
+        .wiki-sheet .wk-bb-none, .wiki-sheet .wk-bb-late { margin: 10px 2px; font-size: 13px; }
+        .wiki-sheet .wk-fx.wk-bb-hit { outline: 3px solid #e8a92a; outline-offset: 4px; border-radius: 8px; }
+        @media (max-width: 560px) { .wiki-sheet .wk-bb-row { grid-template-columns: minmax(0, 1fr) auto; } .wiki-sheet .wk-bb-pl { grid-column: 1 / -1; justify-self: start; margin-top: 0; } }
         .wiki-sheet .wk-plinks button { border: 1px solid #c9b88f; background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; min-height: 34px; color: #3b2f1e; cursor: pointer; }
         .wiki-sheet .wk-nav { margin-top: 12px; border: 1px solid #b9a77f; border-radius: 10px; overflow: hidden; background: #fff; }
         .wiki-sheet .wk-nav-h { background: #23594e; color: #fff; font-weight: 700; padding: 7px 12px; display: flex; justify-content: space-between; align-items: baseline; }
@@ -2899,6 +2937,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 36（2026-12-12）</b><br>Wikiに「作中掲示板（全体）」の画面を足しました。ページの中の掲示板・SNS・動画のコメント欄を、新しい話から並べて見られます。板ごとのタブと「★ 本人・星座」で分けられ、さがす欄で題や書きこみをさがせます。押すと中身が開き、「ページで開く」でその枠まで動きます。「＋ スレを書く」でページの「作中掲示板」にスレを入れ、「＋ 書きこむ」で掲示板に1行足せます。Wikiの一覧の上の「掲示板」と、TOPの道具から開きます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 35.2（2026-12-12）</b><br>掲示板の題と板の名前に空白があると、そこで切れていたのを直しました。読む画面・Wikiのページ・見て直す画面・演出ビューで、空白のある題がそのまま出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 35.1（2026-12-12）</b><br>この更新履歴を箇条書きにしました。いちばん新しい更新だけを出し、ほかは版ごとにたたみました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 35（2026-12-12）</b><br>Wikiのページの本文に、読む画面と同じ掲示板・SNS（タイムライン）・報道の枠を出せるようにしました。その人の書きこみには「本人」、星座・システムには「星座」の札が付きます。「## ▸ ファンダム」に「呼び名：」「会員数：」などを書くと、上に帯が出ます。ひな形に「作中掲示板」「本人のSNS」「ファンダム」を足しました。「＋ 芸能系のページ」は、基本・仕事と評価・掲示板とファンダムの3ページに分けて入ります。同じ形の「＋ アイドルのページ」「＋ 配信者のページ」「＋ 異世界のページ」を足しました。</div>
@@ -9675,6 +9714,161 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             });
             return '<div class="wk-fx">' + t.innerHTML + '</div>';
         }
+        // 36：Wiki 全体の作中掲示板。すべての項目の本文・追記から、閉じた［掲示板 …］と［報道 形=… ］を集めて、板ごとのタブ・さがす・開くと枠で出す。
+        // 時点は今までどおり（始まりの行・見出し・ページ・追記の {{N話から}}。先の話のスレは出さない）。書くのは、その項目のページの本文
+        const WK_BBS_LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, WK_BBS_LOOKS = ['定番', 'ふつう', '明るい', '裏'];
+        function wikiBbsKind(head) { if (head[1] === '掲示板') return 'bbs'; const f = ((head[2] || '').match(/形=([^\s　］]+)/) || [])[1] || ''; return f === 'タイムライン' ? 'tl' : /^(動画|YouTube)$/i.test(f) ? 'video' : 'news'; }
+        function wikiBbsAttr(ps, k) { return typeof AzBoardEditor !== 'undefined' && AzBoardEditor.headerAttr ? AzBoardEditor.headerAttr(ps, k) : ((String(ps || '').match(new RegExp('[\\s　]' + k + '=([^\\s　］]+)')) || [])[1] || ''); }
+        // 1行の書きこみ → { no, name, body }（掲示板は「1 名前：本文」、SNS・動画は「投稿：名前｜@ID｜本文」「――@名前｜本文」）
+        function wikiBbsPost(kind, l) {
+            const t = String(l || '').replace(/\s*\{\{[^}]*\}\}/g, '').trim(); if (!t || /^［/.test(t)) return null;
+            if (kind === 'bbs') { const m = t.match(/^(?:(\d+)[\s　]+)?([^：:｜\n]{1,40}?)[\s　]*[：:][\s　]*(.*)$/); return m ? { no: Number(m[1]) || 0, name: m[2].trim(), body: m[3].trim() } : { no: Number((t.match(/^(\d+)[\s　]/) || [])[1]) || 0, name: '', body: t.replace(/^\d+[\s　]+/, '').replace(/^[-－ー・][ 　]*/, '') }; }
+            if (kind === 'news') return { no: 0, name: '', body: t.replace(/^[^：:｜]{1,6}[：:]/, '').trim() };
+            const p = t.replace(/^(投稿|返信|リプ|引用|コメント)[：:]/, '').replace(/^(?:[―ー─—\-]{1,3}|└)/, '').split('｜'); if (p.length < 2) return null;
+            return { no: 0, name: p[0].replace(/^[@＠]/, '').trim(), body: (p.slice(1).find(x => !/^[@＠]/.test(x.trim()) && !/^[^=\s]{1,6}=/.test(x.trim())) || '').trim() };
+        }
+        function wikiBbsHas(bookId) { const re = /［(掲示板|報道)[\s　］]/; return wikiEntries(bookId).some(e => re.test(e.basic || '') || (e.notes || []).some(n => re.test((n && n.text) || ''))); }
+        // すべてのスレ。late＝表示する時点より先の話（出さない）
+        function wikiBbsAll(bookId, cur) {
+            const book = state.books.find(b => b.id === bookId), out = [], nk = t => String(t || '').replace(/[（(][^）)]*[）)]/g, '').replace(/[\s　・･]/g, '').replace(/^[@＠]/, '');
+            wikiEntries(bookId).forEach((e, ei) => {
+                if (wikiHiddenNow(bookId, e)) return;
+                const me = new Set([e.name, ...(e.aliases || []), e.sameName].filter(Boolean).map(nk).filter(x => x.length >= 2));
+                const srcs = [{ src: 'b', text: e.basic || '', ep: 0 }].concat((e.notes || []).map((n, k) => ({ src: 'n' + k, text: (n && n.text) || '', ep: (n && n.ep) || 0, note: n })));
+                for (const s of srcs) {
+                    if (s.text.indexOf('［掲示板') < 0 && s.text.indexOf('［報道') < 0) continue;
+                    const L = wikiPgL(s.text), P = s.src === 'b' ? wikiPgSplit(book, s.text) : null, heads = [];
+                    for (let i = 0; i < L.length; i++) {
+                        const hm = L[i].match(/^\s{0,3}(#{1,4})\s+(.*)$/);
+                        if (hm) { const lv = hm[1].length; while (heads.length && heads[heads.length - 1].lv >= lv) heads.pop(); heads.push({ lv, ep: Number((hm[2].match(WK_BBS_LK) || [])[1]) || 0, t: hm[2] }); continue; }
+                        const m = L[i].match(WK_FX_OPEN); if (!m || !(m[1] === '掲示板' || /形=/.test(m[2] || ''))) continue;
+                        const close = '［／' + m[1] + '］'; let j = i + 1;
+                        while (j < L.length && L[j].trim() !== close && !WK_FX_OPEN.test(L[j]) && !/^\s{0,3}#{1,4}\s/.test(L[j])) j++;
+                        if (j >= L.length || L[j].trim() !== close) continue;
+                        const pi = P ? P.findIndex(p => i >= p.from && i < p.to) : -1, pg = pi >= 0 ? P[pi] : null;
+                        const ep = Math.max(Number(((m[3] || '').match(WK_BBS_LK) || [])[1]) || 0, s.ep || 0, pg && pg.ep || 0, ...heads.map(h => h.ep));
+                        const kind = wikiBbsKind(m), ps = m[2] || '', blk = L.slice(i, j + 1).map((l, k) => k ? l : l.replace(/\s*(\{\{[^}]*\}\}\s*)+$/, ''));
+                        const inner = blk.slice(1, -1), vis = inner.filter(l => { const lm = l.match(WK_BBS_LK); return !(cur && lm && Number(lm[1]) > cur); });
+                        const posts = vis.map(l => wikiBbsPost(kind, l)).filter(p => p && (p.body || p.name));
+                        let self = 0, star = 0; posts.forEach(p => { if (/星座|上位存在|システム/.test(p.name)) star++; else if (p.name && (/本人|公式/.test(p.name) || me.has(nk(p.name)))) self++; });
+                        const first = posts.find(p => p.body), place = kind === 'bbs' ? (wikiBbsAttr(ps, '板') || '掲示板') : kind === 'tl' ? 'SNS' : kind === 'video' ? '動画のコメント' : 'ニュース・記事';
+                        const title = wikiBbsAttr(ps, '題') || wikiBbsAttr(ps, '見出し') || (kind === 'tl' && posts[0] && posts[0].name ? posts[0].name + 'の投稿' : '') || (first ? first.body.slice(0, 40) : place);
+                        const sec = (heads.filter(h => h.lv >= 2).pop() || {}).t || '';
+                        out.push({ key: e.id + ':' + s.src + ':' + i, e, ei, src: s.src, at: i, end: j, head: L[i], blk, kind, place, title, ep, late: !!(cur && ep > cur), posts: kind === 'news' ? 0 : posts.length, self, star, first: first ? first.body : '', lastNo: Math.max(0, ...inner.map(l => (wikiBbsPost(kind, l) || {}).no || 0)), page: pg ? pi : -1, pageTitle: pg && pi > 0 ? pg.title : '', sec: sec.replace(WK_BBS_LK, '').replace(/^[▸▶►\s]+/, '').trim(), note: !!s.note, text: vis.join('\n') });
+                        i = j;
+                    }
+                }
+            });
+            return out.sort((a, b) => b.ep - a.ep || a.ei - b.ei || (a.src === b.src ? a.at - b.at : a.src < b.src ? -1 : 1));
+        }
+        function wikiBbsSt() { return (wikiState.bbs = Object.assign({ tab: '', q: '', open: {}, add: false, reply: null }, wikiState.bbs || {})); }
+        // 画面：時点・＋ スレを書く・さがす・タブ・スレの並び
+        function wikiBbsHtml(bookId) {
+            const st = wikiBbsSt(), book = wikiBook(), cur0 = wikiEpisode(bookId), cur = wikiPageCur(bookId), all = wikiBbsAll(bookId, cur), shown = all.filter(x => !x.late);
+            let h = '<div class="wk-row wk-bb-top"><label for="wk-asof" class="wk-muted">表示する時点</label>' + wikiAsofHtml(cur) + (wikiState.asOf && wikiState.asOf !== cur0 ? '<button type="button" class="wk-mini" data-w="asof-reset">' + (cur0 ? 'いまの進捗（' + wEsc(epLabel(book, cur0)) + '）に戻す' : 'いまの進捗に戻す') + '</button>' : '') + '<button type="button" class="wk-mini wk-bb-addb" data-w="bbs-add">' + (st.add ? '× やめる' : '＋ スレを書く') + '</button></div>';
+            if (st.add) h += wikiBbsFormHtml(bookId, all);
+            if (!all.length) return h + '<div class="wk-muted wk-bb-none">まだ掲示板がありません。項目のページで「＋ 作中掲示板」「＋ 本人のSNS」を入れるか、上の「＋ スレを書く」で書くと、ここにまとまります。</div>';
+            const cnt = new Map(); shown.forEach(x => cnt.set(x.place, (cnt.get(x.place) || 0) + 1));
+            const sp = shown.filter(x => x.self || x.star).length, tabs = [['', 'すべて', shown.length]].concat([...cnt].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, k, n]), sp ? [['★', '★ 本人・星座', sp]] : []);
+            if (st.tab && !tabs.some(t => t[0] === st.tab)) st.tab = '';
+            h += '<input type="text" id="wk-bb-q" placeholder="スレをさがす（題・板・ページ・書きこみ）" value="' + wEsc(st.q || '') + '">';
+            h += '<div class="wk-bb-chips">' + tabs.map(t => '<button type="button" class="wk-fc' + (st.tab === t[0] ? ' on' : '') + '" data-w="bbs-tab" data-t="' + wEsc(t[0]) + '">' + wEsc(t[1]) + '<small>' + t[2] + '</small></button>').join('') + '</div>';
+            h += '<div id="wk-bb-list">' + wikiBbsListHtml(bookId, all) + '</div>';
+            return h;
+        }
+        function wikiBbsListHtml(bookId, all) {
+            const st = wikiBbsSt(), book = wikiBook(), cur = wikiPageCur(bookId); all = all || wikiBbsAll(bookId, cur);
+            const late = all.filter(x => x.late).length, qs = String(st.q || '').toLowerCase().split(/[\s　]+/).filter(Boolean);
+            const rows = all.filter(x => !x.late && (!st.tab || (st.tab === '★' ? (x.self || x.star) : x.place === st.tab)) && (!qs.length || ((s) => qs.every(q => s.includes(q)))([x.title, x.place, x.e.name, ...(x.e.aliases || []), x.sec, x.pageTitle, x.text].join(' ').toLowerCase())));
+            let h = rows.length ? '<div class="wk-bb-list">' + rows.map(x => wikiBbsRowHtml(bookId, x, cur, book)).join('') + '</div>' : '<div class="wk-muted wk-bb-none">この条件のスレはありません</div>';
+            if (late) h += '<div class="wk-muted wk-bb-late">先の話のスレが ' + late + ' 件あります（表示する時点を進めると出ます）</div>';
+            return h;
+        }
+        function wikiBbsRowHtml(bookId, x, cur, book) {
+            const st = wikiBbsSt(), on = !!st.open[x.key], k = wEsc(x.key);
+            let h = '<div class="wk-bb' + (on ? ' on' : '') + '"><button type="button" class="wk-bb-row" data-w="bbs-open" data-k="' + k + '">';
+            h += '<span class="wk-bb-pl k-' + x.kind + '">' + wEsc(x.place) + '</span>';
+            h += '<span class="wk-bb-t"><b>' + wEsc(x.title) + '</b>' + (x.posts ? '<em>[' + x.posts + ']</em>' : '') + (x.self ? '<span class="wk-bb-b me">本人</span>' : '') + (x.star ? '<span class="wk-bb-b st">' + (/システム/.test(x.text) && !/星座/.test(x.text) ? 'システム' : '星座') + '</span>' : '') + (x.first && x.first !== x.title ? '<small>' + wEsc(x.first.slice(0, 80)) + '</small>' : '') + '</span>';
+            h += '<span class="wk-bb-m"><span>' + wEsc(wikiDispName(bookId, x.e)) + (x.pageTitle ? '・' + wEsc(x.pageTitle) : '') + (x.note ? '・追記' : '') + '</span>' + (x.ep ? '<span class="wk-bb-ep">' + wEsc(epLabel(book, x.ep)) + '〜</span>' : '') + '</span></button>';
+            if (on) {
+                h += '<div class="wk-bb-body">' + wikiFxHtml(bookId, x.blk, cur, x.e.id);
+                h += '<div class="wk-bb-act"><button type="button" class="wk-mini" data-w="bbs-page" data-k="' + k + '">ページで開く ›</button>' + (x.kind === 'bbs' ? '<button type="button" class="wk-mini" data-w="bbs-reply" data-k="' + k + '">' + (st.reply === x.key ? '× やめる' : '＋ 書きこむ') + '</button>' : '') + '</div>';
+                if (x.kind === 'bbs' && st.reply === x.key) h += '<div class="wk-bb-rp"><div class="wk-bb-fr"><label for="wk-bb-rn">名前</label><input type="text" id="wk-bb-rn" placeholder="空なら「名無しさん」"><label for="wk-bb-re">何話から</label><input type="number" id="wk-bb-re" min="1" placeholder="空ならいつでも"></div><div class="wk-bb-fr"><label for="wk-bb-rt">書きこみ</label><input type="text" id="wk-bb-rt" placeholder="書きこみ（>>1 のように返事もできます）"></div><div class="wk-bb-fr"><button type="button" class="wk-mini wk-bb-ok" data-w="bbs-reply-ok" data-k="' + k + '">書きこむ</button><span class="wk-muted">このスレのいちばん下に入ります</span></div></div>';
+                h += '</div>';
+            }
+            return h + '</div>';
+        }
+        // ＋ スレを書く：どのページ・板・題・何話から・書きこみ（1行に1つ「名前：本文」）
+        function wikiBbsFormHtml(bookId, all) {
+            const st = wikiBbsSt(), ents = wikiEntries(bookId).filter(e => !wikiHiddenNow(bookId, e)).slice().sort((a, b) => String(a.category || '').localeCompare(String(b.category || ''), 'ja') || String(a.name).localeCompare(String(b.name), 'ja'));
+            const def = st.addE && ents.some(e => e.id === st.addE) ? st.addE : (wikiLastPage && wikiLastPage.book === bookId && ents.some(e => e.id === wikiLastPage.id) ? wikiLastPage.id : ((ents.find(e => e.category === '人物') || ents[0] || {}).id || ''));
+            const places = [...new Set(all.filter(x => x.kind === 'bbs').map(x => x.place).filter(p => p !== '掲示板'))];
+            let h = '<div class="wk-bb-form">';
+            if (!ents.length) return h + '<div class="wk-muted">先に、項目を1つ作ってください（スレは項目のページの本文に入ります）。</div></div>';
+            h += '<div class="wk-bb-fr"><label for="wk-bb-e">どのページ</label><select id="wk-bb-e">' + ents.map(e => '<option value="' + wEsc(e.id) + '"' + (e.id === def ? ' selected' : '') + '>' + wEsc(wikiDispName(bookId, e)) + (e.category ? '（' + wEsc(e.category) + '）' : '') + '</option>').join('') + '</select></div>';
+            h += '<div class="wk-bb-fr"><label for="wk-bb-pl">板</label><input type="text" id="wk-bb-pl" list="wk-bb-pls" placeholder="板の名前（例：実況板）"><datalist id="wk-bb-pls">' + places.map(p => '<option value="' + wEsc(p) + '">').join('') + '</datalist><label for="wk-bb-look">見た目</label><select id="wk-bb-look">' + WK_BBS_LOOKS.map(l => '<option>' + l + '</option>').join('') + '</select></div>';
+            h += '<div class="wk-bb-fr"><label for="wk-bb-ti">題</label><input type="text" id="wk-bb-ti" placeholder="スレの題（空白も入れられます）"><label for="wk-bb-ep">何話から</label><input type="number" id="wk-bb-ep" min="1" placeholder="空ならいつでも"></div>';
+            h += '<textarea id="wk-bb-tx" rows="5" placeholder="1行に1つ。「名前：書きこみ」の形で書きます。&#10;名無しさん：一つめの書きこみ&#10;名前（本人）：本人の書きこみには「本人」の札が付きます"></textarea>';
+            h += '<div class="wk-bb-fr"><button type="button" class="wk-mini wk-bb-ok" data-w="bbs-add-ok">入れる</button><span class="wk-muted">そのページの「## ▸ 作中掲示板」に入ります（ページを分けているときは、名前に「掲示板」のあるページへ）</span></div>';
+            return h + '</div>';
+        }
+        // 本文に入れる場所：名前に「掲示板」のあるページ（なければ 1P）の「## ▸ 作中掲示板」の終わり。その見出しがなければ、ページの終わりに見出しごと足す
+        function wikiBbsInsert(book, basic, block) {
+            const L = wikiPgL(basic), P = wikiPgSplit(book, basic); let from = 0, to = L.length;
+            if (P) { const p = P.slice().reverse().find(q => /掲示板/.test(q.title) && !q.join) || P[0]; from = p.from; to = p.to; }
+            const B = String(block).split('\n'); let hi = -1;
+            for (let i = from; i < to; i++) if (/^\s{0,3}#{2,4}\s*[▸▶►]?\s*作中掲示板/.test(L[i])) { hi = i; break; }
+            let at;
+            if (hi >= 0) {
+                const lv = (L[hi].match(/#+/) || ['##'])[0].length; at = hi + 1;
+                while (at < to && !((L[at].match(/^\s{0,3}(#{1,4})\s/) || [, '#####'])[1].length <= lv)) at++;
+                while (at > hi + 1 && !L[at - 1].trim()) at--;
+                const pre = at > hi + 1 ? [''] : []; L.splice(at, 0, ...pre, ...B); at += pre.length;
+            } else {
+                at = to; while (at > from && !L[at - 1].trim()) at--;
+                const pre = at > 0 ? [''] : [], post = at < L.length ? [''] : []; L.splice(at, 0, ...pre, '## ▸ 作中掲示板', ...B, ...post); at += pre.length + 1;
+            }
+            return { text: L.join('\n'), at };
+        }
+        function wikiBbsClean(t) { return String(t || '').replace(/[］\r\n]/g, ' ').replace(/\{\{|\}\}/g, '').trim(); }
+        function wikiBbsAdd(bookId) {
+            const st = wikiBbsSt(), v = id => (document.getElementById(id) || {}).value || '', ents = wikiEntries(bookId), e = ents.find(x => x.id === v('wk-bb-e')); if (!e) { toast('ページを選んでください'); return; }
+            const pl = wikiBbsClean(v('wk-bb-pl')), ti = wikiBbsClean(v('wk-bb-ti')), ep = Math.max(0, Math.floor(Number(v('wk-bb-ep'))) || 0), look = WK_BBS_LOOKS.includes(v('wk-bb-look')) ? v('wk-bb-look') : '定番';
+            const rows = v('wk-bb-tx').split('\n').map(l => l.trim()).filter(Boolean); if (!rows.length) { toast('書きこみを1つ以上入れてください'); return; }
+            const lines = rows.map((l, k) => { const p = wikiBbsPost('bbs', l.replace(/^\d+[\s　]+/, '')); return (k + 1) + ' ' + (p && p.name ? p.name + '：' + p.body : '名無しさん：' + l.replace(/^\d+[\s　]+/, '')); });
+            const block = '［掲示板 形式=2ch 見た目=' + look + (pl ? ' 板=' + pl : '') + (ti ? ' 題=' + ti : '') + '］' + (ep ? ' {{' + ep + '話から}}' : '') + '\n' + lines.join('\n') + '\n［／掲示板］';
+            const r = wikiBbsInsert(state.books.find(b => b.id === bookId), e.basic || '', block);
+            if (wikiSetEntries(bookId, ents.map(x => x.id === e.id ? { ...x, basic: r.text, upd: Date.now() } : x)) === false) return;
+            try { wikiSyncTextRels(bookId); } catch (x) {}
+            st.add = false; st.addE = e.id; st.tab = ''; st.q = ''; st.open = { [e.id + ':b:' + r.at]: true }; st.reply = null;
+            wikiRender(); toast('「' + wikiDispName(bookId, e) + '」のページに入れました' + (ep && ep > wikiPageCur(bookId) ? '（' + ep + '話から出ます）' : ''));
+        }
+        // ＋ 書きこむ：このスレのいちばん下に1行足す（番号は続きから）
+        function wikiBbsReply(bookId, key) {
+            const v = id => (document.getElementById(id) || {}).value || '', body = v('wk-bb-rt').trim(); if (!body) { toast('書きこみを入れてください'); return; }
+            const x = wikiBbsAll(bookId, 0).find(y => y.key === key); if (!x) { toast('スレが見つかりません。ページが変わったかもしれません'); return; }
+            const e = wikiEntries(bookId).find(y => y.id === x.e.id), isN = x.src !== 'b', ni = isN ? Number(x.src.slice(1)) : -1, text = isN ? ((e.notes || [])[ni] || {}).text || '' : e.basic || '';
+            const L = wikiPgL(text); if (L[x.at] !== x.head || (L[x.end] || '').trim() !== '［／掲示板］') { toast('ページの文が変わったので、もう一度開いてください'); wikiRender(); return; }
+            const name = wikiBbsClean(v('wk-bb-rn')).replace(/[：:]/g, '') || '名無しさん', ep = Math.max(0, Math.floor(Number(v('wk-bb-re'))) || 0);
+            const ind = (L[x.end - 1] && x.end - 1 > x.at ? (L[x.end - 1].match(/^\s*/) || [''])[0] : (L[x.end].match(/^\s*/) || [''])[0]);
+            L.splice(x.end, 0, ind + (x.lastNo ? (x.lastNo + 1) + ' ' : '') + name + '：' + body.replace(/\r?\n/g, ' ') + (ep ? ' {{' + ep + '話から}}' : ''));
+            const nt = L.join('\n'), ents = wikiEntries(bookId);
+            if (wikiSetEntries(bookId, ents.map(y => y.id !== e.id ? y : isN ? { ...y, notes: y.notes.map((n, k) => k === ni ? { ...n, text: nt } : n), upd: Date.now() } : { ...y, basic: nt, upd: Date.now() })) === false) return;
+            const st = wikiBbsSt(); st.reply = null; st.open[key] = true; wikiBbsPaint(); toast('書きこみました' + (ep && ep > wikiPageCur(bookId) ? '（' + ep + '話から出ます）' : ''));
+        }
+        function wikiBbsPaint() { const l = document.getElementById('wk-bb-list'); if (!l) { wikiRender(); return; } l.innerHTML = wikiBbsListHtml(state.currentBookId); }
+        // ページで開く：その項目のそのページを開いて、枠まで動かす（たたんだ見出しは開く）
+        function wikiBbsOpenPage(bookId, key) {
+            const x = wikiBbsAll(bookId, wikiPageCur(bookId)).find(y => y.key === key); if (!x) return;
+            if (x.page >= 0) (wikiState.pgTab = wikiState.pgTab || {})[x.e.id] = x.page;
+            try { wikiViewCount(bookId, x.e.id); } catch (er) {}
+            wikiState.pageBack = null; wikiState.pageFrom = 'bbs'; wikiState.view = 'page'; wikiState.pageId = x.e.id; wikiState.draft = null; wikiState.editId = null; wikiState.pendingName = null; wikiState.confirmDel = false; wikiRender();
+            setTimeout(() => {
+                const body = document.getElementById('wiki-body'); if (!body) return; const fx = [...body.querySelectorAll('.wk-fx')], hit = fx.find(f => x.title && f.textContent.includes(x.title)) || fx.find(f => x.first && f.textContent.includes(x.first.slice(0, 20))) || fx[0]; if (!hit) return;
+                for (let d = hit.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+                hit.scrollIntoView({ block: 'center' }); hit.classList.add('wk-bb-hit'); setTimeout(() => hit.classList.remove('wk-bb-hit'), 1600);
+            }, 60);
+        }
         function wikiRich(bookId, text, selfId, opt) {
             let src = wikiSrcNorm(state.books.find(b => b.id === bookId), String(text || '').split(String.fromCharCode(13, 10)).join(String.fromCharCode(10))).replace(/^#[ \t]+$/gm, '');
             if (/^\s*[-*・●]\s*[→⇒]/m.test(src)) { let pi = -1; src = src.split('\n').map(l => { const am = l.match(/^(\s*)([-*・●])\s*([→⇒].*)$/); if (am && pi >= 0 && am[1].replace(/\t/g, '  ').length <= pi) return ' '.repeat(pi + 2) + '- ' + am[3]; const bm = l.match(/^(\s*)[-*・●]\s/); if (bm) pi = bm[1].replace(/\t/g, '  ').length; else if (l.trim()) pi = -1; return l; }).join('\n'); }
@@ -15313,7 +15507,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function hubTools2(c) {
             const t = []; if (c.entries.some(x => (x.rels || []).length)) t.push(['graph', '相関図', 'graph']);
             if (c.entries.some(x => x.year || (x.events || []).some(ev => ev.year))) t.push(['timeline', '年表', 'clock']);
-            t.push(['map', '地図', 'pin']); if (c.story || ((c.m || {}).blocks || []).some(b => HUB_FATE_T.test(b.type) && !b.hide)) t.push(['fate', '運命の記録', 'flag']); if (fateRaw(c.bookId, 'sys').trim() || ((c.m || {}).blocks || []).some(b => SYS_T[b.type] && b.type !== 'gstatus' && !b.hide)) t.push(['fate-sys', 'システムの記録', 'chart']); return t;
+            if (wikiBbsHas(c.bookId)) t.push(['bbs', '掲示板', 'list']); t.push(['map', '地図', 'pin']); if (c.story || ((c.m || {}).blocks || []).some(b => HUB_FATE_T.test(b.type) && !b.hide)) t.push(['fate', '運命の記録', 'flag']); if (fateRaw(c.bookId, 'sys').trim() || ((c.m || {}).blocks || []).some(b => SYS_T[b.type] && b.type !== 'gstatus' && !b.hide)) t.push(['fate-sys', 'システムの記録', 'chart']); return t;
         }
         const hubCatName = k => k === '人物' ? '登場人物' : k;
         function hubNavbar(c, ed) {
@@ -15989,7 +16183,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 { const desc = book ? ((book.parts || []).map(p => p.summary).find(Boolean) || book.description || '') : '';
                   h += '<div class="wk-portal"><div class="wk-pt"><b>' + wEsc(book && book.title || '') + '</b><span>Wiki</span><small class="wk-muted">項目 ' + entries.length + '</small></div>' + (desc ? '<div class="wk-pd">' + wEsc(String(desc).replace(/\[\[|\]\]|\{\{[^}]*\}\}|\*\*/g, '').replace(/\s+/g, ' ').slice(0, 140)) + (String(desc).length > 140 ? '…' : '') + '</div>' : '') + '</div>';
                   h += '<input type="text" id="wk-q" placeholder="項目をさがす（名前・別の呼び方・本文）" value="' + wEsc(wikiState.q || '') + '">';
-                  h += '<div class="wk-plinks">' + (entries.some(x => (x.rels || []).length) ? '<button type="button" data-w="graph">相関図</button>' : '') + (entries.some(x => x.year || (x.events || []).some(ev => ev.year)) ? '<button type="button" data-w="timeline">年表</button>' : '') + '<button type="button" data-w="map">地図</button>' + (book ? '<button type="button" data-w="fate">運命の記録</button><button type="button" data-w="fate-sys">システムの記録</button>' : '') + '<button type="button" data-w="groups">カテゴリを整える</button><button type="button" data-w="bulk">まとめて選ぶ・消す</button><button type="button" data-w="images">画像の棚</button><button type="button" data-w="import">外で作ったWikiを取り込む</button><button type="button" data-w="new">＋ 項目を追加</button></div>';
+                  h += '<div class="wk-plinks">' + (entries.some(x => (x.rels || []).length) ? '<button type="button" data-w="graph">相関図</button>' : '') + (entries.some(x => x.year || (x.events || []).some(ev => ev.year)) ? '<button type="button" data-w="timeline">年表</button>' : '') + (wikiBbsHas(bookId) ? '<button type="button" data-w="bbs">掲示板</button>' : '') + '<button type="button" data-w="map">地図</button>' + (book ? '<button type="button" data-w="fate">運命の記録</button><button type="button" data-w="fate-sys">システムの記録</button>' : '') + '<button type="button" data-w="groups">カテゴリを整える</button><button type="button" data-w="bulk">まとめて選ぶ・消す</button><button type="button" data-w="images">画像の棚</button><button type="button" data-w="import">外で作ったWikiを取り込む</button><button type="button" data-w="new">＋ 項目を追加</button></div>';
                   if (entries.some(x => x.orig || x.loc)) { const mm = (book && book.wikiNameMode) || ''; h += '<div class="wk-row" style="margin-top:6px;gap:6px;align-items:center"><span class="wk-muted" style="font-size:12px">名前の出し方</span><select id="wk-namemode" style="margin-top:0;width:auto;padding:4px 8px;font-size:13px"><option value=""' + (mm === '' ? ' selected' : '') + '>登録した名前</option><option value="orig"' + (mm === 'orig' ? ' selected' : '') + '>原作の名前</option><option value="loc"' + (mm === 'loc' ? ' selected' : '') + '>日本語版の名前</option></select></div>'; }
                   if (book && (book.parts || []).some(p => p.formatType === 'ebook')) { const en = book.ebookNames || {}; h += '<div class="wk-row" style="margin-top:6px;gap:6px;align-items:center;flex-wrap:wrap"><span class="wk-muted" style="font-size:12px">ebook の呼び方</span><input id="wk-ebvol" type="text" value="' + wEsc(en.vol || '') + '" placeholder="巻" style="margin-top:0;width:5em;padding:4px 8px;font-size:13px"><input id="wk-ebchap" type="text" value="' + wEsc(en.chap || '') + '" placeholder="章（例：CHAPTER）" style="margin-top:0;width:9em;padding:4px 8px;font-size:13px"><span class="wk-muted" style="font-size:12px">例：' + wEsc(ebookNameFmt(en.vol || '巻', 1) + ' ' + ebookNameFmt(en.chap || '章', 3)) + '</span></div>'; }
                   { const nSub = entries.filter(x => wikiIsSub(entries, x)).length; if (nSub) h += '<label class="wk-muted" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px"><input type="checkbox" id="wk-showsub"' + (wikiShowSub() ? ' checked' : '') + '> まとめた項目も表示（' + nSub + '）</label>'; }
@@ -16005,6 +16199,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 { const nl = entries.filter(wikiIsLegacy).length; if (nl) h += '<button class="wk-btn" data-w="legacyall" title="前の形（欄・関連を別に入れる形）の項目を、本文の形にそろえます。前の中身は控えとして残ります">古い形の項目（' + nl + '件）を、まとめて新しい形にする</button>'; }
                 if (entries.some(x => (x.rels || []).length)) h += '<button class="wk-btn" data-w="graph"><span>相関図（関連の図）</span><span>›</span></button>';
                 if (entries.some(x => x.year || (x.events || []).some(ev => ev.year))) h += '<button class="wk-btn" data-w="timeline"><span>年表（時期の順に見る）</span><span>›</span></button>';
+                h += '<button class="wk-btn" data-w="bbs"><span>作中掲示板（ページの中の掲示板・SNS をまとめて見る・書く）</span><span>›</span></button>';
                 h += '<button class="wk-btn" data-w="map"><span>地図（絵の上に場所を置く）</span><span>›</span></button>';
                 if (book) h += '<button class="wk-btn" data-w="fate"><span>運命の記録（世界と出来事を行で書くと、分岐図になる）</span><span>›</span></button><button class="wk-btn" data-w="fate-sys"><span>システムの記録（クエスト・攻略状況・残り日数・領地の窓を TOP に出す）</span><span>›</span></button>';
                 h += '<button class="wk-btn" data-w="groups"><span>カテゴリを整える（重要人物・勢力・第1部…）</span><span>›</span></button>';
@@ -16033,6 +16228,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     h += '<div style="margin-top:8px;overflow:auto;max-height:68vh;-webkit-overflow-scrolling:touch">' + wikiGraphSvg(data, g.zoom) + '</div>';
                     h += '<button type="button" class="wk-btn" data-w="gmermaid">Mermaidの文字を、コピーする</button>';
                 }
+            } else if (wikiState.view === 'bbs') {   // 36：作中掲示板（全体）
+                title.textContent = '作中掲示板（全体）';
+                h += wikiBbsHtml(bookId);
             } else if (wikiState.view === 'timeline') {
                 title.textContent = '年表';
                 const cats = [...new Set(entries.filter(x => x.year || (x.events || []).some(ev => ev.year)).map(x => x.category || '未分類'))], cf = wikiState.tlCat || '';
@@ -19305,6 +19503,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const g = wikiPending(bookId).find(x => x.name === el.dataset.name); if (!g) return;
                 wikiState.view = 'detail'; wikiState.moreOpen = null; wikiState.editId = null; wikiState.pendingName = g.name; wikiState.draft = wikiNewDraft(g.name, g.category); wikiRender(); return;
             }
+            if (act === 'bbs') { wikiState.view = 'bbs'; wikiState.draft = null; const st = wikiBbsSt(); st.add = false; st.reply = null; wikiRender(); const wb = document.getElementById('wiki-body'); if (wb) wb.scrollTop = 0; return; }   // 36
+            if (act === 'bbs-tab') { wikiBbsSt().tab = el.dataset.t || ''; wikiRender(); return; }
+            if (act === 'bbs-open') { const st = wikiBbsSt(), k = el.dataset.k; if (st.open[k]) delete st.open[k]; else st.open[k] = true; if (st.reply === k) st.reply = null; wikiBbsPaint(); return; }
+            if (act === 'bbs-add') { const st = wikiBbsSt(); st.add = !st.add; wikiRender(); return; }
+            if (act === 'bbs-add-ok') { wikiBbsAdd(bookId); return; }
+            if (act === 'bbs-reply') { const st = wikiBbsSt(), k = el.dataset.k; st.reply = st.reply === k ? null : k; wikiBbsPaint(); if (st.reply) { const t = document.getElementById('wk-bb-rt'); if (t) t.focus(); } return; }
+            if (act === 'bbs-reply-ok') { wikiBbsReply(bookId, el.dataset.k); return; }
+            if (act === 'bbs-page') { wikiBbsOpenPage(bookId, el.dataset.k); return; }
             if (act === 'timeline') { wikiState.view = 'timeline'; wikiState.tlCat = ''; wikiState.draft = null; wikiRender(); return; }
             if (act === 'tlcat') { wikiState.tlCat = el.dataset.c || ''; wikiRender(); return; }
             if (act === 'sumopen') { sumOpen(el.dataset.id); const sb = document.getElementById('sum-box'); if (sb) sb.style.zIndex = '55'; return; }   // Wiki の上に出す（閉じると Wiki に戻る）
@@ -19388,7 +19594,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 wikiRender(); return;
             }
             if (act === 'pg' || act === 'pg-show') { wikiPgAct(act, el); return; }
-            if (act === 'page') { const e = wikiEntries(bookId).find(x => x.id === el.dataset.id); if (!e) return; try { wikiViewCount(bookId, e.id); } catch (x) {} wikiState.pageBack = null; wikiState.pageFrom = sysMode() && wikiState.view === 'fate' ? 'fate-sys' : /^(timeline|fate)$/.test(wikiState.view) ? wikiState.view : (wikiState.view === 'page' ? wikiState.pageFrom : null); wikiState.view = 'page'; wikiState.pageId = e.id; wikiState.draft = null; wikiState.editId = null; wikiState.pendingName = null; wikiState.confirmDel = false; wikiRender(); return; }
+            if (act === 'page') { const e = wikiEntries(bookId).find(x => x.id === el.dataset.id); if (!e) return; try { wikiViewCount(bookId, e.id); } catch (x) {} wikiState.pageBack = null; wikiState.pageFrom = sysMode() && wikiState.view === 'fate' ? 'fate-sys' : /^(timeline|fate|bbs)$/.test(wikiState.view) ? wikiState.view : (wikiState.view === 'page' ? wikiState.pageFrom : null); wikiState.view = 'page'; wikiState.pageId = e.id; wikiState.draft = null; wikiState.editId = null; wikiState.pendingName = null; wikiState.confirmDel = false; wikiRender(); return; }
             if (act === 'open') {
                 const e = wikiEntries(bookId).find(x => x.id === el.dataset.id); if (!e) return;
                 wikiState.view = 'detail'; wikiState.moreOpen = null; wikiState.editId = e.id; wikiState.pendingName = null; wikiState.confirmDel = false;
@@ -19833,7 +20039,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
               ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => sh.addEventListener(t, () => clearTimeout(lpT)));
               sh.addEventListener('click', e => { if (lpDone && own(e)) { lpDone = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true); }
             document.getElementById('wiki-proto-sheet').addEventListener('change', e => { if (e.target.id !== 'wk-namemode') return; const bk = state.books.find(b => b.id === state.currentBookId); if (!bk) return; bk.wikiNameMode = e.target.value; save(); wikiRender(); });
-            document.getElementById('wiki-proto-sheet').addEventListener('input', e => { if (e.target.id === 'wk-bq') { (wikiState.bulkF = wikiState.bulkF || {}).q = e.target.value; wikiBulkPaint(); return; } if (e.target.id === 'wk-q') { wikiState.q = e.target.value; { const dl = document.getElementById('wk-all'); if (dl && e.target.value) dl.open = true; } const l = document.getElementById('wk-list'); if (l) l.innerHTML = wikiListHtml(state.currentBookId); } });
+            document.getElementById('wiki-proto-sheet').addEventListener('input', e => { if (e.target.id === 'wk-bb-q') { wikiBbsSt().q = e.target.value; wikiBbsPaint(); return; } if (e.target.id === 'wk-bq') { (wikiState.bulkF = wikiState.bulkF || {}).q = e.target.value; wikiBulkPaint(); return; } if (e.target.id === 'wk-q') { wikiState.q = e.target.value; { const dl = document.getElementById('wk-all'); if (dl && e.target.value) dl.open = true; } const l = document.getElementById('wk-list'); if (l) l.innerHTML = wikiListHtml(state.currentBookId); } });
             // 「新しいカテゴリを作ってつける」は、Enter でも足せる（変換の確定の Enter では足さない）
             document.getElementById('wiki-proto-sheet').addEventListener('keydown', e => { if (e.target && e.target.id === 'wk-newg' && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); wikiAct('addg', e.target); } });
             document.getElementById('wiki-back').onclick = () => {
@@ -19847,6 +20053,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (wikiState.view === 'page' && /^fate/.test(wikiState.pageFrom || '')) { const md = wikiState.pageFrom === 'fate-sys' ? 'sys' : ''; wikiState.pageFrom = null; fateOpen(md); return; }
                 if (wikiState.view === 'graph') { wikiState.view = wikiState.graphFrom === 'page' && wikiState.pageId ? 'page' : 'list'; wikiState.graphFrom = null; wikiRender(); return; }
                 if (wikiState.view === 'page' && wikiState.pageFrom === 'timeline') { wikiState.view = 'timeline'; wikiState.pageFrom = null; wikiRender(); return; }
+                if (wikiState.view === 'page' && wikiState.pageFrom === 'bbs') { wikiState.view = 'bbs'; wikiState.pageFrom = null; wikiRender(); return; }   // 36
                 { const backId = (wikiState.view === 'detail' && !wikiState.pendingName) ? wikiState.editId : null; wikiState.view = (wikiState.view === 'detail' && wikiState.pendingName) ? 'pending' : (backId ? 'page' : 'list'); wikiState.pageId = backId || wikiState.pageId; }
                 wikiState.pendingName = null; wikiState.editId = null; wikiState.draft = null; wikiState.confirmDel = false; wikiRender();
             };
@@ -19912,8 +20119,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '35.2';
-        const APP_BUILD = '20261212213721';
+        const APP_VERSION = '36';
+        const APP_BUILD = '20261212215939';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
