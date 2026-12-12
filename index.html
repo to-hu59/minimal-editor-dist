@@ -619,6 +619,28 @@
         .wiki-sheet .wk-wk-s { font-size: 13px; color: #5d5446; margin: 2px 0 0 12px; }
         .wiki-sheet .wk-wk-s::before { content: "◦ "; opacity: .6; }
         .wiki-sheet .wk-wk-none { padding: 14px 12px; color: #9a8f7a; font-size: 13px; text-align: center; }
+        /* 35：Wiki の中の掲示板・SNS・報道（読む画面と同じ枠）と、本人・星座の札、ファンダムの帯 */
+        .wiki-sheet .wk-fx { margin: 6px 0 12px; max-width: 640px; }
+        .wiki-sheet .wk-fx .fxbbs, .wiki-sheet .wk-fx .fxnews { margin: 0; }
+        .wiki-sheet .wk-fx .nr-in { opacity: 1 !important; transform: none !important; }
+        .wiki-sheet .wk-fx-tag { margin: 4px 0 -2px; }
+        .wiki-sheet .wk-fx .bpost.wk-me { background: rgba(236, 170, 40, .2) !important; box-shadow: inset 4px 0 0 #c98a12; }
+        .wiki-sheet .wk-fx .bpost.wk-star { background: rgba(110, 120, 235, .2) !important; box-shadow: inset 4px 0 0 #5560c9; }
+        .wiki-sheet .wk-fx .tl-p.wk-me > .tl-ph .tl-av, .wiki-sheet .wk-fx .tl-r.wk-me .tl-rav { box-shadow: 0 0 0 2px #e0a526; }
+        .wiki-sheet .wk-fx .tl-p.wk-star > .tl-ph .tl-av, .wiki-sheet .wk-fx .tl-r.wk-star .tl-rav { box-shadow: 0 0 0 2px #7b84e6; }
+        .wiki-sheet .wk-fx .nr-vc.wk-me, .wiki-sheet .wk-fx .nr-vr.wk-me { background: rgba(236, 170, 40, .18); border-radius: 6px; box-shadow: inset 3px 0 0 #c98a12; }
+        .wiki-sheet .wk-fx .nr-vc.wk-star, .wiki-sheet .wk-fx .nr-vr.wk-star { background: rgba(110, 120, 235, .16); border-radius: 6px; box-shadow: inset 3px 0 0 #5560c9; }
+        .wiki-sheet .wk-me-b, .wiki-sheet .wk-star-b { display: inline-block; font-size: 10px; font-weight: 800; line-height: 1.5; padding: 0 5px; margin: 0 4px; border-radius: 4px; color: #fff; vertical-align: 1px; letter-spacing: .02em; }
+        .wiki-sheet .wk-me-b { background: #c98a12; }
+        .wiki-sheet .wk-star-b { background: #5560c9; }
+        .wiki-sheet .wk-fan { border: 1px solid #e0c98f; border-radius: 10px; background: linear-gradient(90deg, #fff8e6, #fffdf7 60%, #eef6f0); padding: 8px 12px; margin: 6px 0 8px; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
+        .wiki-sheet .wk-fan-l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+        .wiki-sheet .wk-fan-n { font-size: 17px; font-weight: 800; color: #6b4a0e; }
+        .wiki-sheet .wk-fan-al { font-size: 11px; color: #6b5a3a; background: #fff; border: 1px solid #e6d6ae; border-radius: 99px; padding: 0 8px; }
+        .wiki-sheet .wk-fan-r { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: #3d4a3f; }
+        .wiki-sheet .wk-fan-r b { color: #23594e; }
+        .wiki-sheet .wk-fan-r .up { color: #b3541e; font-weight: 700; margin-left: 3px; }
+        .wiki-sheet .wk-fan-q { flex-basis: 100%; font-size: 12px; color: #6b4a0e; border-left: 3px solid #e0c98f; padding-left: 8px; }
         .wiki-sheet .wk-net-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 6px 0 10px; }
         .wiki-sheet .wk-net { border: 1px solid #d8ccb0; border-radius: 10px; background: #fffdf7; padding: 10px 12px; }
         .wiki-sheet .wk-net-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -2871,6 +2893,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 35（2026-12-12）</b><br>Wikiのページの本文に、読む画面と同じ掲示板・SNS（タイムライン）・報道の枠を出せるようにしました。その人の書きこみには「本人」、星座・システムには「星座」の札が付きます。「## ▸ ファンダム」に「呼び名：」「会員数：」などを書くと、上に帯が出ます。ひな形に「作中掲示板」「本人のSNS」「ファンダム」を足しました。「＋ 芸能系のページ」は、基本・仕事と評価・掲示板とファンダムの3ページに分けて入ります。同じ形の「＋ アイドルのページ」「＋ 配信者のページ」「＋ 異世界のページ」を足しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.30（2026-12-12）</b><br>Wikiの取り込みで、「## ▸ 追記　1〜3話」のように見出しの形で書いた追記も、その時点の追記として入るようにしました。<br>項目の編集を開いて何も変えずに戻ったとき、「保存していない変更があります」と聞かれていたのを直しました。まとめる先のある項目を編集して保存すると、まとめる先の「ひとこと」と「時点」が消えていたのも直しました。<br>人物のプロフィールに「- 所属：[[ギルド]]（役職）」と書いた人も、ギルドのページの人員に出ます。<br>「- 弱点：」の下に並べた行も、解消したら消えずに線が引かれ、「解消（9話）」と出ます。<br>目次の NEW は、前からある見出しには付けないようにしました。<br>この更新履歴は、版ごと（34・33…）にたためるようにしました。Version 29 までの更新は、配布版の説明書「更新履歴（Version 29 まで）」に移しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.29（2026-12-12）</b><br>Wikiの取り込みで、「- 弱点：」の下に並べた行が別の行の下に入るのを直しました。前に終わった「- ??」のような行も、あとの話からもう一度書けば新しく入ります。追記の中の弱点にも「{{30話で 解消}}」を足せます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.28（2026-12-11）</b><br>プロフィールの表で、値に付けた取消線が線で出るようにしました。Wikiの取り込みで、もうある行に「{{9話で 解消}}」のような終わりの印だけを足せるようにしました（弱点・関係・所属・装備・スキルなど）。</div>
@@ -9605,6 +9628,42 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             return out.join('\n');
         }
+        // 35：Wiki の本文の［掲示板 …］〜［／掲示板］と［報道 形=… ］〜［／報道］は、読む画面と同じ枠で出す。
+        // ほかの読み取り（表・変遷・カード）に混ざらないよう、はじめに「WKFX0」の1行にしておく。始まりの行の {{N話から}} は、その1行に移す
+        const WK_FX_OPEN = /^\s*［(掲示板|報道)([\s　][^］\n]*)?］\s*((?:\{\{[^}]*\}\}\s*)*)$/;
+        function wikiFxCut(src) {
+            if (src.indexOf('［掲示板') < 0 && src.indexOf('［報道') < 0) return { src, fx: [] };
+            const L = src.split('\n'), out = [], fx = [];
+            for (let i = 0; i < L.length; i++) {
+                const m = L[i].match(WK_FX_OPEN);
+                if (m && (m[1] === '掲示板' || /形=/.test(m[2] || ''))) {
+                    const close = '［／' + m[1] + '］'; let j = i + 1;
+                    while (j < L.length && L[j].trim() !== close && !WK_FX_OPEN.test(L[j]) && !/^\s{0,3}#{1,4}\s/.test(L[j])) j++;
+                    if (j < L.length && L[j].trim() === close) { fx.push(L.slice(i, j + 1).map((l, k) => k ? l : l.replace(/\s*(\{\{[^}]*\}\}\s*)+$/, ''))); out.push('WKFX' + (fx.length - 1) + (m[3] ? ' ' + m[3].trim() : '')); i = j; continue; }
+                }
+                out.push(L[i]);
+            }
+            return { src: out.join('\n'), fx };
+        }
+        // 枠を描く。cur より先の話の行（{{N話から}}）は出さない。この項目の人（名前・別名・「本人」「公式」）の書きこみは金の札、星座・システムは青の札
+        function wikiFxHtml(bookId, blk, cur, selfId) {
+            const late = l => { const m = l.match(/\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/); return !!(cur && m && Number(m[1]) > cur); };
+            const keep = blk.filter((l, k) => k === 0 || k === blk.length - 1 || !late(l)).map(l => l.replace(/\s*\{\{[^}]*\}\}/g, ''));
+            const k0 = wkRenderedKey; let html = '';
+            try { const fr = []; html = buildInteractiveSentencesHtml(fxDisplayText(keep.join('\n'), fr), fr); if (!fr.length) html = ''; } catch (e) { html = ''; } finally { wkRenderedKey = k0; }
+            if (!html) return '<div class="wk-muted">' + blk.map(wEsc).join('<br>') + '</div>';
+            html = html.replace(/ onclick="jumpTtsToSentence\(\d+\)"/g, '').replace(/ data-sent-idx="\d+"/g, '').replace(/class="tts-sentence"/g, 'class="wk-fxs"');
+            const e = selfId ? wikiEntries(bookId).find(x => x.id === selfId) : null, nk = t => String(t || '').replace(/[（(][^）)]*[）)]/g, '').replace(/[\s　・･]/g, '').replace(/^[@＠]/, '');
+            const me = new Set(e ? [e.name, ...(e.aliases || []), e.sameName].filter(Boolean).map(nk).filter(x => x.length >= 2) : []);
+            const t = document.createElement('template'); t.innerHTML = html;
+            t.content.querySelectorAll('.bpost, .tl-p, .tl-r, .nr-vc, .nr-vr').forEach(p => {
+                const b = p.querySelector('.bpm b, .tl-pm b, .tl-rm b, .nr-vu'); if (!b) return; const n = b.textContent || '';
+                const star = /星座|上位存在|システム/.test(n), self = !star && (/本人|公式/.test(n) || me.has(nk(n)));
+                if (!star && !self) return;
+                p.classList.add(star ? 'wk-star' : 'wk-me'); if (!star) b.innerHTML = b.innerHTML.replace(/\s*[（(]本人[）)]/, ''); b.insertAdjacentHTML('afterend', star ? '<span class="wk-star-b">' + (/システム/.test(n) ? 'システム' : '星座') + '</span>' : '<span class="wk-me-b">本人</span>');
+            });
+            return '<div class="wk-fx">' + t.innerHTML + '</div>';
+        }
         function wikiRich(bookId, text, selfId, opt) {
             let src = wikiSrcNorm(state.books.find(b => b.id === bookId), String(text || '').split(String.fromCharCode(13, 10)).join(String.fromCharCode(10))).replace(/^#[ \t]+$/gm, '');
             if (/^\s*[-*・●]\s*[→⇒]/m.test(src)) { let pi = -1; src = src.split('\n').map(l => { const am = l.match(/^(\s*)([-*・●])\s*([→⇒].*)$/); if (am && pi >= 0 && am[1].replace(/\t/g, '  ').length <= pi) return ' '.repeat(pi + 2) + '- ' + am[3]; const bm = l.match(/^(\s*)[-*・●]\s/); if (bm) pi = bm[1].replace(/\t/g, '  ').length; else if (l.trim()) pi = -1; return l; }).join('\n'); }
@@ -9620,6 +9679,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 else src = src.replace(/\s+$/, '') + (src.trim() ? '\n\n' : '') + '## ▸ 関係\nWKRELSLOT\n';
             }
             if (opt && opt.impBox) { const L = src.split('\n'); let at = L.findIndex(l => /^\s{0,3}#{1,4}\s/.test(l)); if (at < 0) at = L.length; L.splice(at, 0, 'WKIMPSLOT', ''); src = L.join('\n'); }   // 取り込んだ説明の箱を置く所（自分で書いた説明のすぐ下）
+            const fxc = wikiFxCut(src); src = fxc.src;   // 35
             if (opt && opt.toggles) src = wikiPeriodFold(state.books.find(b => b.id === bookId), src, wikiState.asOf || wikiEpisode(bookId), !!((wikiState.panelsAll || {})[selfId]) || !!opt.allEp);
             // 「[職業 - 無職]→[職業 - 魔法使い] {{2話から}}」のように→でつないだ1行は、古い値と新しい値の別々の行に分ける（古い値は「変遷を見る」に入る）
             const lines = src.split(String.fromCharCode(10)).flatMap(l => { if (l.indexOf('→') < 0 || !/^\s*\[/.test(l)) return [l]; const ind = (l.match(/^\s*/) || [''])[0], ps = l.trim().split(/\s*→\s*(?=\[)/); return ps.length > 1 && ps.every(x => x.charAt(0) === '[') ? ps.map(x => ind + x) : [l]; });
@@ -9670,6 +9730,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if ((m = ln.match(/^\s*([^\s\[\]\-*・●#▸][^\[\]]{0,19}?)\s+[-－]\s+(.+)$/))) return { k: m[1].trim(), ind: 0, v: m[2] };
                 return null;
             };
+            const WK_FAN_RE = /^\s*[-*・●]\s*(?:\*\*)?(呼び名|ファンダム名|名前|名称|会員数|会員|人数|規模|フォロワー数?|登録者数?|ペンライト|色|象徴|合言葉|掛け声|別名|愛称|更新|本人の更新|更新頻度)(?:\*\*)?\s*[：:]\s*\S/;   // 値の空いた行（ひな形のまま）は帯にしない
             // 33.5：芸能系の見出し。お仕事（番宣の行か「### 番宣」があるときだけ）は出演と番宣の2列、ネットの反応はカード。中の行は値の変遷にしない
             const wkSecs = [], wkIn = new Set();
             if (tgOn) lines.forEach((l, i) => {
@@ -9679,8 +9740,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const kind = /^お仕事/.test(t) ? 'work' : /ネットの反応|ファンダム|世間の(?:評価|反応|声)|ネットの声/.test(t) ? 'net' : ''; if (!kind) return;
                 let end = i + 1; while (end < lines.length && !((lines[end].match(/^\s{0,3}(#{1,4})\s/) || [, '#####'])[1].length <= lv)) end++;
                 const body = lines.slice(i + 1, end);
-                if (!body.some(x => /^\s*[-*・●]\s/.test(x)) || body.some(x => /^\s*[▸▶►]\s|^\s*\||WKRELSLOT|^\s*[［\[]/.test(x))) return;   // たためる項目・表・枠の行があるところは、今までどおり
-                if (kind === 'work' && !body.some(x => /番宣|プロモ/.test(x))) return;   // 番宣の無いお仕事は、今までどおり
+                if (!body.some(x => /^\s*[-*・●]\s/.test(x)) || body.some(x => /^\s*[▸▶►]\s|^\s*\||WKRELSLOT|WKFX\d|^\s*[［\[]/.test(x))) return;   // たためる項目・表・枠の行があるところは、今までどおり
+                if (kind === 'work' && !body.some(x => /番宣|プロモ/.test(x))) return;
+                if (/ファンダム/.test(t) && body.some(x => WK_FAN_RE.test(x))) { wkSecs.push({ i, end, kind: 'fan' }); for (let j = i + 1; j < end; j++) wkIn.add(j); return; }   // 35   // 番宣の無いお仕事は、今までどおり
                 if (kind === 'net') {   // 「出どころ（空気）：」の行が半分以上のときだけカード。ファンダムの説明の文などは、今までどおり
                     const top = body.filter(x => /^[-*・●]\s/.test(x.trimStart()) && !/^\s{2,}/.test(x.replace(/\t/g, '  ')));
                     const sen = top.filter(x => /^\s*[-*・●]\s+(?:\*\*)?[^：:【（(]{1,30}?\s*(?:\*\*)?\s*(?:【[^】]{1,30}】|[（(][^（()）\d]{1,30}[）)])\s*(?:\*\*)?\s*[：:]/.test(x)).length;
@@ -9794,13 +9856,33 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         return '<div class="wk-net">' + (p ? '<div class="wk-net-h"><b>' + inline(p.src) + '</b>' + (p.sent ? '<span class="wk-net-b' + cls + '">' + wEsc(p.sent) + '</span>' : '') + r.tag + '</div>' : r.tag ? '<div class="wk-net-h">' + r.tag + '</div>' : '') + (q ? '<div class="wk-net-q">' + q + '</div>' : '') + '</div>';
                     }).join('') + '</div>';
             };
+            // 35：ファンダムの帯。名前（呼び名）を大きく、別名は札、会員数（前の値との差）・ペンライト・更新・合言葉。時点が全部同じなら、札は帯に1つだけ
+            const wkFanHtml = rows => {
+                const kv = r => { if (r.plain) return null; const m = r.t.replace(/\*\*/g, '').match(/^([^：:]{1,12})[：:]\s*(.*)$/); return m && WK_FAN_RE.test('- ' + m[1] + '：x') ? { k: m[1].trim(), v: m[2].trim(), r } : null; };
+                const band = [], rest = []; rows.forEach(r => { const p = kv(r); if (p) { if (p.v) band.push(p); } else rest.push(r); });
+                const one = rows.every(r => r.tag === rows[0].tag), tagOf = r => one ? '' : r.tag;
+                const by = re => band.filter(x => re.test(x.k)).sort((a, b) => (a.r.ep || 0) - (b.r.ep || 0));
+                const last = re => { const a = by(re); return a.length ? a[a.length - 1] : null; };
+                const nm = last(/^(呼び名|ファンダム名|名前|名称)$/), al = by(/^(別名|愛称)$/), mem = by(/^(会員数|会員|人数|規模|フォロワー数?|登録者数?)$/), pl = last(/^(ペンライト|色|象徴)$/), up = last(/^(更新|本人の更新|更新頻度)$/), q = last(/^(合言葉|掛け声)$/);
+                const num = v => { const m = String(v).replace(/[,，]/g, '').match(/(\d+(?:\.\d+)?)\s*(万)?/); return m ? Number(m[1]) * (m[2] ? 10000 : 1) : NaN; };
+                let memH = '';
+                if (mem.length) { const a = mem[mem.length - 1], p = mem.length > 1 ? mem[mem.length - 2] : null, d = p ? num(a.v) - num(p.v) : NaN; memH = '<span><b>' + wEsc(a.k) + '</b> ' + inline(a.v) + (isFinite(d) && d ? '<span class="up">（' + (d > 0 ? '＋' : '−') + Math.abs(d).toLocaleString() + '）</span>' : '') + tagOf(a.r) + '</span>'; }
+                const right = [memH, pl ? '<span><b>' + wEsc(pl.k) + '</b> ' + inline(pl.v) + tagOf(pl.r) + '</span>' : '', up ? '<span><b>' + wEsc(up.k) + '</b> ' + inline(up.v) + tagOf(up.r) + '</span>' : ''].filter(Boolean).join('');
+                const used = new Set([nm, pl, up, q].filter(Boolean).concat(al, mem));
+                const left = '<div class="wk-fan-l">👑' + (nm ? '<span class="wk-fan-n">' + inline(nm.v) + '</span>' : '') + al.map(x => '<span class="wk-fan-al">' + inline(x.v) + '</span>').join('') + (one && rows[0].tag ? rows[0].tag : nm ? tagOf(nm.r) : '') + '</div>';
+                const bandH = '<div class="wk-fan">' + left + (right ? '<div class="wk-fan-r">' + right + '</div>' : '') + (q ? '<div class="wk-fan-q">' + inline(q.v) + tagOf(q.r) + '</div>' : '') + '</div>';
+                const more = band.filter(x => !used.has(x)).map(x => x.r).concat(rest).sort((a, b) => rows.indexOf(a) - rows.indexOf(b));
+                const li = r => { const m = r.plain ? null : r.t.match(/^([^：:「」『』]{1,12})[：:]\s*(.+)$/); return '<div style="display:flex;gap:6px;margin:2px 0"><span style="opacity:.6">•</span><span style="flex:1">' + (m ? '<b>' + inline(m[1]) + '</b>：' + inline(m[2]) : inline(r.t)) + tagOf(r) + r.subs.map(x => '<br>' + inline(x)).join('') + '</span></div>'; };
+                return bandH + more.map(li).join('');
+            };
             const wkBlkAt = new Map(wkSecs.map(s => [s.i + 1, s]));
             let curLi = 0;
             for (let li = 0; li < lines.length; li++) {
                 curLi = li;
                 if (histAt.has(li)) h += histAt.get(li);
-                if (wkBlkAt.has(li) && !skipL.has(li - 1)) { const s = wkBlkAt.get(li), rows = wkRows(s); if (rows.length) h += s.kind === 'work' ? wkWorkHtml(rows) : wkNetHtml(rows); li = s.end - 1; continue; }
+                if (wkBlkAt.has(li) && !skipL.has(li - 1)) { const s = wkBlkAt.get(li), rows = wkRows(s); if (rows.length) h += s.kind === 'work' ? wkWorkHtml(rows) : s.kind === 'fan' ? wkFanHtml(rows) : wkNetHtml(rows); li = s.end - 1; continue; }
                 if (skipL.has(li)) continue;
+                { const fm = lines[li].match(/^\s*WKFX(\d+)/), blk = fm && fxc.fx[Number(fm[1])]; if (blk) { h += (epTag.has(li) ? '<div class="wk-fx-tag"><small class="wk-ep-tag">' + wEsc(epLabel(book, epTag.get(li))) + '〜</small></div>' : '') + wikiFxHtml(bookId, blk, allEp ? 0 : curL, selfId); continue; } }   // 35
                 let raw = dispL.has(li) ? dispL.get(li) : epTag.has(li) ? lines[li].replace(LOCK_RE, '').replace(/\s+$/, '') : lines[li];
                 let endE = '';
                 { const em = raw.match(WIKI_END_RE); if (em) { raw = raw.replace(WIKI_END_RE, '').replace(/\s+$/, ''); const en = Number(em[1]), nowEp = tgOn ? cur : wikiEpisode(bookId);
@@ -16766,7 +16848,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             ['お仕事', '## ▸ お仕事\n- 2026　ドラマ『作品名』　役名\n  - 共演：[[名前]]、[[名前]]\n', '2026　ドラマ『作品名』　役名'],
             ['出演作品', '## ▸ 出演作品\n- 2026　ドラマ『作品名』　役名\n  - 共演：[[名前]]、[[名前]]\n', '2026　ドラマ『作品名』　役名'],
             // 33.5：芸能系のページ（中身が空の見出しをまとめて入れる）
-            ['芸能系のページ', '## 概要\n（ここに概要）\n\n## ▸ 関係・共演者\n- 親友：（相手の名前）\n\n## ▸ お仕事\n### 出演\n- 2026　ドラマ『作品名』　役名：メモ\n### 番宣\n- 2026　バラエティ『番組名』：メモ\n\n## ▸ 出演作・ディスコグラフィー\n| 公開年 | 媒体 | 作品 | 役・担当 | 備考 |\n| --- | --- | --- | --- | --- |\n|  |  |  |  |  |\n\n## ▸ 功績・評価\n- \n\n## ▸ ネットの反応\n- 出どころ（空気）：「コメント」\n\n## ▸ 年表\n- \n', '（ここに概要）'],
+            ['芸能系のページ', '## 概要\n（ここに概要）\n\n## ▸ 関係・共演者\n- 親友：（相手の名前）\n\n【2P】仕事・評価\n\n## ▸ お仕事\n### 出演\n- 2026　ドラマ『作品名』　役名：メモ\n### 番宣\n- 2026　バラエティ『番組名』：メモ\n\n## ▸ 出演作・ディスコグラフィー\n| 公開年 | 媒体 | 作品 | 役・担当 | 備考 |\n| --- | --- | --- | --- | --- |\n|  |  |  |  |  |\n\n## ▸ 受賞・功績\n- \n\n## ▸ 評価・ネットの反応\n- 出どころ（空気）：「コメント」\n\n## ▸ 年表\n- \n\n【3P】掲示板・ファンダム\n\n## ▸ ファンダム\n- 呼び名：\n- 別名：\n- 会員数：\n- ペンライト：\n- 合言葉：\n\n## ▸ 作中掲示板\n［掲示板 形式=2ch 見た目=定番 板=板の名前 題=スレのタイトル］\n1 名無しさん：書きこみ\n2 名無しさん：>>1 返事\n［／掲示板］\n\n## ▸ 本人のSNS\n［報道 形=タイムライン 見た目=Xダーク］\n投稿：本人の名前｜@id｜投稿の文\n返信：ファン｜@fan01｜返事\n［／報道］\n', '（ここに概要）'],
+            ['アイドルのページ', '## 概要\n（ここに概要）\n\n## ▸ プロフィール\n- 所属：（事務所の名前）\n- グループ：（グループの名前）\n- 担当：（ボーカル・ダンスなど）\n- メンバーカラー：（色）\n\n## ▸ 関係・メンバー\n- メンバー：（相手の名前）\n\n【2P】活動・評価\n\n## ▸ お仕事・活動\n### 出演\n- 2026　音楽番組『番組名』：曲名\n### 番宣\n- 2026　バラエティ『番組名』：メモ\n\n## ▸ ディスコグラフィー\n| 発売 | 種類 | 曲・作品 | 担当 | 備考 |\n| --- | --- | --- | --- | --- |\n|  |  |  |  |  |\n\n## ▸ 受賞・功績\n- \n\n## ▸ 評価・ネットの反応\n- 出どころ（空気）：「コメント」\n\n## ▸ 年表\n- \n\n【3P】掲示板・ファンダム\n\n## ▸ ファンダム\n- 呼び名：\n- 会員数：\n- ペンライト：\n- 合言葉：\n\n## ▸ 作中掲示板\n［掲示板 形式=2ch 見た目=定番 板=板の名前 題=スレのタイトル］\n1 名無しさん：書きこみ\n2 名無しさん：>>1 返事\n［／掲示板］\n\n## ▸ 本人のSNS\n［報道 形=タイムライン 見た目=インスタ］\n投稿：本人の名前｜@id｜投稿の文\n返信：ファン｜@fan01｜返事\n［／報道］\n', '（ここに概要）'],
+            ['配信者のページ', '## 概要\n（ここに概要）\n\n## ▸ プロフィール\n- 配信名：（チャンネルの名前）\n- 所属：（事務所の名前）\n- 配信の時間：（毎晩21時など）\n\n## ▸ 関係・コラボ\n- コラボ：（相手の名前）\n\n【2P】配信・評価\n\n## ▸ 配信の記録\n- 2026　『配信の題』：同時視聴 1,000人・メモ\n\n## ▸ 受賞・記録\n- \n\n## ▸ 評価・ネットの反応\n- 出どころ（空気）：「コメント」\n\n## ▸ 年表\n- \n\n【3P】掲示板・ファンダム\n\n## ▸ ファンダム\n- 呼び名：\n- 登録者数：\n- 合言葉：\n\n## ▸ コメント欄\n［報道 形=動画 題=配信の題］\n――@視聴者｜コメント\n└@本人の名前｜返事\n［／報道］\n\n## ▸ 作中掲示板\n［掲示板 形式=2ch 見た目=定番 板=板の名前 題=スレのタイトル］\n1 名無しさん：書きこみ\n2 名無しさん：>>1 返事\n［／掲示板］\n\n## ▸ 本人のSNS\n［報道 形=タイムライン 見た目=Xダーク］\n投稿：本人の名前｜@id｜投稿の文\n返信：ファン｜@fan01｜返事\n［／報道］\n', '（ここに概要）'],
+            ['異世界のページ', '## 概要\n（ここに概要）\n\n## ▸ ステータス\n- レベル：1\n\n## ▸ スキル\n- スキルの名前：説明\n\n## ▸ 関係\n- 仲間：（相手の名前）\n\n【2P】功績・評価\n\n## ▸ シナリオ・クエスト\n- メインシナリオ #1『題』：結果\n\n## ▸ 功績\n- \n\n## ▸ 評価・ネットの反応\n- 出どころ（空気）：「コメント」\n\n## ▸ 年表\n- \n\n【3P】星座・掲示板\n\n## ▸ 星座の反応\n［掲示板 形式=2ch 見た目=裏 板=星座チャンネル 題=配信の題］\n1 星座『星座の名前』：この化身に、100コインを\n2 星座『星座の名前』：>>1 まだ早い\n［／掲示板］\n\n## ▸ 作中掲示板\n［掲示板 形式=2ch 見た目=定番 板=板の名前 題=スレのタイトル］\n1 名無しさん：書きこみ\n2 名無しさん：>>1 返事\n［／掲示板］\n\n## ▸ ファンダム\n- 呼び名：\n- 会員数：\n- 合言葉：\n', '（ここに概要）'],
+            // 35：作中の掲示板・本人のSNS・ファンダム
+            ['作中掲示板', '## ▸ 作中掲示板\n［掲示板 形式=2ch 見た目=定番 板=板の名前 題=スレのタイトル］\n1 名無しさん：書きこみ\n2 名無しさん：>>1 返事\n［／掲示板］\n', 'スレのタイトル'],
+            ['本人のSNS', '## ▸ 本人のSNS\n［報道 形=タイムライン 見た目=Xダーク］\n投稿：本人の名前｜@id｜投稿の文\n返信：ファン｜@fan01｜返事\n［／報道］\n', '投稿の文'],
+            ['ファンダム', '## ▸ ファンダム\n- 呼び名：\n- 別名：\n- 会員数：\n- ペンライト：\n- 合言葉：\n- 由来：\n', '呼び名：'],
             ['ステータス', '## ▸ ステータス\n- レベル：1\n', 'レベル：1'],
             ['スキル', '## ▸ スキル\n- スキル名 Lv1\n  - 派生スキル\n', 'スキル名 Lv1'],
             ['アイテム', '## ▸ アイテム\n- 物の名前：説明\n', '物の名前：説明'],
@@ -17441,7 +17530,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             else if (k === 'リンク') { const sel = v.slice(a, b) || '名前'; ins = '[[' + sel + ']]'; s0 = a + 2; s1 = s0 + sel.length; }
             else {
                 const before = v.slice(0, a), lead = !before ? '' : before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
-                ins = lead + t[1]; const p = ins.indexOf(t[2]); s0 = a + (p < 0 ? ins.replace(/\n$/, '').length : p); s1 = s0 + (p < 0 ? 0 : t[2].length);
+                const k0 = String(t[1]).search(/^【[0-9０-９]{1,2}[PpＰｐ]】/m);   // 35：ページの印があるひな形は、1ページ目の分を書いている所に、2ページ目からを本文の最後に（前に書いた文が、うしろのページに回らないように）
+                ins = lead + (k0 > 0 ? t[1].slice(0, k0).replace(/\s+$/, '') + '\n' : t[1]); const p = ins.indexOf(t[2]); s0 = a + (p < 0 ? ins.replace(/\n$/, '').length : p); s1 = s0 + (p < 0 ? 0 : t[2].length);
+                if (k0 > 0) { ta.value = (v.slice(0, a) + ins + v.slice(b)).replace(/\s+$/, '') + '\n\n' + t[1].slice(k0); ta.focus(); ta.setSelectionRange(s0, s1); ta.dispatchEvent(new Event('input', { bubbles: true })); return; }
             }
             ta.value = v.slice(0, a) + ins + v.slice(b);
             ta.focus(); ta.setSelectionRange(s0, s1); ta.dispatchEvent(new Event('input', { bubbles: true }));
@@ -18193,6 +18284,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // 画像の棚の画像（![[名前]]）を、描いたあとに棚から読み込んで出す。押すと大きく見る
         function imgHydrate() {
+            if (window.NewsReader) document.querySelectorAll('.wk-fx .fxnews:not([data-fin])').forEach(el => { el.dataset.fin = '1'; try { NewsReader.finish(el); } catch (e) { } });   // 35
             if (!window.ImgShelf) return;
             document.querySelectorAll('.wk-img[data-img]:not([data-done])').forEach(el => {
                 el.dataset.done = '1';
@@ -19809,8 +19901,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '34.30';
-        const APP_BUILD = '20261212082510';
+        const APP_VERSION = '35';
+        const APP_BUILD = '20261212091534';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
