@@ -922,6 +922,12 @@ details.wk-cur > summary::after { content: ' ▾'; font-size: 11px; color: #8a7a
         #shelf-search-bar button { flex:none; padding:2px 4px; color:#8a7a68; }
         #changelog .changelog-old > summary { position:sticky; top:-14px; z-index:1; cursor:pointer; padding:7px 10px; margin:4px 0 8px; border:1px solid #d9c8a5; border-radius:10px; background:#f7f1e4; font-weight:700; color:#4b3f35; }
         #changelog .changelog-more { margin:10px 2px 2px; }
+        #changelog .cl-ent { margin:0 0 9px; }
+        #changelog .cl-ent > b { display:block; }
+        #changelog .cl-ent > b small { font-weight:400; font-size:10px; color:#a3937f; margin-left:6px; }
+        #changelog ul.cl-ul { list-style:disc; margin:2px 0 0; padding-left:1.15em; }
+        #changelog ul.cl-ul > li { margin:1px 0; }
+        #changelog ul.cl-ul > li::marker { color:#c2ab7c; }
         #changelog .changelog-more a { color:#8a6a2f; text-decoration:underline; }
         .shelf-group-head { display:flex; align-items:center; gap:6px; width:100%; text-align:left; padding:10px 16px 6px; font-size:12px; font-weight:800; color:#4b3f35; }
         .shelf-group-head i { font-size:9px; color:#b8923f; width:10px; }
@@ -2893,6 +2899,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 35.1（2026-12-12）</b><br>この更新履歴を箇条書きにしました。いちばん新しい更新だけを出し、ほかは版ごとにたたみました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 35（2026-12-12）</b><br>Wikiのページの本文に、読む画面と同じ掲示板・SNS（タイムライン）・報道の枠を出せるようにしました。その人の書きこみには「本人」、星座・システムには「星座」の札が付きます。「## ▸ ファンダム」に「呼び名：」「会員数：」などを書くと、上に帯が出ます。ひな形に「作中掲示板」「本人のSNS」「ファンダム」を足しました。「＋ 芸能系のページ」は、基本・仕事と評価・掲示板とファンダムの3ページに分けて入ります。同じ形の「＋ アイドルのページ」「＋ 配信者のページ」「＋ 異世界のページ」を足しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.30（2026-12-12）</b><br>Wikiの取り込みで、「## ▸ 追記　1〜3話」のように見出しの形で書いた追記も、その時点の追記として入るようにしました。<br>項目の編集を開いて何も変えずに戻ったとき、「保存していない変更があります」と聞かれていたのを直しました。まとめる先のある項目を編集して保存すると、まとめる先の「ひとこと」と「時点」が消えていたのも直しました。<br>人物のプロフィールに「- 所属：[[ギルド]]（役職）」と書いた人も、ギルドのページの人員に出ます。<br>「- 弱点：」の下に並べた行も、解消したら消えずに線が引かれ、「解消（9話）」と出ます。<br>目次の NEW は、前からある見出しには付けないようにしました。<br>この更新履歴は、版ごと（34・33…）にたためるようにしました。Version 29 までの更新は、配布版の説明書「更新履歴（Version 29 まで）」に移しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 34.29（2026-12-12）</b><br>Wikiの取り込みで、「- 弱点：」の下に並べた行が別の行の下に入るのを直しました。前に終わった「- ??」のような行も、あとの話からもう一度書けば新しく入ります。追記の中の弱点にも「{{30話で 解消}}」を足せます。</div>
@@ -19901,8 +19908,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '35';
-        const APP_BUILD = '20261212091534';
+        const APP_VERSION = '35.1';
+        const APP_BUILD = '20261212212516';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -19915,8 +19922,15 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         (function () {
             const box = document.getElementById('changelog'); if (!box) return;
             const maj = el => { const b = el.querySelector('b'), m = b && b.textContent.match(/^Version (\d+)/); return m ? m[1] : ''; };
-            const all = [...box.children], top = all.length ? maj(all[0]) : '', by = new Map();
-            for (const el of all.slice(5)) { const k = maj(el); if (!by.has(k)) by.set(k, []); by.get(k).push(el); }
+            // 35.1：1件ずつを箇条書きに（<br> と「。」で区切る。かっこの中の「。」では切らない）。いちばん新しい1件だけ出し、ほかは版ごとにたたむ
+            const cutS = t => { const o = []; let d = 0, c = ''; for (const ch of t) { c += ch; if ('「『（(【［'.includes(ch)) d++; else if ('」』）)】］'.includes(ch)) d = Math.max(0, d - 1); else if (ch === '。' && !d) { o.push(c.slice(0, -1)); c = ''; } } o.push(c); return o.map(x => x.trim()).filter(Boolean); };
+            const bullet = (el, first) => { const b = el.querySelector('b'); if (!b) return; const segs = [''], v = b.textContent.match(/^Version ([\d.]+)（(\d{4})-(\d\d)-(\d\d)）$/);
+                for (let n = b.nextSibling; n; n = n.nextSibling) { if (n.nodeName === 'BR') segs.push(''); else segs[segs.length - 1] += n.textContent; }
+                const ul = document.createElement('ul'); ul.className = 'cl-ul'; for (const t of segs.flatMap(cutS)) { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }
+                if (v && !first) { b.textContent = v[1]; const sm = document.createElement('small'); sm.textContent = +v[3] + '/' + +v[4]; b.appendChild(sm); }
+                el.className = 'cl-ent'; el.replaceChildren(b, ul); };
+            const all = [...box.children], top = all.length ? maj(all[0]) : '', by = new Map(), mk = new Map(all.map(el => [el, maj(el)])); all.forEach((el, i) => bullet(el, !i));
+            for (const el of all.slice(1)) { const k = mk.get(el); if (!by.has(k)) by.set(k, []); by.get(k).push(el); }
             for (const [k, els] of by) { const d = document.createElement('details'), t = document.createElement('summary'); d.className = 'changelog-old'; d.dataset.v = k; t.textContent = (!k ? 'その前の更新' : 'Version ' + k + (k === top ? ' のほかの更新' : ' の更新')) + '（' + els.length + '件）'; d.append(t, ...els); box.appendChild(d); }
             const p = document.createElement('div'); p.className = 'changelog-more'; p.innerHTML = 'Version 29 までの更新は、説明書の<a href="https://github.com/to-hu59/minimal-editor-dist/blob/main/docs/changelog-old.md" target="_blank" rel="noopener">「更新履歴（Version 29 まで）」</a>に移しました。'; box.appendChild(p);
         })();
