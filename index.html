@@ -2937,6 +2937,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 36.2（2026-12-13）</b><br>iPad などの Safari で、ページめくりのページの下の1〜3行が見えないことがあったのを直しました。36.1 で、字体を読みこんでいる途中にページを分けて、そのままにしていたためです。読みこんでいる途中なら少し待ってから分け、間に合わなかったときは読みこみのあとで分け直します。36.1 に書いた「切れ目は今までと同じ」は、パソコンの Chrome と Edge でのことでした。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.1（2026-12-13）</b><br>ページめくりで長い話を開いたとき、読むページができたところで先に出すようにしました。残りは裏で分けるので、それまではページ数に「約」が付きます。開いたときに同じ話を2〜3回分け直していたのをやめ、1ページの切れ目をさがす回数も減らしました。切れ目は今までと同じです。同じ話を同じ設定で開き直すと、すぐに出ます。隣の話の準備は少しあとにして、めくり始めに止まりにくくしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36（2026-12-12）</b><br>Wikiに「作中掲示板（全体）」の画面を足しました。ページの中の掲示板・SNS・動画のコメント欄を、新しい話から並べて見られます。板ごとのタブと「★ 本人・星座」で分けられ、さがす欄で題や書きこみをさがせます。押すと中身が開き、「ページで開く」でその枠まで動きます。「＋ スレを書く」でページの「作中掲示板」にスレを入れ、「＋ 書きこむ」で掲示板に1行足せます。Wikiの一覧の上の「掲示板」と、TOPの道具から開きます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 35.2（2026-12-12）</b><br>掲示板の題と板の名前に空白があると、そこで切れていたのを直しました。読む画面・Wikiのページ・見て直す画面・演出ビューで、空白のある題がそのまま出ます。</div>
@@ -20120,8 +20121,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '36.1';
-        const APP_BUILD = '20261213063417';
+        const APP_VERSION = '36.2';
+        const APP_BUILD = '20261213075247';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -22030,10 +22031,10 @@ function clearPageNeighbors(){for(const record of pageReader.neighbors?.values()
 function prepareReaderChapter(entry){
  if(!entry||!pageReader.model)return null;
  const key=entry.chap.id;pageReader.neighbors ||=new Map();if(pageReader.neighbors.has(key))return pageReader.neighbors.get(key);
- const generation=pageReader.generation,measure=pageReader.model.measure.cloneNode(false),lay0=pageReader.layoutLay||'',spec0=pageReader.layoutSpec||'',book0=state.currentBookId;document.body.append(measure);
+ const fg0=readerFontGen,generation=pageReader.generation,measure=pageReader.model.measure.cloneNode(false),lay0=pageReader.layoutLay||'',spec0=pageReader.layoutSpec||'',book0=state.currentBookId;document.body.append(measure);
  const source=(()=>{const fr=[],t=fxDisplayText(localizeText(entry.chap.content||'',state.books.find(b=>b.id===state.currentBookId)),fr);return buildInteractiveSentencesHtml(t,fr)})(),model={cancelled:false,done:false,pages:[]};
  model.spread=pageReader.model.spread;model.pageW=pageReader.model.pageW;const record={entry,source,model,ready:false};if(pageReader.neighbors.size>=3){const oldest=pageReader.neighbors.keys().next().value,evicted=pageReader.neighbors.get(oldest);if(!evicted.ready)evicted.model.cancelled=true;pageReader.neighbors.delete(oldest);}pageReader.neighbors.set(key,record);
- record.promise=window.LineMakerPagination.prepare(source,{width:measure.clientWidth-16,height:measure.clientHeight-32}).then(async prepared=>{await readerYield();if(generation!==pageReader.generation||model.cancelled)throw new Error('cancelled');const next=new ReaderPaginator(prepared,measure,{vertical:pageReader.vertical});next.spread=model.spread;next.pageW=model.pageW;record.model=next;return next.build();}).then(()=>{if(generation!==pageReader.generation)throw new Error('cancelled');record.model.layoutKey=lay0?lay0+'|'+JSON.stringify([book0,key])+'|'+readerSrcSig(source)+'|'+(readerFontOk(spec0,record.model.chars)?1:0):'';record.ready=true;return record;}).finally(()=>measure.remove());record.promise.catch(()=>{});return record;
+ record.promise=window.LineMakerPagination.prepare(source,{width:measure.clientWidth-16,height:measure.clientHeight-32}).then(async prepared=>{await readerYield();if(generation!==pageReader.generation||model.cancelled)throw new Error('cancelled');const next=new ReaderPaginator(prepared,measure,{vertical:pageReader.vertical});next.spread=model.spread;next.pageW=model.pageW;record.model=next;return next.build();}).then(()=>{if(generation!==pageReader.generation)throw new Error('cancelled');record.model.layoutKey=lay0?lay0+'|'+JSON.stringify([book0,key])+'|'+readerSrcSig(source)+'|'+(readerFontOk(spec0,record.model.chars)?1:0):'';record.model.fontsBusy=readerFontsBusy(fg0);record.ready=true;return record;}).finally(()=>measure.remove());record.promise.catch(()=>{});return record;
 }
 function warmReaderNeighbors(){if(!pageReader.model)return;for(const direction of [-1,1])prepareReaderChapter(adjacentReaderEntry(direction));}
 function adoptReaderChapter(record,index){
@@ -22043,7 +22044,7 @@ function adoptReaderChapter(record,index){
  if(old.model&&old.model.done)pageReader.neighbors.set(old.entry.chap.id,old);else if(old.model)old.model.cancelled=true;
  document.getElementById('reader-chapter-name').textContent=localizeText(entry.chap.title,state.books.find(b=>b.id===state.currentBookId));document.getElementById('reader-editor-textarea').value=entry.chap.content||'';
  const book=state.books.find(b=>b.id===state.currentBookId),volume=entry.volId?book.parts[entry.partIdx].volumes?.find(v=>v.id===entry.volId):null;buildTtsQueue(book,entry.chap,volume);
- pageReader.model.render(pageReader.index,document.getElementById('reader-content-text'));rememberPage();updateJumpSliderUI();updatePageControls();warmReaderNeighborsSoon();
+ pageReader.model.render(pageReader.index,document.getElementById('reader-content-text'));rememberPage();updateJumpSliderUI();updatePageControls();warmReaderNeighborsSoon();if(pageReader.model.fontsBusy)setTimeout(rebuildPagesIfChanged,0);
 }
 function updateReaderProgress(){
  const input=document.getElementById('reader-progress');if(!input)return;const {sequence,index}=readerSequenceIndex(),pages=readerPageTotal(pageReader.model);
@@ -22155,6 +22156,11 @@ const readerSigMemo=new Map();
 function readerSrcSig(s){s=String(s||'');let v=readerSigMemo.get(s);if(v)return v;let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}v=s.length+':'+(h>>>0).toString(36);if(readerSigMemo.size>8)readerSigMemo.clear();readerSigMemo.set(s,v);return v;}
 // この話の字が、本文のフォントでもう描けるか（読みこみ中なら false）
 function readerFontOk(spec,chars){if(!document.fonts||!chars)return true;try{return document.fonts.check(spec,chars);}catch{return true;}}
+// 字体を読みこんだ回数（本文の字体の分）。Safari は読みこむ前でも check が true を返すことがあるので、分けているあいだに読みこんだかをこれで見る
+let readerFontGen=0;
+document.fonts?.addEventListener('loadingdone',e=>{const sp=(pageReader.layoutSpec||'').toLowerCase(),fs=e&&e.fontfaces;if(!sp||!fs||!fs.length||[...fs].some(f=>sp.includes(String(f.family||'').replace(/["']/g,'').toLowerCase())))readerFontGen++;});
+// 分けはじめから字体が読みこまれた／まだ読みこみ中なら true（分け直しがいる）
+function readerFontsBusy(gen0){return !!document.fonts&&(document.fonts.status==='loading'||readerFontGen!==gen0);}
 // ページの大きさと字の設定。lay が同じなら、同じ本文は同じ切れ目になる
 function readerPageLayout(){
  const wrap=document.getElementById('reader-body-wrap'),text=document.getElementById('reader-content-text');if(!wrap||!text||!wrap.clientHeight)return null;
@@ -22176,7 +22182,7 @@ function rebuildPagesIfChanged(){
  if(!pagingActive()||document.getElementById('view-reader').classList.contains('hidden'))return;
  const L=readerPageLayout();if(!L)return;const pre=L.lay+'|'+pageReader.key+'|'+readerSrcSig(pageReader.source);
  if(pageReader.pendingKey){if(pageReader.pendingKey===pre)return;}
- else{const m=pageReader.model;if(m&&!m.cancelled&&m.layoutKey===pre+'|'+(readerFontOk(L.spec,m.chars)?1:0))return;}
+ else{const m=pageReader.model;if(m&&!m.cancelled&&m.layoutKey===pre+'|'+(readerFontOk(L.spec,m.chars)?1:0)){if(!m.fontsBusy||document.fonts?.status==='loading')return;}}
  rebuildPages();
 }
 // 隣の話は、少しあとで分ける（開いてすぐのめくりを、ひっかからせない）
@@ -22206,17 +22212,20 @@ async function rebuildPages(){
   if(generation!==pageReader.generation)return;
   model=new ReaderPaginator(prepared,measure,{vertical:pageReader.vertical});model.spread=spreadOn;model.pageW=pageW;pageReader.building=model;
   // 本文の字のフォントがまだなら、先に読みこむ（分けたあとで分け直さないように。待つのは 1.2 秒まで）
+  // 字体を読みこんでいる途中なら、終わるまで少し待つ（Safari は読みこむ前でも「読みこみずみ」と答えることがある。待つのは 1.5 秒まで）
+  if(document.fonts&&document.fonts.status==='loading'){await Promise.race([document.fonts.ready.catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);if(generation!==pageReader.generation)return;const L2=readerPageLayout();if(!L2||L2.lay!==L.lay){rebuildPages();return;}}
   let flag=readerFontOk(L.spec,model.chars)?1:0;
   if(!flag){await Promise.race([document.fonts.load(L.spec,model.chars).catch(()=>{}),new Promise(r=>setTimeout(r,1200))]);if(generation!==pageReader.generation)return;const L2=readerPageLayout();if(!L2||L2.lay!==L.lay){rebuildPages();return;}flag=readerFontOk(L.spec,model.chars)?1:0;}
   const key=pageReader.pendingKey+'|'+flag;model.layoutKey=key;pageReader.layoutLay=L.lay;pageReader.layoutSpec=L.spec;
   // 前に同じ形で分けた話なら、それを使う。ちがえば、読むページができたところで先に出して、残りは裏で分ける
-  const hit=readerPageCacheGet(key,model);let full;
+  const hit=readerPageCacheGet(key,model);let full;const fg0=readerFontGen;
   if(hit)full=Promise.resolve(model);else{full=model.build();full.catch(()=>{});await model.readyAt(pageReader.offset);}
   if(generation!==pageReader.generation)return;
   pageReader.model=model;pageReader.index=model.pageAt(pageReader.offset);renderReaderCurrent();wrap.scrollTop=0;wrap.scrollLeft=0;updatePageControls();rememberPage(true);
   await full;if(generation!==pageReader.generation)return;
   pageReader.offset=Math.min(pageReader.offset,Math.max(0,model.units.at(-1)?.offset||0));
-  if(!hit)readerPageCachePut(key,model);updatePageControls();warmReaderNeighborsSoon();setTimeout(rebuildPagesIfChanged,0);
+  model.fontsBusy=!hit&&readerFontsBusy(fg0);
+  if(!hit&&!model.fontsBusy)readerPageCachePut(key,model);updatePageControls();warmReaderNeighborsSoon();setTimeout(rebuildPagesIfChanged,0);
  }catch(error){if(generation!==pageReader.generation||error.message==='cancelled')return;pageReader.mode='scroll';pageReader.model=null;restoreScrollContent();updatePageControls();toast('この本文は画面内に収まらないため、スクロール表示に戻しました');}
  finally{measure.remove();if(pageReader.building===model)pageReader.building=null;if(pageReader.pendingTok===token){pageReader.pendingTok=null;pageReader.pendingKey='';}}
 }
