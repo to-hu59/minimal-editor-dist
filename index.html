@@ -2937,6 +2937,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 36.1（2026-12-13）</b><br>ページめくりで長い話を開いたとき、読むページができたところで先に出すようにしました。残りは裏で分けるので、それまではページ数に「約」が付きます。開いたときに同じ話を2〜3回分け直していたのをやめ、1ページの切れ目をさがす回数も減らしました。切れ目は今までと同じです。同じ話を同じ設定で開き直すと、すぐに出ます。隣の話の準備は少しあとにして、めくり始めに止まりにくくしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36（2026-12-12）</b><br>Wikiに「作中掲示板（全体）」の画面を足しました。ページの中の掲示板・SNS・動画のコメント欄を、新しい話から並べて見られます。板ごとのタブと「★ 本人・星座」で分けられ、さがす欄で題や書きこみをさがせます。押すと中身が開き、「ページで開く」でその枠まで動きます。「＋ スレを書く」でページの「作中掲示板」にスレを入れ、「＋ 書きこむ」で掲示板に1行足せます。Wikiの一覧の上の「掲示板」と、TOPの道具から開きます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 35.2（2026-12-12）</b><br>掲示板の題と板の名前に空白があると、そこで切れていたのを直しました。読む画面・Wikiのページ・見て直す画面・演出ビューで、空白のある題がそのまま出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 35.1（2026-12-12）</b><br>この更新履歴を箇条書きにしました。いちばん新しい更新だけを出し、ほかは版ごとにたたみました。</div>
@@ -13284,7 +13285,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (x.volId) openReaderForVolumeChapter(x.volId, x.chapId, x.partIdx); else openReader(x.chapId, x.partIdx);
                 const t0 = Date.now();
                 const tick = () => {
-                    const ready = !pagingActive() || (pageReader.model && String(pageReader.key).includes(x.chapId));
+                    const ready = !pagingActive() || (pageReader.model && pageReader.model.done && String(pageReader.key).includes(x.chapId));
                     if (!ready && Date.now() - t0 < 4000) { setTimeout(tick, 150); return; }
                     updateTtsHighlight(x.sent);
                     setTimeout(() => document.querySelectorAll('.tts-sentence-active').forEach(el => el.classList.remove('tts-sentence-active')), 6000);
@@ -20119,8 +20120,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '36';
-        const APP_BUILD = '20261212215939';
+        const APP_VERSION = '36.1';
+        const APP_BUILD = '20261213063417';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -21715,8 +21716,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 textContent.style.fontFamily = '"' + fontFamilyOf(s.font.slice(2)) + '", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
                 const wasLoaded = fontLoading.has(s.font.slice(2));
                 if (!wasLoaded && BUILTIN_FONTS.some(b => 'f:' + b.id === s.font)) toast('フォントを読み込み中です（初回は少し時間がかかります）');
-                ensureFont(s.font).then(r => { if (r.ok && r.fresh && pagingActive()) rebuildPages(); });
+                ensureFont(s.font).then(r => { if (r.ok && r.fresh) rebuildPagesIfChanged(); });
             } else textContent.style.fontFamily = '';
+            textContent.classList.toggle('reader-spread-content', pagingActive() && !!pageReader.spreadOn);
 
             if (s.theme === 'white') bodyWrap.className = "flex-1 overflow-y-auto p-6 select-text relative bg-white text-softText pb-36";
             else if (s.theme === 'dark') bodyWrap.className = "flex-1 overflow-y-auto p-6 select-text relative bg-[#221c17] text-[#f4ebd9] pb-36";
@@ -21746,7 +21748,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             document.getElementById('tts-read-title-mode').value = ttsCfg('ttsReadTitleMode') || 'first';
             document.getElementById('chk-tts-read-chap-name').checked = ttsCfg('ttsReadChapName') !== false;
             { const vs = document.getElementById('tts-voice-select'), v = ttsCfg('ttsVoice'); if (v && [...vs.options].some(o => o.value === v)) vs.value = v; } paintTtsRate();
-            requestAnimationFrame(()=>{if(pagingActive())rebuildPages();});
+            requestAnimationFrame(rebuildPagesIfChanged);
         }
 
         // 通し番号（作品の何話目か）。ebook の章：巻に「単話だと○〜○話」があれば、その間に置く（最後の章＝終わりの話）。なければ前の続き
@@ -21887,7 +21889,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
 /* Experimental measured pagination. Display fragments only; never changes source. */
 class ReaderPaginator {
  constructor(html,measure,{vertical=false}={}) {
-  this.root=document.createElement('div');this.root.innerHTML=html;this.measure=measure;this.vertical=vertical;this.units=[];this.pages=[];this.cancelled=false;
+  this.root=document.createElement('div');this.root.innerHTML=html;this.measure=measure;this.vertical=vertical;this.units=[];this.pages=[];this.cancelled=false;this.done=false;this._waiters=[];
   const segmenter=new Intl.Segmenter('ja',{granularity:'grapheme'});let offset=0;
   const visit=node=>{
    if(node.nodeType===3){for(const g of segmenter.segment(node.data)){this.units.push({node,start:g.index,end:g.index+g.segment.length,offset});offset+=g.segment.length;}return;}
@@ -21945,13 +21947,18 @@ class ReaderPaginator {
   }
  }
  async build(){
+  try{
   this.computeZoom();
-  let start=0;
+  let start=0,guess=0,yt=performance.now();
   while(start<this.units.length){
    if(this.cancelled)throw new Error('cancelled');
    if(!this.fits(start,start+1))throw new Error('oversize');
-   let low=start+1,high=Math.min(this.units.length,start+128);
-   while(this.fits(start,high)){low=high;if(high===this.units.length)break;high=Math.min(this.units.length,start+(high-start)*2);}
+   // 切れ目さがし：前のページの長さを当たりにして、そこから少しずつ広げる・縮める（はじめのページだけ、128 から倍にしていく）。あとは二分さがし。切れ目は前と同じ
+   const N=this.units.length;let low,high;
+   if(!guess){low=start+1;high=Math.min(N,start+128);while(this.fits(start,high)){low=high;if(high===N)break;high=Math.min(N,start+(high-start)*2);}}
+   else{const g=Math.min(N,start+guess);let step=Math.max(4,guess>>5);
+    if(this.fits(start,g)){low=g;high=Math.min(N,g+step);while(low<N&&this.fits(start,high)){low=high;if(high===N)break;step*=2;high=Math.min(N,high+step);}if(low===N)high=N;}
+    else{high=g;low=Math.max(start+1,g-step);while(low>start+1&&!this.fits(start,low)){high=low;step*=2;low=Math.max(start+1,low-step);}}}
    while(low+1<high){const mid=Math.floor((low+high)/2);if(this.fits(start,mid))low=mid;else high=mid;}
    // 切れ目が枠の途中なら、枠のはじめまで戻す（枠が1ページに収まるときだけ。前のページの下は空く）
    if(low<this.units.length&&this.units[low].frame&&this.units[low].frame===this.units[low-1].frame){
@@ -21963,12 +21970,21 @@ class ReaderPaginator {
     const g=this.units[low].grp;let gs=low-1;while(gs>start&&this.units[gs-1].grp===g)gs--;
     if(gs>start){let ge=low;while(ge<this.units.length&&this.units[ge].grp===g)ge++;if(this.fits(gs,ge))low=gs;}
    }
-   this.pages.push({start,end:low,offset:this.units[start].offset});start=low;
-   if(this.pages.length%6===0)await new Promise(requestAnimationFrame);
+   guess=low-start;this.pages.push({start,end:low,offset:this.units[start].offset});start=low;this._wake();
+   // 少し分けたら手を止めて、めくる・押すを先にさせる
+   if(performance.now()-yt>24){await readerYield();yt=performance.now();}
   }
   if(!this.pages.length)this.pages.push({start:0,end:0,offset:0});
-  return this;
+  this.done=true;this._wake();return this;
+  }catch(e){this.failed=e;this._wake();throw e;}
  }
+ _wake(){const ws=this._waiters;this._waiters=[];for(const w of ws){if(this.failed)w.no(this.failed);else if(this.done||this.pages.length>w.n)w.ok();else this._waiters.push(w);}}
+ // n 番め（0 から）のページができるまで待つ（全部できたら、そこで終わり）
+ waitFor(n){if(this.done||this.pages.length>n)return Promise.resolve();if(this.failed)return Promise.reject(this.failed);return new Promise((ok,no)=>this._waiters.push({n,ok,no}));}
+ endOffset(i){const p=this.pages[i];return !p?0:p.end<this.units.length?this.units[p.end].offset:this.length;}
+ // 位置 offset のページ（見開きなら、となりのページも）ができるまで待つ
+ async readyAt(offset){while(!this.done){const n=this.pages.length;if(n){const i=this.pageAt(offset),need=this.spread?i-i%2+1:i;if(n>need&&this.endOffset(i)>offset)return;}await this.waitFor(n);}}
+ get chars(){return this._chars??=[...new Set(this.root.textContent)].join('');}
  pageAt(offset){let i=this.pages.findIndex((p,n)=>n===this.pages.length-1||this.pages[n+1].offset>offset);return Math.max(0,i);}
  render(index,target){
    window.fxStopAll?.();
@@ -22014,26 +22030,26 @@ function clearPageNeighbors(){for(const record of pageReader.neighbors?.values()
 function prepareReaderChapter(entry){
  if(!entry||!pageReader.model)return null;
  const key=entry.chap.id;pageReader.neighbors ||=new Map();if(pageReader.neighbors.has(key))return pageReader.neighbors.get(key);
- const generation=pageReader.generation,measure=pageReader.model.measure.cloneNode(false);document.body.append(measure);
- const source=(()=>{const fr=[],t=fxDisplayText(localizeText(entry.chap.content||'',state.books.find(b=>b.id===state.currentBookId)),fr);return buildInteractiveSentencesHtml(t,fr)})(),model=new ReaderPaginator(source,measure,{vertical:pageReader.vertical});
+ const generation=pageReader.generation,measure=pageReader.model.measure.cloneNode(false),lay0=pageReader.layoutLay||'',spec0=pageReader.layoutSpec||'',book0=state.currentBookId;document.body.append(measure);
+ const source=(()=>{const fr=[],t=fxDisplayText(localizeText(entry.chap.content||'',state.books.find(b=>b.id===state.currentBookId)),fr);return buildInteractiveSentencesHtml(t,fr)})(),model={cancelled:false,done:false,pages:[]};
  model.spread=pageReader.model.spread;model.pageW=pageReader.model.pageW;const record={entry,source,model,ready:false};if(pageReader.neighbors.size>=3){const oldest=pageReader.neighbors.keys().next().value,evicted=pageReader.neighbors.get(oldest);if(!evicted.ready)evicted.model.cancelled=true;pageReader.neighbors.delete(oldest);}pageReader.neighbors.set(key,record);
- record.promise=window.LineMakerPagination.prepare(source,{width:measure.clientWidth-16,height:measure.clientHeight-32}).then(prepared=>{if(generation!==pageReader.generation||model.cancelled)throw new Error('cancelled');const next=new ReaderPaginator(prepared,measure,{vertical:pageReader.vertical});next.spread=model.spread;next.pageW=model.pageW;record.model=next;return next.build();}).then(()=>{if(generation!==pageReader.generation)throw new Error('cancelled');record.ready=true;return record;}).finally(()=>measure.remove());record.promise.catch(()=>{});return record;
+ record.promise=window.LineMakerPagination.prepare(source,{width:measure.clientWidth-16,height:measure.clientHeight-32}).then(async prepared=>{await readerYield();if(generation!==pageReader.generation||model.cancelled)throw new Error('cancelled');const next=new ReaderPaginator(prepared,measure,{vertical:pageReader.vertical});next.spread=model.spread;next.pageW=model.pageW;record.model=next;return next.build();}).then(()=>{if(generation!==pageReader.generation)throw new Error('cancelled');record.model.layoutKey=lay0?lay0+'|'+JSON.stringify([book0,key])+'|'+readerSrcSig(source)+'|'+(readerFontOk(spec0,record.model.chars)?1:0):'';record.ready=true;return record;}).finally(()=>measure.remove());record.promise.catch(()=>{});return record;
 }
 function warmReaderNeighbors(){if(!pageReader.model)return;for(const direction of [-1,1])prepareReaderChapter(adjacentReaderEntry(direction));}
 function adoptReaderChapter(record,index){
  const old={entry:readerSequenceIndex().sequence.find(x=>x.chap.id===state.currentChapterId),source:pageReader.source,model:pageReader.model,ready:true};old.promise=Promise.resolve(old);
  rememberPage(true);stopSpeech();pageReader.edge=null;const {entry}=record;state.currentChapterId=entry.chap.id;state.currentPartIdx=entry.partIdx;state.currentVolumeId=entry.volId||null;
  clearPageNeighbors();pageReader.generation++;pageReader.model=record.model;pageReader.model.cancelled=false;pageReader.source=record.source;pageReader.key=JSON.stringify([state.currentBookId,state.currentChapterId]);pageReader.index=Math.max(0,Math.min(index,record.model.pages.length-1));
- pageReader.neighbors.set(old.entry.chap.id,old);
+ if(old.model&&old.model.done)pageReader.neighbors.set(old.entry.chap.id,old);else if(old.model)old.model.cancelled=true;
  document.getElementById('reader-chapter-name').textContent=localizeText(entry.chap.title,state.books.find(b=>b.id===state.currentBookId));document.getElementById('reader-editor-textarea').value=entry.chap.content||'';
  const book=state.books.find(b=>b.id===state.currentBookId),volume=entry.volId?book.parts[entry.partIdx].volumes?.find(v=>v.id===entry.volId):null;buildTtsQueue(book,entry.chap,volume);
- pageReader.model.render(pageReader.index,document.getElementById('reader-content-text'));rememberPage();updateJumpSliderUI();updatePageControls();warmReaderNeighbors();
+ pageReader.model.render(pageReader.index,document.getElementById('reader-content-text'));rememberPage();updateJumpSliderUI();updatePageControls();warmReaderNeighborsSoon();
 }
 function updateReaderProgress(){
- const input=document.getElementById('reader-progress');if(!input)return;const {sequence,index}=readerSequenceIndex(),pages=pageReader.model?.pages.length||1;
+ const input=document.getElementById('reader-progress');if(!input)return;const {sequence,index}=readerSequenceIndex(),pages=readerPageTotal(pageReader.model);
  input.disabled=readerTurning||!sequence.length;input.value=String(Math.round(1000*(Math.max(0,index)+(pagingActive()?(pageReader.index+1)/pages:0))/Math.max(1,sequence.length)));
  input.setAttribute('aria-valuetext',`${index+1}/${sequence.length}話・${pageReader.index+1}/${pages}ページ`);
- if(pagingActive()&&pageReader.index>=pages-1)readLogSoon();
+ if(pagingActive()&&pageReader.model?.done&&pageReader.index>=pages-1)readLogSoon();
 }
 // 棒を動かしているあいだ：行き先の話とページを、つまみの上に出す
 let progressTipTimer=null;
@@ -22041,7 +22057,7 @@ function showProgressTip(input){
  const tip=document.getElementById('reader-progress-tip');if(!tip)return;const {sequence,index}=readerSequenceIndex();if(!sequence.length)return;
  const position=Number(input.value)/1000*sequence.length,target=Math.max(0,Math.min(sequence.length-1,Math.ceil(position)-1)),entry=sequence[target];
  let text=String(entry.chap.title||'').split(String.fromCharCode(10)).join(' ').trim()||(target+1)+'話';text+='（'+(target+1)+' / '+sequence.length+'）';
- if(target===index&&pagingActive()&&pageReader.model){const n=pageReader.model.pages.length;text+='・'+(pageFromFraction(position-target,n)+1)+' / '+n+'ページ';}
+ if(target===index&&pagingActive()&&pageReader.model){const m=pageReader.model,n=readerPageTotal(m);text+='・'+(pageFromFraction(position-target,n)+1)+' / '+(m.done?'':'約')+n+'ページ';}
  if(tip.parentElement!==document.body)document.body.appendChild(tip);   // 魚のボタンより前に出す
  tip.textContent=text;tip.hidden=false;clearTimeout(progressTipTimer);
  const r=input.getBoundingClientRect(),x=r.left+r.width*Number(input.value)/1000,half=tip.offsetWidth/2,cx=Math.max(8+half,Math.min(window.innerWidth-8-half,x));
@@ -22064,12 +22080,12 @@ function dragReaderProgress(input){
  const {sequence,index}=readerSequenceIndex();if(!sequence.length)return;
  const position=Number(input.value)/1000*sequence.length,target=Math.max(0,Math.min(sequence.length-1,Math.ceil(position)-1));
  if(target!==index)return;
- flipToPage(pageFromFraction(position-target,pageReader.model.pages.length));updatePageControls();
+ {const m=pageReader.model;flipToPage(Math.min(pageFromFraction(position-target,readerPageTotal(m)),m.pages.length-1));}updatePageControls();
 }
 async function seekReaderProgress(value){
  cancelReaderTurn();const {sequence,index}=readerSequenceIndex();if(!sequence.length)return;const position=Number(value)/1000*sequence.length,target=Math.max(0,Math.min(sequence.length-1,Math.ceil(position)-1)),fraction=Math.max(0,Math.min(1,position-target));
  if(!pagingActive()){const entry=sequence[target];if(entry.volId)openReaderForVolumeChapter(entry.volId,entry.chap.id,entry.partIdx);else openReader(entry.chap.id,entry.partIdx);return;}if(!pageReader.model)return;
- if(target===index){pageReader.edge=null;pageReader.index=pageFromFraction(fraction,pageReader.model.pages.length);pageReader.model.render(pageReader.index,document.getElementById('reader-content-text'));rememberPage();updatePageControls();return;}
+ if(target===index){const m=pageReader.model;if(!m.done){try{await m.waitFor(Infinity);}catch{return;}if(pageReader.model!==m)return;}pageReader.edge=null;pageReader.index=pageFromFraction(fraction,pageReader.model.pages.length);pageReader.model.render(pageReader.index,document.getElementById('reader-content-text'));rememberPage();updatePageControls();return;}
  const record=prepareReaderChapter(sequence[target]);if(!record)return;let cancelled=false;readerTurning=true;finishReaderTurn=()=>{cancelled=true;readerTurning=false;finishReaderTurn=null;updatePageControls();};updatePageControls();
  try{await record.promise;if(cancelled)return;readerTurning=false;finishReaderTurn=null;adoptReaderChapter(record,pageFromFraction(fraction,record.model.pages.length));}catch{if(!cancelled){cancelReaderTurn();toast('移動先を準備できませんでした');}}
 }
@@ -22089,8 +22105,8 @@ function updatePageControls(){
  document.getElementById('reader-page-direction').hidden=!active;
  document.getElementById('reader-page-direction').value=pageReader.vertical?'vertical':'horizontal';
  document.getElementById('btn-page-prev').disabled=!ready||readerTurning||!readerStep(-1,false);
- document.getElementById('btn-page-next').disabled=!ready||readerTurning||!readerStep(1,false);
- document.getElementById('reader-page-count').textContent=!ready?'ページを準備中…':pageReader.edge==='title'?'扉':(pageReader.model.spread?(()=>{const l=pageReader.index-pageReader.index%2,r=Math.min(l+1,pageReader.model.pages.length-1);return r>l?`${l+1}–${r+1}`:`${l+1}`;})():`${pageReader.index+1}`)+` / ${pageReader.model.pages.length} ページ`;
+ document.getElementById('btn-page-next').disabled=!ready||readerTurning||(!readerStep(1,false)&&pageReader.model.done);
+ document.getElementById('reader-page-count').textContent=!ready?'ページを準備中…':pageReader.edge==='title'?'扉':(pageReader.model.spread?(()=>{const l=pageReader.index-pageReader.index%2,r=Math.min(l+1,pageReader.model.pages.length-1);return r>l?`${l+1}–${r+1}`:`${l+1}`;})():`${pageReader.index+1}`)+` / ${pageReader.model.done?'':'約'}${readerPageTotal(pageReader.model)} ページ`;
  document.getElementById('reader-page-hint').textContent=pageReader.vertical?'横スワイプ：右へ次・左へ前':'横スワイプ：左へ次・右へ前';
  updateReaderProgress();paintTitleCardBtn();
 }
@@ -22131,17 +22147,50 @@ function readerZoomWorks(){
 function frameScale(el,z){if(readerZoomWorks()){el.style.zoom=z<1?String(z):'';el.style.fontSize='';el.style.lineHeight='';el.classList.remove('fxfs');}else{el.style.zoom='';if(z<1){el.style.fontSize=(Math.round(z*94*100)/100)+'%';el.style.lineHeight='1.75';el.classList.add('fxfs');}else{el.style.fontSize='';el.style.lineHeight='';el.classList.remove('fxfs');}}el.dataset.fxz=String(z);}
 // Safari のしくみ（WebKit）で動いているか。iPad・iPhone では、Chrome などのアプリも中身は Safari と同じ
 function readerIsSafari(){const ua=navigator.userAgent||'';return /AppleWebKit/.test(ua)&&!/Chrome\/|Chromium|Edg\/|OPR\//.test(ua)||/CriOS|FxiOS|EdgiOS/.test(ua);}
+// ---- 36.1：ページ分けを軽くする手伝い ----
+// 少し休む（画面を描く・押したのを受けるあいだを作る。rAF とちがい、見えていないときも止まらない）
+function readerYield(){return new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0);});}
+// 本文の目じるし（長さと簡単なハッシュ）。同じ文字列はおぼえておく
+const readerSigMemo=new Map();
+function readerSrcSig(s){s=String(s||'');let v=readerSigMemo.get(s);if(v)return v;let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}v=s.length+':'+(h>>>0).toString(36);if(readerSigMemo.size>8)readerSigMemo.clear();readerSigMemo.set(s,v);return v;}
+// この話の字が、本文のフォントでもう描けるか（読みこみ中なら false）
+function readerFontOk(spec,chars){if(!document.fonts||!chars)return true;try{return document.fonts.check(spec,chars);}catch{return true;}}
+// ページの大きさと字の設定。lay が同じなら、同じ本文は同じ切れ目になる
+function readerPageLayout(){
+ const wrap=document.getElementById('reader-body-wrap'),text=document.getElementById('reader-content-text');if(!wrap||!text||!wrap.clientHeight)return null;
+ const wrapStyle=getComputedStyle(wrap),availableWidth=wrap.clientWidth-parseFloat(wrapStyle.paddingLeft)-parseFloat(wrapStyle.paddingRight),availableHeight=wrap.clientHeight-parseFloat(wrapStyle.paddingTop)-parseFloat(wrapStyle.paddingBottom);
+ const spreadOn=pageReader.spread&&wrap.clientWidth>=READER_SPREAD_MIN_W,pageW=spreadOn?Math.min(READER_SPREAD_PAGE_W,Math.floor((availableWidth-READER_SPREAD_GAP)/2)):0,width=spreadOn?pageW*2+READER_SPREAD_GAP:Math.min(availableWidth,pageReader.vertical?1e6:READER_PAGE_MAX_W),wide=matchMedia('(min-width:768px)').matches,height=availableHeight-(wide?READER_PAGE_BAR_TOP+READER_PAGE_BAR_BOTTOM:44);
+ if(width<60||height<80)return null;
+ const cs=getComputedStyle(text),spec=[cs.fontStyle,cs.fontWeight,cs.fontSize,cs.fontFamily].join(' ');
+ const lay=JSON.stringify([wrap.clientWidth,wrap.clientHeight,availableWidth,availableHeight,spreadOn,pageW,width,height,wide,pageReader.vertical,readerIsSafari(),cs.fontFamily,cs.fontSize,cs.fontWeight,cs.fontStyle,cs.lineHeight,cs.letterSpacing,cs.whiteSpace,cs.overflowWrap]);
+ return {spreadOn,pageW,width,height,wide,lay,spec};
+}
+// 全部のページ数。まだ分けている途中なら、ここまでの1ページの長さから見つもる
+function readerPageTotal(m){if(!m)return 1;const n=m.pages.length;if(m.done||!n)return Math.max(1,n);const per=Math.max(1,m.pages[n-1].end/n);return Math.max(n+1,Math.round(m.units.length/per));}
+// 分けた結果をおぼえておく（アプリを開いているあいだ。新しい 40 話まで）
+const readerPageCache=new Map();
+function readerPageCacheGet(key,model){const c=readerPageCache.get(key);if(!c||c.n!==model.units.length)return false;readerPageCache.delete(key);readerPageCache.set(key,c);model.pages=c.pages.map(p=>({...p}));model.frameZoom=new Map(c.zoom);model.done=true;return true;}
+function readerPageCachePut(key,model){if(!key||!model.done||model.failed)return;readerPageCache.delete(key);readerPageCache.set(key,{n:model.units.length,pages:model.pages.map(p=>({...p})),zoom:[...model.frameZoom]});while(readerPageCache.size>40)readerPageCache.delete(readerPageCache.keys().next().value);}
+// 大きさが変わった・フォントを読みこんだ、などのとき：本当に変わったときだけ分け直す
+function rebuildPagesIfChanged(){
+ if(!pagingActive()||document.getElementById('view-reader').classList.contains('hidden'))return;
+ const L=readerPageLayout();if(!L)return;const pre=L.lay+'|'+pageReader.key+'|'+readerSrcSig(pageReader.source);
+ if(pageReader.pendingKey){if(pageReader.pendingKey===pre)return;}
+ else{const m=pageReader.model;if(m&&!m.cancelled&&m.layoutKey===pre+'|'+(readerFontOk(L.spec,m.chars)?1:0))return;}
+ rebuildPages();
+}
+// 隣の話は、少しあとで分ける（開いてすぐのめくりを、ひっかからせない）
+let readerWarmTimer=0;
+function warmReaderNeighborsSoon(){clearTimeout(readerWarmTimer);const g=pageReader.generation;readerWarmTimer=setTimeout(()=>{if(g===pageReader.generation&&pageReader.model&&pagingActive())warmReaderNeighbors();},700);}
 async function rebuildPages(){
- if(pageReader.model)cancelReaderTurn();clearPageNeighbors();const generation=++pageReader.generation;pageReader.building&&(pageReader.building.cancelled=true);pageReader.model&&(pageReader.model.cancelled=true);
+ if(pageReader.model)cancelReaderTurn();clearPageNeighbors();const generation=++pageReader.generation;pageReader.building&&(pageReader.building.cancelled=true);pageReader.model&&(pageReader.model.cancelled=true);pageReader.pendingKey='';pageReader.pendingTok=null;
  if(document.getElementById('view-reader').classList.contains('editing'))return;
  if(!pagingActive()){pageReader.model=null;restoreScrollContent();updatePageControls();return;}
  const wrap=document.getElementById('reader-body-wrap'),text=document.getElementById('reader-content-text');
  if(!wrap.clientHeight||document.getElementById('view-reader').classList.contains('hidden'))return;
  pageReader.model=null;document.getElementById('view-reader').classList.add('page-reading');updatePageControls();
  // Page padding includes a ruby gutter on all four sides.
- const wrapStyle=getComputedStyle(wrap),availableWidth=wrap.clientWidth-parseFloat(wrapStyle.paddingLeft)-parseFloat(wrapStyle.paddingRight),availableHeight=wrap.clientHeight-parseFloat(wrapStyle.paddingTop)-parseFloat(wrapStyle.paddingBottom);
- const spreadOn=pageReader.spread&&wrap.clientWidth>=READER_SPREAD_MIN_W,pageW=spreadOn?Math.min(READER_SPREAD_PAGE_W,Math.floor((availableWidth-READER_SPREAD_GAP)/2)):0,width=spreadOn?pageW*2+READER_SPREAD_GAP:Math.min(availableWidth,pageReader.vertical?1e6:READER_PAGE_MAX_W),wide=matchMedia('(min-width:768px)').matches,height=availableHeight-(wide?READER_PAGE_BAR_TOP+READER_PAGE_BAR_BOTTOM:44);
- if(width<60||height<80)return;
+ const L=readerPageLayout();if(!L)return;const {spreadOn,pageW,width,height,wide}=L;pageReader.spreadOn=spreadOn;
  // Spread leaves use the same border-box size and ruby padding as the measuring page.
  text.classList.toggle('reader-spread-content',spreadOn);text.style.setProperty('--reader-spread-gap',READER_SPREAD_GAP+'px');
  text.style.writingMode=pageReader.vertical?'vertical-rl':'horizontal-tb';text.style.width=(spreadOn?pageW:width)+'px';text.style.marginLeft=text.style.marginRight='auto';text.style.marginTop=wide?READER_PAGE_BAR_TOP+'px':'';text.style.height=height+'px';
@@ -22150,14 +22199,26 @@ async function rebuildPages(){
  if(readerIsSafari()&&!pageReader.vertical){const lh=parseFloat(computed.lineHeight)||(parseFloat(computed.fontSize)||16)*1.8;measure.style.height=Math.max(80,height-Math.ceil(lh))+'px';}
  window.__measureInfo={h:height,mh:measure.style.height,w:measure.style.width,ff:computed.fontFamily,fs:computed.fontSize,lh:computed.lineHeight,ls:computed.letterSpacing};
  document.body.append(measure);text.style.width=width+'px';let model;
+ // 分けているあいだの目印（同じ大きさ・同じ本文なら、ほかのきっかけでは分け直さない）
+ const token={};pageReader.pendingTok=token;pageReader.pendingKey=L.lay+'|'+pageReader.key+'|'+readerSrcSig(pageReader.source);
  try{
   const prepared=await window.LineMakerPagination.prepare(pageReader.source,{width:(spreadOn?pageW:width)-16,height:height-32});
   if(generation!==pageReader.generation)return;
   model=new ReaderPaginator(prepared,measure,{vertical:pageReader.vertical});model.spread=spreadOn;model.pageW=pageW;pageReader.building=model;
-  await model.build();if(generation!==pageReader.generation)return;
-  pageReader.model=model;pageReader.offset=Math.min(pageReader.offset,Math.max(0,model.units.at(-1)?.offset||0));pageReader.index=model.pageAt(pageReader.offset);renderReaderCurrent();wrap.scrollTop=0;wrap.scrollLeft=0;updatePageControls();rememberPage(true);warmReaderNeighbors();
+  // 本文の字のフォントがまだなら、先に読みこむ（分けたあとで分け直さないように。待つのは 1.2 秒まで）
+  let flag=readerFontOk(L.spec,model.chars)?1:0;
+  if(!flag){await Promise.race([document.fonts.load(L.spec,model.chars).catch(()=>{}),new Promise(r=>setTimeout(r,1200))]);if(generation!==pageReader.generation)return;const L2=readerPageLayout();if(!L2||L2.lay!==L.lay){rebuildPages();return;}flag=readerFontOk(L.spec,model.chars)?1:0;}
+  const key=pageReader.pendingKey+'|'+flag;model.layoutKey=key;pageReader.layoutLay=L.lay;pageReader.layoutSpec=L.spec;
+  // 前に同じ形で分けた話なら、それを使う。ちがえば、読むページができたところで先に出して、残りは裏で分ける
+  const hit=readerPageCacheGet(key,model);let full;
+  if(hit)full=Promise.resolve(model);else{full=model.build();full.catch(()=>{});await model.readyAt(pageReader.offset);}
+  if(generation!==pageReader.generation)return;
+  pageReader.model=model;pageReader.index=model.pageAt(pageReader.offset);renderReaderCurrent();wrap.scrollTop=0;wrap.scrollLeft=0;updatePageControls();rememberPage(true);
+  await full;if(generation!==pageReader.generation)return;
+  pageReader.offset=Math.min(pageReader.offset,Math.max(0,model.units.at(-1)?.offset||0));
+  if(!hit)readerPageCachePut(key,model);updatePageControls();warmReaderNeighborsSoon();setTimeout(rebuildPagesIfChanged,0);
  }catch(error){if(generation!==pageReader.generation||error.message==='cancelled')return;pageReader.mode='scroll';pageReader.model=null;restoreScrollContent();updatePageControls();toast('この本文は画面内に収まらないため、スクロール表示に戻しました');}
- finally{measure.remove();if(pageReader.building===model)pageReader.building=null;}
+ finally{measure.remove();if(pageReader.building===model)pageReader.building=null;if(pageReader.pendingTok===token){pageReader.pendingTok=null;pageReader.pendingKey='';}}
 }
 // 話の境目：最後のページ → 次の話の扉 → 本文。戻るときは 本文の1ページ目 → 扉 → 前の話の最後のページ
 function renderReaderTitle(entry){const bk0=state.books.find(b=>b.id===state.currentBookId),hd0=entry&&entry.volId?vhTitleOf(volById(bk0,entry.volId),entry.chap.id):'';document.getElementById('reader-content-text').innerHTML=`<div class="chapter-edge chapter-edge-title">${hd0?'<div class="ce-head" style="font-size:1.05em;opacity:.75;letter-spacing:.06em">'+wEsc(localizeText(hd0,bk0))+'</div>':''}<div class="ce-title">${wEsc(localizeText(entry?.chap.title||'',state.books.find(b=>b.id===state.currentBookId)))}</div></div>`;}
@@ -22173,6 +22234,7 @@ function readerStep(direction,prepare=true){
  if(pageReader.edge==='title')return direction>0?{kind:'page',index:0}:chapter();
  const base=model.spread?pageReader.index-pageReader.index%2:pageReader.index,next=base+direction*(model.spread?2:1);
  if(next>=0&&next<model.pages.length)return {kind:'page',index:next};
+ if(direction>0&&!model.done)return null;   // まだ分けている途中：次の話へは行かない
  if(direction>0)return chapter();
  return adjacentReaderEntry(-1)?(readerTitleCardOn()?{kind:'title'}:chapter()):null;
 }
@@ -22198,7 +22260,7 @@ function commitReaderStep(step){
 }
 async function turnReaderPage(direction){
  if(!pagingActive()||!pageReader.model||readerTurning)return;
- const step=readerStep(direction);if(!step)return;const outgoing=captureReaderSheet();
+ const step=readerStep(direction);if(!step){const m=pageReader.model;if(direction>0&&m&&!m.done){try{await m.waitFor(m.pages.length);}catch{return;}if(pageReader.model===m&&!readerTurning)return turnReaderPage(direction);}return;}const outgoing=captureReaderSheet();
  if(step.kind==='chapter'){
   const record=step.record;let cancelled=false;readerTurning=true;finishReaderTurn=()=>{cancelled=true;readerTurning=false;finishReaderTurn=null;updatePageControls();};updatePageControls();
   try{await record.promise;if(cancelled)return;readerTurning=false;finishReaderTurn=null;}catch{if(!cancelled){cancelReaderTurn();toast('次の話を準備できませんでした');}return;}
@@ -22246,10 +22308,10 @@ function setupPaging(){
   const now=performance.now();if(readerTurning||now-wheelAt<450)return;wheelAt=now;turnReaderPage(e.deltaY>0?1:-1);
  },{passive:false});
  wrap.addEventListener('keydown',e=>{if(!pagingActive()||e.target!==wrap)return;if(e.key==='PageDown'||e.key==='PageUp'){e.preventDefault();turnReaderPage(e.key==='PageDown'?1:-1);}});
- let resizeTimer;new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(pagingActive())rebuildPages();},100);}).observe(wrap);
- document.fonts?.addEventListener('loadingdone',()=>{if(pagingActive())rebuildPages();});
- window.readerFontsChanged=(()=>{let t=0;return()=>{clearTimeout(t);t=setTimeout(()=>{if(pagingActive())rebuildPages();},250);};})();
- document.fonts?.ready?.then(()=>{if(pagingActive()&&pageReader.model)rebuildPages();});
+ let resizeTimer;new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(rebuildPagesIfChanged,100);}).observe(wrap);
+ document.fonts?.addEventListener('loadingdone',()=>rebuildPagesIfChanged());
+ window.readerFontsChanged=(()=>{let t=0;return()=>{clearTimeout(t);t=setTimeout(rebuildPagesIfChanged,250);};})();
+ document.fonts?.ready?.then(()=>rebuildPagesIfChanged());
  updatePageControls();
 }
 
@@ -22504,7 +22566,7 @@ function setupPaging(){
         // 最後まで読んだか：ページめくりは、最後のページ／スクロールは、いちばん下
         function readerAtEnd() {
             try {
-                if (typeof pagingActive === 'function' && pagingActive() && pageReader.model) return pageReader.index >= pageReader.model.pages.length - 1 && !pageReader.edge;
+                if (typeof pagingActive === 'function' && pagingActive() && pageReader.model) return !!pageReader.model.done && pageReader.index >= pageReader.model.pages.length - 1 && !pageReader.edge;
                 const w = document.getElementById('reader-body-wrap'); return !!w && w.scrollTop + w.clientHeight >= w.scrollHeight - 60;
             } catch (e) { return false; }
         }
