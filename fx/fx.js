@@ -108,7 +108,7 @@ function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}}
 const BLOCKS=new Set(['PC','掲示板','電光掲示板','手紙','カルテ','招待状','ステータス','目次','説明']);
 const INL=new Set(['狂','再読','塗る']);
 const TAGRE=/［(／?)([^\s］]+)([^］]*)］/g;
-function parseAttrs(s){const a={args:[]};s.trim().split(/[ \t]+/).filter(Boolean).forEach(tok=>{const i=tok.indexOf('=');if(i>0)a[tok.slice(0,i)]=tok.slice(i+1);else a.args.push(tok)});return a}
+function parseAttrs(s,tag){const a={args:[]};s=String(s||'');if(tag==='掲示板')s=s.replace(/(^|[ \t　])(題|板)=((?:(?![ \t　]+(?:[^ \t　=］]+=|明るい(?:[ \t　]|$)))[^］])*)/g,(m,ws,k,v)=>{a[k]=v.trim();return ws});s.trim().split(/[ \t]+/).filter(Boolean).forEach(tok=>{const i=tok.indexOf('=');if(i>0)a[tok.slice(0,i)]=tok.slice(i+1);else a.args.push(tok)});return a}
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const encA=a=>esc(JSON.stringify(a));
 const txt=s=>esc(s).replace(/湊/g,'<span class="nm">湊</span>').replace(/&gt;&gt;(\d+)/g,'<span class="anc">&gt;&gt;$1</span>');
@@ -116,7 +116,7 @@ function inline(text){
   let h='',last=0,m;TAGRE.lastIndex=0;
   while((m=TAGRE.exec(text))){
     h+=txt(text.slice(last,m.index));last=TAGRE.lastIndex;
-    const close=!!m[1],name=m[2],a=parseAttrs(m[3]);
+    const close=!!m[1],name=m[2],a=parseAttrs(m[3],m[2]);
     if(INL.has(name))h+=close?'</span>':`<span class="fxs" data-fx="${name}" data-a="${encA(a)}">`;
     else if(!close)h+=`<i class="mk" data-fx="${name}" data-a="${encA(a)}"></i>`;
   }
@@ -137,7 +137,7 @@ function renderPage(src){src=tagIn(src);
   for(let i=0;i<lines.length;i++){
     const L=lines[i].trim();if(!L)continue;
     const bm=L.match(/^［([^\s／］]+)([^］]*)］$/);
-    if(bm&&BLOCKS.has(bm[1])){const inner=[];i++;while(i<lines.length&&lines[i].trim()!=='［／'+bm[1]+'］'){inner.push(lines[i].trim());i++}h+=BR[bm[1]](parseAttrs(bm[2]),inner);continue}
+    if(bm&&BLOCKS.has(bm[1])){const inner=[];i++;while(i<lines.length&&lines[i].trim()!=='［／'+bm[1]+'］'){inner.push(lines[i].trim());i++}h+=BR[bm[1]](parseAttrs(bm[2],bm[1]),inner);continue}
     if(L.replace(TAGRE,'').trim()===''&&!/［(狂|再読|塗る|改変)[\s］]/.test(L)){h+=`<div class="mkrow">${inline(L)}</div>`;continue}
     h+=`<p>${inline(L)}</p>`;
   }
@@ -3605,7 +3605,7 @@ const TPL={
 };
 function findTpl(src){const out=[];
   for(const k in TPL){const t=TPL[k],nm=TAGSHOW[k]?`(?:${k}|${TAGSHOW[k]})`:k,re=t.block?new RegExp(`［${nm}([^］]*)］\\n([\\s\\S]*?)\\n［／${nm}］`,'g'):new RegExp(`［${nm}((?:\\s[^］]*)?)］`,'g');let m;
-    while((m=re.exec(src)))out.push({k,t,start:m.index,end:re.lastIndex,a:parseAttrs(m[1]),rows:t.block?m[2].split('\n').map(t.parse):[]})}
+    while((m=re.exec(src)))out.push({k,t,start:m.index,end:re.lastIndex,a:parseAttrs(m[1],k),rows:t.block?m[2].split('\n').map(t.parse):[]})}
   return out.sort((x,y)=>x.start-y.start)}
 function tplText(o){const t=o.t,a=o.a,parts=[TAGSHOW[o.k]||o.k,...(a.args||[])];
   for(const [key] of t.attrs||[])if(a[key])parts.push(`${key}=${spc(a[key])}`);
