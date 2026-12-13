@@ -530,7 +530,17 @@
         .wiki-sheet .wk-nav-h .wk-nav-x { flex: none; margin: -5px 12px -5px auto; border: 1px solid rgba(255,255,255,.5); border-radius: 99px; background: none; color: inherit; font-size: 12px; font-weight: 400; padding: 2px 11px; min-height: 28px; white-space: nowrap; } .wiki-sheet .wk-nav-h > span { min-width: 0; overflow-wrap: anywhere; } .wiki-sheet .wk-nav-h > small { flex: none; }
         .wiki-sheet .hb .wk-nav-h .wk-nav-x { color: var(--em); border-color: var(--hb-line); }
         .wiki-sheet .hb-ini { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 46px/1 var(--mi); color: var(--hb-acc); background: linear-gradient(var(--hb-soft), var(--in)); } .wiki-sheet .gm .hb-ini { color: var(--gl); background: color-mix(in srgb, var(--ge) 18%, var(--gk)); } .wiki-sheet .hb-nd .hb-ini { font-size: 26px; } .wiki-sheet .hb-nd-l .hb-ini { font-size: 34px; } .wiki-sheet .cs-m .hb-ini { font-size: 84px; } .wiki-sheet .gm-who .hb-ini { font-size: 28px; } .wiki-sheet .hb-fcr .hb-ini { font-size: 20px; } .wiki-sheet .hb-pc-l .hb-ini { font-size: 64px; } .wiki-sheet .hb-pcd .hb-ini { padding-bottom: 26%; }
-        .wiki-sheet .hb-porsw { display: inline-flex; gap: 7px; align-items: center; font-size: 13px; min-height: 32px; cursor: pointer; } .wiki-sheet .hb-porsw input { width: 18px; height: 18px; margin: 0; }
+        /* 36.4：TOP の絵（作った絵を1つずつ「出さない」か「自分の絵」に）・1枚の絵 */
+        .wiki-sheet .hb-art { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 6px 12px; } .wiki-sheet .hb-art > h4, .wiki-sheet .hb-art > .hb-mute, .wiki-sheet .hb-art > .hb-art-ft { grid-column: 1 / -1; margin: 0; }
+        .wiki-sheet .hb-shelf .hb-ar { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 10px; align-items: center; padding: 6px 8px; border: 1px solid #d9b56877; border-radius: 6px; background: var(--hb-soft); }
+        .wiki-sheet .hb-ar-th { grid-row: span 2; position: relative; width: 76px; height: 50px; overflow: hidden; border: 1px solid var(--gd); border-radius: 4px; background: var(--in); display: flex; align-items: center; justify-content: center; color: var(--hb-acc); font: 22px/1 var(--mi); }
+        .wiki-sheet .hb-ar-th > svg, .wiki-sheet .hb-ar-th > .hb-por { display: block; width: 100%; height: 100%; } .wiki-sheet .hb-ar-th.off > * { opacity: .28; filter: grayscale(.8); } .wiki-sheet .hb-ar-th .hb-ini { font-size: 24px; } .wiki-sheet .hb-ar-th .hb-ic { width: 26px; height: 26px; }
+        .wiki-sheet .hb-ar-n { min-width: 0; font-size: 12px; color: var(--hb-mute); line-height: 1.4; } .wiki-sheet .hb-ar-n b { font: 700 14px var(--mi); color: var(--hb-ink); margin-right: 6px; }
+        .wiki-sheet .hb-ar-sg { display: flex; flex-wrap: wrap; gap: 4px 5px; align-items: center; min-width: 0; } .wiki-sheet .hb .hb-shelf .hb-ar-sg button { min-height: 28px; padding: 0 11px; background: var(--in); color: var(--hb-ink); border-color: #d9b56899; } .wiki-sheet .hb .hb-shelf .hb-ar-sg button[aria-pressed="true"] { background: var(--bb); color: var(--bt); border-color: var(--gd); font-weight: 700; } .wiki-sheet .hb-ar-sg .hb-ps { flex: 1 1 230px; }
+        .wiki-sheet .hb-art-ft { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding-top: 7px; border-top: 1px dashed #d9b56899; font-size: 13px; } .wiki-sheet .hb-art-ft code { background: var(--hb-soft); padding: 0 5px; border-radius: 3px; }
+        .wiki-sheet .hb-nocn .hb-cn { display: none; }
+        .wiki-sheet .hb-one { margin: 0; } .wiki-sheet .hb-one .hb-img, .wiki-sheet .hb-tximg .hb-img { position: relative; inset: auto; display: block; min-height: 40px; } .wiki-sheet .hb-one .hb-img img, .wiki-sheet .hb-tximg .hb-img img { height: auto; object-fit: contain; border-radius: 4px; } .wiki-sheet .hb-one figcaption { margin-top: 6px; font-size: 13px; color: var(--hb-mute); text-align: center; } .wiki-sheet .hb-tximg { display: block; width: var(--w, 100%); max-width: 100%; margin: 6px 0; }
+        @media (max-width: 760px) { .wiki-sheet .hb-art { grid-template-columns: minmax(0, 1fr); } .wiki-sheet .hb-shelf .hb-ar { grid-template-columns: 60px minmax(0, 1fr); } .wiki-sheet .hb-ar-th { width: 60px; height: 42px; } }
         @media (max-width: 700px) { .wiki-sheet .wk-bk-f { grid-template-columns: repeat(3, 1fr); gap: 6px; } .wiki-sheet .wk-bk-f input { grid-column: 1 / -1; } .wiki-sheet .wk-bk-f select { font-size: 13px; padding: 4px; } .wiki-sheet #wk-bulkbar .wk-btn { font-size: 14px; padding: 6px 10px; flex: 1 1 auto; } }
         .wiki-sheet .ft-cap { font-size: 15px; color: #23594e; } .wiki-sheet .ft-sys .ft-tabs button { display: none; } .wiki-sheet .ft-sys .ft-ins > span { width: 62px; }
         @media (max-width: 860px) { .wiki-sheet .ft-cap { display: none; } .wiki-sheet .ft-sys .ft-tabs button { display: block; } .wiki-sheet .ft-sys .ft-tabs button[data-v="z"] { border-radius: 0 9px 9px 0; } .wiki-sheet .gm-ch { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 16px 6px; } .wiki-sheet .ft-sys .ft-ins > span { width: auto; } }
@@ -2955,6 +2965,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 36.4（2026-12-13）</b><br>TOP の「組み立てる」に「TOP の絵」を足しました。アプリが作った絵を1つずつ「出さない」か「自分の絵」にできます（景色・四すみの花・枠の角の飾り・人物の顔・仮の地図・題の右の人物）。「出さない」にした景色は、色だけの空になります。人物の顔の切りかえ（前のチェック）は、この表に移りました。新しい部品「1枚の絵」で、好きな絵を1枚置けます。自由ブロックに「![[絵の名前]]」と書くと、画像の棚の絵が出ます（「![[絵の名前|50%]]」で幅も）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.3（2026-12-13）</b><br>Wiki に、正体がわかる演出を足しました。項目に「- 正体：[[本当の名前]] {{9話から}}」と書きます。前からの書き方「- 同一人物：[[名前]]（正体） {{9話から}}」でも動きます。表示する時点がその話まで来てページを開くと、その端末で1回だけ演出が出ます。画面がくずれて名前とタブの字が化け、前の名前に線が引かれて本当の名前に変わります。そのあとは、名前とタブが本当の名前になります（例：カイ（仮面の男）・カイ（素顔））。ページは別々のままです。名前の横の「▶ もう一度」で、また見られます。動きを減らす設定の端末では、くずれと字化けを出しません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.2（2026-12-13）</b><br>iPad などの Safari で、ページめくりのページの下の1〜3行が見えないことがあったのを直しました。36.1 で、字体を読みこんでいる途中にページを分けて、そのままにしていたためです。読みこんでいる途中なら少し待ってから分け、間に合わなかったときは読みこみのあとで分け直します。36.1 に書いた「切れ目は今までと同じ」は、パソコンの Chrome と Edge でのことでした。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.1（2026-12-13）</b><br>ページめくりで長い話を開いたとき、読むページができたところで先に出すようにしました。残りは裏で分けるので、それまではページ数に「約」が付きます。開いたときに同じ話を2〜3回分け直していたのをやめ、1ページの切れ目をさがす回数も減らしました。切れ目は今までと同じです。同じ話を同じ設定で開き直すと、すぐに出ます。隣の話の準備は少しあとにして、めくり始めに止まりにくくしました。</div>
@@ -15394,6 +15405,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             S += '<path d="M0 420L120 320L210 380L330 290L450 390L560 330L700 400L820 340L960 400L1090 310L1280 400V760H0Z" fill="' + K.far + '" opacity=".75"/><g opacity=".6">' + hubCastle(560, 430, .42, K.fc, K.fc, false, q) + '</g><path d="M0 470Q200 400 420 452T860 430T1280 420V760H0Z" fill="' + K.h1 + '"/>' + hubCastle(884, 470, .86, 'url(#hbca)', K.rf, true, q) + '<path d="M420 760Q640 560 880 490T1280 462V760Z" fill="' + K.h2 + '"/><path d="M0 560Q300 480 640 540T1280 530V760H0Z" fill="' + K.h3 + '"/></svg>';
             return hubScnC[sty] = S;
         }
+        // 36.4：景色を出さないときの、色だけの空（自分の絵の下にもしく）
+        function hubSky(sty) { const sk = (HUB_SCN[sty] || { sk: ['#040a18', '#0b2b52', '#1c6aa6', '#0b2b52', '#08203d', '#08203d'] }).sk; return '<svg class="hb-scn" viewBox="0 0 1280 760" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hbsky" x1="0" y1="0" x2="0" y2="1">' + sk.map((c, i) => '<stop offset="' + [0, .3, .5, .62, .8, 1][i] + '" stop-color="' + c + '"/>').join('') + '</linearGradient></defs><rect width="1280" height="760" fill="url(#hbsky)"/></svg>'; }
         // 手前の花（左右の上と、下のすみ）
         const hubFlwC = {};
         // 34.5：バラ（乙女ゲームの見た目）
@@ -15436,7 +15449,6 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const ok = !n || wSave(WIKI_KEY, all) !== false; if (n) driveDirty(); const sc = document.getElementById('wiki-body').scrollTop; wikiRender(); document.getElementById('wiki-body').scrollTop = sc;
             toast(!ok ? '保存できませんでした' : off ? '作った絵を出さないようにしました' + (n > 1 ? '（ほかの作品の TOP も同じです）' : '') : '作った絵を出すようにしました' + (n > 1 ? '（ほかの作品の TOP も同じです）' : ''));
         }
-        const hubPorSw = c => '<label class="hb-porsw"><input type="checkbox" class="hb-por-on"' + (hubPorOff(c.m) ? '' : ' checked') + '>絵のない人に、作った絵を出す</label>';
         function hubPor(c, e, q) { return '<span class="hb-por">' + (hubPorOff(c.m) ? '<span class="hb-ini" aria-hidden="true">' + (q ? '？' : wEsc(hubIni(e.name))) + '</span>' : hubBust(e, q)) + (q ? '' : hubImg(c, hubFaceName(c, e), '')) + '</span>'; }
         function hubHydrate() {
             if (!window.ImgShelf) return;
@@ -15475,7 +15487,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 棚で名前を変えたら、TOP でえらんだ絵の名前も合わせる
         function hubImgRename(bookId, from, to) {
             const m = hubCopy(bookId); if (!m || from === to) return; let ch = false;
-            for (const b of m.blocks.concat(...(m.hist || []).map(x => x.blocks || []))) for (const k of ['bg', 'fig', 'p1', 'p2', 'p3', 'p4']) if (b.opt && b.opt[k] === from) { b.opt[k] = to; ch = true; }
+            for (const b of m.blocks.concat(...(m.hist || []).map(x => x.blocks || []))) { for (const k of ['bg', 'fig', 'p1', 'p2', 'p3', 'p4', 'img']) if (b.opt && b.opt[k] === from) { b.opt[k] = to; ch = true; }
+                if (b.opt && typeof b.opt.text === 'string' && b.opt.text.includes('![[' + from)) { const t2 = b.opt.text.split('![[' + from + ']]').join('![[' + to + ']]').split('![[' + from + '|').join('![[' + to + '|'); if (t2 !== b.opt.text) { b.opt.text = t2; ch = true; } } }
+            { const a = hubArt(m); if (a.mapImg === from) { m.look = Object.assign({}, m.look, { art: Object.assign({}, a, { mapImg: to }) }); ch = true; } }
             for (const k of Object.keys(m.faces || {})) if (m.faces[k] === from) { m.faces[k] = to; ch = true; }
             if (ch) hubPut(bookId, m);
         }
@@ -15537,7 +15551,39 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 組み立て中の「人物の絵」：だれに、棚のどの絵を出すか
         function hubFacesPanel(c) {
             const ns = hubPicNames(c.bookId), ps = c.vis.filter(e => /人物|キャラ/.test(e.category || '') && !wikiIsSub(c.entries, e)).slice(0, 60);
-            return '<div class="hb-shelf hb-fcs"><h4>人物の絵</h4><div class="hb-mute">主な登場人物・相関図・人物の要約に出す絵です。えらばない人は、' + (hubPorOff(c.m) ? '名前の頭の1文字' : '作った絵') + 'になります（上の「絵のない人に、作った絵を出す」で変わります）。ここから入れた絵は、小さくした絵がほかの端末にも届きます。</div>' + (ps.length ? ps.map(e => '<div class="hb-fcr">' + hubPor(c, e) + '<b>' + wEsc(e.name) + '</b>' + hubPicSel(c, ns, (c.faces || {})[e.id] || '', 'data-face="' + wEsc(e.id) + '"', true) + '</div>').join('') : '<div class="hb-mute">人物のページがまだありません</div>') + '</div>';
+            return '<div class="hb-shelf hb-fcs"><h4>人物の絵</h4><div class="hb-mute">主な登場人物・相関図・人物の要約に出す絵です。えらばない人は、' + (hubPorOff(c.m) ? '名前の頭の1文字' : '作った絵') + 'になります（「TOP の絵」の「人物の顔」で変わります）。ここから入れた絵は、小さくした絵がほかの端末にも届きます。</div>' + (ps.length ? ps.map(e => '<div class="hb-fcr">' + hubPor(c, e) + '<b>' + wEsc(e.name) + '</b>' + hubPicSel(c, ns, (c.faces || {})[e.id] || '', 'data-face="' + wEsc(e.id) + '"', true) + '</div>').join('') : '<div class="hb-mute">人物のページがまだありません</div>') + '</div>';
+        }
+        // 36.4：TOP の絵。アプリが作った絵を、1つずつ「出さない」か「自分の絵」にする（m.look.art。景色と題の右の人物の絵は、タイトルカードの bg・fig。人物の顔は 34.6 のとおり、全部の作品で同じ）
+        const hubArt = m => (m && m.look && m.look.art) || {};
+        function hubArtPick(m, k, t0) {   // えらんだもの
+            const a = hubArt(m)[k], o = (t0 && t0.opt) || {};
+            if (k === 'scn') return /^(gen|off|own)$/.test(a || '') ? a : o.bg ? 'own' : 'gen';
+            if (k === 'fig') return /^(none|own)$/.test(a || '') ? a : o.fig ? 'own' : 'none';
+            if (k === 'map') return /^(off|own)$/.test(a || '') ? a : 'gen';
+            return a === 'off' ? 'off' : 'on';
+        }
+        function hubArtShown(m, k, t0) {   // 出すもの（自分の絵をまだえらんでいないときは、作った絵）
+            const p = hubArtPick(m, k, t0), o = (t0 && t0.opt) || {};
+            if (k === 'scn') return p === 'own' && !o.bg ? 'gen' : p;
+            if (k === 'fig') return p === 'own' && o.fig ? 'own' : 'none';
+            if (k === 'map') return p === 'own' && !hubArt(m).mapImg ? 'gen' : p;
+            return p;
+        }
+        function hubArtPanel(c, t0, sty) {
+            const m = c.m, ns = hubPicNames(c.bookId), tb = t0 ? 'data-b="' + wEsc(t0.id) + '" ' : '', rows = [];
+            const rn = (x, p) => String(x || '').replace(/ class="hb-(scn|flw|land)[^"]*"/g, '').replace(/ data-w="page" data-id="[^"]*"/g, '').replace(/(id="|url\(#|href="#)(hb\w+)/g, '$1' + p + '_$2');
+            const sg = (k, cur, a, more) => '<span class="hb-ar-sg">' + a.map(([v, t]) => '<button type="button" data-w="hub-art-set" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (v === cur) + '">' + t + '</button>').join('') + (more || '') + '</span>';
+            const row = (k, th, off, name, note, body) => '<div class="hb-ar" data-art="' + k + '"><span class="hb-ar-th' + (off ? ' off' : '') + '" aria-hidden="true">' + th + '</span><span class="hb-ar-n"><b>' + name + '</b>' + note + '</span>' + body + '</div>';
+            { const p = hubArtPick(m, 'scn', t0), bg = t0 && (t0.opt || {}).bg, th = p === 'own' && bg ? hubImg(c, bg, '', true) : rn(p === 'off' ? hubSky(sty) : hubScene(sty), 'ta');
+                rows.push(row('scn', th, false, '景色', t0 ? 'タイトルカードの背景' : 'いちばん上の景色（自分の絵は、タイトルカードを出すと使えます）', sg('scn', p, [['gen', '作った絵'], ['off', '出さない'], ['own', '自分の絵']].filter(x => t0 || x[0] !== 'own'), p === 'own' && t0 ? hubPicSel(c, ns, bg || '', tb + 'data-k="bg" aria-label="景色の絵"') : ''))); }
+            { const f = hubFlowers(sty); if (f) { const p = hubArtPick(m, 'flw'); rows.push(row('flw', rn(f.slice(0, f.indexOf('</svg>') + 6), 'tf'), p === 'off', '四すみの花', '景色の下と、いちばん下の花', sg('flw', p, [['on', '出す'], ['off', '出さない']]))); } }
+            { const p = hubArtPick(m, 'cn'); rows.push(row('cn', '<svg viewBox="0 0 76 50"><rect x="6" y="6" width="90" height="60" rx="3" fill="none" stroke="url(#hbgd)" stroke-opacity=".5"/><use href="#hbcn" x="1" y="1" width="30" height="30"/></svg>', p === 'off', '枠の角の飾り', '部品の四すみの金の飾り', sg('cn', p, [['on', '出す'], ['off', '出さない']]))); }
+            { const off = hubPorOff(m), e = c.vis.find(x => /人物|キャラ/.test(x.category || '')) || { id: 'x', name: '人' };
+                rows.push(row('por', '<span class="hb-por">' + (off ? '<span class="hb-ini">' + wEsc(hubIni(e.name)) + '</span>' : hubBust(e)) + '</span>', false, '人物の顔', '絵を入れていない人の顔（全部の作品で同じ）', sg('por', off ? 'ini' : 'gen', [['gen', '作った絵'], ['ini', '頭の1文字']], '<button type="button" data-w="hub-faces">' + (wikiState.hubFaces ? '人ごとの絵を閉じる' : '人ごとに選ぶ ›') + '</button>'))); }
+            { const p = hubArtPick(m, 'map'), mi = hubArt(m).mapImg, lm = hubLandMap(c), th = p === 'own' && mi ? hubImg(c, mi, '', true) : lm ? rn(lm.slice(0, lm.indexOf('</svg>') + 6), 'tm') : hubIc('pin');
+                rows.push(row('map', th, p === 'off', '仮の地図', '地図の絵がないときの、名前だけの地図', sg('map', p, [['gen', '作った絵'], ['off', '出さない'], ['own', '自分の絵']], p === 'own' ? hubPicSel(c, ns, mi || '', 'data-art="mapImg" aria-label="地図の絵"') : ''))); }
+            if (t0) { const p = hubArtPick(m, 'fig', t0), fg = (t0.opt || {}).fig; rows.push(row('fig', p === 'own' && fg ? hubImg(c, fg, '', true) : '＋', false, '題の右の人物', '大きな人物の絵（立ち絵など）', sg('fig', p, [['none', 'なし'], ['own', '自分の絵']], p === 'own' ? hubPicSel(c, ns, fg || '', tb + 'data-k="fig" aria-label="題の右の人物の絵"') : ''))); }
+            return '<div class="hb-shelf hb-art"><h4>TOP の絵</h4><div class="hb-mute">アプリが作った絵を、1つずつ「出さない」か「自分の絵」にできます。この作品の TOP だけに効きます（人物の顔は、全部の作品で同じです）。自分の絵は、画像の棚から選ぶか「＋ 絵を入れる」で入れます。ここから入れた絵は、小さくした絵がほかの端末にも届きます。</div>' + rows.join('') + '<div class="hb-art-ft"><span>好きな所に絵を置く：部品「1枚の絵」か、自由ブロックに <code>![[絵の名前]]</code> と書きます</span><button type="button" data-w="hub-add" data-t="pic1">＋ 1枚の絵を足す</button></div></div>';
         }
         function hubPicSel(c, ns, v, at, face) { const o = v && v !== '-' && !ns.includes(v) ? ns.concat([v]) : ns; return '<span class="hb-ps"><select class="hb-pick" ' + at + '><option value="">' + (face ? '（おまかせ）' : '（使わない）') + '</option>' + (face ? '<option value="-"' + (v === '-' ? ' selected' : '') + '>絵を使わない</option>' : '') + o.map(n => '<option value="' + wEsc(n) + '"' + (n === v ? ' selected' : '') + '>' + wEsc(n) + '</option>').join('') + '</select><span class="hb-up">＋ 絵を入れる<input type="file" class="hb-file" accept="image/*" ' + at + '></span></span>'; }
         function hubIni(name) { const t = [...String(name || '').replace(/^[\s「『【（(\[]+/, '')]; return t[0] || '？'; }
@@ -15665,13 +15711,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // ----- 部品の棚。opts：[欄の名前, 見出し, 種類（'area'＝長い文／配列＝えらぶ／'entry'＝項目／'entry:人物'＝その種類の項目／'map'＝地図）] -----
         const HUB_SHELVES = ['基本', '時間・物語', 'ゲーム・システム', '関係・構造', 'Wikiの基本'], HUB_SYS_BTN = '<div class="hb-btns"><button type="button" data-w="fate-sys">✎ システムの記録を書く</button></div>', HUB_SYS_OPT = k => [['win', 'どれを（空なら全部）', 'sys:' + k], ['look', '窓の見た目', SYS_LOOKS.map(x => x[1])]];
         const HUB_FATE_BTN = '<div class="hb-btns"><button type="button" data-w="fate">✎ 運命の記録を書く</button></div>', HUB_FATE_T = /^(branch|fate|board)$/;
+        // 自由ブロックの文：[[名前]] をリンクに
+        function hubTextLinks(c, t) { return wEsc(t).replace(/\[\[([^\]]+)\]\]/g, (m, nm) => { const e = c.vis.find(x => wEsc(x.name) === nm || (x.aliases || []).some(a => wEsc(a) === nm)); return e ? '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(e.id) + '">' + nm + '</button>' : nm; }).replace(/\n/g, '<br>'); }
         const HUB_MODS = {
             title: { name: 'タイトルカード（表紙）', shelf: '基本', w: 'full', bare: true, opts: [['sub', '小さな英字（例：Record of Return）'], ['copy', 'キャッチコピー', 'area'], ['intro', '作品の紹介（左の「作品概要」。空なら、部のあらすじから）', 'area'], ['bg', '背景の絵（空なら、描いた景色）', 'pic'], ['fig', '人物の大きな絵（題の右）', 'pic']], render: (c, b) => {
                 const bk = c.book || {}, o = b.opt || {}, tags = [bk.genre].concat(bk.tags || []).map(x => String(x || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i), intro = hubIntro(c, b);
                 const max = c.book ? epMax(bk) : 0, cur = c.cur, pct = max && cur ? Math.min(100, Math.round(cur / max * 1000) / 10) : 0, L = [...String(bk.title || '')].length;
                 const rows = [['ジャンル', tags.length ? '<span class="hb-tags">' + tags.map(t => '<span>' + wEsc(t) + '</span>').join('') + '</span>' : ''], ['作者', wEsc(bk.author || '')], ['話数', max ? '全' + max + '話' : ''], ['状態', c.book ? (cur ? (cur >= max ? '最新話まで読了' : '読書中（' + wEsc(epLabel(bk, cur)) + 'まで）') : 'まだ読んでいない') : '']].filter(r => r[1]);
-                let h = '<div class="hb-hero' + (o.fig ? ' hb-hero-f' : '') + '"><div class="hb-fr hb-ov"><div class="hb-h">' + hubIc('crown') + '<b>作品概要</b></div>' + (intro ? '<p>' + wEsc(intro).replace(/\n/g, '<br>') + '</p>' : '') + '<dl>' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('') + '</dl>' + HUB_CN + '</div>'
-                    + '<div class="hb-ttl">' + HUB_ORN[0] + '<div class="hb-t-name" style="--fs:' + (L <= 7 ? 66 : L <= 10 ? 54 : L <= 15 ? 42 : 32) + 'px">' + wEsc(bk.title || '') + '</div>' + (o.sub ? '<div class="hb-t-sub">' + wEsc(o.sub) + '</div>' : '') + HUB_ORN[1] + (o.copy ? '<div class="hb-t-copy">' + wEsc(o.copy).replace(/\n/g, '<br>') + '</div>' : '') + '</div>' + (o.fig ? hubImg(c, o.fig, 'hb-fig', true) : '') + '</div>';
+                const fg = hubArtShown(c.m, 'fig', b) === 'own';
+                let h = '<div class="hb-hero' + (fg ? ' hb-hero-f' : '') + '"><div class="hb-fr hb-ov"><div class="hb-h">' + hubIc('crown') + '<b>作品概要</b></div>' + (intro ? '<p>' + wEsc(intro).replace(/\n/g, '<br>') + '</p>' : '') + '<dl>' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('') + '</dl>' + HUB_CN + '</div>'
+                    + '<div class="hb-ttl">' + HUB_ORN[0] + '<div class="hb-t-name" style="--fs:' + (L <= 7 ? 66 : L <= 10 ? 54 : L <= 15 ? 42 : 32) + 'px">' + wEsc(bk.title || '') + '</div>' + (o.sub ? '<div class="hb-t-sub">' + wEsc(o.sub) + '</div>' : '') + HUB_ORN[1] + (o.copy ? '<div class="hb-t-copy">' + wEsc(o.copy).replace(/\n/g, '<br>') + '</div>' : '') + '</div>' + (fg ? hubImg(c, o.fig, 'hb-fig', true) : '') + '</div>';
                 if (c.book) {
                     const fl = getFlatChapters(bk), nn = epNumbers(bk, fl), i = nn.indexOf(cur), tl = i >= 0 ? String(fl[i].chap.title || '').trim() : '', p = hubPosNow(c), wn = p ? hubWorldName(c, p.world) : '', oc = p && p.after ? (c.story.occ || []).find(x => x.id === p.after) : null, on = oc && hubVis(c, oc) ? hubOccName(c, oc) + 'のあと' : '', nx = c.story ? hubNext(c) : null;
                     const cell = (ic, lab, v, cls) => '<div class="hb-pg' + (cls || '') + '">' + hubIc(ic) + '<div><small>' + wEsc(lab) + '</small><b>' + wEsc(v) + '</b></div></div>';
@@ -15685,6 +15734,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 return '<div class="hb-menu">' + hubCatCounts(c).slice(0, 6).map(([k, v]) => row('hub-cat', ' data-c="' + wEsc(k) + '"', hubCatIc(k), hubCatName(k), v + '件')).join('') + hubTools2(c).map(t => row(t[0], '', t[2], t[1], '')).join('') + row('hub-all', '', 'grid', 'すべての項目・道具', '') + '</div>';
             } },
             pics: { name: '並べた絵（画像の棚から）', shelf: '基本', w: 'half', opts: [['p1', '1枚目', 'pic'], ['p2', '2枚目', 'pic'], ['p3', '3枚目', 'pic'], ['p4', '4枚目', 'pic']], render: (c, b) => { const o = b.opt || {}, a = ['p1', 'p2', 'p3', 'p4'].map(k => o[k]).filter(Boolean); return a.length ? '<div class="hb-pics" style="--n:' + a.length + '">' + a.map(n => hubImg(c, n, 'hb-pic', true)).join('') + '</div>' : ''; } },
+            pic1: { name: '1枚の絵', shelf: '基本', w: 'half', opts: [['img', '絵', 'pic'], ['cap', '絵の下の文（空なら出さない）'], ['frame', '枠と見出し', ['出す', '出さない']]], bare: b => (b.opt || {}).frame === '出さない', render: (c, b) => {
+                const o = b.opt || {}; if (!o.img) return wikiState.hubEdit ? '<div class="hb-mute">「設定」で、絵をえらぶか「＋ 絵を入れる」で入れると出ます</div>' : '';
+                return '<figure class="hb-one">' + hubImg(c, o.img, '', true) + (o.cap ? '<figcaption>' + wEsc(o.cap) + '</figcaption>' : '') + '</figure>';
+            } },
             now: { name: '今の状況', shelf: '基本', w: 'half', render: c => {
                 const bk = c.book; if (!bk) return '';
                 const max = epMax(bk), cur = c.cur, pct = max && cur ? Math.min(100, Math.round(cur / max * 1000) / 10) : 0, fl = getFlatChapters(bk), nn = epNumbers(bk, fl), i = nn.indexOf(cur), ch = i >= 0 ? fl[i].chap : null, rows = [];
@@ -15707,9 +15760,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (!out.length) return '<div class="hb-mute">まだ記録がありません（話を最後まで読むと残ります）</div>';
                 return out.map(x => { const n = epNo(bk, x.c); return '<button type="button" class="hb-row" data-w="hub-ch" data-ch="' + wEsc(x.c) + '"><span>' + wEsc(n ? epLabel(bk, n) : '') + '</span><b>' + wEsc(x.t || '') + '</b><span>' + wEsc(String(x.d || '').slice(5).replace('-', '/')) + '</span></button>'; }).join('');
             } },
-            text: { name: '自由ブロック（文・リンク）', shelf: '基本', w: 'full', opts: [['text', '文（[[名前]] と書くと、そのページへのリンク）', 'area']], render: (c, b) => {
+            text: { name: '自由ブロック（文・リンク）', shelf: '基本', w: 'full', opts: [['text', '文（[[名前]] と書くと、そのページへのリンク。![[絵の名前]] と書くと、画像の棚の絵）', 'area']], render: (c, b) => {
                 const t = String((b.opt || {}).text || '').trim(); if (!t) return '<div class="hb-mute">「組み立てる」の「設定」で、文を入れられます</div>';
-                return '<div class="hb-text">' + wEsc(t).replace(/\[\[([^\]]+)\]\]/g, (m, nm) => { const e = c.vis.find(x => wEsc(x.name) === nm || (x.aliases || []).some(a => wEsc(a) === nm)); return e ? '<button type="button" class="wk-nl" data-w="page" data-id="' + wEsc(e.id) + '">' + nm + '</button>' : nm; }).replace(/\n/g, '<br>') + '</div>';
+                const L = t.split(/(!\[\[[^\]\n]+\]\])/);
+                return '<div class="hb-text">' + L.map((x, i) => { if (i % 2) { const tk = imgTok(x.slice(3, -2)); return '<span class="hb-tximg"' + (tk.size ? ' style="--w:' + tk.size + '%"' : '') + '>' + hubImg(c, tk.name, '', true) + '</span>'; } if (i) x = x.replace(/^\n/, ''); if (i < L.length - 1) x = x.replace(/\n$/, ''); return hubTextLinks(c, x); }).join('') + '</div>';
             } },
             head: { name: '見出し（セクション）', shelf: '基本', w: 'full', opts: [['fold', 'はじめからたたむ', ['いいえ', 'はい']]] },
             fate: { name: '運命の変化（物語の記録）', shelf: '時間・物語', w: 'full', opts: [['mode', '最初に出す見方', ['並べて比較', '変化だけ', '世界の流れ']]], render: (c, b) => { const h = hubFateHtml(c, b); return h && h + HUB_FATE_BTN; } },
@@ -15759,7 +15813,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             search: { name: '検索', shelf: 'Wikiの基本', w: 'half', render: () => '<div class="hb-search"><input type="text" class="hb-q" placeholder="Wiki の中をさがす（名前・別の呼び方・本文）" enterkeyhint="search"><button type="button" data-w="hub-q">さがす</button></div>' },
             cats: { name: 'Wiki カテゴリ', shelf: 'Wikiの基本', w: 'full', more: () => 'data-w="hub-all"', render: c => wikiPortalHtml(c.bookId, c.entries) },
             map: { name: '世界観・地図', shelf: 'Wikiの基本', w: 'quarter', opts: [['map', 'どの地図', 'map']], more: (b, c) => wikiMaps(c.bookId).some(m => wikiMapShown(m, c.cur)) ? 'data-w="mapsee" data-map="' + wEsc((b.opt || {}).map || '') + '"' : 'data-w="map"', moreT: () => '地図 ›', render: (c, b) => {
-                const ms = wikiMaps(c.bookId).filter(m => wikiMapShown(m, c.cur)); if (!ms.length) return hubLandMap(c);
+                const ms = wikiMaps(c.bookId).filter(m => wikiMapShown(m, c.cur)); if (!ms.length) { const k = hubArtShown(c.m, 'map'); return k === 'off' ? '' : k === 'own' ? '<figure class="hb-one">' + hubImg(c, hubArt(c.m).mapImg, '', true) + '</figure>' : hubLandMap(c); }
                 const m = ms.find(x => x.id === (b.opt || {}).map) || ms[0], col = wikiMapColors(c.entries, m);
                 const pins = (m.pins || []).filter(p => wikiMapShown(p, c.cur)).map(p => { const ow = wikiMapOwner(c.entries, m, p, c.cur); return '<button type="button" class="hb-pin" style="left:' + (Number(p.x) * 100).toFixed(2) + '%;top:' + (Number(p.y) * 100).toFixed(2) + '%;background:' + ((ow && col.get(ow.key)) || '#666') + '" data-w="mapsee" data-map="' + wEsc(m.id) + '" data-id="' + wEsc(p.to || '') + '" title="' + wEsc(p.name || '') + '" aria-label="' + wEsc(p.name || '場所') + '"></button>'; }).join('');
                 return '<div class="hb-map"><div class="wk-img" data-book="' + wEsc(c.bookId) + '" data-img="' + wEsc(m.img || '') + '"></div>' + pins + '</div><div class="hb-mute">' + wEsc(m.name || '') + '</div>';
@@ -15785,7 +15839,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         };
         // 部品ごとの見出しの色と印。色は役目を表す（進み＝緑青、人＝朱、運命＝紫、関係＝青、地図＝緑、数＝黄土、ほか＝灰）
         // 見出しの印と、明るい紙の枠にする部品。見た目の型は、景色・枠・文字の色をまとめて替える
-        const HUB_LOOK = { grmap: 'route', gchar: 'star', gend: 'branch', garea: 'route', gparty: 'users', gstatus: 'user', groute: 'star', gcount: 'clock', gquest: 'flag', gboard: 'chart', toc: 'list', pics: 'star', now: 'book', info: 'info', stats: 'chart', readlog: 'list', text: 'pen', branch: 'branch', fate: 'branch', chron: 'clock', board: 'route', medals: 'crown', person: 'user', graph: 'graph', tree: 'tree', cards: 'users', search: 'search', cats: 'grid', map: 'pin', archive: 'archive', recent: 'bolt', often: 'star' };
+        const HUB_LOOK = { grmap: 'route', gchar: 'star', gend: 'branch', garea: 'route', gparty: 'users', gstatus: 'user', groute: 'star', gcount: 'clock', gquest: 'flag', gboard: 'chart', toc: 'list', pics: 'star', pic1: 'star', now: 'book', info: 'info', stats: 'chart', readlog: 'list', text: 'pen', branch: 'branch', fate: 'branch', chron: 'clock', board: 'route', medals: 'crown', person: 'user', graph: 'graph', tree: 'tree', cards: 'users', search: 'search', cats: 'grid', map: 'pin', archive: 'archive', recent: 'bolt', often: 'star' };
         const HUB_LT = new Set(['recent', 'often', 'chron', 'archive', 'readlog', 'info', 'stats', 'cats']);
         const HUB_STYLES = [['archive', '夜空の城（紫と金）'], ['court', '夕焼けの宮殿（赤と金）'], ['idol', '朝の空（水色とピンク）'], ['plain', '緑の丘（生成りと金）'], ['otome', 'バラ園の舞踏会（薄紅と金）'], ['game', '青い光の塔（紺と水色）']], HUB_DARK = /^(archive|court|game)$/;
         const HUB_SPAN = { full: 24, twothird: 16, half: 12, third: 8, quarter: 6, fifth: 5 };
@@ -15841,8 +15895,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const m = hubMain(bookId), book = wikiBook(), entries = wikiEntries(bookId), ed = !!wikiState.hubEdit, fold = wikiState.hubFold || (wikiState.hubFold = {});
             const c = { bookId, book, entries, cur: wikiEpisode(bookId) || 0, vis: entries.filter(e => !wikiHiddenNow(bookId, e)), story: wikiStory(bookId), m, faces: m.faces || {} };
             const style = (m.look && m.look.style) || 'plain', sty = HUB_STYLES.some(s => s[0] === style) ? style : 'plain', t0 = m.blocks.find(b => b.type === 'title' && !b.hide);
-            let h = '<div class="hb hb-s-' + wEsc(sty) + (HUB_DARK.test(sty) ? ' hb-dark' : '') + (ed ? ' hb-ed' : '') + '">' + HUB_DEFS + '<div class="hb-sc' + (t0 ? '' : ' hb-sc-s') + '">' + hubScene(sty) + (t0 ? hubImg(c, (t0.opt || {}).bg, 'hb-bgi', true) : '') + '</div><div class="hb-low" style="background-image:' + hubDust(sty) + ',var(--low)"></div>' + hubFlowers(sty) + '<div class="hb-in">' + hubNavbar(c, ed);
-            if (ed) h += '<div class="hb-edbar"><b>組み立て中</b><label>見た目 <select id="hb-style">' + HUB_STYLES.map(s => '<option value="' + s[0] + '"' + (s[0] === style ? ' selected' : '') + '>' + wEsc(s[1]) + '</option>').join('') + '</select></label><button type="button" data-w="hub-shelf">' + (wikiState.hubShelf ? '部品の棚を閉じる' : '＋ 部品を足す') + '</button><button type="button" data-w="hub-faces">' + (wikiState.hubFaces ? '人物の絵を閉じる' : '人物の絵') + '</button>' + hubPorSw(c) + '<button type="button" data-w="hub-done">できた</button><button type="button" data-w="hub-off">TOP を使わない</button></div>';
+            const sm = hubArtShown(m, 'scn', t0);
+            let h = '<div class="hb hb-s-' + wEsc(sty) + (HUB_DARK.test(sty) ? ' hb-dark' : '') + (ed ? ' hb-ed' : '') + (hubArtShown(m, 'cn') === 'off' ? ' hb-nocn' : '') + '">' + HUB_DEFS + '<div class="hb-sc' + (t0 ? '' : ' hb-sc-s') + (sm === 'gen' ? '' : ' hb-sc-' + sm) + '">' + (sm === 'gen' ? hubScene(sty) : hubSky(sty)) + (sm === 'own' ? hubImg(c, (t0.opt || {}).bg, 'hb-bgi', true) : '') + '</div><div class="hb-low" style="background-image:' + hubDust(sty) + ',var(--low)"></div>' + (hubArtShown(m, 'flw') === 'off' ? '' : hubFlowers(sty)) + '<div class="hb-in">' + hubNavbar(c, ed);
+            if (ed) h += '<div class="hb-edbar"><b>組み立て中</b><label>見た目 <select id="hb-style">' + HUB_STYLES.map(s => '<option value="' + s[0] + '"' + (s[0] === style ? ' selected' : '') + '>' + wEsc(s[1]) + '</option>').join('') + '</select></label><button type="button" data-w="hub-shelf">' + (wikiState.hubShelf ? '部品の棚を閉じる' : '＋ 部品を足す') + '</button><button type="button" data-w="hub-faces">' + (wikiState.hubFaces ? '人物の絵を閉じる' : '人物の絵') + '</button><button type="button" data-w="hub-art">' + (wikiState.hubArt ? 'TOP の絵を閉じる' : 'TOP の絵') + '</button><button type="button" data-w="hub-done">できた</button><button type="button" data-w="hub-off">TOP を使わない</button></div>';
+            if (ed && wikiState.hubArt) h += hubArtPanel(c, t0, sty);
             if (ed && wikiState.hubFaces) h += hubFacesPanel(c);
             if (ed && wikiState.hubShelf) h += '<div class="hb-shelf">' + HUB_SHELVES.map(s => '<h4>' + wEsc(s) + '</h4><div>' + Object.keys(HUB_MODS).filter(k => HUB_MODS[k].shelf === s).map(k => '<button type="button" data-w="hub-add" data-t="' + k + '">＋ ' + wEsc(HUB_MODS[k].name) + '</button>').join('') + '</div>').join('') + '<div class="hb-mute" style="margin-top:6px">足した部品は、いちばん下に入ります。同じ部品を何個でも置けます。</div></div>';
             let hiding = false; const cells = [], push = (w, html, cls, at) => cells.push({ n: HUB_SPAN[w] || 24, w: HUB_SPAN[w] ? w : 'full', html, cls: cls || '', at: at || '' });
@@ -15855,8 +15911,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 let inner; try { inner = mod.render(c, b); } catch (x) { inner = '<div class="hb-mute">この部品を出せませんでした</div>'; }
                 if (!inner && !ed && HUB_HINT[b.type] && !wikiSys(bookId).wins.some(w => w.kind === SYS_T[b.type] && w.rows.length)) inner = '<div class="hb-mute">' + HUB_HINT[b.type] + '</div>' + HUB_SYS_BTN;
                 if (!inner) { if (!ed) return; inner = '<div class="hb-mute">いまは出すものがありません（' + wEsc(mod.name) + '）。中身ができると出ます</div>' + (HUB_FATE_T.test(b.type) ? HUB_FATE_BTN : SYS_T[b.type] && b.type !== 'gstatus' ? HUB_SYS_BTN : ''); }
-                const tt = b.title || (mod.title && mod.title(b)) || mod.name;
-                push(b.type === 'branch' && hubTabOf(b) ? 'full' : b.w || mod.w || 'full', (ed ? hubTools(m, b, i) : '') + '<div class="hb-c' + (mod.bare ? ' hb-bare' : ' hb-fr') + (HUB_LT.has(b.type) ? ' hb-lt' : '') + '">' + (mod.bare ? '' : '<div class="hb-h">' + hubIc(HUB_LOOK[b.type]) + '<b>' + wEsc(tt) + '</b>' + (mod.more ? '<button type="button" class="hb-more" ' + mod.more(b, c) + '>' + wEsc(mod.moreT ? mod.moreT(b) : 'もっと見る ›') + '</button>' : '') + '</div>') + '<div class="hb-bd">' + inner + '</div>' + (mod.bare ? '' : HUB_CN) + '</div>' + opt, b.hide ? ' hb-hid' : '', ' data-hb="' + wEsc(b.type) + '"');
+                const tt = b.title || (mod.title && mod.title(b)) || mod.name, bare = typeof mod.bare === 'function' ? mod.bare(b) : mod.bare;
+                push(b.type === 'branch' && hubTabOf(b) ? 'full' : b.w || mod.w || 'full', (ed ? hubTools(m, b, i) : '') + '<div class="hb-c' + (bare ? ' hb-bare' : ' hb-fr') + (HUB_LT.has(b.type) ? ' hb-lt' : '') + '">' + (bare ? '' : '<div class="hb-h">' + hubIc(HUB_LOOK[b.type]) + '<b>' + wEsc(tt) + '</b>' + (mod.more ? '<button type="button" class="hb-more" ' + mod.more(b, c) + '>' + wEsc(mod.moreT ? mod.moreT(b) : 'もっと見る ›') + '</button>' : '') + '</div>') + '<div class="hb-bd">' + inner + '</div>' + (bare ? '' : HUB_CN) + '</div>' + opt, b.hide ? ' hb-hid' : '', ' data-hb="' + wEsc(b.type) + '"');
             });
             // 1段（24マス）の余りは、その段の部品に分けて、右のはしまで詰める
             for (let i = 0; i < cells.length;) { let j = i, n = 0; while (j < cells.length && n + cells[j].n <= 24) n += cells[j++].n; for (let k = 0; n < 24; n++, k++) cells[i + k % (j - i)].n++; i = j; }
@@ -15872,7 +15928,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (x.volId) openReaderForVolumeChapter(x.volId, chId, x.partIdx); else openReader(chId, x.partIdx);
         }
         // ---- 34.5：玄関の形をあとから変える。前の形は main.hist に5つまでしまう（同じ並びのものは1つだけ） ----
-        const HUB_NOTE = { plain: '登場人物と用語が中心', regress: '運命の分岐・実績の記録', idol: '人物の要約・本編の一覧', rise: '国や組織の木・地図', otome: '攻略キャラ選択・エンディング', game: 'ステータス・エリア・パーティー' }, HUB_OWN = /^(text|pics)$/;
+        const HUB_NOTE = { plain: '登場人物と用語が中心', regress: '運命の分岐・実績の記録', idol: '人物の要約・本編の一覧', rise: '国や組織の木・地図', otome: '攻略キャラ選択・エンディング', game: 'ステータス・エリア・パーティー' }, HUB_OWN = /^(text|pics|pic1)$/;
         const HUB_HINT = { grmap: '「## ルート：名前」に、イベントや恋愛の進みを書くと、ここにルートの分かれ方の図が出ます。', gchar: 'だれのルートか、好感度を書くと、ここに攻略キャラが並びます。', garea: '階層やエリアの進みを書くと、ここに出ます。' };
         const hubBlk = L => JSON.stringify((L || []).map(b => [b.type, b.w || '', b.title || '', b.opt || {}, !!b.hide]));
         function hubStow(m) { const k = hubBlk(m.blocks); m.hist = [{ preset: m.preset || '', look: Object.assign({}, m.look), blocks: m.blocks, at: Date.now() }].concat((m.hist || []).filter(x => hubBlk(x.blocks) !== k)).slice(0, 5); }
@@ -15892,7 +15948,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // しまってある形に戻す（今の形は、かわりにしまう）。題のカードに書いたものは、今のものを使う
         function hubBack(bookId, i) {
             const m = hubCopy(bookId), x = m && (m.hist || [])[i]; if (!x || !Array.isArray(x.blocks)) return false; const t = m.blocks.find(b => b.type === 'title'), z = x.blocks.find(b => b.type === 'title');
-            if (t && z) z.opt = Object.assign({}, t.opt); hubStow(m); m.blocks = x.blocks; { const off = hubPorOff(m); m.look = Object.assign({}, x.look); if (off) m.look.por = 'ini'; else delete m.look.por; } m.preset = x.preset; const k = hubBlk(x.blocks); m.hist = m.hist.filter(y => y.at !== x.at && hubBlk(y.blocks) !== k);
+            if (t && z) z.opt = Object.assign({}, t.opt); hubStow(m); m.blocks = x.blocks; { const off = hubPorOff(m), art = (m.look || {}).art; m.look = Object.assign({}, x.look); if (off) m.look.por = 'ini'; else delete m.look.por; if (art) m.look.art = art; else delete m.look.art; } m.preset = x.preset; const k = hubBlk(x.blocks); m.hist = m.hist.filter(y => y.at !== x.at && hubBlk(y.blocks) !== k);
             return hubPut(bookId, m) !== false;
         }
         function hubChangeOpen(bookId) {
@@ -15935,7 +15991,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (act === 'hub-fold') { const f = wikiState.hubFold = wikiState.hubFold || {}, m = hubMain(bookId), b = m && m.blocks.find(x => x.id === d.b); f[d.b] = !(f[d.b] !== undefined ? f[d.b] : !!(b && (b.opt || {}).fold === 'はい')); wikiRender(); return; }
             if (act === 'hub-chg') { hubChangeOpen(bookId); return; }
             if (act === 'hub-edit') { wikiState.hubEdit = true; wikiRender(); return; }
-            if (act === 'hub-done') { wikiState.hubEdit = false; wikiState.hubShelf = false; wikiState.hubFaces = false; wikiState.hubOpt = null; wikiRender(); return; }
+            if (act === 'hub-done') { wikiState.hubEdit = false; wikiState.hubShelf = false; wikiState.hubFaces = false; wikiState.hubArt = false; wikiState.hubOpt = null; wikiRender(); return; }
+            if (act === 'hub-art') { wikiState.hubArt = !wikiState.hubArt; wikiRender(); return; }
+            if (act === 'hub-art-set') { if (d.k === 'por') { hubPorSet(bookId, d.v === 'ini'); return; } const sc = body ? body.scrollTop : 0; hubEditSave(bookId, m => { m.look = Object.assign({}, m.look); m.look.art = Object.assign({}, m.look.art, { [d.k]: d.v }); }); const b2 = document.getElementById('wiki-body'); if (b2) b2.scrollTop = sc; return; }
             if (act === 'hub-shelf') { wikiState.hubShelf = !wikiState.hubShelf; wikiRender(); return; }
             if (act === 'hub-faces') { wikiState.hubFaces = !wikiState.hubFaces; wikiRender(); return; }
             if (act === 'hub-opt') { wikiState.hubOpt = wikiState.hubOpt === d.b ? null : d.b; wikiRender(); return; }
@@ -15948,11 +16006,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const t = e.target; if (!t || !t.closest || !t.closest('#wiki-body .hb')) return;
             const bookId = state.currentBookId, setPic = v => hubEditSave(bookId, m => {
                 if (t.dataset.face) { m.faces = Object.assign({}, m.faces); if (v) m.faces[t.dataset.face] = v; else delete m.faces[t.dataset.face]; return; }
+                if (t.dataset.art) { m.look = Object.assign({}, m.look); const a = m.look.art = Object.assign({}, m.look.art); if (v) { a[t.dataset.art] = v; if (t.dataset.art === 'mapImg') a.map = 'own'; } else delete a[t.dataset.art]; return; }
                 const b = m.blocks.find(x => x.id === t.dataset.b); if (!b) return; b.opt = Object.assign({}, b.opt); if (v) b.opt[t.dataset.k] = v; else delete b.opt[t.dataset.k];
+                // 36.4：題のカードで絵をえらんだら、「TOP の絵」も自分の絵にする
+                if (v && b.type === 'title' && /^(bg|fig)$/.test(t.dataset.k) && hubArt(m)[t.dataset.k === 'bg' ? 'scn' : 'fig']) { m.look = Object.assign({}, m.look); const a = m.look.art = Object.assign({}, m.look.art); delete a[t.dataset.k === 'bg' ? 'scn' : 'fig']; }
             });
             if (t.classList.contains('hb-pick')) { setPic(t.value); return; }
             if (t.classList.contains('hb-file')) { const f = t.files && t.files[0]; if (!f || !window.ImgShelf) return; hubPutImage(bookId, f).then(n => { if (!n) { toast('絵を入れられませんでした'); return; } hubPics = { book: '', names: null }; setPic(n); toast('「' + n + '」を画像の棚に入れて、TOP に出しました'); }).catch(() => toast('絵を入れられませんでした')); return; }
-            if (t.classList.contains('hb-por-on')) { hubPorSet(bookId, !t.checked); return; }
             if (t.id === 'hb-style') { hubEditSave(bookId, m => { m.look = Object.assign({}, m.look, { style: t.value }); }); return; }
             if (t.classList.contains('hb-wsel')) { hubEditSave(bookId, m => { const b = m.blocks.find(x => x.id === t.dataset.b); if (b) b.w = t.value; }); return; }
             if (t.classList.contains('hb-opt')) hubEditSave(bookId, m => { const b = m.blocks.find(x => x.id === t.dataset.b); if (!b) return; const k = t.dataset.k, v = String(t.value || ''); if (k === 'title') { if (v.trim()) b.title = v.trim(); else delete b.title; } else { b.opt = Object.assign({}, b.opt); if (v === '') delete b.opt[k]; else b.opt[k] = v; } });
@@ -20203,8 +20263,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '36.3';
-        const APP_BUILD = '20261213192246';
+        const APP_VERSION = '36.4';
+        const APP_BUILD = '20261213203612';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
