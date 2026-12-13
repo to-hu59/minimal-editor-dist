@@ -851,6 +851,24 @@ details.wk-cur > summary::after { content: ' ▾'; font-size: 11px; color: #8a7a
         .wiki-sheet .pt-lock button { min-height: 44px; border-radius: 11px; padding: 4px 18px; font: inherit; font-weight: 700; font-size: 14px; margin: 4px; border: 1px solid #23594e; background: #fff; color: #23594e; cursor: pointer; } .wiki-sheet .pt-lock button.r { background: #a8352a; border-color: #a8352a; color: #fff; }
         .wiki-sheet .wk-ins button.pg { border: 1.5px solid #b8436b; color: #93294f; font-weight: 700; background: #fff; } .wk-headbar button.pg { border-color: #d9a3b7; background: #fbf0f4; color: #93294f; font-weight: 700; }
         @media (max-width: 700px) { .wiki-sheet .pt-tabs { padding: 0 6px; gap: 4px; } .wiki-sheet .pt-tabs button { padding: 6px 11px 7px; font-size: 13.5px; } .wiki-sheet .pt-sheet { padding: 6px 11px 10px; } .wiki-sheet .pt-strip { gap: 3px 11px; padding: 6px 10px; } }
+        /* 36.3：正体がわかる演出。あとは、本当の名前に置きかえる（前の名前は、かっこで小さく） */
+        .wiki-sheet .wk-idold { font-size: 13px; color: #8a6a1f; margin-left: -4px; }
+        .wiki-sheet .wk-idb { display: inline-flex; align-items: center; gap: 2px; padding: 1px 2px 1px 10px; border-radius: 999px; background: #22332c; color: #f1d27a; font-size: 12px; font-weight: 700; border: 1px solid #d4a73a; line-height: 1.5; }
+        .wiki-sheet .wk-idb button { border: 0; border-left: 1px solid rgba(241,210,122,.4); background: transparent; color: #e8dcc0; font-size: 11.5px; font-weight: 700; padding: 3px 9px 3px 7px; margin-left: 6px; cursor: pointer; border-radius: 0 999px 999px 0; } .wiki-sheet .wk-idb button:hover { color: #fff; }
+        .wiki-sheet .pt-tabs button.idr small, .wk-same-t.idr { color: #8a5f0c; } .wiki-sheet .pt-tabs button.idr { box-shadow: inset 0 0 0 2px rgba(212,167,58,.45); }
+        .wk-idfx { position: absolute; inset: 0; z-index: 40; overflow: hidden; cursor: pointer; background: radial-gradient(ellipse at 50% 45%, rgba(20,30,26,.35), rgba(12,18,16,.78)); animation: wkIdIn .25s ease-out; transition: background .5s; }
+        .wk-idfx.ok { background: radial-gradient(ellipse at 50% 30%, rgba(212,167,58,.14), rgba(12,18,16,.22)); } .wk-idfx.out { opacity: 0; transition: opacity .45s; }
+        .wk-idfx i { position: absolute; left: -5%; right: -5%; height: 3px; background: linear-gradient(90deg, transparent, rgba(255,42,109,.7) 30%, rgba(25,230,255,.7) 70%, transparent); animation: wkIdBar .18s steps(2) infinite alternate; } .wk-idfx.ok i { display: none; }
+        .wk-idfx .bd { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); background: linear-gradient(90deg, rgba(18,28,24,0), rgba(18,28,24,.96) 18%, rgba(18,28,24,.96) 82%, rgba(18,28,24,0)); border-top: 1px solid #d4a73a; border-bottom: 1px solid #d4a73a; padding: 16px 8px 14px; text-align: center; color: #e8dcc0; transition: opacity .3s; } .wk-idfx.ok .bd { opacity: 0; }
+        .wk-idfx .bd b { display: block; font: 700 clamp(28px, 7vw, 44px)/1.25 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; letter-spacing: .4em; padding-left: .4em; color: #ff5d7e; text-shadow: 3px 0 rgba(255,42,109,.8), -3px 0 rgba(25,230,255,.8); animation: wkIdJit .12s steps(2) infinite; }
+        .wk-idfx .bd span { display: block; margin-top: 6px; font-size: 13px; letter-spacing: .1em; }
+        .wk-idcard { position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%); width: min(560px, 88%); box-sizing: border-box; padding: 14px 18px; border: 1px solid #d4a73a; border-radius: 10px; background: linear-gradient(180deg, #fffaf0, #f6ead0); box-shadow: 0 0 0 3px rgba(212,167,58,.18), 0 0 26px rgba(212,167,58,.45); font: 19px/1.6 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; color: #2a2118; animation: wkIdCard .5s ease-out; }
+        .wk-idcard small { display: block; margin-top: 2px; font: 12px/1.5 sans-serif; color: #8a6a1f; }
+        .wiki-sheet .wk-idgl { color: #b3123a; text-shadow: 2px 0 rgba(255,42,109,.85), -2px 0 rgba(25,230,255,.85); font-family: ui-monospace, Consolas, monospace; } .wiki-sheet .wk-idnew { color: #9a6b0e; text-shadow: 0 0 14px rgba(212,167,58,.75); } .wiki-sheet .wk-ids { opacity: .5; text-decoration: line-through; text-decoration-color: #b3123a; text-decoration-thickness: 2px; margin-right: 8px; }
+        .wiki-sheet #wiki-body.wk-idshake { animation: wkIdShake .32s linear 3; } .wiki-sheet #wiki-body.wk-idplay .wk-idb { visibility: hidden; }
+        @keyframes wkIdIn { from { opacity: 0; } } @keyframes wkIdBar { from { transform: translateX(-14px); opacity: .9; } to { transform: translateX(14px); opacity: .35; } } @keyframes wkIdJit { 50% { transform: translateX(2px) skewX(-4deg); } }
+        @keyframes wkIdShake { 25% { transform: translate(-5px, 1px) skewX(-.6deg); } 50% { transform: translate(4px, -1px); } 75% { transform: translate(-2px, 0) skewX(.4deg); } } @keyframes wkIdCard { from { opacity: 0; transform: translate(-50%, 14px); } }
+        @media (prefers-reduced-motion: reduce) { .wk-idfx, .wk-idfx i, .wk-idfx .bd b, .wk-idcard, .wiki-sheet #wiki-body.wk-idshake { animation: none; } }
         /* 31：関係の欄のタブ（〇部まで）と、数が多いときのたたみ */
         .wiki-sheet .wk-reltabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: thin; align-items: center; }
         .wiki-sheet .wk-reltabs button { flex: none; border: 1px solid #c9b88f; background: #fff; border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12.5px; font-weight: 700; color: #6a5a40; cursor: pointer; white-space: nowrap; }
@@ -2937,6 +2955,7 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 36.3（2026-12-13）</b><br>Wiki に、正体がわかる演出を足しました。項目に「- 正体：[[本当の名前]] {{9話から}}」と書きます。前からの書き方「- 同一人物：[[名前]]（正体） {{9話から}}」でも動きます。表示する時点がその話まで来てページを開くと、その端末で1回だけ演出が出ます。画面がくずれて名前とタブの字が化け、前の名前に線が引かれて本当の名前に変わります。そのあとは、名前とタブが本当の名前になります（例：カイ（仮面の男）・カイ（素顔））。ページは別々のままです。名前の横の「▶ もう一度」で、また見られます。動きを減らす設定の端末では、くずれと字化けを出しません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.2（2026-12-13）</b><br>iPad などの Safari で、ページめくりのページの下の1〜3行が見えないことがあったのを直しました。36.1 で、字体を読みこんでいる途中にページを分けて、そのままにしていたためです。読みこんでいる途中なら少し待ってから分け、間に合わなかったときは読みこみのあとで分け直します。36.1 に書いた「切れ目は今までと同じ」は、パソコンの Chrome と Edge でのことでした。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.1（2026-12-13）</b><br>ページめくりで長い話を開いたとき、読むページができたところで先に出すようにしました。残りは裏で分けるので、それまではページ数に「約」が付きます。開いたときに同じ話を2〜3回分け直していたのをやめ、1ページの切れ目をさがす回数も減らしました。切れ目は今までと同じです。同じ話を同じ設定で開き直すと、すぐに出ます。隣の話の準備は少しあとにして、めくり始めに止まりにくくしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36（2026-12-12）</b><br>Wikiに「作中掲示板（全体）」の画面を足しました。ページの中の掲示板・SNS・動画のコメント欄を、新しい話から並べて見られます。板ごとのタブと「★ 本人・星座」で分けられ、さがす欄で題や書きこみをさがせます。押すと中身が開き、「ページで開く」でその枠まで動きます。「＋ スレを書く」でページの「作中掲示板」にスレを入れ、「＋ 書きこむ」で掲示板に1行足せます。Wikiの一覧の上の「掲示板」と、TOPの道具から開きます。</div>
@@ -10248,7 +10267,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const g = wikiSameVisible(bookId, e.id, cur); if (g.length < 2) return '';
             if (wikiState.sameEdit) return '<div class="wk-same ed">' + g.map((x, i) => '<span class="wk-same-t' + (x.id === e.id ? ' on' : '') + '"><button type="button" class="wk-mini" data-w="same-mv" data-id="' + wEsc(x.id) + '" data-d="-1" aria-label="左へ"' + (i ? '' : ' disabled') + '>◀</button><input type="text" class="wk-same-n" data-id="' + wEsc(x.id) + '" value="' + wEsc(x.sameName || '') + '" placeholder="' + wEsc(wikiDispName(bookId, x)) + '" title="タブの短い名前（なくてもOK）"><button type="button" class="wk-mini" data-w="same-mv" data-id="' + wEsc(x.id) + '" data-d="1" aria-label="右へ"' + (i < g.length - 1 ? '' : ' disabled') + '>▶</button></span>').join('')
                 + '<span class="wk-same-bt"><button type="button" class="wk-mini" data-w="same-reset">出てきた順に戻す</button><button type="button" class="wk-mini" data-w="same-done">済み</button></span></div>';
-            return '<div class="wk-same" role="tablist">' + g.map(x => '<button type="button" role="tab" class="wk-same-t' + (x.id === e.id ? ' on" aria-selected="true' : '') + '" data-w="page" data-id="' + wEsc(x.id) + '" title="' + wEsc(x.name) + '">' + wEsc(x.sameName || wikiDispName(bookId, x)) + '</button>').join('') + '<button type="button" class="wk-same-ed" data-w="same-edit" title="タブの並べかえ・短い名前">⇅</button></div>';
+            return '<div class="wk-same" role="tablist">' + g.map(x => { const o = x.sameName || wikiDispName(bookId, x), L = wikiIdLabel(bookId, x.id, cur, x.sameName || ''); return '<button type="button" role="tab" class="wk-same-t' + (L ? ' idr' : '') + (x.id === e.id ? ' on" aria-selected="true' : '') + '"' + (L ? ' data-idold="' + wEsc(o) + '"' : '') + ' data-w="page" data-id="' + wEsc(x.id) + '" title="' + wEsc(x.name) + '">' + wEsc(L || o) + '</button>'; }).join('') + '<button type="button" class="wk-same-ed" data-w="same-edit" title="タブの並べかえ・短い名前">⇅</button></div>';
         }
         // タブの短い名前（入力欄）と、並び（ids）を、保存する
         function wikiSameApply(bookId, ids) {
@@ -16342,7 +16361,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                       + '<div class="wk-muted" style="padding:14px;border:1px dashed #b8923f;border-radius:10px;margin-top:10px">🔒 まだ登場していない項目です（' + wEsc(epLabel(wikiBook(), wikiFirstEp(bookId, e))) + 'で初登場）</div>'
                       + '<button class="wk-btn" data-w="hid-show" data-id="' + wEsc(e.id) + '" style="margin-top:10px">ネタバレでも見る</button>';
                 } else {
-                h += '<div class="wk-pg-h" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:20px;margin-right:4px">' + wEsc(wikiDispName(bookId, e)) + '</b><span class="wk-chip">' + wEsc(e.category || '') + '</span>' + (wikiWhenText(e) ? '<span class="wk-chip" style="background:#d9e6df">' + wEsc(wikiWhenText(e)) + '</span>' : '') + (e.groups || []).map(g => '<span class="wk-chip" style="background:#ecdcae">' + wEsc(g) + '</span>').join('') + '\uE077RT\uE078<button type="button" class="wk-mini" data-w="merge" data-id="' + wEsc(e.id) + '" title="重複している項目を、この項目と1つにまとめます" style="margin-left:auto">⇄ 統合</button></div>';
+                h += '<div class="wk-pg-h" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + wikiIdHead(bookId, e, cur) + '<span class="wk-chip">' + wEsc(e.category || '') + '</span>' + (wikiWhenText(e) ? '<span class="wk-chip" style="background:#d9e6df">' + wEsc(wikiWhenText(e)) + '</span>' : '') + (e.groups || []).map(g => '<span class="wk-chip" style="background:#ecdcae">' + wEsc(g) + '</span>').join('') + '\uE077RT\uE078<button type="button" class="wk-mini" data-w="merge" data-id="' + wEsc(e.id) + '" title="重複している項目を、この項目と1つにまとめます" style="margin-left:auto">⇄ 統合</button></div>';
                 let profCur = !!(wikiState.panelsAll || {})[e.id] ? Infinity : (cur || Infinity), profG = wikiProfileAt(bookId, e, profCur), prof = profG ? profG.flatMap(g => g.rows) : null, profBox = profG && (e.category || '人物') === '人物' && !(e.sections || []).some(x => x.title === 'プロフィール') ? profG : null;
                 { const pp = wikiPartsOf(bookId, e, profCur === Infinity ? 0 : profCur); if (pp && pp.parts.length) h += '<div class="wk-parts">' + pp.parts.map(x => '<span class="wk-part' + (x.main ? ' main' : '') + '"' + (x.count ? ' title="' + x.count + '話に出てくる"' : '') + '>' + wEsc(x.chip) + '</span>').join('') + (pp.manual && !(prof || []).some(r => r.k === '登場') ? '<span class="wk-muted" style="font-size:12px">' + wEsc(pp.manual) + '</span>' : '') + '</div>'; }
                 { const CK = ['呼び名', '肩書き', '称号', 'クラス', '職業'], cr = prof ? CK.map(k => prof.find(r => r.k === k)).filter(r => r && r.v) : [];
@@ -16650,7 +16669,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (wikiState.editId) h += `<button class="wk-btn wk-danger" data-w="del">${wikiState.confirmDel ? 'もう一度押すと削除します' : '削除'}</button>`;
             }
             body.innerHTML = h;
-            if (wikiState.view === 'page' && wikiState.pageId) { try { wikiSecBtns(body, bookId, wikiState.pageId); } catch (x) {} try { wikiStatBtns(body); } catch (x) {} wikiPgFit(); }
+            if (wikiState.view === 'page' && wikiState.pageId) { try { wikiSecBtns(body, bookId, wikiState.pageId); } catch (x) {} try { wikiStatBtns(body); } catch (x) {} wikiPgFit(); try { wikiIdFx(body, bookId, wikiState.pageId, false); } catch (x) {} }
             wikiEdMount();
             wikiSizeNoteInputs();
             { const tb = document.getElementById('wk-basic'); if (tb) { const fit = () => { tb.style.height = 'auto'; tb.style.height = Math.max(tb.scrollHeight + 4, Math.round(innerHeight * 0.55)) + 'px'; }; fit(); tb.addEventListener('input', fit); } }
@@ -16953,7 +16972,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // タブの並び。inner は、つないだ先の項目が自分のページも持っているときの、内側の並び（back は、つないだ元。二重に出さない）
         function wikiPgHead(bookId, e, PG, inner, back) {
             const book = state.books.find(b => b.id === bookId), id = wEsc(e.id); PG.list.forEach(p => { p.skip = !!back && p.join === back; });
-            return '<div class="pt-tabs' + (inner ? ' in' : '') + '" role="tablist" aria-label="ページ">' + PG.list.map((p, j) => p.skip ? '' : '<button type="button" role="tab" data-w="pg" data-id="' + id + '" data-i="' + j + '" aria-selected="' + (j === PG.i) + '" style="--c:' + WIKI_PG_C[j % WIKI_PG_C.length] + '" class="' + (j === PG.i ? 'on' : '') + (p.lock ? ' lk' : '') + '"' + (p.lock ? ' aria-label="' + p.no + 'P ' + wEsc(epLabel(book, p.ep)) + 'から（まだ読んでいない話）"' : '') + '>' + p.no + 'P' + (p.lock ? '<small>' + wEsc(epLabel(book, p.ep)) + '〜</small><span aria-hidden="true">🔒</span>' : p.title ? '<small>' + wEsc(p.title) + '</small>' : '') + '</button>').join('') + '</div>' + (inner ? '' : '<div class="pt-sheet" role="tabpanel">')
+            const icur = wikiPageCur(bookId), ij = PG.list.some(p => p.join), IL = PG.list.map((p, j) => p.lock || p.skip ? '' : wikiIdLabel(bookId, p.join || (j === 0 && ij ? e.id : ''), icur, p.title));   // 36.3：正体がわかったあとのタブの名前
+            return '<div class="pt-tabs' + (inner ? ' in' : '') + '" role="tablist" aria-label="ページ">' + PG.list.map((p, j) => p.skip ? '' : '<button type="button" role="tab" data-w="pg" data-id="' + id + '" data-i="' + j + '" aria-selected="' + (j === PG.i) + '" style="--c:' + WIKI_PG_C[j % WIKI_PG_C.length] + '" class="' + (j === PG.i ? 'on' : '') + (p.lock ? ' lk' : '') + (IL[j] ? ' idr" data-idold="' + wEsc(p.title) : '') + '"' + (p.lock ? ' aria-label="' + p.no + 'P ' + wEsc(epLabel(book, p.ep)) + 'から（まだ読んでいない話）"' : '') + '>' + p.no + 'P' + (p.lock ? '<small>' + wEsc(epLabel(book, p.ep)) + '〜</small><span aria-hidden="true">🔒</span>' : IL[j] ? '<small>' + wEsc(IL[j]) + '</small>' : p.title ? '<small>' + wEsc(p.title) + '</small>' : '') + '</button>').join('') + '</div>' + (inner ? '' : '<div class="pt-sheet" role="tabpanel">')
                 + (PG.over ? '<div class="pt-over"><span>⚠ ' + wEsc(epLabel(book, PG.p.ep)) + 'から先の内容（ネタバレ）を表示しています</span><button type="button" class="wk-mini" data-w="pg-show" data-id="' + id + '" data-i="' + PG.i + '">かくす</button></div>' : '');
         }
         function wikiPgLock(bookId, e, PG, cur) {
@@ -16961,6 +16981,67 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return '<div class="pt-lock"><div aria-hidden="true">🔒</div><b>まだ読んでいない話のページです</b><p>' + wEsc(epLabel(book, PG.p.ep)) + 'から先の内容です。' + (asOf ? 'いま見ているのは ' + wEsc(epLabel(book, cur)) + 'の時点です。' : 'いまは ' + wEsc(epLabel(book, cur)) + 'まで読んでいます。') + '</p>' + (to >= 0 ? '<button type="button" data-w="pg" data-id="' + wEsc(e.id) + '" data-i="' + to + '">' + (to + 1) + 'P にもどる</button>' : '') + '<button type="button" class="r" data-w="pg-show" data-id="' + wEsc(e.id) + '" data-i="' + PG.i + '">ネタバレを承知で表示する</button></div>';
         }
         function wikiPgFoot(e, PG) { const V = PG.list.map((p, j) => j).filter(j => !PG.list[j].skip), n = V.indexOf(PG.i), b = (k, t) => { const j = V[k] == null ? -1 : V[k]; return '<button type="button" data-w="pg" data-top="1" data-id="' + wEsc(e.id) + '" data-i="' + j + '"' + (j < 0 ? ' disabled' : '') + '>' + t + '</button>'; }; return '<div class="pt-foot">' + b(n - 1, '‹ 前のP') + '<span>' + (n + 1) + ' / ' + V.length + ' P</span>' + b(n + 1, '次のP ›') + '</div>'; }
+        // 36.3：正体がわかる演出。「- 正体：[[カイ]] {{9話から}}」の行がある項目（表の姿）と、リンク先の項目（正体）。表示する時点がその話まで来たら、名前とタブを本当の名前に置きかえる
+        function wikiIdPairs(bookId) { return wkMemoGet(wikiIdPairs, 'p', bookId, () => { const book = state.books.find(b => b.id === bookId), out = []; for (const e of wikiEntries(bookId)) if (String(e.basic || '').includes('正体')) { const r = wikiIdFind(bookId, book, e); if (r) out.push(r); } return out; }); }
+        function wikiIdFind(bookId, book, e) {
+            const L = wikiSrcNorm(book, String(e.basic || '')).split('\n'), LK = WIKI_PG_LK; let blk = 0, hep = 0, hlv = 9;
+            for (const l of L) {
+                const hm = l.match(/^\s{0,3}(#{1,4})\s+(.*)$/); if (hm) { if (hm[1].length <= hlv) { hep = 0; hlv = 9; } const k = hm[2].match(LK); if (k) { hep = Number(k[1]); hlv = hm[1].length; } blk = 0; continue; }
+                const t = l.trim(); if (!t) { blk = 0; continue; }
+                const only = t.match(/^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/); if (only) { blk = Number(only[1]); continue; }
+                const m = t.match(/^(?:[-*・●]\s*)?(?:\*\*)?(正体|同一人物)(?:\*\*)?\s*[：:]\s*(.*)$/); if (!m || (m[1] === '同一人物' && !/[（(]\s*正体\s*[）)]/.test(m[2]))) continue;   // 「- 同一人物：[[名前]]（正体） {{N話から}}」も同じ
+                const lk = m[2].match(LK), ep = Math.max(lk ? Number(lk[1]) : 0, blk, hep), nm = (m[2].match(/\[\[([^\[\]|]+)/) || [])[1], x = nm && wikiRowEntry(bookId, nm, e.id);
+                if (ep && x) return { mask: e.id, truth: x.id, ep };   // 何話からがない行は、ふつうの行のまま
+            }
+            return null;
+        }
+        // この項目が、いまの時点で正体がわかっている組か（role：mask＝表の姿、truth＝正体）。auto は、読んだ話で来たとき（演出を出す）
+        function wikiIdAt(bookId, id, cur) {
+            if (!id) return null; const r = wikiIdPairs(bookId).find(p => p.mask === id || p.truth === id); if (!r) return null;
+            const all = !!(wikiState.panelsAll || {})[r.mask], live = !!cur && cur !== Infinity; if (!all && live && r.ep > cur) return null;
+            const ents = wikiEntries(bookId), m = ents.find(x => x.id === r.mask), t = ents.find(x => x.id === r.truth); if (!m || !t || wikiHiddenNow(bookId, t)) return null;
+            return { ...r, m, t, role: r.mask === id ? 'mask' : 'truth', auto: live && !all };
+        }
+        // タブの名前：表の姿は「カイ（仮面の男）」、正体のほうは「カイ（素顔）」（タブに短い名前を書いてあれば、それをかっこに）
+        function wikiIdLabel(bookId, id, cur, base) {
+            const R = wikiIdAt(bookId, id, cur); if (!R) return ''; const tn = R.t.sameName || wikiDispName(bookId, R.t), b = String(base || '').trim();
+            if (R.role === 'mask') return tn + '（' + (b || R.m.sameName || wikiDispName(bookId, R.m)) + '）';
+            return tn + '（' + (b && b !== tn && b !== R.t.name && b !== wikiDispName(bookId, R.t) ? b : '素顔') + '）';
+        }
+        function wikiIdHead(bookId, e, cur) {
+            const nb = '<b class="wk-idn" style="font-size:20px;margin-right:4px">', R = wikiIdAt(bookId, e.id, cur); if (!R) return nb + wEsc(wikiDispName(bookId, e)) + '</b>';
+            const old = wikiDispName(bookId, R.m), when = epLabel(state.books.find(b => b.id === bookId), R.ep) + 'で判明', rp = '<button type="button" data-w="id-replay" data-id="' + wEsc(e.id) + '" title="正体がわかる演出を、もう一度見ます">▶ もう一度</button>';
+            if (R.role === 'mask') return '<span class="wk-idh">' + nb + wEsc(wikiDispName(bookId, R.t)) + '</b><span class="wk-idold">（' + wEsc(old) + '）</span></span><span class="wk-idb">' + wEsc(when) + rp + '</span>';
+            return nb + wEsc(wikiDispName(bookId, e)) + '</b><span class="wk-idb">' + wEsc(old + 'の正体・' + when) + rp + '</span>';
+        }
+        function wikiIdEpText(book, n) { let t = ''; try { const fl = getFlatChapters(book), nn = epNumbers(book, fl), i = nn.indexOf(n); t = i >= 0 ? String((fl[i].chap || {}).title || '').trim() : ''; } catch (x) {} const lb = epLabel(book, n); if (t.length > 24) t = t.slice(0, 23) + '…'; return lb + (t && !/^第?\s*[0-9０-９]+\s*話?$/.test(t) && !t.includes(lb) ? '「' + t + '」' : ''); }
+        function wikiIdSeen(bookId, R, set) { const K = 'wk-idseen', key = R.mask + '>' + R.truth + '@' + R.ep; let o = {}; try { o = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (x) {} const b = o[bookId] || (o[bookId] = {}); if (!set) return !!b[key]; b[key] = 1; try { localStorage.setItem(K, JSON.stringify(o)); } catch (x) {} return true; }
+        // 演出：画面がくずれて、名前とタブの字が化ける → 帯「正体判明」→ 前の名前に線、本当の名前へ。「〇〇は、△△だった。」。押すと、すぐ終わる
+        function wikiIdFx(body, bookId, id, force) {
+            const cur = wikiPageCur(bookId), R = wikiIdAt(bookId, id, cur); if (!R || !body) return; const book = state.books.find(b => b.id === bookId);
+            let on = true; try { on = fxSettingsFor(book).enabled !== false; } catch (x) {}
+            if (!force) { if (!R.auto || !on || wikiIdSeen(bookId, R)) return; wikiIdSeen(bookId, R, true); }
+            const sheet = body.closest('.wiki-sheet') || document.body, env = fxGnEnv(body), still = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            sheet.querySelectorAll('.wk-idfx').forEach(x => x._end ? x._end() : x.remove());
+            const old = wikiDispName(bookId, R.m), tn = wikiDispName(bookId, R.t), nameH = body.querySelector('.wk-idh'), fin = [], GL = 'アカサタナ01#%&＊■▲◆ヰヱヲ』「', scr = n => Array.from({ length: Math.max(2, n) }, () => GL[Math.floor(Math.random() * GL.length)]).join('');
+            if (nameH) fin.push({ el: nameH, end: nameH.innerHTML, old, now: tn, pre: '<b class="wk-idn" style="font-size:20px;margin-right:4px">', post: '</b>' });
+            body.querySelectorAll('[data-idold]').forEach(b => { const el = b.querySelector('small') || b; fin.push({ el, end: el.innerHTML, old: b.dataset.idold, now: el.textContent, pre: '', post: '' }); });
+            fin.forEach(f => { f.el.innerHTML = f.pre + wEsc(f.old) + f.post; });
+            const fx = document.createElement('div'); fx.className = 'wk-idfx'; fx.setAttribute('role', 'status');
+            fx.innerHTML = (still ? '' : [11, 26, 43, 64, 81].map((y, i) => '<i style="top:' + y + '%;animation-delay:-' + i * 60 + 'ms"></i>').join('')) + '<div class="bd"><b>正体判明</b><span>' + wEsc(wikiIdEpText(book, R.ep)) + 'で、正体が明かされました</span></div>';
+            sheet.appendChild(fx);
+            let done = false, iv = 0; const tm = [], T = (ms, f) => tm.push(setTimeout(() => { if (!done) f(); }, ms));
+            const key = ev => { if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); end(); } };
+            const end = () => { if (done) return; done = true; tm.forEach(clearTimeout); clearInterval(iv); document.removeEventListener('keydown', key, true); body.classList.remove('wk-idshake', 'wk-idplay'); fin.forEach(f => { if (f.el.isConnected) f.el.innerHTML = f.end; }); fx.classList.add('out'); setTimeout(() => fx.remove(), 460); };
+            fx._end = end; fx.addEventListener('click', end); document.addEventListener('keydown', key, true); body.classList.add('wk-idplay');
+            if (!still) { body.classList.add('wk-idshake'); env.vib([30, 40, 30]); env.sfx('err'); iv = setInterval(() => fin.forEach(f => { f.el.innerHTML = f.pre + '<span class="wk-idgl">' + wEsc(scr([...f.old].length)) + '</span>' + f.post; }), 70); }
+            T(still ? 900 : 1400, () => {
+                clearInterval(iv); body.classList.remove('wk-idshake', 'wk-idplay'); fx.classList.add('ok'); env.sfx('done');
+                fin.forEach(f => { f.el.innerHTML = f.pre + (!f.now.startsWith(f.old) ? '<span class="wk-ids">' + wEsc(f.old) + '</span>' : '') + '<span class="wk-idnew">' + wEsc(f.now) + '</span>' + f.post; });
+                fx.insertAdjacentHTML('beforeend', '<div class="wk-idcard">' + wEsc(old) + 'は、' + wEsc(tn) + 'だった。<small>' + wEsc(wikiIdEpText(book, R.ep)) + '</small></div>');
+            });
+            T(still ? 2900 : 3600, end);
+        }
         function wikiPgFit() { for (const t of document.querySelectorAll('#wiki-body .pt-tabs')) { const on = t.querySelector('.on'); if (on) t.scrollLeft = Math.max(0, on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2); } }
         function wikiPgAct(act, el) {
             const bookId = state.currentBookId, id = el.dataset.id, i = Number(el.dataset.i) || 0, body = document.getElementById('wiki-body'), sc = body.scrollTop, top = () => { const t = [...body.querySelectorAll('.pt-tabs')].find(x => x.querySelector('[data-id="' + CSS.escape(id) + '"]')); return t ? t.getBoundingClientRect().top - body.getBoundingClientRect().top : null; }, y0 = top();
@@ -19596,6 +19677,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 wikiRender(); return;
             }
             if (act === 'pg' || act === 'pg-show') { wikiPgAct(act, el); return; }
+            if (act === 'id-replay') { wikiIdFx(document.getElementById('wiki-body'), bookId, el.dataset.id, true); return; }
             if (act === 'page') { const e = wikiEntries(bookId).find(x => x.id === el.dataset.id); if (!e) return; try { wikiViewCount(bookId, e.id); } catch (x) {} wikiState.pageBack = null; wikiState.pageFrom = sysMode() && wikiState.view === 'fate' ? 'fate-sys' : /^(timeline|fate|bbs)$/.test(wikiState.view) ? wikiState.view : (wikiState.view === 'page' ? wikiState.pageFrom : null); wikiState.view = 'page'; wikiState.pageId = e.id; wikiState.draft = null; wikiState.editId = null; wikiState.pendingName = null; wikiState.confirmDel = false; wikiRender(); return; }
             if (act === 'open') {
                 const e = wikiEntries(bookId).find(x => x.id === el.dataset.id); if (!e) return;
@@ -20121,8 +20203,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '36.2';
-        const APP_BUILD = '20261213075247';
+        const APP_VERSION = '36.3';
+        const APP_BUILD = '20261213192246';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
