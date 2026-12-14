@@ -578,6 +578,25 @@
         .wiki-sheet .wk-bb-b.st { background: #3d6fb8; color: #fff; }
         .wiki-sheet .wk-bb-m { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 12px; color: #6b5d48; white-space: nowrap; }
         .wiki-sheet .wk-bb-ep { font-size: 11px; background: #23352c; color: #fff; border-radius: 999px; padding: 1px 8px; }
+        /* 36.14：閲覧数・いいね・HOT・並び・自分のいいね */
+        .wiki-sheet .wk-bb-nr { display: flex; align-items: center; gap: 9px; }
+        .wiki-sheet .wk-bb-vw, .wiki-sheet .wk-bb-lk { font-size: 11.5px; color: #7a6a52; }
+        .wiki-sheet .wk-bb-vw i, .wiki-sheet .wk-bb-lk i { font-size: 10.5px; margin-right: 3px; }
+        .wiki-sheet .wk-bb-lk { color: #b8323e; font-weight: 700; }
+        .wiki-sheet .wk-bb-hot { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .04em; background: #c8323c; color: #fff; border-radius: 4px; padding: 1px 5px; margin-right: 6px; vertical-align: 1px; }
+        .wiki-sheet .wk-bb-sort { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -2px 0 8px; }
+        .wiki-sheet .wk-bb-sort > span:first-child { font-size: 12px; color: #7a6a52; }
+        .wiki-sheet .wk-bb-seg { display: inline-flex; border: 1px solid #d8cba9; border-radius: 999px; overflow: hidden; background: #fffdf7; }
+        .wiki-sheet .wk-bb-seg button { font: inherit; font-size: 12px; border: 0; background: none; padding: 4px 11px; color: #4b3f35; cursor: pointer; }
+        .wiki-sheet .wk-bb-seg button + button { border-left: 1px solid #e6dbc0; }
+        .wiki-sheet .wk-bb-seg button.on { background: #23352c; color: #fff; font-weight: 700; }
+        .wiki-sheet .wk-fc.wk-bb-lkc { color: #b8323e; }
+        .wiki-sheet .wk-fc.wk-bb-lkc.on { background: #b8323e; border-color: #b8323e; color: #fff; }
+        .wiki-sheet .wk-bb-st { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 8px 0 4px; font-size: 12.5px; color: #6b5d48; }
+        .wiki-sheet .wk-bb-st b { color: #2a2118; }
+        .wiki-sheet .wk-bb-st .lk, .wiki-sheet .wk-bb-st .lk b { color: #b8323e; }
+        .wiki-sheet .wk-bb-st .bblike { margin-left: auto; font: inherit; font-size: 12.5px; font-weight: 700; border: 1px solid #e2b5b9; background: #fff; color: #b8323e; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+        .wiki-sheet .wk-bb-st .bblike.on { background: #b8323e; border-color: #b8323e; color: #fff; }
         .wiki-sheet .wk-bb-body { padding: 2px 10px 10px; background: #fbf7ec; border-top: 1px dashed #e2d5b5; }
         .wiki-sheet .wk-bb-body .wk-fx { max-width: none; }
         .wiki-sheet .wk-bb-act { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1705,6 +1724,16 @@ textarea.sum-ta-big { position:fixed !important; left:8px; right:8px; top:64px; 
 .fxbbs .bpid{color:#6d7b70;margin-left:.55em;font-weight:600}
 .fxbbs .bpr{font-size:.78em;color:#4f6d96;font-weight:800;margin-bottom:.18em}
 .fxbbs .bpb{line-height:1.55;overflow-wrap:anywhere}
+/* 36.14：スレの閲覧数・いいね、書きこみのいいね・BEST、Wiki の「いいね」ボタン */
+.fxbbs .bbst{display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1em;font-size:.8em;padding:.35em .2em .45em;border-bottom:1px solid var(--bd);color:var(--nm)}
+.fxbbs .bbst b{font-weight:800}
+.fxbbs .bblk{color:var(--ac)}
+.fxbbs .bplk{float:right;margin-left:.8em;font-weight:800;color:var(--ac);white-space:nowrap}
+.fxbbs .bpc > .bplk{font-size:.78em;margin-top:.15em}
+.fxbbs .bplk.best{background:#c98a12;color:#fff;border-radius:999px;padding:0 .6em}
+.fxbbs .bpbest{display:inline-block;font-size:.92em;font-weight:900;letter-spacing:.04em;background:#c98a12;color:#fff;border-radius:3px;padding:0 .35em;margin-right:.45em;vertical-align:.05em}
+.fxbbs .bblike{margin-left:auto;font:inherit;font-size:1em;font-weight:800;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:999px;padding:.1em .85em;cursor:pointer}
+.fxbbs .bblike.on{background:var(--ac);color:#fff}
 /* 読む画面の、画面の枠：中の文字の大きさに合わせた箱（右いっぱいには広げない） */
 .fxbox { width:fit-content; max-width:calc(100% - 10px); box-sizing:border-box; margin:14px 0 16px 3px; padding:10px 16px; border:2px solid var(--fxc); border-radius:12px; background:var(--fxb); font-size:.94em; }
 .fxbox > p { margin-bottom:.5rem !important; }
@@ -2995,11 +3024,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 36.14（2026-12-14）</b><br>作中掲示板に、閲覧数といいねを出せるようにしました。スレの頭に閲覧といいねの数を書き、書きこみの終わりに♥と数を書くと出ます。いいねのいちばん多い書きこみには BEST が付きます。Wiki 全体の掲示板では、いいねの多いスレに HOT が付き、並びを変えられます。自分で「いいね」も押せます（本文の数は変わりません）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.13（2026-12-14）</b><br>手紙の宛先と差出人を目立たせました。選んだ文から手紙を作るとき、はじめの短い行は「〜殿下。」のように「。」があっても、「〜様」「〜へ」などで終わるか下が空の行なら、宛先（上のまん中の大きな太字）にします。前に入れた手紙も、宛先があいていて本文のはじめの行が宛先らしければ、宛先として出します（直すまで中身はそのままです）。差出人は太字で少し大きくしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.12（2026-12-14）</b><br>取り込む文に「##」の見出しが1つもなく、「▸ 概要」「▸ 所属」のように書いたときも、新しく作る項目の「▸ 名前」の行を本文の見出しにするようにしました。「▸ 1〜10話」のような話や章の行は、見出しの中の区切りのままです。「- 」のない短い行は「- 」の行になり、概要などの中の文はそのままです。同じ「▸ 所属」が2回あっても、はじめの所属にまとめます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.11（2026-12-14）</b><br>取り込む文に同じ見出し（「所属」など）が2回あっても、1つの見出しにまとめるようにしました。「作中」の中に書いた「▸ 所属」も、はじめの「所属」へ入ります。あとの話の「所属」も、本文の所属の見出しに入ります（人でないページ）。国や組織のページの「所属」「貴族」などの見出しでは、家を位の順（皇室・大公・公爵・侯爵・辺境伯・伯爵・子爵・男爵・準男爵）に並べます。前のページで同じ見出しが2つあるときや、家が位の順でないときは、ページの下の「1つにまとめる」「位の順に並べる」で直せます（「ほかの〇ページも」でまとめて。「元に戻す」で戻せます）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.10（2026-12-14）</b><br>文を選んで「手紙を作る」「調査票を作る」「メールを作る」を押したとき、選んだ文が見本に置きかわっていたのを直しました。選んだ文から作ります。手紙は、はじめの短い行が題、終わりの「〜より」などの短い行が差出人、あいだが本文になります。調査票は、はじめの行が題、「項目：中身」の行が表の行になります。メールは「件名：」「差出人：」などの行が欄に入り、残りが本文になります（中身のない欄は、読む画面に出しません）。手紙の箱は左に寄せて、幅は文の長さに合わせます。</div>
-<div class="mb-1.5"><b class="text-softText">Version 36.9（2026-12-14）</b><br>取り込みで新しく作る項目の説明を、「取り込んだ説明」の箱に入れず、書いたままの見出し（概要・特徴など）で本文に入れるようにしました。プロフィールの行は、上の表に出ます。あとの話を取り込むと、同じ見出しの下に、その話からの印つきで足します。前に取り込んで箱になっているページには「本文にする」が出ます。押すと、箱の中を本文の見出しにもどします（話数の付いた分は、その話の追記へ）。「ほかの〇ページもまとめて」で、箱のあるページをまとめてもどせます。どちらも「元に戻す」で戻せます。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -9780,6 +9809,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (!star && !self) return;
                 p.classList.add(star ? 'wk-star' : 'wk-me'); if (!star) b.innerHTML = b.innerHTML.replace(/\s*[（(]本人[）)]/, ''); b.insertAdjacentHTML('afterend', star ? '<span class="wk-star-b">' + (/システム/.test(n) ? 'システム' : '星座') + '</span>' : '<span class="wk-me-b">本人</span>');
             });
+            // 36.14：自分のいいね（掲示板の枠の数の欄に「いいね」ボタン。押すと赤くなり、数が1つ増える。本文は書きかえない）
+            const bx = selfId && t.content.querySelector('.fxbbs'), hm = bx && String(blk[0] || '').match(WK_FX_OPEN);
+            if (bx && hm) {
+                const key = wikiBbsKey(selfId, blk, wikiBbsKind(hm)), on = !!wikiBbsLiked(bookId)[key];
+                let st = bx.querySelector('.bbst'); if (!st) { st = document.createElement('div'); st.className = 'bbst'; const hd = bx.querySelector('.bbh'); if (hd) hd.after(st); else bx.prepend(st); }
+                const l = st.querySelector('.bblk'); if (l && on) { l.classList.add('on'); l.querySelector('b').textContent = bbsPlus({ n: Number(l.dataset.n) || 0, t: l.dataset.t || '' }, true); const i = l.querySelector('i'); if (i) i.className = 'fa-solid fa-heart'; }
+                st.insertAdjacentHTML('beforeend', wikiBbsLikeBtn(key, on));
+            }
             return '<div class="wk-fx">' + t.innerHTML + '</div>';
         }
         // 36：Wiki 全体の作中掲示板。すべての項目の本文・追記から、閉じた［掲示板 …］と［報道 形=… ］を集めて、板ごとのタブ・さがす・開くと枠で出す。
@@ -9789,13 +9826,45 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wikiBbsAttr(ps, k) { return typeof AzBoardEditor !== 'undefined' && AzBoardEditor.headerAttr ? AzBoardEditor.headerAttr(ps, k) : ((String(ps || '').match(new RegExp('[\\s　]' + k + '=([^\\s　］]+)')) || [])[1] || ''); }
         // 1行の書きこみ → { no, name, body }（掲示板は「1 名前：本文」、SNS・動画は「投稿：名前｜@ID｜本文」「――@名前｜本文」）
         function wikiBbsPost(kind, l) {
-            const t = String(l || '').replace(/\s*\{\{[^}]*\}\}/g, '').trim(); if (!t || /^［/.test(t)) return null;
+            let t = String(l || '').replace(/\s*\{\{[^}]*\}\}/g, '').trim(); if (!t || /^［/.test(t)) return null;
+            if (kind === 'bbs') t = bbsLikeCut(t).body.trim();   // 36.14：終わりの「♥920」は数
             if (kind === 'bbs') { const m = t.match(/^(?:(\d+)[\s　]+)?([^：:｜\n]{1,40}?)[\s　]*[：:][\s　]*(.*)$/); return m ? { no: Number(m[1]) || 0, name: m[2].trim(), body: m[3].trim() } : { no: Number((t.match(/^(\d+)[\s　]/) || [])[1]) || 0, name: '', body: t.replace(/^\d+[\s　]+/, '').replace(/^[-－ー・][ 　]*/, '') }; }
             if (kind === 'news') return { no: 0, name: '', body: t.replace(/^[^：:｜]{1,6}[：:]/, '').trim() };
             const p = t.replace(/^(投稿|返信|リプ|引用|コメント)[：:]/, '').replace(/^(?:[―ー─—\-]{1,3}|└)/, '').split('｜'); if (p.length < 2) return null;
-            return { no: 0, name: p[0].replace(/^[@＠]/, '').trim(), body: (p.slice(1).find(x => !/^[@＠]/.test(x.trim()) && !/^[^=\s]{1,6}=/.test(x.trim())) || '').trim() };
+            return { no: 0, name: p[0].replace(/^[@＠]/, '').trim(), body: (p.slice(1).find(x => !/^[@＠]/.test(x.trim()) && !/^[^=\s]{1,6}=/.test(x.trim())) || '').trim(), likes: bbsNumT(((p.slice(1).find(x => /^いいね=/.test(x.trim())) || '').trim().slice(4))) };
         }
         function wikiBbsHas(bookId) { const re = /［(掲示板|報道)[\s　］]/; return wikiEntries(bookId).some(e => re.test(e.basic || '') || (e.notes || []).some(n => re.test((n && n.text) || ''))); }
+        // 36.14：数（閲覧・いいね）と、自分のいいね（TOP の入れ物 hubs.bbsLike に覚える。Drive で送られる）
+        function wikiBbsNums(kind, ps, posts) {
+            const v = bbsNumT(wikiBbsAttr(ps, '閲覧') || (kind === 'video' ? wikiBbsAttr(ps, '再生') : ''));
+            const l = bbsNumT(wikiBbsAttr(ps, 'いいね') || wikiBbsAttr(ps, 'おすすめ')) || ((kind === 'tl' || kind === 'video') && posts[0] && posts[0].likes) || null;
+            return { views: v, likes: l };
+        }
+        // スレの印：項目・掲示板か報道か・形・板・題（題がなければ、はじめの書きこみ）。数を書きかえても変わらない
+        function wikiBbsKey(eid, blk, kind) {
+            const hm = String((blk && blk[0]) || '').match(WK_FX_OPEN), ps = hm ? hm[2] || '' : '', t = wikiBbsAttr(ps, '題') || wikiBbsAttr(ps, '見出し');
+            let f = ''; if (!t) for (let k = 1; blk && k < blk.length - 1 && !f; k++) { const p = wikiBbsPost(kind, blk[k]); if (p && p.body) f = p.body.slice(0, 40); }
+            return [eid, hm ? hm[1] : '', wikiBbsAttr(ps, '形'), wikiBbsAttr(ps, '板'), t, f].join('|');
+        }
+        function wikiBbsLiked(bookId) { const h = wikiHubs(bookId); return (h && h.bbsLike) || {}; }
+        function wikiBbsLikeSet(bookId, key, on) { const h = Object.assign({}, wikiHubs(bookId) || {}), m = Object.assign({}, h.bbsLike || {}); if (on) m[key] = 1; else delete m[key]; h.bbsLike = m; return wikiSetHubs(bookId, h); }
+        function wikiBbsLkN(x, on) { return ((x.likes && x.likes.n) || 0) + (on ? 1 : 0); }
+        function wikiBbsLikeBtn(key, on) { return '<button type="button" class="bblike' + (on ? ' on' : '') + '" data-w="bbs-like" data-lk="' + wEsc(key) + '"><i class="fa-' + (on ? 'solid' : 'regular') + ' fa-heart"></i> ' + (on ? 'いいねした' : 'いいね') + '</button>'; }
+        // 一覧の行の数（話数の札のとなり）
+        function wikiBbsNumHtml(x, on, ep) {
+            const n = (x.views ? '<span class="wk-bb-vw" title="閲覧"><i class="fa-regular fa-eye"></i>' + wEsc(bbsNumS(x.views.n)) + '</span>' : '') + (x.likes || on ? '<span class="wk-bb-lk' + (on ? ' on' : '') + '" title="いいね"><i class="fa-' + (on ? 'solid' : 'regular') + ' fa-heart"></i>' + wEsc(bbsNumS(wikiBbsLkN(x, on))) + '</span>' : '');
+            return n ? '<span class="wk-bb-nr">' + n + ep + '</span>' : ep;
+        }
+        // 開いたスレの上の欄（SNS・動画・ニュースなど、枠に数の欄がないとき）
+        function wikiBbsBar(x, on) { return '<div class="wk-bb-st">' + (x.views ? '<span>閲覧 <b>' + wEsc(x.views.t) + '</b></span>' : '') + (x.likes || on ? '<span class="lk"><i class="fa-' + (on ? 'solid' : 'regular') + ' fa-heart"></i> <b>' + wEsc(bbsPlus(x.likes, on)) + '</b></span>' : '') + wikiBbsLikeBtn(x.lk, on) + '</div>'; }
+        // 「いいね」を押す：一覧は描き直す（スクロールはそのまま）。ページの中は、ボタンと数だけ書きかえる
+        function wikiBbsLike(bookId, el) {
+            const key = el.dataset.lk || '', on = !wikiBbsLiked(bookId)[key]; if (!key || !wikiBbsLikeSet(bookId, key, on)) return;
+            if (wikiState.view === 'bbs') { const y = (document.getElementById('wiki-body') || {}).scrollTop || 0; wikiRender(); const wb = document.getElementById('wiki-body'); if (wb) wb.scrollTop = y; return; }
+            el.classList.toggle('on', on); el.innerHTML = '<i class="fa-' + (on ? 'solid' : 'regular') + ' fa-heart"></i> ' + (on ? 'いいねした' : 'いいね');
+            const l = el.parentElement && el.parentElement.querySelector('.bblk');
+            if (l) { l.classList.toggle('on', on); l.querySelector('b').textContent = bbsPlus({ n: Number(l.dataset.n) || 0, t: l.dataset.t || '' }, on); const i = l.querySelector('i'); if (i) i.className = 'fa-' + (on ? 'solid' : 'regular') + ' fa-heart'; }
+        }
         // すべてのスレ。late＝表示する時点より先の話（出さない）
         function wikiBbsAll(bookId, cur) {
             const book = state.books.find(b => b.id === bookId), out = [], nk = t => String(t || '').replace(/[（(][^）)]*[）)]/g, '').replace(/[\s　・･]/g, '').replace(/^[@＠]/, '');
@@ -9822,14 +9891,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         const first = posts.find(p => p.body), place = kind === 'bbs' ? (wikiBbsAttr(ps, '板') || '掲示板') : kind === 'tl' ? 'SNS' : kind === 'video' ? '動画のコメント' : 'ニュース・記事';
                         const title = wikiBbsAttr(ps, '題') || wikiBbsAttr(ps, '見出し') || (kind === 'tl' && posts[0] && posts[0].name ? posts[0].name + 'の投稿' : '') || (first ? first.body.slice(0, 40) : place);
                         const sec = (heads.filter(h => h.lv >= 2).pop() || {}).t || '';
-                        out.push({ key: e.id + ':' + s.src + ':' + i, e, ei, src: s.src, at: i, end: j, head: L[i], blk, kind, place, title, ep, late: !!(cur && ep > cur), posts: kind === 'news' ? 0 : posts.length, self, star, first: first ? first.body : '', lastNo: Math.max(0, ...inner.map(l => (wikiBbsPost(kind, l) || {}).no || 0)), page: pg ? pi : -1, pageTitle: pg && pi > 0 ? pg.title : '', sec: sec.replace(WK_BBS_LK, '').replace(/^[▸▶►\s]+/, '').trim(), note: !!s.note, text: vis.join('\n') });
+                        out.push({ ...wikiBbsNums(kind, ps, posts), lk: wikiBbsKey(e.id, blk, kind), key: e.id + ':' + s.src + ':' + i, e, ei, src: s.src, at: i, end: j, head: L[i], blk, kind, place, title, ep, late: !!(cur && ep > cur), posts: kind === 'news' ? 0 : posts.length, self, star, first: first ? first.body : '', lastNo: Math.max(0, ...inner.map(l => (wikiBbsPost(kind, l) || {}).no || 0)), page: pg ? pi : -1, pageTitle: pg && pi > 0 ? pg.title : '', sec: sec.replace(WK_BBS_LK, '').replace(/^[▸▶►\s]+/, '').trim(), note: !!s.note, text: vis.join('\n') });
                         i = j;
                     }
                 }
             });
             return out.sort((a, b) => b.ep - a.ep || a.ei - b.ei || (a.src === b.src ? a.at - b.at : a.src < b.src ? -1 : 1));
         }
-        function wikiBbsSt() { return (wikiState.bbs = Object.assign({ tab: '', q: '', open: {}, add: false, reply: null }, wikiState.bbs || {})); }
+        function wikiBbsSt() { return (wikiState.bbs = Object.assign({ tab: '', q: '', open: {}, add: false, reply: null, sort: '' }, wikiState.bbs || {})); }
         // 画面：時点・＋ スレを書く・さがす・タブ・スレの並び
         function wikiBbsHtml(bookId) {
             const st = wikiBbsSt(), book = wikiBook(), cur0 = wikiEpisode(bookId), cur = wikiPageCur(bookId), all = wikiBbsAll(bookId, cur), shown = all.filter(x => !x.late);
@@ -9837,29 +9906,36 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (st.add) h += wikiBbsFormHtml(bookId, all);
             if (!all.length) return h + '<div class="wk-muted wk-bb-none">まだ掲示板がありません。項目のページで「＋ 作中掲示板」「＋ 本人のSNS」を入れるか、上の「＋ スレを書く」で書くと、ここにまとまります。</div>';
             const cnt = new Map(); shown.forEach(x => cnt.set(x.place, (cnt.get(x.place) || 0) + 1));
-            const sp = shown.filter(x => x.self || x.star).length, tabs = [['', 'すべて', shown.length]].concat([...cnt].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, k, n]), sp ? [['★', '★ 本人・星座', sp]] : []);
+            const lkd = wikiBbsLiked(bookId), lkn = shown.filter(x => lkd[x.lk]).length;   // 36.14：「♥ いいねした」のタブ
+            const sp = shown.filter(x => x.self || x.star).length, tabs = [['', 'すべて', shown.length]].concat([...cnt].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, k, n]), sp ? [['★', '★ 本人・星座', sp]] : [], lkn ? [['♥', '♥ いいねした', lkn]] : []);
             if (st.tab && !tabs.some(t => t[0] === st.tab)) st.tab = '';
             h += '<input type="text" id="wk-bb-q" placeholder="スレをさがす（題・板・ページ・書きこみ）" value="' + wEsc(st.q || '') + '">';
-            h += '<div class="wk-bb-chips">' + tabs.map(t => '<button type="button" class="wk-fc' + (st.tab === t[0] ? ' on' : '') + '" data-w="bbs-tab" data-t="' + wEsc(t[0]) + '">' + wEsc(t[1]) + '<small>' + t[2] + '</small></button>').join('') + '</div>';
+            h += '<div class="wk-bb-chips">' + tabs.map(t => '<button type="button" class="wk-fc' + (st.tab === t[0] ? ' on' : '') + (t[0] === '♥' ? ' wk-bb-lkc' : '') + '" data-w="bbs-tab" data-t="' + wEsc(t[0]) + '">' + wEsc(t[1]) + '<small>' + t[2] + '</small></button>').join('') + '</div>';
+            // 36.14：並び（数があるときだけ）
+            if (shown.some(x => x.views || x.likes || lkd[x.lk])) h += '<div class="wk-bb-sort"><span>並び</span><span class="wk-bb-seg">' + [['', '新しい話から'], ['hot', 'HOT'], ['like', 'いいね'], ['view', '閲覧']].map(([k, t]) => '<button type="button" class="' + ((st.sort || '') === k ? 'on' : '') + '" data-w="bbs-sort" data-s="' + k + '">' + t + '</button>').join('') + '</span></div>';
             h += '<div id="wk-bb-list">' + wikiBbsListHtml(bookId, all) + '</div>';
             return h;
         }
         function wikiBbsListHtml(bookId, all) {
             const st = wikiBbsSt(), book = wikiBook(), cur = wikiPageCur(bookId); all = all || wikiBbsAll(bookId, cur);
-            const late = all.filter(x => x.late).length, qs = String(st.q || '').toLowerCase().split(/[\s　]+/).filter(Boolean);
-            const rows = all.filter(x => !x.late && (!st.tab || (st.tab === '★' ? (x.self || x.star) : x.place === st.tab)) && (!qs.length || ((s) => qs.every(q => s.includes(q)))([x.title, x.place, x.e.name, ...(x.e.aliases || []), x.sec, x.pageTitle, x.text].join(' ').toLowerCase())));
-            let h = rows.length ? '<div class="wk-bb-list">' + rows.map(x => wikiBbsRowHtml(bookId, x, cur, book)).join('') + '</div>' : '<div class="wk-muted wk-bb-none">この条件のスレはありません</div>';
+            const lkd = wikiBbsLiked(bookId), late = all.filter(x => x.late).length, qs = String(st.q || '').toLowerCase().split(/[\s　]+/).filter(Boolean);
+            const rows = all.filter(x => !x.late && (!st.tab || (st.tab === '★' ? (x.self || x.star) : st.tab === '♥' ? !!lkd[x.lk] : x.place === st.tab)) && (!qs.length || ((s) => qs.every(q => s.includes(q)))([x.title, x.place, x.e.name, ...(x.e.aliases || []), x.sec, x.pageTitle, x.text].join(' ').toLowerCase())));
+            // 36.14：HOT＝数を書いたスレのうち、いいねの多い上から3つ（同じなら閲覧の多いほう）。並び：新しい話から・HOT・いいね・閲覧
+            const sc = x => [wikiBbsLkN(x, lkd[x.lk]), (x.views && x.views.n) || 0], cmp = (a, b) => { const p = sc(a), q = sc(b); return q[0] - p[0] || q[1] - p[1]; };
+            const hot = new Set(all.filter(x => !x.late && (x.likes || x.views)).sort(cmp).slice(0, 3).map(x => x.key));
+            if (st.sort === 'like') rows.sort((a, b) => sc(b)[0] - sc(a)[0]); else if (st.sort === 'view') rows.sort((a, b) => sc(b)[1] - sc(a)[1]); else if (st.sort === 'hot') rows.sort((a, b) => (hot.has(b.key) - hot.has(a.key)) || (hot.has(a.key) ? cmp(a, b) : 0));
+            let h = rows.length ? '<div class="wk-bb-list">' + rows.map(x => wikiBbsRowHtml(bookId, x, cur, book, hot.has(x.key), !!lkd[x.lk])).join('') + '</div>' : '<div class="wk-muted wk-bb-none">この条件のスレはありません</div>';
             if (late) h += '<div class="wk-muted wk-bb-late">先の話のスレが ' + late + ' 件あります（表示する時点を進めると出ます）</div>';
             return h;
         }
-        function wikiBbsRowHtml(bookId, x, cur, book) {
+        function wikiBbsRowHtml(bookId, x, cur, book, hot, liked) {
             const st = wikiBbsSt(), on = !!st.open[x.key], k = wEsc(x.key);
             let h = '<div class="wk-bb' + (on ? ' on' : '') + '"><button type="button" class="wk-bb-row" data-w="bbs-open" data-k="' + k + '">';
             h += '<span class="wk-bb-pl k-' + x.kind + '">' + wEsc(x.place) + '</span>';
-            h += '<span class="wk-bb-t"><b>' + wEsc(x.title) + '</b>' + (x.posts ? '<em>[' + x.posts + ']</em>' : '') + (x.self ? '<span class="wk-bb-b me">本人</span>' : '') + (x.star ? '<span class="wk-bb-b st">' + (/システム/.test(x.text) && !/星座/.test(x.text) ? 'システム' : '星座') + '</span>' : '') + (x.first && x.first !== x.title ? '<small>' + wEsc(x.first.slice(0, 80)) + '</small>' : '') + '</span>';
-            h += '<span class="wk-bb-m"><span>' + wEsc(wikiDispName(bookId, x.e)) + (x.pageTitle ? '・' + wEsc(x.pageTitle) : '') + (x.note ? '・追記' : '') + '</span>' + (x.ep ? '<span class="wk-bb-ep">' + wEsc(epLabel(book, x.ep)) + '〜</span>' : '') + '</span></button>';
+            h += '<span class="wk-bb-t">' + (hot ? '<span class="wk-bb-hot">HOT</span>' : '') + '<b>' + wEsc(x.title) + '</b>' + (x.posts ? '<em>[' + x.posts + ']</em>' : '') + (x.self ? '<span class="wk-bb-b me">本人</span>' : '') + (x.star ? '<span class="wk-bb-b st">' + (/システム/.test(x.text) && !/星座/.test(x.text) ? 'システム' : '星座') + '</span>' : '') + (x.first && x.first !== x.title ? '<small>' + wEsc(x.first.slice(0, 80)) + '</small>' : '') + '</span>';
+            h += '<span class="wk-bb-m"><span>' + wEsc(wikiDispName(bookId, x.e)) + (x.pageTitle ? '・' + wEsc(x.pageTitle) : '') + (x.note ? '・追記' : '') + '</span>' + wikiBbsNumHtml(x, liked, x.ep ? '<span class="wk-bb-ep">' + wEsc(epLabel(book, x.ep)) + '〜</span>' : '') + '</span></button>';
             if (on) {
-                h += '<div class="wk-bb-body">' + wikiFxHtml(bookId, x.blk, cur, x.e.id);
+                { const fxh = wikiFxHtml(bookId, x.blk, cur, x.e.id); h += '<div class="wk-bb-body">' + (fxh.indexOf('class="bbst"') < 0 ? wikiBbsBar(x, liked) : '') + fxh; }   // 36.14：数と「いいね」
                 h += '<div class="wk-bb-act"><button type="button" class="wk-mini" data-w="bbs-page" data-k="' + k + '">ページで開く ›</button>' + (x.kind === 'bbs' ? '<button type="button" class="wk-mini" data-w="bbs-reply" data-k="' + k + '">' + (st.reply === x.key ? '× やめる' : '＋ 書きこむ') + '</button>' : '') + '</div>';
                 if (x.kind === 'bbs' && st.reply === x.key) h += '<div class="wk-bb-rp"><div class="wk-bb-fr"><label for="wk-bb-rn">名前</label><input type="text" id="wk-bb-rn" placeholder="空なら「名無しさん」"><label for="wk-bb-re">何話から</label><input type="number" id="wk-bb-re" min="1" placeholder="空ならいつでも"></div><div class="wk-bb-fr"><label for="wk-bb-rt">書きこみ</label><input type="text" id="wk-bb-rt" placeholder="書きこみ（>>1 のように返事もできます）"></div><div class="wk-bb-fr"><button type="button" class="wk-mini wk-bb-ok" data-w="bbs-reply-ok" data-k="' + k + '">書きこむ</button><span class="wk-muted">このスレのいちばん下に入ります</span></div></div>';
                 h += '</div>';
@@ -11206,6 +11282,23 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const DRAMA_TITLE_RE = /^\s*『\s*(.*?)[\s。．.、]*(?:EP|Ep|ep)\.?\s*([0-9０-９]{1,4})[\s。．.]*』\s*$/;
         const SCENE_Q_RE = /^\s*[「“"][\s\S]*[」”"]\s*$/, SCENE_SFX_RE = /^\s*[―—─]+\s*\S[^\n]{0,19}$/, SCENE_MUS_RE = /^\s*[♩♪♫♬🎵🎶][\s♩♪♫♬🎵🎶～〜]*$/u;
         const SFX_LINE_RE = /^\s*[\[［]\s*[―—─]+\s*[^\]］\n]{1,20}[\]］]\s*$/;
+        // 36.14：作中掲示板の数（物語の中の数）。「14820」「14,820」「1.4万」「1.2K」を読む。t は出す字（数字だけなら 14,820 の形、ほかは書いたまま）
+        function bbsNum(s) {
+            s = String(s == null ? '' : s).replace(/[０-９．，]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/,/g, '').trim();
+            const m = s.match(/^(\d+(?:\.\d+)?)\s*(億|万|千|[kKmM])?/); if (!m) return 0;
+            return Math.round(parseFloat(m[1]) * ({ '億': 1e8, '万': 1e4, '千': 1e3, k: 1e3, K: 1e3, m: 1e6, M: 1e6 }[m[2]] || 1));
+        }
+        function bbsNumT(s) { const n = bbsNum(s); if (!n) return null; const t = String(s).replace(/\s+/g, ''); return { n, t: /^[\d,，０-９]+$/.test(t) ? n.toLocaleString('ja-JP') : t }; }
+        function bbsNumS(n) { n = Number(n) || 0; return n >= 1e8 ? (n / 1e8).toFixed(1).replace(/\.0$/, '') + '億' : n >= 1e4 ? (n / 1e4).toFixed(1).replace(/\.0$/, '') + '万' : n.toLocaleString('ja-JP'); }
+        // 自分のいいねを足した字（書いた数が「1.4万」のような形なら、そのまま）
+        function bbsPlus(lk, on) { if (!on) return lk ? lk.t : ''; if (!lk) return '1'; return /^[\d,]+$/.test(lk.t) ? (lk.n + 1).toLocaleString('ja-JP') : lk.t; }
+        // 書きこみの終わりの「♥920」「♡1.2万」は、いいねの数（本文からは外す）
+        const BBS_LIKE_TAIL = /[ \t　]*[♥♡❤]\uFE0F?[ \t　]*([0-9０-９][0-9０-９,，.．]*[ \t　]*(?:億|万|千|[kKmM])?)[ \t　]*$/;
+        function bbsLikeCut(body) { const s = String(body == null ? '' : body), m = s.match(BBS_LIKE_TAIL); if (!m) return { body: s, likes: null }; const lk = bbsNumT(m[1]); return lk && m.index > 0 ? { body: s.slice(0, m.index), likes: lk } : { body: s, likes: null }; }
+        // スレの頭の「閲覧=」「いいね=」（「おすすめ=」も）
+        function bbsHeadNums(attr) { return { views: bbsNumT(attr('閲覧')), likes: bbsNumT(attr('いいね') || attr('おすすめ')) }; }
+        // いいねの書いてある書きこみが2つ以上なら、いちばん多い1つに BEST
+        function bbsBest(posts) { const w = posts.filter(p => p.likes && p.likes.n > 0); if (w.length >= 2) w.reduce((a, b) => b.likes.n > a.likes.n ? b : a).best = true; return posts; }
         function buildInteractiveSentencesHtml(rawText, frames) {
             if (!rawText.trim()) return '<span class="text-softMuted">本文がありません</span>';
             const paragraphs = rawText.split('\n');
@@ -11217,7 +11310,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const kkMsg = (f, li, body) => '<div class="pnote"><div class="pnh"><i class="kki"></i><span>カカオトーク</span></div><div class="kkq">' + body + '</div><div class="kkbtn"><button type="button" class="y">はい</button><button type="button" class="n">いいえ</button></div></div>';
             const bbsStyle = f => {const c=f.colors||{};return [['--bg',c.bg],['--fg',c.fg],['--nm',c.name],['--bd',c.border],['background',c.bg],['color',c.fg],['border-color',c.border]].filter(([,v])=>/^#[0-9a-fA-F]{6}$/.test(v||'')).map(([k,v])=>k+':'+v+' !important').join(';');};
             const bbsInline = value => typeof AzBoardEditor!=='undefined' ? AzBoardEditor.inlineHTML(String(value)) : escapeHtml(String(value));
-            const bbsOpen = f => '<div style="'+bbsStyle(f)+'" class="fxbbs ' + (BBS_CLS[f.look] || 'classic') + sm(f) + (f.notype ? ' notype' : '') + '">' + (f.board || f.title ? '<div class="bbh">' + (f.board ? '<div class="bbn">' + bbsInline(f.board) + '</div>' : '') + (f.title ? '<div class="bbt">' + bbsInline(f.title) + '</div>' : '') + '</div>' : '');
+            // 36.14：スレの閲覧数・いいね（［掲示板 … 閲覧=14820 いいね=412］）
+            const bbsStat = f => (f.views || f.likes) ? '<div class="bbst">' + (f.views ? '<span class="bbvw">閲覧 <b>' + escapeHtml(f.views.t) + '</b></span>' : '') + (f.likes ? '<span class="bblk" data-n="' + f.likes.n + '" data-t="' + escapeHtml(f.likes.t) + '"><i class="fa-regular fa-heart"></i> <b>' + escapeHtml(f.likes.t) + '</b></span>' : '') + '</div>' : '';
+            const bbsOpen = f => '<div style="'+bbsStyle(f)+'" class="fxbbs ' + (BBS_CLS[f.look] || 'classic') + sm(f) + (f.notype ? ' notype' : '') + '">' + (f.board || f.title ? '<div class="bbh">' + (f.board ? '<div class="bbn">' + bbsInline(f.board) + '</div>' : '') + (f.title ? '<div class="bbt">' + bbsInline(f.title) + '</div>' : '') + '</div>' : '') + bbsStat(f);
             const bbsPost = (f, li, body) => {
                 if(f.boardModel&&f.boardModel.posts.length===0)return '';
                 if(f.postBreaks)body=body.split('［投稿改行］').join('<br>');
@@ -11227,7 +11322,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const meta=p.metaLabel!==undefined?'<div class="bpm">'+bbsInline(p.metaLabel)+'</div>':p.compact?'':'<div class="bpm"><span class="bpno">'+bbsInline(number)+'：</span><b>'+bbsInline(p.name||'')+'</b>'+(p.id?'<span class="bpid">ID:'+bbsInline(p.id)+'</span>':'')+'</div>';
                 if(!depth&&p.rp)body=body.replace(new RegExp('(?:&gt;&gt;|>>)'+p.rp+' '),p.replyLineLabel!==undefined?'':'<span class="bpr" style="display:block">&gt;&gt;'+bbsInline(replyLabel)+'</span>');
                 const reply=p.replyLineLabel!==undefined?'<div class="bpr">'+bbsInline(p.replyLineLabel)+'</div>':depth&&p.rp?'<div class="bpr">└ &gt;&gt;'+bbsInline(replyLabel)+'</div>':(depth&&p.compact?'<div class="bpr">└</div>':'');
-                return '<div class="bpost'+(p.compact?' bpc':'')+'"'+style+'>'+meta+reply+'<div class="bpb">'+body+'</div></div>';
+                // 36.14：書きこみのいいね（終わりの「♥920」）。いちばん多い1つに BEST
+                const lk=p.likes?'<span class="bplk'+(p.best?' best':'')+'"><i class="fa-regular fa-heart"></i> '+escapeHtml(p.likes.t)+'</span>':'',bst=p.best?'<span class="bpbest">BEST</span>':'';
+                const meta2=lk&&meta?meta.replace('<div class="bpm">','<div class="bpm">'+lk+bst):meta;
+                return '<div class="bpost'+(p.compact?' bpc':'')+(p.best?' bpbst':'')+'"'+style+'>'+meta2+(lk&&!meta?lk:'')+reply+'<div class="bpb">'+body+'</div></div>';
             };
             const wkR = (() => { try { const bk = state.books.find(b => b.id === state.currentBookId); const r = bk && fxSettingsFor(bk).wikiHl ? wikiHlRegex(bk.id) : null; wkRenderedKey = r ? r.key : ''; return r; } catch (e) { return null; } })();
             const smallAll = (() => { try { return !!fxSettingsFor(state.books.find(b => b.id === state.currentBookId)).small; } catch (e) { return false; } })();
@@ -11962,14 +12060,15 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                             const list=AzBoardEditor.ordered(board),from=out.length;
                             const postBreaks=list.some(({post:p})=>p.parts.some(part=>part.type==='text'&&/[\r\n]/.test(part.text)))||/^[12]$/.test(attr('投稿書式'));
                             const encodeBody=s=>postBreaks?s.replace(/［投稿記号］/g,'［投稿記号］E').replace(/［投稿改行］/g,'［投稿記号］N').replace(/\r\n?|\n/g,'［投稿改行］'):s;
+                            const lks=[];   // 36.14：書きこみの終わりの「♥920」は、いいねの数（本文からは外す）
                             list.forEach(({post:p,depth})=>{
-                                const body=p.parts.map(part=>part.type==='text'?part.text:'（写真）').join('\n');
+                                const cut=bbsLikeCut(p.parts.map(part=>part.type==='text'?part.text:'（写真）').join('\n')),body=cut.body;lks.push(cut.likes);
                                 const rp=AzBoardEditor.replyNumberOf(board,p),prefix=!depth&&rp?'>>'+rp+' ':'';
                                 out.push(prefix+(frames?encodeBody(body):body.replace(/\r\n?|\n/g,'　')));
                             });
                             if(frames){
                                 if(!list.length)out.push('\u200b');
-                                frames.push({from,to:out.length-1,kind:'bbs',look:board.look,postBreaks,postEscapes:postBreaks,colors:board.colors,notype:/演出=なし/.test(ps),small:/大きさ=(小|小さめ)/.test(ps),board:board.board,title:board.title,boardModel:board,...(board.presentation?{presentation:board.presentation}:{}),posts:list.length?list.map(({post:p,depth})=>({n:p.number,name:p.name,id:p.authorId,rp:AzBoardEditor.replyNumberOf(board,p)||'',depth,compact:!board.numbered,...Object.fromEntries(['numberLabel','replyLabel','metaLabel','replyLineLabel','date'].filter(k=>p[k]!==undefined).map(k=>[k,p[k]]))})):[{n:0,compact:true,empty:true,depth:0}]});
+                                frames.push({from,to:out.length-1,kind:'bbs',...bbsHeadNums(attr),look:board.look,postBreaks,postEscapes:postBreaks,colors:board.colors,notype:/演出=なし/.test(ps),small:/大きさ=(小|小さめ)/.test(ps),board:board.board,title:board.title,boardModel:board,...(board.presentation?{presentation:board.presentation}:{}),posts:list.length?bbsBest(list.map(({post:p,depth},i)=>({likes:lks[i],n:p.number,name:p.name,id:p.authorId,rp:AzBoardEditor.replyNumberOf(board,p)||'',depth,compact:!board.numbered,...Object.fromEntries(['numberLabel','replyLabel','metaLabel','replyLineLabel','date'].filter(k=>p[k]!==undefined).map(k=>[k,p[k]]))}))):[{n:0,compact:true,empty:true,depth:0}]});
                             }
                             continue;
                         }catch(e){/* Retain the original malformed/unknown legacy fallback below. */}
@@ -11982,6 +12081,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         return hasNum ? { n: i + 1, name: '名無しさん', id: '', rp: '', body: r.trim() } : { n: 0, name: '', id: '', rp: '', body: r.trim(), compact: true, depth: 0 };
                     });
                     if (!posts.length) continue;
+                    posts.forEach(p => { const c = bbsLikeCut(p.body); p.body = c.body; p.likes = c.likes; });   // 36.14
                     let ordered = posts.map(p => ({ p, d: p.depth || 0 }));
                     if (tree && !posts.some(p => p.compact)) {
                         const by = {}, kids = {}, roots = []; posts.forEach(p => { by[p.n] = p; });
@@ -11990,7 +12090,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     }
                     const from = out.length;
                     ordered.forEach(({ p, d }) => { const body=!frames&&attr('投稿書式')==='1'?p.body.split('［投稿改行］').join('　'):p.body; out.push((!d && p.rp ? '>>' + p.rp + ' ' : '') + body); });
-                    if (frames) frames.push({ from, to: out.length - 1, kind: 'bbs', look, postBreaks: attr('投稿書式') === '1', colors: Object.fromEntries([['背景','bg'],['本文色','fg'],['名前色','name'],['枠色','border']].map(([key,field])=>[field,attr(key)]).filter(([,value])=>/^#[0-9a-fA-F]{6}$/.test(value))), notype: /演出=なし/.test(ps), small: /大きさ=(小|小さめ)/.test(ps), board: attr('板'), title: attr('題'), posts: ordered.map(({ p, d }) => ({ n: p.n, name: p.name, id: p.id, rp: p.rp, depth: d, compact: !!p.compact })) });
+                    if (frames) frames.push({ from, to: out.length - 1, kind: 'bbs', ...bbsHeadNums(attr), look, postBreaks: attr('投稿書式') === '1', colors: Object.fromEntries([['背景','bg'],['本文色','fg'],['名前色','name'],['枠色','border']].map(([key,field])=>[field,attr(key)]).filter(([,value])=>/^#[0-9a-fA-F]{6}$/.test(value))), notype: /演出=なし/.test(ps), small: /大きさ=(小|小さめ)/.test(ps), board: attr('板'), title: attr('題'), posts: bbsBest(ordered.map(({ p, d }) => ({ n: p.n, name: p.name, id: p.id, rp: p.rp, depth: d, compact: !!p.compact, likes: p.likes }))) });
                     continue;
                 }
                 if ((fm = lt.match(/^［(窓|システム画面|ステータス|LINE通知|トーク|招待状)([^］\n]*)］$/))) {
@@ -19745,6 +19845,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             if (act === 'bbs') { wikiState.view = 'bbs'; wikiState.draft = null; const st = wikiBbsSt(); st.add = false; st.reply = null; wikiRender(); const wb = document.getElementById('wiki-body'); if (wb) wb.scrollTop = 0; return; }   // 36
             if (act === 'bbs-tab') { wikiBbsSt().tab = el.dataset.t || ''; wikiRender(); return; }
+            if (act === 'bbs-sort') { wikiBbsSt().sort = el.dataset.s || ''; wikiRender(); return; }   // 36.14
+            if (act === 'bbs-like') { wikiBbsLike(bookId, el); return; }
             if (act === 'bbs-open') { const st = wikiBbsSt(), k = el.dataset.k; if (st.open[k]) delete st.open[k]; else st.open[k] = true; if (st.reply === k) st.reply = null; wikiBbsPaint(); return; }
             if (act === 'bbs-add') { const st = wikiBbsSt(); st.add = !st.add; wikiRender(); return; }
             if (act === 'bbs-add-ok') { wikiBbsAdd(bookId); return; }
@@ -20360,8 +20462,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '36.13';
-        const APP_BUILD = '20261214170118';
+        const APP_VERSION = '36.14';
+        const APP_BUILD = '20261214180725';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
