@@ -1035,6 +1035,42 @@
     L.splice(a, end - a, ...ins);
     return L.join('\n').replace(/\n*$/, '\n');
   }
+  // 36.9：説明の行を、本文の形にする（見出しは「## ▸ 概要」、「- 」の付いていた行は「- 」、字下げの行は「  - 」）。isH：見出しの行か。dash：「- 」を付けるか（なければ bul で決める）
+  function bodyParts(lines, isH, bul, ind, dash) {
+    const B = new Set(bul || []), I = new Set(ind || []), out = { intro: [], secs: [] }; let cur = null, top = null;
+    for (const x0 of lines) {
+      const x = String(x0).trim(); if (!x) continue;
+      if (isH(x)) { cur = { head: '## ' + x.replace(/^#{1,6}\s*/, '').replace(/^(?![▸▶►])/, '▸ '), key: bkKey(tHeadKey(x)), lines: [] }; out.secs.push(cur); top = null; continue; }
+      const arr = cur ? cur.lines : out.intro;
+      if (/^[▸▶►]/.test(x) || /^(- |\||!\[\[|\{\{)/.test(x)) { arr.push(x); top = /^- /.test(x) ? x : null; continue; }
+      if (top && I.has(top + '\u0001' + x)) { arr.push('  - ' + x); continue; }
+      arr.push(((dash ? dash(x, cur) : B.has(x)) ? '- ' : '') + x); top = x;
+    }
+    return out;
+  }
+  // 本文に入れる：自分で書いた説明のすぐ下（はじめの見出しの前）へ。同じ見出しが本文にもうあれば、その見出しの終わりへ足す。中身のない見出しは入れない
+  function putBodyParts(basic, P) {
+    const L = String(basic || '').replace(/\s+$/, '').split('\n').filter((l, i, a) => a.length > 1 || l.trim()), H = l => /^\s{0,3}#{1,2}\s/.test(l);
+    for (const sc of P.secs) { if (!sc.lines.length) continue; const h = L.findIndex(l => H(l) && bkKey(tHeadKey(l)) === sc.key); if (h < 0) continue; let e = h + 1; while (e < L.length && !H(L[e])) e++; while (e > h + 1 && !L[e - 1].trim()) e--; L.splice(e, 0, ...sc.lines); sc.done = true; }
+    const ins = P.intro.slice(); for (const sc of P.secs) if (sc.lines.length && !sc.done) { if (ins.length) ins.push(''); ins.push(sc.head, ...sc.lines); }
+    if (!ins.length) return L.join('\n') + (L.length ? '\n' : '');
+    let end = L.findIndex(H); if (end < 0) end = L.length; let a = end; while (a > 0 && !L[a - 1].trim()) a--;
+    L.splice(a, end - a, ...(a > 0 ? [''] : []), ...ins, ...(end < L.length ? [''] : []));
+    return L.join('\n').replace(/\n*$/, '\n');
+  }
+  // 案2：前の「## ▸ 取り込んだ説明」の箱を、本文の見出しにもどす。はじめの分は本文へ、時点の付いた分は返す（呼ぶ側が、その時点の追記へ）
+  //   箱の中では「- 」と「## 」が外れているので、「▸ 名前」の行を見出しに（話・章・巻などの数のある行は、中の区切り）。概要・説明の中の文はそのまま、ほかの見出しの中は「- 」の行に
+  const BOX_SUB = /[0-9０-９]|^[▸▶►]\s*(?:第?[一二三四五六七八九十百]+[話章巻部節幕]|プロローグ|エピローグ|序章|終章|番外編?|外伝)/;
+  const BOX_PARA = /^(概要|説明|あらすじ|人物像|紹介|はじめに|まとめ)$/;
+  function boxToBody(basic) {
+    const s = importedSec(basic); if (s.h < 0) return null;
+    const first = s.blocks.filter(b => !b.ep), later = s.blocks.filter(b => b.ep && b.lines.length), lines = [].concat(...first.map(b => b.lines));
+    let a = s.h; while (a > 0 && !s.L[a - 1].trim()) a--;
+    const L = s.L.slice(); L.splice(a, s.e - a, ...(s.e < L.length && a > 0 ? [''] : []));
+    const heads = lines.filter(x => /^[▸▶►]/.test(x) && !BOX_SUB.test(x));
+    const P = bodyParts(lines, x => heads.includes(x), [], [], (x, cur) => !!cur && !BOX_PARA.test(tHeadKey(cur.head)) && (/^[^：:。]{1,20}[：:]\S/.test(x) || !/[。！？」）]$/.test(x)));
+    return { basic: putBodyParts(L.join('\n'), P), later, heads: P.secs.filter(x => x.lines.length).map(x => tHeadKey(x.head)), intro: P.intro.length };
+  }
   // 取り込んだ説明を足す。同じ時点のものは書きかえる。同じ文が前の時点にあれば、足さない。能力の行は abil で返す（呼ぶ側が「能力」の欄へ）
   function addImported(basic, lines, ep, isName) {
     const all = lines.map(x => String(x).trim()).filter(Boolean);
@@ -2162,11 +2198,12 @@
         const rest = all.filter(x => !abil.includes(x)).filter((x, i, a) => !(/^[▸▶►]/.test(x) && (i === a.length - 1 || (/^[▸▶►]/.test(a[i + 1]) && !upper(x, a[i + 1])))) || !(abil.length || relPick.rels.length || postPick.secs.length)).filter((x, i, a) => !(isSubHead(x) && (i === a.length - 1 || isSubHead(a[i + 1]) || /^[▸▶►]/.test(a[i + 1]))));   // 能力の行を抜いて空になった「▸ 見出し」は入れない
         if (isNew) {
           // 新しく作る項目：説明は本文へ（今までどおり）
-          const r = rest.length ? addImported(e.basic, rest, 0, k => !!resolve(k)) : { changed: false, abil: [] }; if (r.changed) e.basic = r.basic;
-          const ab = abil.concat(r.abil.filter(x => !abil.includes(x))); if (ab.length) addSectionLines(e, '能力', ab, 0);
+          // 36.9：「取り込んだ説明」の箱にしない。書いたままの見出し（## ▸ 概要 など）で本文へ。「- 」の行は「- 」のまま。見出しのない書き方のときは、はじめの説明に
+          if (rest.length) e.basic = putBodyParts(e.basic, bodyParts(rest, x => /^#{1,6}\s/.test(x) || (/^[▸▶►]/.test(x) && RH.has(bkKey(tHeadKey(x)))), it.bul, it.ind));
+          if (abil.length) addSectionLines(e, '能力', abil, 0);
         } else {
           // すでにある項目：説明は、取り込んだ時点の追記へ（本文の上にためない）。能力の行は「能力」の欄へ
-          const inBody = new Set(String(e.basic || '').split('\n').map(normText).filter(Boolean)), rest2 = keepLab(rest, x => /^[▸▶►]/.test(x) || isSubHead(x) || !inBody.has(normText(x)) || again(x, String(e.basic || '').split('\n').filter(l => normText(l) === normText(x))));   // 本文にもうある文（前に新しく作ったときの説明）は、追記に入れない
+          const inBody = new Set(String(e.basic || '').split('\n').map(l => normText(noBullet(l))).filter(Boolean)), rest2 = keepLab(rest, x => /^[▸▶►]/.test(x) || isSubHead(x) || !inBody.has(normText(noBullet(x))) || again(x, String(e.basic || '').split('\n').filter(l => normText(noBullet(l)) === normText(noBullet(x)))));   // 本文にもうある文（前に新しく作ったときの説明）は、追記に入れない
           if (rest2.length && addNote(e, rest2, ep, nid, opts.from, opts.fromOne)) { updated.add(e); notesAdded.push({ name: e.name, ep }); }
           if (abil.length && addSectionLines(e, '能力', abil, ep)) updated.add(e);
         }
@@ -2592,5 +2629,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, boxToBody, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);
