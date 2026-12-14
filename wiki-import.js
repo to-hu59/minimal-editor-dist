@@ -522,6 +522,9 @@
         else if (isHash(l)) { let z = at + 1; while (z < it.lines.length && !isHash(it.lines[z])) z++; it.ins = z < it.lines.length ? z : null; }   // 36.11：同じ見出しがまた出たら、その下の行は、はじめの見出しの終わりへ
         it.secAt = at; if (isHash(l)) it.hAt = at; return; }
       const from = it.secAt || 0; let to = it.lines.length; for (let j = from + 1; j < it.lines.length; j++) if (isSec(it.lines[j])) { to = j; break; }
+      // 36.12：同じ「▸ 名前」の行（話・章などの数のない行）が、同じ「## 見出し」の中にまた出たら、その下の行は、はじめの「▸ 名前」の終わりへ
+      if (/^[▸▶►]/.test(l) && !BOX_SUB.test(l)) { const a = it.hAt || 0; let z = a + 1; while (z < it.lines.length && !isHash(it.lines[z])) z++; const k = it.lines.slice(a, z).indexOf(l);
+        if (k >= 0) { let e2 = a + k + 1; while (e2 < z && !(/^[▸▶►]/.test(it.lines[e2]) && !BOX_SUB.test(it.lines[e2]))) e2++; it.ins = e2 < it.lines.length ? e2 : null; return; } }
       const prevL = it.ins != null ? it.lines[it.ins - 1] : it.lines[it.lines.length - 1];
       if (isLabLine(prevL) || !it.lines.slice(from, to).includes(l)) { if (it.ins != null) it.lines.splice(it.ins++, 0, l); else it.lines.push(l); }   // 「髪型：」「服：」の下の同じ値は、どちらも残す
     };
@@ -2245,7 +2248,10 @@
         if (isNew) {
           // 新しく作る項目：説明は本文へ（今までどおり）
           // 36.9：「取り込んだ説明」の箱にしない。書いたままの見出し（## ▸ 概要 など）で本文へ。「- 」の行は「- 」のまま。見出しのない書き方のときは、はじめの説明に
-          if (rest.length) e.basic = putBodyParts(e.basic, bodyParts(rest, x => /^#{1,6}\s/.test(x) || (/^[▸▶►]/.test(x) && RH.has(bkKey(tHeadKey(x)))), it.bul, it.ind));
+          // 36.12：「##」の見出しが1つもない書き方：「▸ 名前」の行を見出しに（話・章などの数のある行は、中の区切り）。「- 」のない短い行は「- 」の行に（概要・説明などの中の文はそのまま）
+          if (rest.length) { const noH = !RH.size, Bs = new Set(it.bul || []);
+            e.basic = putBodyParts(e.basic, bodyParts(rest, x => /^#{1,6}\s/.test(x) || (/^[▸▶►]/.test(x) && (noH ? !BOX_SUB.test(x) : RH.has(bkKey(tHeadKey(x))))), it.bul, it.ind,
+              noH ? (x, cur) => Bs.has(x) || (!!cur && !BOX_PARA.test(tHeadKey(cur.head)) && (/^[^：:。]{1,20}[：:]\S/.test(x) || !/[。！？」）]$/.test(x))) : null)); }
           if (abil.length) addSectionLines(e, '能力', abil, 0);
         } else {
           // すでにある項目：説明は、取り込んだ時点の追記へ（本文の上にためない）。能力の行は「能力」の欄へ
