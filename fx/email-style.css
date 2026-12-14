@@ -108,3 +108,4 @@
 .ymdoc .email-container[data-ym-doc-editing]{resize:horizontal}
 .ymdoc .email-container [data-document-field]:focus-visible{outline:1px dashed #60a5fa}
 @media(max-width:640px){.ymdoc .email-theme-pc{width:100%}}
+.ymdoc .email-container:not([data-ym-doc-editing]) .email-row[data-ym-empty="true"]{display:none}

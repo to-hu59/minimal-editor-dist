@@ -2995,11 +2995,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 36.11（2026-12-14）</b><br>取り込む文に同じ見出し（「所属」など）が2回あっても、1つの見出しにまとめるようにしました。「作中」の中に書いた「▸ 所属」も、はじめの「所属」へ入ります。あとの話の「所属」も、本文の所属の見出しに入ります（人でないページ）。国や組織のページの「所属」「貴族」などの見出しでは、家を位の順（皇室・大公・公爵・侯爵・辺境伯・伯爵・子爵・男爵・準男爵）に並べます。前のページで同じ見出しが2つあるときや、家が位の順でないときは、ページの下の「1つにまとめる」「位の順に並べる」で直せます（「ほかの〇ページも」でまとめて。「元に戻す」で戻せます）。</div>
+<div class="mb-1.5"><b class="text-softText">Version 36.10（2026-12-14）</b><br>文を選んで「手紙を作る」「調査票を作る」「メールを作る」を押したとき、選んだ文が見本に置きかわっていたのを直しました。選んだ文から作ります。手紙は、はじめの短い行が題、終わりの「〜より」などの短い行が差出人、あいだが本文になります。調査票は、はじめの行が題、「項目：中身」の行が表の行になります。メールは「件名：」「差出人：」などの行が欄に入り、残りが本文になります（中身のない欄は、読む画面に出しません）。手紙の箱は左に寄せて、幅は文の長さに合わせます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.9（2026-12-14）</b><br>取り込みで新しく作る項目の説明を、「取り込んだ説明」の箱に入れず、書いたままの見出し（概要・特徴など）で本文に入れるようにしました。プロフィールの行は、上の表に出ます。あとの話を取り込むと、同じ見出しの下に、その話からの印つきで足します。前に取り込んで箱になっているページには「本文にする」が出ます。押すと、箱の中を本文の見出しにもどします（話数の付いた分は、その話の追記へ）。「ほかの〇ページもまとめて」で、箱のあるページをまとめてもどせます。どちらも「元に戻す」で戻せます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.8（2026-12-14）</b><br>人物のページの関係を、グループごとのカードで見られるようにしました。関係が2つ以上あるとき、関係の欄の上の「グループで分ける」を押します。グループは相手の項目のタグ（いちばん上のもの）で、タグのない相手は「そのほか」です。カードには顔・名前・関係の名前（色つき）・ひとこと・何話からが出て、押すとその人のページへ行きます。終わった関係は薄くして線を引き、まだ出ていない人は「？？？」です。顔は「出さない」にできます。「自分の絵に入れかえる」で、画像の棚の絵にもできます（TOP の「人物の絵」と同じ絵です）。分け方と顔は、この端末で覚えます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.7（2026-12-14）</b><br>作品の状態に「保留」を足しました。読むかわからないけれど、やめたわけでもない作品に使います。作品の画面で状態を押すと、「下車」の前にあります。本棚の札は、灰色がかった青に砂時計の印です。「状態で分ける」では、「未読」と「下車」のあいだに「保留」の段ができます。本棚の絞りこみと、統計の状態ごとの数にも「保留」が出ます。</div>
-<div class="mb-1.5"><b class="text-softText">Version 36.6（2026-12-14）</b><br>全体設定の更新履歴は、新しい5件だけを縦に並べる形にしました。版ごとの箱はなくしました。それより前の更新は、いちばん下の「以前の内容」を押すと開けます（説明書の「更新履歴（以前の内容）」のページです）。</div>
-<div class="mb-1.5"><b class="text-softText">Version 36.5（2026-12-13）</b><br>TOP に出す人や項目を、1つずつ「出さない」にできるようにしました。「組み立てる」を押すと、主な登場人物・用語のカードと年表の行に「出さない」の札が付きます。押したものは薄くなり、部品の上に「出さない：〇〇（2人）」と「ぜんぶ出す」が出ます。できたあとは TOP 全体（相関図・更新情報・もくじの数も）から消え、空いた所はほかのものでうまります。Wiki のページは消えません。組み立て中は、カードを押してもページへは行きません。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -9663,6 +9663,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return { rest: L.join('\n'), blocks: s.blocks.filter(b => b.lines.length) };
         }
         // 36.9：「## ▸ 取り込んだ説明」の箱があるページ
+        // 36.11：同じ見出しが2つ以上あるページ・所属の家が位の順でないページ
+        function wikiTidy(e) { return window.WikiImport && WikiImport.tidyHeads ? WikiImport.tidyHeads(String(e.basic || ''), /人物|キャラ/.test(e.category || '')) : null; }
+        function wikiTidyIds(bookId) { return wkMemoGet(wikiTidyIds, 'ids', bookId, () => wikiEntries(bookId).filter(e => wikiTidy(e)).map(e => e.id)); }
         function wikiImpBoxIds(bookId) { return wkMemoGet(wikiImpBoxIds, 'ids', bookId, () => !window.WikiImport ? [] : wikiEntries(bookId).filter(e => String(e.basic || '').indexOf('取り込んだ説明') >= 0 && WikiImport.importedSec(String(e.basic || '')).h >= 0).map(e => e.id)); }
         // 箱を本文にした形（時点の付いた分は、その時点の追記へ）。変わらないときは null
         function wikiImpToBody(bookId, e0) {
@@ -13086,7 +13089,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const b = e.target.closest('[data-fp-act]'); if (!b) return;
                 const act = b.dataset.fpAct, book = ttsBook(), i = Number(b.dataset.i);
                 fxMkPend = /^(timeline|news-(?:trend|article|video|column|paper)|document-(?:email|letter|report))$/.test(act) ? { t: 'mk', kind: act.replace(/^document-/, ''), name: b.textContent.trim() } : null;
-                if(act === 'timeline'){fxOpenMaker({src:'',tl:true,title:'タイムライン'});}
+                if (/^document-(?:email|letter|report)$/.test(act) && fxPickCtx && fxPickCtx.end > fxPickCtx.start && fxMakerFromSel(act.replace(/^document-/, ''), fxPickCtx)) { /* 36.10：選んだ文から作る */ }
+                else if(act === 'timeline'){fxOpenMaker({src:'',tl:true,title:'タイムライン'});}
                 else if(act === 'news-trend' || act === 'news-article' || act === 'news-video' || act === 'news-column' || act === 'news-paper'){fxOpenMaker({src:NEWS_MAKER_SRC[act],title:act === 'news-trend'?'トレンド':act === 'news-video'?'動画コメント':act === 'news-column'?'コラム':act === 'news-paper'?'新聞':'ニュース記事'});}
                 else if(act === 'document-email'){fxOpenMaker({src:'［メール 見た目=提供版］\n［／メール］',title:'メール'});}
                 else if (act === 'document-letter' || act === 'document-report') { const k=act === 'document-letter'?'手紙':'書類'; fxOpenMaker({src:'［'+k+' 見た目=提供版］\n［／'+k+'］',title:act === 'document-letter'?'手紙':'調査票'}); }
@@ -16521,6 +16525,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (mineB.trim() || hasRelSlot || impP.blocks.length) h += '<div class="wk-note" style="margin-top:10px;white-space:normal">' + wikiRich(bookId, wikiIntroAt(bookId, mineB, profCur), e.id, { toggles: true, allEp: !!(PG && PG.over), relSlot: hasRelSlot, hideProf: profBox ? profBox.map(g => g.head).filter(Boolean).concat(rtHide) : rtHide.length ? rtHide : false, impBox: wikiImportedBox(bookId, e, impP.blocks, profCur, !wikiIntroText(bookId, mineB).trim()) }) + '</div>';
                 if (impP.blocks.length) { const nB = wikiImpBoxIds(bookId).filter(x => x !== e.id).length;   // 36.9：前に取り込んだ説明の箱を、本文の見出しにもどす
                     h += '<div class="wk-muted wk-impbody" style="font-size:12px;margin-top:6px;padding:8px 10px;border:1px dashed #b8923f;border-radius:10px">「取り込んだ説明」の箱を、本文の見出し（概要・特徴など）にもどせます' + (impP.blocks.some(b => b.ep) ? '（話数の付いた分は、その話の追記へ）' : '') + '。<button type="button" class="wk-mini" data-w="imp-body" data-id="' + wEsc(e.id) + '" style="margin-left:6px">本文にする</button>' + (nB ? '<button type="button" class="wk-mini" data-w="imp-body-all" style="margin-left:6px">ほかの' + nB + 'ページもまとめて</button>' : '') + '</div>'; }
+                { const td = wikiTidy(e); if (td) { const nT = wikiTidyIds(bookId).filter(x => x !== e.id).length;   // 36.11：同じ見出しを1つに・所属の家を位の順に
+                    h += '<div class="wk-muted wk-tidy" style="font-size:12px;margin-top:6px;padding:8px 10px;border:1px dashed #b8923f;border-radius:10px">' + (td.merged.length ? '同じ見出し（' + td.merged.map(wEsc).join('・') + '）が2つあります。1つにまとめられます' + (td.sorted.length ? '（家は位の順に）' : '') : '「' + td.sorted.map(wEsc).join('・') + '」の家を、位の順に並べられます') + '。<button type="button" class="wk-mini" data-w="tidy" data-id="' + wEsc(e.id) + '" style="margin-left:6px">' + (td.merged.length ? '1つにまとめる' : '位の順に並べる') + '</button>' + (nT ? '<button type="button" class="wk-mini" data-w="tidy-all" style="margin-left:6px">ほかの' + nT + 'ページも</button>' : '') + '</div>'; } }
                 { const js = wikiJunkStatSecs(e.basic || ''); if (js.length) h += '<div class="wk-muted" style="font-size:12px;margin-top:6px;padding:8px 10px;border:1px dashed #b03a2e;border-radius:10px">前の取り込みで、人物のステータスや説明が、この項目に入ってしまっています（' + js.length + 'か所：' + wEsc(js.map(x => x.title).slice(0, 3).join('・')) + (js.length > 3 ? '…' : '') + '）。人物の項目へは、もう一度取り込むと正しく入ります。<button type="button" class="wk-mini" data-w="junk-stat-del" data-id="' + wEsc(e.id) + '" style="margin-left:6px">ここから消す</button></div>'; }
                 if (!pgN && wikiSplitPlan(bookId, eAll)) h += '<div class="wk-muted" style="font-size:12px;margin-top:6px;padding:8px 10px;border:1px dashed #b8923f;border-radius:10px">自分で書いた説明と、取り込んだ説明が、まざっているようです。<button type="button" class="wk-mini" data-w="imp-split" data-id="' + wEsc(e.id) + '" style="margin-left:6px">取り込んだ文を分ける</button></div>';
                 let lockedRows = 0, wkp = { secs: [] };
@@ -19685,6 +19691,17 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 bulkUndoBar(js.length + 'か所を消しました', () => { wikiSetEntries(bookId, before); wikiRender(); });
                 return;
             }
+            if (act === 'tidy' || act === 'tidy-all') {   // 36.11：同じ見出しを1つにまとめる・所属の家を位の順に（ページごと・まとめて）。「元に戻す」で戻せる
+                const bookId = state.currentBookId, all = wikiEntries(bookId), ids = act === 'tidy' ? [el.dataset.id] : wikiTidyIds(bookId), done = new Map();
+                for (const id of ids) { const e0 = all.find(x => x.id === id), t = e0 && wikiTidy(e0); if (t) done.set(id, { e: Object.assign({}, e0, { basic: t.basic }), t }); }
+                if (!done.size) return;
+                if (act === 'tidy-all' && !confirm(done.size + 'ページの同じ見出しを1つにまとめて、所属の家を位の順に並べます。\n' + [...done.values()].slice(0, 8).map(x => '・' + x.e.name).join('\n') + (done.size > 8 ? '\n…' : '') + '\n\nよろしいですか？（「元に戻す」で戻せます）')) return;
+                const before = all.map(x => ({ ...x })), body = document.getElementById('wiki-body'), top = body ? body.scrollTop : 0;
+                wikiSetEntries(bookId, all.map(x => done.has(x.id) ? done.get(x.id).e : x)); wikiRender(); const b2 = document.getElementById('wiki-body'); if (b2) b2.scrollTop = top;
+                const one = act === 'tidy' ? [...done.values()][0].t : null;
+                bulkUndoBar(one ? (one.merged.length ? '「' + one.merged.join('・') + '」を1つにまとめました' : '家を位の順に並べました') : done.size + 'ページを整えました', () => { wikiSetEntries(bookId, before); wikiRender(); });
+                return;
+            }
             if (act === 'imp-body' || act === 'imp-body-all') {   // 36.9：取り込んだ説明の箱を、本文の見出しにもどす（ページごと・まとめて）。「元に戻す」で戻せる
                 const bookId = state.currentBookId, all = wikiEntries(bookId), ids = act === 'imp-body' ? [el.dataset.id] : wikiImpBoxIds(bookId); if (!window.WikiImport || !ids.length) return;
                 const book = wikiBook(), cut = (x, n) => x.length > n ? x.slice(0, n) + '…' : x, done = new Map();
@@ -20343,8 +20360,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '36.9';
-        const APP_BUILD = '20261214152216';
+        const APP_VERSION = '36.11';
+        const APP_BUILD = '20261214160845';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;

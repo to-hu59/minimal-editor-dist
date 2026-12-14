@@ -37,8 +37,39 @@ function source(html){
 function isSource(src){return /^［(?:手紙|書類)\s[^\n］]*見た目=提供版(?:[\s］])/.test(String(src).trim())}
 function parse(src){
   const m=String(src).trim().match(/^［(手紙|書類)\s([^\n］]*)］/);if(!m||!/(?:^|\s)見た目=提供版(?:\s|$)/.test(m[2]))return null;
-  const data=m[2].match(/(?:^|\s)データ=([A-Za-z0-9+/=]+)/);if(!data)return example(m[1]==='手紙'?'letter':'report');
+  const data=m[2].match(/(?:^|\s)データ=([A-Za-z0-9+/=]+)/);if(!data){const L=bodyLines(src);return L.length?sanitize(m[1]==='手紙'?letterHTML(L):reportHTML(L)):example(m[1]==='手紙'?'letter':'report');}
   const value=JSON.parse(decode(data[1]));if(value.v!==1||typeof value.html!=='string')throw new Error('未対応の文書形式です。');return sanitize(value.html);
+}
+// 36.10：データのない「［手紙 見た目=提供版］〜［／手紙］」は、中の文から作る（文を選んでメーカーを開いたとき）
+function bodyLines(src){
+  const L=String(src).trim().split(/\r?\n/);L.shift();if(L.length&&/^［／/.test(L[L.length-1].trim()))L.pop();
+  const out=L.map(x=>x.trim());while(out.length&&!out[0])out.shift();while(out.length&&!out[out.length-1])out.pop();return out;
+}
+const shortLine=x=>!!x&&x.length<=20&&!/[。．！？!?、]$/.test(x)&&!/^[「『（(]/.test(x);
+// はじめの短い行は題（宛名）、終わりの短い行（「〜より」など）は差出人、あいだは本文
+function letterHTML(L){
+  L=L.slice();let title='',sender='';
+  if(L.length>=2&&shortLine(L[0]))title=L.shift();
+  while(L.length&&!L[0])L.shift();
+  const z=L[L.length-1];if(L.length>=2&&z&&z.length<=30&&(shortLine(z)||/(?:より|から)$/.test(z))&&!/^[「『]/.test(z))sender=L.pop();
+  while(L.length&&!L[L.length-1])L.pop();
+  if(!L.length){if(sender){L.push(sender);sender='';}else if(title){L.push(title);title='';}}
+  return '<div class="letter-container" contenteditable="false"><div style="text-align:center;"><span class="letter-title" contenteditable="true">'+esc(title)+'</span></div><div contenteditable="true">'+L.map(esc).join('<br>')+'</div><div style="width:fit-content;margin-left:auto;text-align:left;margin-top:2.4rem;" contenteditable="true">'+esc(sender)+'</div></div>';
+}
+// はじめの行は題。「項目：中身」の行は表の行。ほかの行は前の行の続き（または「内容」）
+function reportHTML(L){
+  L=L.slice();const kv=x=>x.match(/^([^：:「」]{1,16}?)\s*[：:]\s*(.*)$/);let title='';const meta=[],items=[];let open=false;
+  if(L[0]&&!kv(L[0])&&L[0].length<=30)title=L.shift();
+  for(const x of L){
+    if(!x){open=false;continue;}
+    const m=kv(x);
+    if(m&&!items.length&&/^(?:作成日|日付|日時|担当|担当者|作成者|報告者)$/.test(m[1].trim())){meta.push(m[1].trim()+': '+m[2]);continue;}
+    if(m){items.push([m[1].trim(),m[2]]);open=!m[2];continue;}
+    const last=items[items.length-1];
+    if(last&&open){last[1]+=(last[1]?'\n':'')+x;}else{items.push(['内容',x]);open=true;}
+  }
+  if(!items.length&&title&&!meta.length){items.push(['内容',title]);title='';}
+  return '<div class="report-container" contenteditable="false"><div class="secret-stamp">極 秘</div><div class="report-header" contenteditable="true"><div class="report-title">'+esc(title||'調査報告書')+'</div><div class="report-meta">'+meta.map(esc).join('<br>')+'</div></div><div>'+items.map(([a,b])=>'<div class="report-item"><div class="report-item-label" contenteditable="true">'+esc(a)+'</div><div class="report-item-value" contenteditable="true">'+esc(b).replace(/\n/g,'<br>')+'</div></div>').join('')+'</div></div>';
 }
 function rendered(html,edit=false){
   const box=document.createElement('div');box.innerHTML=sanitize(html);const root=box.firstElementChild;
@@ -70,7 +101,7 @@ function example(kind){
   return kind==='report'?'<div class="report-container" contenteditable="false"><div class="secret-stamp">極 秘</div><div class="report-header" contenteditable="true"><div class="report-title">対象者 調査報告書</div><div class="report-meta">作成日: 20XX年X月X日<br>担当: 特務第4課</div></div><div><div class="report-item"><div class="report-item-label" contenteditable="true">氏名</div><div class="report-item-value" contenteditable="true">名無し の 太郎</div></div><div class="report-item"><div class="report-item-label" contenteditable="true">危険度レベル</div><div class="report-item-value font-bold text-red-600" contenteditable="true">クラスA (要監視)</div></div><div class="report-item"><div class="report-item-label" contenteditable="true">特記事項</div><div class="report-item-value" contenteditable="true">対象は現在、ネット上の掲示板にて頻繁に活動している。周囲への影響力が極めて高いため、早急な対応が求められる。</div></div></div></div>':
     '<div class="letter-container" contenteditable="false"><div style="text-align:center;"><span class="letter-title" contenteditable="true">親愛なる友へ</span></div><div contenteditable="true">この手紙が君に届く頃、私はもうこの街にはいないだろう。<br>例の件についてだが、君の予想通りだった。<br>どうか気を付けてくれ。</div><div style="width:fit-content;margin-left:auto;text-align:left;margin-top:2.4rem;" contenteditable="true">差出人不明より</div></div>';
 }
-global.ProvidedDocument={sanitize,plain,source,parse,isSource,rendered,editorHTML,editorSource,example};
+global.ProvidedDocument={sanitize,plain,source,parse,isSource,rendered,editorHTML,editorSource,example,bodyLines};
 })(window);
 
 /* Inline document editing and content-sized presentation. */

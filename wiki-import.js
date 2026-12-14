@@ -513,13 +513,17 @@
       const l = String(line || '').trim(); if (!l) return;
       const am = l.match(/^別の呼び方\s*[：:]\s*(.+)$/);
       if (am) { for (const a of am[1].split(/[、,，|｜\/／]/).map(x => x.trim()).filter(Boolean)) if (a !== it.name && !it.aliases.includes(a)) it.aliases.push(a); return; }
-      if (pri > it.pri) { it.lines = []; it.pri = pri; it.secAt = 0; }
+      if (pri > it.pri) { it.lines = []; it.pri = pri; it.secAt = 0; it.ins = null; }
       const isSec = x => /^#{1,6}\s/.test(x) || (x.length > 4 && x.startsWith('**') && x.endsWith('**'));
       // 34.26：小見出し（**効果**）は、いまの見出しの中だけで同じものを探す（「スキル」と「装備」の両方に「効果」があってもよい）
-      const isHash = x => /^#{1,6}\s/.test(x); if (!it.lines.length) it.secAt = it.hAt = 0;
-      if (isSec(l)) { let at; if (isHash(l)) at = it.lines.indexOf(l); else { const a = it.hAt || 0; let z = a + 1; while (z < it.lines.length && !isHash(it.lines[z])) z++; at = it.lines.slice(a, z).indexOf(l); if (at >= 0) at += a; } if (at < 0) { at = it.lines.length; it.lines.push(l); } it.secAt = at; if (isHash(l)) it.hAt = at; return; }
+      const isHash = x => /^#{1,6}\s/.test(x); if (!it.lines.length) { it.secAt = it.hAt = 0; it.ins = null; }
+      if (isSec(l)) { let at; if (isHash(l)) at = it.lines.indexOf(l); else { const a = it.hAt || 0; let z = a + 1; while (z < it.lines.length && !isHash(it.lines[z])) z++; at = it.lines.slice(a, z).indexOf(l); if (at >= 0) at += a; }
+        if (at < 0) { if (!isHash(l) && it.ins != null) { at = it.ins; it.lines.splice(at, 0, l); it.ins++; } else { at = it.lines.length; it.lines.push(l); if (isHash(l)) it.ins = null; } }
+        else if (isHash(l)) { let z = at + 1; while (z < it.lines.length && !isHash(it.lines[z])) z++; it.ins = z < it.lines.length ? z : null; }   // 36.11：同じ見出しがまた出たら、その下の行は、はじめの見出しの終わりへ
+        it.secAt = at; if (isHash(l)) it.hAt = at; return; }
       const from = it.secAt || 0; let to = it.lines.length; for (let j = from + 1; j < it.lines.length; j++) if (isSec(it.lines[j])) { to = j; break; }
-      if (isLabLine(it.lines[it.lines.length - 1]) || !it.lines.slice(from, to).includes(l)) it.lines.push(l);   // 「髪型：」「服：」の下の同じ値は、どちらも残す
+      const prevL = it.ins != null ? it.lines[it.ins - 1] : it.lines[it.lines.length - 1];
+      if (isLabLine(prevL) || !it.lines.slice(from, to).includes(l)) { if (it.ins != null) it.lines.splice(it.ins++, 0, l); else it.lines.push(l); }   // 「髪型：」「服：」の下の同じ値は、どちらも残す
     };
     let kind = opt.html ? 'pre' : 'none', title = null, block = null, blockPri = 0, memoTop = null;
     const memoPush = (t, line) => {
@@ -1040,7 +1044,8 @@
     const B = new Set(bul || []), I = new Set(ind || []), out = { intro: [], secs: [] }; let cur = null, top = null;
     for (const x0 of lines) {
       const x = String(x0).trim(); if (!x) continue;
-      if (isH(x)) { cur = { head: '## ' + x.replace(/^#{1,6}\s*/, '').replace(/^(?![▸▶►])/, '▸ '), key: bkKey(tHeadKey(x)), lines: [] }; out.secs.push(cur); top = null; continue; }
+      if (isH(x)) { const k = bkKey(tHeadKey(x)), was = k ? out.secs.find(sc => sc.key === k) : null; top = null; if (was) { cur = was; continue; }   // 36.11：同じ見出しは1つに
+        cur = { head: '## ' + x.replace(/^#{1,6}\s*/, '').replace(/^(?![▸▶►])/, '▸ '), key: k, lines: [] }; out.secs.push(cur); continue; }
       const arr = cur ? cur.lines : out.intro;
       if (/^[▸▶►]/.test(x) || /^(- |\||!\[\[|\{\{)/.test(x)) { arr.push(x); top = /^- /.test(x) ? x : null; continue; }
       if (top && I.has(top + '\u0001' + x)) { arr.push('  - ' + x); continue; }
@@ -1070,6 +1075,47 @@
     const heads = lines.filter(x => /^[▸▶►]/.test(x) && !BOX_SUB.test(x));
     const P = bodyParts(lines, x => heads.includes(x), [], [], (x, cur) => !!cur && !BOX_PARA.test(tHeadKey(cur.head)) && (/^[^：:。]{1,20}[：:]\S/.test(x) || !/[。！？」）]$/.test(x)));
     return { basic: putBodyParts(L.join('\n'), P), later, heads: P.secs.filter(x => x.lines.length).map(x => tHeadKey(x.head)), intro: P.intro.length };
+  }
+  // 36.11：同じ見出し（## ）が2つ以上あれば1つにまとめる（あとの見出しの中身を、はじめの見出しの終わりへ。見出しの時点の印は、移した行に付ける）。
+  //        人物でないページの「所属」「貴族」「家門」「諸侯」の見出しは、「- 」の行の家を位の順に（皇室・大公・公爵・侯爵・辺境伯・伯爵・子爵・男爵・準男爵）。位のない行は、すぐ上の家といっしょに動く。
+  //        → { basic, merged：まとめた見出し, sorted：並べた見出し }。変わらないときは null
+  const NOBLE_RANK = [[/準男爵|騎士爵|士爵/, 8], [/大公/, 1], [/辺境伯/, 4], [/皇室|王室|皇族|王族|帝室|皇家|王家|皇帝|国王/, 0], [/公爵|公家/, 2], [/侯爵|侯家/, 3], [/伯爵|伯家/, 5], [/子爵/, 6], [/男爵/, 7]];
+  const RANK_SEC = /所属|貴族|家門|諸侯/, ROW_B = /^(?:[-*•]\s+|[・●]\s*)\S/;
+  function nobleRank(x) { const t = stripMarks(noBullet(String(x))).replace(/\[\[|\]\]/g, '').split(/[（(：:、,，]/)[0]; for (const [re, n] of NOBLE_RANK) if (re.test(t)) return n; return -1; }
+  function rankRows(lines) {
+    const out = lines.slice(); let changed = false, i = 0;
+    while (i < out.length) {
+      if (!ROW_B.test(out[i])) { i++; continue; }
+      const rows = []; let j = i;
+      while (j < out.length && ROW_B.test(out[j])) { const r = [out[j++]]; while (j < out.length && /^[ \t　]{2,}\S/.test(out[j])) r.push(out[j++]); rows.push(r); }
+      // 位のない行（家でない行・家の説明）は、すぐ上の家といっしょに動く。はじめの家より上の行は、上のまま
+      const gs = []; for (const r of rows) { const n = nobleRank(r[0]); if (n >= 0 || !gs.length) gs.push({ n, rows: [r] }); else gs[gs.length - 1].rows.push(r); }
+      if (gs.filter(g => g.n >= 0).length >= 2) {
+        const ord = gs.map((g, k) => k).sort((a, b) => (gs[a].n - gs[b].n) || a - b);
+        if (ord.some((x, k) => x !== k)) { out.splice(i, j - i, ...[].concat(...ord.map(k => [].concat(...gs[k].rows)))); changed = true; }
+      }
+      i = j;
+    }
+    return changed ? out : null;
+  }
+  function tidyHeads(basic, person) {
+    const L = String(basic || '').replace(/\s+$/, '').split('\n'), H = l => /^\s{0,3}#{1,2}\s/.test(l);
+    const pre = [], secs = []; let cur = null;
+    for (const l of L) { if (H(l)) { cur = { head: l, key: bkKey(tHeadKey(l)), lines: [] }; secs.push(cur); } else (cur ? cur.lines : pre).push(l); }
+    const trimE = a => { while (a.length && !String(a[a.length - 1]).trim()) a.pop(); return a; }, trimS = a => { while (a.length && !String(a[0]).trim()) a.shift(); return a; };
+    const keep = [], by = new Map(), merged = [], sorted = [];
+    for (const sc of secs) {
+      const f = sc.key ? by.get(sc.key) : null;
+      if (!f) { if (sc.key) by.set(sc.key, sc); keep.push(sc); continue; }
+      const mk = marksIn(sc.head), add = mk && mk !== marksIn(f.head) ? mk : '';
+      const mv = trimS(sc.lines.slice()).map(l => add && l.trim() && !marksIn(l) && !/^\s*(#|\||!\[\[)/.test(l) ? l + ' ' + add : l);
+      trimE(f.lines); f.lines.push(...mv); merged.push(tHeadKey(sc.head));
+    }
+    if (!person) for (const sc of keep) if (RANK_SEC.test(tHeadKey(sc.head))) { const r = rankRows(sc.lines); if (r) { sc.lines = r; sorted.push(tHeadKey(sc.head)); } }
+    if (!merged.length && !sorted.length) return null;
+    const out = trimE(pre.slice());
+    for (const sc of keep) { trimE(sc.lines); if (out.length) out.push(''); out.push(sc.head, ...sc.lines); }
+    return { basic: out.join('\n') + '\n', merged: [...new Set(merged)], sorted: [...new Set(sorted)] };
   }
   // 取り込んだ説明を足す。同じ時点のものは書きかえる。同じ文が前の時点にあれば、足さない。能力の行は abil で返す（呼ぶ側が「能力」の欄へ）
   function addImported(basic, lines, ep, isName) {
@@ -1945,7 +1991,7 @@
       if (hash || /^[▸▶►]/.test(x)) {
         const k = bkKey(tHeadKey(x));
         if (hash || !realH.size || realH.has(k)) {   // 見出し
-          cur = k && heads.has(k) && !BODY_SKIP(k) ? { head: k, mark: marksIn(x), parts: [{ sub: '', kind: '', lines: [] }] } : null;
+          cur = k && heads.has(k) && (!BODY_SKIP(k) || (MEMB_SEC.test(k) && !/人物|キャラ/.test(entry.category || ''))) ? { head: k, mark: marksIn(x), parts: [{ sub: '', kind: '', lines: [] }] } : null;
           if (cur) out.secs.push(cur); else out.rest.push(x);
           continue;
         }
@@ -2283,6 +2329,7 @@
       let B = resolve(title); if (!B) B = newEntry(title, '未分類');
       for (const [t, ls] of use) if (addSectionLines(B, t, ls, created.includes(B) ? 0 : ep) && !created.includes(B)) updated.add(B);
     }
+    for (const e of new Set([...created, ...updated])) { const t = tidyHeads(e.basic, /人物|キャラ/.test(e.category || '')); if (t) e.basic = t.basic; }   // 36.11
     return { entries, created: created.map(e => e.name), updated: [...updated].map(e => e.name), warnings, cats: [...cats], notes: notesAdded, replaced };
   }
 
@@ -2629,5 +2676,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, boxToBody, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { tidyHeads, nobleRank, weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, boxToBody, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);
