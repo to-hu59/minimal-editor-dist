@@ -580,6 +580,46 @@
         .wiki-sheet .wk-bb-ep { font-size: 11px; background: #23352c; color: #fff; border-radius: 999px; padding: 1px 8px; }
         /* 36.14：閲覧数・いいね・HOT・並び・自分のいいね */
         .wiki-sheet .wk-bb-nr { display: flex; align-items: center; gap: 9px; }
+        /* 36.15：表の顔／裏の顔の切りかえ・裏の札 */
+        .wiki-sheet .wk-ura-sw { display: inline-flex; border: 1px solid #cdbfa0; border-radius: 999px; overflow: hidden; background: #fffdf7; margin-left: 6px; vertical-align: middle; }
+        .wiki-sheet .wk-ura-sw button { font: inherit; font-size: 13px; border: 0; background: none; min-height: 34px; padding: 0 13px; color: #4b3f35; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+        .wiki-sheet .wk-ura-sw button + button { border-left: 1px solid #e0d4b8; }
+        .wiki-sheet .wk-ura-sw button.on { background: #23594e; color: #fff; font-weight: 700; }
+        .wiki-sheet .wk-ura-sw button.u.on { background: #3a2a57; }
+        .wiki-sheet .wk-ura-sw small { font-size: 11px; line-height: 1.5; background: #eadff7; color: #4a3470; border-radius: 999px; padding: 0 6px; font-weight: 700; }
+        .wiki-sheet .wk-ura-sw .on small { background: #c9b5ef; color: #2a1d42; }
+        .wiki-sheet .wk-ura-hint { font-size: 12px; margin-top: 4px; }
+        .wiki-sheet .wk-ub { display: inline-block; font-size: 11px; font-weight: 800; line-height: 1.5; background: #b48cff; color: #1c1726; border-radius: 4px; padding: 0 5px; margin-right: 6px; vertical-align: 1px; letter-spacing: .04em; font-style: normal; text-indent: 0; }
+        .wiki-sheet .wk-uline { color: #e6b8ff; }
+        .wiki-sheet.wk-night .wk-prow.wk-urow { background: #33264a !important; }
+        .wiki-sheet.wk-night .wk-prow.wk-urow .wk-pk { color: #d9c2ff !important; }
+        .wiki-sheet details.wk-tg.wk-usec { background: #2b2140; border-left: 3px solid #b48cff; border-radius: 0 10px 10px 0; padding: 2px 10px 8px; margin-left: -6px; }
+        .wiki-sheet .wk-ubox { background: #2b2140; border-left: 3px solid #b48cff; border-radius: 0 10px 10px 0; padding: 2px 10px 8px; margin: 8px 0 8px -6px; }
+        /* 36.15：夜の色（裏の顔のとき。ページの画面だけ） */
+        .wiki-sheet.wk-night { background: #1c1726; color: #e9e2f5; color-scheme: dark; }
+        .wiki-sheet.wk-night .wk-head { background: #2a1f3d; }
+        .wiki-sheet.wk-night #wiki-body { color: #e9e2f5; }
+        .wiki-sheet.wk-night .wk-note, .wiki-sheet.wk-night .wk-sec, .wiki-sheet.wk-night .wk-toc, .wiki-sheet.wk-night .wk-info, .wiki-sheet.wk-night .wk-portal { background: #241d31 !important; color: #e9e2f5; border-color: #3b3050 !important; }
+        .wiki-sheet.wk-night .wk-info > div:first-child { background: #3a2a57 !important; color: #f3eefb !important; }
+        .wiki-sheet.wk-night .wk-info { border-color: #5b3f8c !important; }
+        .wiki-sheet.wk-night .wk-prow, .wiki-sheet.wk-night .wk-toc-l { border-color: #3b3050 !important; background: none; }
+        .wiki-sheet.wk-night .wk-pk { color: #c9b5ef !important; }
+        .wiki-sheet.wk-night .wk-pv { color: #ece6f7 !important; }
+        .wiki-sheet.wk-night .wk-muted, .wiki-sheet.wk-night #wiki-body small, .wiki-sheet.wk-night .wk-sub, .wiki-sheet.wk-night .wk-pep, .wiki-sheet.wk-night .wk-ep-tag { color: #a99cc0 !important; }
+        .wiki-sheet.wk-night #wiki-body .wk-ura-sw small { color: #2a1d42 !important; }
+        .wiki-sheet.wk-night .wk-h1, .wiki-sheet.wk-night .wk-h2, .wiki-sheet.wk-night .wk-h3, .wiki-sheet.wk-night .wk-h4, .wiki-sheet.wk-night #wiki-body summary, .wiki-sheet.wk-night .wk-pg-h b, .wiki-sheet.wk-night .wk-cur, .wiki-sheet.wk-night .wk-toc b, .wiki-sheet.wk-night .wk-label { color: #ece6f7 !important; }
+        .wiki-sheet.wk-night .wk-num, .wiki-sheet.wk-night .wkh-go { color: #b9a3e6 !important; }
+        .wiki-sheet.wk-night #wiki-body a, .wiki-sheet.wk-night .wk-lk, .wiki-sheet.wk-night .wkch, .wiki-sheet.wk-night .wk-plink .wk-pv, .wiki-sheet.wk-night .wkw { color: #d7c8f5 !important; border-color: #8f78c0 !important; }
+        .wiki-sheet.wk-night .wk-chip, .wiki-sheet.wk-night .wk-part { background: #3a2f4d !important; color: #e9e2f5 !important; border-color: #5b4a78 !important; }
+        .wiki-sheet.wk-night .wk-btn, .wiki-sheet.wk-night .wk-mini, .wiki-sheet.wk-night .wk-fc, .wiki-sheet.wk-night .wk-ura-sw, .wiki-sheet.wk-night #wiki-body select, .wiki-sheet.wk-night #wiki-body input[type=text], .wiki-sheet.wk-night #wiki-body textarea { background: #2a2238 !important; color: #e9e2f5 !important; border-color: #5b4a78 !important; }
+        .wiki-sheet.wk-night .wk-ura-sw button { color: #d9cfee; }
+        .wiki-sheet.wk-night .wk-ura-sw button + button { border-left-color: #5b4a78; }
+        .wiki-sheet.wk-night .wk-ura-sw button.on { color: #fff; background: #23594e; }
+        .wiki-sheet.wk-night .wk-ura-sw button.u.on { background: #5b3f8c; }
+        .wiki-sheet.wk-night .wk-fc.on, .wiki-sheet.wk-night .wk-btn.wk-accent { background: #5b3f8c !important; border-color: #5b3f8c !important; color: #fff !important; }
+        .wiki-sheet.wk-night #wiki-body hr { border-color: #3b3050; }
+        .wiki-sheet.wk-night #wiki-body table, .wiki-sheet.wk-night #wiki-body th, .wiki-sheet.wk-night #wiki-body td { border-color: #3b3050 !important; }
+        .wiki-sheet.wk-night #wiki-body th { background: #2f2542 !important; color: #ece6f7 !important; }
         .wiki-sheet .wk-bb-vw, .wiki-sheet .wk-bb-lk { font-size: 11.5px; color: #7a6a52; }
         .wiki-sheet .wk-bb-vw i, .wiki-sheet .wk-bb-lk i { font-size: 10.5px; margin-right: 3px; }
         .wiki-sheet .wk-bb-lk { color: #b8323e; font-weight: 700; }
@@ -3024,11 +3064,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 36.15（2026-12-14）</b><br>Wiki の項目のページに「表の顔／裏の顔」の切りかえを足しました。行の頭の「裏：」と、見出しの「【裏】」が裏の印です。表の顔では裏の所を出しません。裏の顔では紫の「裏」の札を付けて、ページを夜の色にします。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.14（2026-12-14）</b><br>作中掲示板に、閲覧数といいねを出せるようにしました。スレの頭に閲覧といいねの数を書き、書きこみの終わりに♥と数を書くと出ます。いいねのいちばん多い書きこみには BEST が付きます。Wiki 全体の掲示板では、いいねの多いスレに HOT が付き、並びを変えられます。自分で「いいね」も押せます（本文の数は変わりません）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.13（2026-12-14）</b><br>手紙の宛先と差出人を目立たせました。選んだ文から手紙を作るとき、はじめの短い行は「〜殿下。」のように「。」があっても、「〜様」「〜へ」などで終わるか下が空の行なら、宛先（上のまん中の大きな太字）にします。前に入れた手紙も、宛先があいていて本文のはじめの行が宛先らしければ、宛先として出します（直すまで中身はそのままです）。差出人は太字で少し大きくしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.12（2026-12-14）</b><br>取り込む文に「##」の見出しが1つもなく、「▸ 概要」「▸ 所属」のように書いたときも、新しく作る項目の「▸ 名前」の行を本文の見出しにするようにしました。「▸ 1〜10話」のような話や章の行は、見出しの中の区切りのままです。「- 」のない短い行は「- 」の行になり、概要などの中の文はそのままです。同じ「▸ 所属」が2回あっても、はじめの所属にまとめます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.11（2026-12-14）</b><br>取り込む文に同じ見出し（「所属」など）が2回あっても、1つの見出しにまとめるようにしました。「作中」の中に書いた「▸ 所属」も、はじめの「所属」へ入ります。あとの話の「所属」も、本文の所属の見出しに入ります（人でないページ）。国や組織のページの「所属」「貴族」などの見出しでは、家を位の順（皇室・大公・公爵・侯爵・辺境伯・伯爵・子爵・男爵・準男爵）に並べます。前のページで同じ見出しが2つあるときや、家が位の順でないときは、ページの下の「1つにまとめる」「位の順に並べる」で直せます（「ほかの〇ページも」でまとめて。「元に戻す」で戻せます）。</div>
-<div class="mb-1.5"><b class="text-softText">Version 36.10（2026-12-14）</b><br>文を選んで「手紙を作る」「調査票を作る」「メールを作る」を押したとき、選んだ文が見本に置きかわっていたのを直しました。選んだ文から作ります。手紙は、はじめの短い行が題、終わりの「〜より」などの短い行が差出人、あいだが本文になります。調査票は、はじめの行が題、「項目：中身」の行が表の行になります。メールは「件名：」「差出人：」などの行が欄に入り、残りが本文になります（中身のない欄は、読む画面に出しません）。手紙の箱は左に寄せて、幅は文の長さに合わせます。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -10141,7 +10181,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 // 字下げした行は、すぐ上の親の行ごとに別もの（作品ごとの「共演：」など）
                 const li0 = ln.match(/^(\s*)[-*・●]\s+/); let parent = '';
                 if (li0) { const ind = li0[1].replace(/\t/g, '  ').length; while (lstack.length && lstack[lstack.length - 1].ind >= ind) lstack.pop(); parent = lstack.length ? String(lstack[lstack.length - 1].i) : ''; lstack.push({ ind, i }); }
-                const kv = keyOf(ln.replace(LOCK_RE, '')); if (!kv || /^(共演者?|ゲスト|出演者)$/.test(kv.k)) return;   // 共演の行は、人ごとに別の行（値の変遷にしない）
+                const kv = keyOf(ln.replace(LOCK_RE, '')); if (!kv || /^(共演者?|ゲスト|出演者)$/.test(kv.k) || /^(?:\*\*)?裏(?:\*\*)?$/.test(kv.k)) return;   // 共演の行は、人ごとに別の行（値の変遷にしない）
                 const key = seg + '|' + kv.ind + '|' + parent + '|' + kv.k, f0 = first.get(key);
                 if (!f0) { first.set(key, { i0: i, k: kv.k, seg, hist: [{ ep, v: kv.v.replace(LOCK_RE, '') }] }); return; }
                 if (kv.br && WK_ST_ACCBR.test(kv.k) && !wkBrNone(f0.hist[f0.hist.length - 1].v)) return;   // 職業効果・称号・特性：行を足すと増える（前の行を「過去」にしない）。「なし」の行だけは、次の行で置きかわる
@@ -14330,7 +14370,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const allE = wikiEntries(bookId), showSub = wikiShowSub() || !!(wikiState.q || '').trim();   // 小項目は、「小項目も表示」か、さがしているときだけ出す
             const entries = allE.filter(e => !wikiHiddenNow(bookId, e) && (showSub || !wikiIsSub(allE, e))), groups = wikiGroups(bookId), q = (wikiState.q || '').trim(), f = wikiState.filter || 'all';
             if (!entries.length) return '<div class="wk-muted">まだ項目がありません</div>';
-            const match = e => !q || (e.name + ' ' + (e.aliases || []).join(' ') + ' ' + (e.basic || '')).indexOf(q) >= 0;
+            const uraCut = wikiUraAny(bookId) && !wikiUraOn(bookId), match = e => !q || (e.name + ' ' + (e.aliases || []).join(' ') + ' ' + (uraCut && wikiUraHas(e.basic) ? wikiUraCut(e.basic, 0).text : (e.basic || ''))).indexOf(q) >= 0;   // 36.15
             const row = (e, secName) => '<button class="wk-btn" data-w="page" data-id="' + wEsc(e.id) + '"><span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left">' + (wikiIsSub(allE, e) ? '<span class="wk-muted" style="font-size:11px;font-weight:400">' + wEsc(wikiCrumb(allE, e).map(x => x.name).join(' › ')) + ' ›</span>' : '') + '<b>' + wEsc(e.name) + '</b>' + (wikiOneLine(e) ? '<span class="wk-muted" style="font-size:12px;font-weight:400">' + wEsc(wikiOneLine(e)) + '</span>' : '') + '</span><span style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end">' + (wikiWhenText(e) ? '<span class="wk-chip" style="background:#d9e6df">' + wEsc(wikiWhenText(e)) + '</span>' : '') + (e.groups || []).filter(g => groups.includes(g) && g !== secName).map(g => '<span class="wk-chip" style="background:#ecdcae">' + wEsc(g) + '</span>').join('') + '<span class="wk-chip">' + wEsc(e.category) + '</span></span></button>';
             let h = '';
             // 並べ方：登録順／名前順／初出の話の順／最近出てきた順
@@ -16401,8 +16441,86 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function wkMemoOf(key) { if (!wkMemo) return null; let m = wkMemo.get(key); if (!m) { m = {}; wkMemo.set(key, m); } return m; }
         function wkMemoGet(owner, name, key, make) { const o = wkMemoOf(owner); if (!o) return make(); const map = o[name] || (o[name] = new Map()); if (map.has(key)) return map.get(key); const v = make(); map.set(key, v); return v; }
         function wikiRender() { if (wkMemo) return wikiRenderBody(); wkMemo = new Map(); try { return wikiRenderBody(); } finally { wkMemo = null; } }
+        // 36.15：表の顔／裏の顔。裏の印：見出しに【裏】（中は全部）・「▸ 【裏】項目」（中は全部）・行の頭の「裏：」「裏の顔：」（字下げした下の行も）
+        const WK_URA_LN = /^([ \t　]*)(?:[-*・●][ \t　]*)?(?:\*\*)?裏(?:の顔)?(?:\*\*)?[ \t　]*[：:]/, WK_URA_HD = /【[ \t　]*裏[ \t　]*】/;
+        let wkUraNight = false;
+        function wikiUraHas(text) { const t = String(text || ''); return t.indexOf('裏') >= 0 && t.split('\n').some(l => WK_URA_LN.test(l) || (WK_URA_HD.test(l) && (/^\s{0,3}#{1,4}\s/.test(l) || /^\s*[▸▶►]\s/.test(l)))); }
+        // 裏の所を外した文と、外した所の数（n：いまの時点で見える所だけ数える）
+        function wikiUraCut(text, cur) {
+            const L = String(text || '').split('\n'), out = [], LK = /\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}/, ind = l => (l.match(/^[ \t　]*/) || [''])[0].replace(/\t/g, '  ').length;
+            const isH = l => /^\s{0,3}#{1,4}\s/.test(l), isPg = l => WIKI_PG_RE.test(l);
+            let n = 0, hk = [], pgEp = 0, blk = 0;
+            const late = l => { const m = l.match(LK), ep = Math.max(m ? Number(m[1]) : 0, blk, pgEp, 0, ...hk.filter(Boolean)); return !!(cur && cur !== Infinity && ep > cur); };
+            for (let i = 0; i < L.length; i++) {
+                const l = L[i], t = l.trim(), hm = l.match(/^\s{0,3}(#{1,4})\s+(.*)$/);
+                if (isPg(l)) { const m = l.match(LK); pgEp = m ? Number(m[1]) : 0; hk = []; blk = 0; out.push(l); continue; }
+                if (!t) blk = 0; else { const mo = t.match(/^\{\{\s*第?\s*(\d{1,4})\s*話\s*から\s*\}\}$/); if (mo) blk = Number(mo[1]); }
+                if (hm) {
+                    const lv = hm[1].length; hk = hk.slice(0, lv); blk = 0;
+                    if (WK_URA_HD.test(hm[2])) { if (!late(l)) n++; let j = i + 1; while (j < L.length && !isPg(L[j]) && !((L[j].match(/^\s{0,3}(#{1,4})\s/) || [, '#####'])[1].length <= lv)) j++; i = j - 1; continue; }
+                    const m = hm[2].match(LK); hk[lv] = m ? Number(m[1]) : 0; out.push(l); continue;
+                }
+                const im = l.match(/^(\s*)[▸▶►]\s+(.*)$/);
+                if (im && WK_URA_HD.test(im[2])) {   // 「▸ 【裏】項目」：次の同じ深さの「▸」か、見出しまで
+                    if (!late(l)) n++; const d = ind(l); let j = i + 1;
+                    while (j < L.length && !isH(L[j]) && !isPg(L[j]) && !(/^\s*[▸▶►]\s/.test(L[j]) && ind(L[j]) <= d)) j++;
+                    i = j - 1; continue;
+                }
+                if (!im && WK_URA_LN.test(l)) {   // 「裏：」の行：字下げした下の行も
+                    if (!late(l)) n++; const d = ind(l); let j = i + 1;
+                    while (j < L.length && L[j].trim() && !isH(L[j]) && !isPg(L[j]) && ind(L[j]) > d) j++;
+                    i = j - 1; continue;
+                }
+                out.push(l);
+            }
+            return { text: out.join('\n'), n };
+        }
+        function wikiUraAny(bookId) { const ents = wikiEntries(bookId); return wkMemoGet(ents, 'ura', bookId, () => ents.some(e => wikiUraHas(e.basic) || (e.notes || []).some(x => wikiUraHas(x.text)))); }
+        function wikiUraOn(bookId) { try { return !!(JSON.parse(localStorage.getItem('wk-ura') || '{}') || {})[bookId]; } catch (_) { return false; } }
+        function wikiUraSet(bookId, on) { try { const o = JSON.parse(localStorage.getItem('wk-ura') || '{}') || {}; if (on) o[bookId] = 1; else delete o[bookId]; localStorage.setItem('wk-ura', JSON.stringify(o)); } catch (_) {} }
+        function wikiUraN(e, cur) { return wikiUraCut(e.basic, cur).n + (e.notes || []).filter(x => !(x.ep && cur && cur !== Infinity && x.ep > cur)).reduce((a, x) => a + wikiUraCut(x.text, cur).n, 0); }
+        function wikiUraStrip(e) { return { ...e, basic: wikiUraCut(e.basic, 0).text, notes: (e.notes || []).map(x => wikiUraHas(x.text) ? { ...x, text: wikiUraCut(x.text, 0).text } : x).filter(x => String(x.text || '').trim()) }; }
+        function wikiUraSwHtml(on, n) { return '<span class="wk-ura-sw" role="group" aria-label="表の顔と裏の顔"><button type="button" data-w="ura" data-v="0" class="' + (on ? '' : 'on') + '" aria-pressed="' + !on + '">表の顔</button><button type="button" data-w="ura" data-v="1" class="u' + (on ? ' on' : '') + '" aria-pressed="' + on + '">裏の顔' + (n ? '<small>' + n + '</small>' : '') + '</button></span>'; }
+        function wikiUraHint(on, n) { return '<div class="wk-muted wk-ura-hint">' + (on ? 'いまは裏の顔（本音・暗躍も出す）。' + (n ? '紫の「裏」が、表の顔のときは出ない所です' : 'このページに裏の所はありません') : 'いまは表の顔（世間から見た姿）。' + (n ? '裏の顔の所が' + n + 'つあります' : 'このページに裏の所はありません')) + '</div>'; }
+        // 裏の顔のとき：裏の行・見出し・プロフィールの行に紫の「裏」の札
+        function wikiUraDeco(root) {
+            const bd = () => { const x = document.createElement('span'); x.className = 'wk-ub'; x.textContent = '裏'; return x; };
+            root.querySelectorAll('.wk-prow').forEach(r => { const k = r.querySelector('.wk-pk'); if (k && /^裏(の顔)?$/.test(k.textContent.trim())) { r.classList.add('wk-urow'); const v = r.querySelector('.wk-pv'); if (v) v.prepend(bd()); } });
+            root.querySelectorAll('details.wk-tg').forEach(d => { if (WK_URA_HD.test(d.dataset.tk || '')) d.classList.add('wk-usec'); });
+            root.querySelectorAll('.wk-h1, .wk-h2, .wk-h3, .wk-h4').forEach(hd => {   // たためない【裏】の見出し：次の同じ深さの見出しまでを、1つの箱に入れる
+                if (!WK_URA_HD.test(hd.textContent) || hd.closest('summary, .wk-ubox')) return;
+                const lv = Number((hd.className.match(/wk-h(\d)/) || [])[1]) || 2, box = document.createElement('div'), mv = [hd];
+                for (let x = hd.nextElementSibling; x; x = x.nextElementSibling) { const c = String(x.className || ''), m = c.match(/(?:^|\s)wk-h(\d)(?:\s|$)/), tl = x.matches('details.wk-tg') && !/\bitem\b/.test(c) ? Number((c.match(/\blv(\d)/) || [])[1]) || 0 : 0; if ((m && Number(m[1]) <= lv) || (tl && tl <= lv) || x.matches('.wk-fns, hr')) break; mv.push(x); }
+                box.className = 'wk-ubox'; hd.before(box); mv.forEach(x => box.appendChild(x));
+            });
+            const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hits = []; let t;
+            while ((t = w.nextNode())) { const v = t.nodeValue; if (v.indexOf('裏') < 0 || !t.parentElement || t.parentElement.closest('.fxbbs, textarea, select, .wk-ura-sw, .wk-ura-hint, .wk-ub')) continue; if (WK_URA_HD.test(v) || /^[\s　]*裏(?:の顔)?[\s　]*[：:]/.test(v)) hits.push(t); }
+            for (const x of hits) {
+                const el = x.parentElement;
+                if (WK_URA_HD.test(x.nodeValue)) { x.nodeValue = x.nodeValue.replace(WK_URA_HD, '').replace(/^[ \t　]+/, ''); el.insertBefore(bd(), x); continue; }
+                const blk = el.closest('div, li, td, p, summary') || el;   // 行の頭の「裏：」だけ（文の途中は、そのまま）
+                if (!blk.textContent.replace(/^[\s　•◦▪・‣-]+/, '').startsWith(x.nodeValue.replace(/^[\s　]+/, ''))) continue;
+                if (/^[\s　]*裏[\s　]*[：:]/.test(x.nodeValue)) x.nodeValue = x.nodeValue.replace(/^[\s　]*裏[\s　]*[：:][\s　]*/, '');
+                el.insertBefore(bd(), x); blk.classList.add('wk-uline');
+            }
+        }
+        // 夜の色：色の決まりのない部品（ネットの反応・ページの枠・脚注など）も、明るい箱は暗く・暗い字は明るく。演出の枠（掲示板・手紙など）と色の付いた札は、そのまま
+        function wikiNightFix(root) {
+            const P = c => { const m = String(c || '').match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null; };
+            const Lm = x => (0.299 * x.r + 0.587 * x.g + 0.114 * x.b) / 255, Sa = x => { const mx = Math.max(x.r, x.g, x.b), mn = Math.min(x.r, x.g, x.b); return mx ? (mx - mn) / mx : 0; };
+            const lift = x => 'rgb(' + [x.r, x.g, x.b].map(v => Math.round(v + (255 - v) * 0.55)).join(',') + ')', SIDES = ['top', 'right', 'bottom', 'left'];
+            const SKIP = '.wk-fx, .fxbbs, svg, img, canvas, video, .wk-ub, .wk-ura-sw, option, .hb';
+            for (const el of root.querySelectorAll('*')) {
+                if (el.closest(SKIP)) continue;
+                const cs = getComputedStyle(el), bg = P(cs.backgroundColor);
+                if (bg && bg.a > 0.3 && Lm(bg) > 0.6 && Sa(bg) < 0.28) el.style.setProperty('background-color', Lm(bg) > 0.95 ? '#241d31' : '#2a2238', 'important');
+                { const bi = cs.backgroundImage; if (bi && bi.indexOf('gradient') >= 0) { const cl = [...bi.matchAll(/rgba?\([^)]*\)/g)].map(m => P(m[0])).filter(Boolean); if (cl.length && cl.every(c => c.a < 0.3 || (Lm(c) > 0.6 && Sa(c) < 0.3))) { el.style.setProperty('background-image', 'none', 'important'); el.style.setProperty('background-color', '#2a2238', 'important'); } } }   // 明るいグラデーション（ファンダムの帯など）
+                for (const sd of SIDES) if (parseFloat(cs.getPropertyValue('border-' + sd + '-width')) > 0) { const bc = P(cs.getPropertyValue('border-' + sd + '-color')); if (bc && Lm(bc) > 0.55 && Sa(bc) < 0.3) el.style.setProperty('border-' + sd + '-color', '#3b3050', 'important'); }
+                if ([...el.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())) { const fg = P(cs.color); if (fg && Lm(fg) < 0.5) el.style.setProperty('color', Sa(fg) < 0.3 ? '#e2d9f0' : lift(fg), 'important'); }
+            }
+        }
         function wikiRenderBody() {
-            wikiEdUnmount();
+            wikiEdUnmount(); wkUraNight = false;
             if (wikiState.view === 'page' && wikiState.pageId) wikiLastPage = { book: state.currentBookId, id: wikiState.pageId };
             const body = document.getElementById('wiki-body'), title = document.getElementById('wiki-title');
             if (wikiState.view !== 'detail') wikiState.editNote = null;
@@ -16574,6 +16692,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (!e) { wikiState.view = 'list'; wikiRender(); return; }
                 title.textContent = '項目';
                 const cur0 = wikiEpisode(bookId), maxEp = (wikiBook() ? epMax(wikiBook()) : 0) || 999, asOf = wikiState.asOf ? Math.min(wikiState.asOf, maxEp) : 0, cur = asOf || cur0;
+                const uraAny = wikiUraAny(bookId), uraOn = uraAny && wikiUraOn(bookId), uraN = uraAny ? wikiUraN(e, cur) : 0;   // 36.15
+                if (uraAny && !uraOn) e = wikiUraStrip(e);
+                wkUraNight = uraOn;
                 if (!wikiPgCovers(bookId, e, cur)) h += wikiSameTabsHtml(bookId, e, cur);
                 if (wikiHiddenNow(bookId, e)) {
                     h += '<div class="wk-pg-h"><b style="font-size:20px">？？？</b> <span class="wk-chip">' + wEsc(e.category || '') + '</span></div>'
@@ -16587,6 +16708,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                   if (cr.length) { const ch = cr.filter(r => r.hist.length > 1); const sum = cr.map(r => wEsc(r.v)).join('<span class="wk-dot">／</span>');
                     h += ch.length ? '<details class="wk-cur"><summary>' + sum + '</summary><div class="wk-cur-h">' + ch.map(r => '<div><span class="wk-muted">' + wEsc(r.k) + '</span>　' + r.hist.map(x => wEsc(x.v) + (x.ep ? '<small>（' + wEsc(epLabel(wikiBook(), x.ep)) + '）</small>' : '')).join(' <span class="wk-muted">→</span> ') + '</div>').join('') + '</div></details>' : '<div class="wk-cur">' + sum + '</div>'; } }
                 h += '<div class="wk-row" style="margin-top:8px;flex-wrap:wrap"><label for="wk-asof" class="wk-muted">表示する時点</label>' + wikiAsofHtml(cur) + '<span class="wk-muted">時点</span>' + (asOf && asOf !== cur0 ? '<button type="button" class="wk-mini" data-w="asof-reset">' + (cur0 ? 'いまの進捗（' + wEsc(epLabel(wikiBook(), cur0)) + '）に戻す' : 'いまの進捗に戻す') + '</button>' : '') + '</div>' + (asOf > cur0 && cur0 ? '<div class="wk-muted" style="color:#a33">※ いま読んでいる話（' + wEsc(epLabel(wikiBook(), cur0)) + '）より先の内容を、見ています（ネタバレに注意）</div>' : '');
+                if (uraAny) { const k = h.lastIndexOf('<label for="wk-asof"'), z = k < 0 ? -1 : h.indexOf('</div>', k); if (z >= 0) h = h.slice(0, z) + wikiUraSwHtml(uraOn, uraN) + '</div>' + wikiUraHint(uraOn, uraN) + h.slice(z + 6); }   // 36.15：表の顔／裏の顔
                 // 34.7：ページのタブ。ここから下は、開いているページの本文だけで作る（2P から先は、書いた本文だけ）
                 const eAll = e, PGH = wikiPgHost(bookId, e, cur), PG = wikiPgOf(bookId, e, cur), pgN = PG ? PG.i : 0, pgTabs = !!(PG && PG.list.filter(p => !(PGH && p.join === PGH.e.id)).length > 1);
                 if (PGH || pgTabs) h += wikiPgStrip(bookId, e, cur);
@@ -16895,7 +17017,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (wikiState.editId) h += `<button class="wk-btn wk-danger" data-w="del">${wikiState.confirmDel ? 'もう一度押すと削除します' : '削除'}</button>`;
             }
             body.innerHTML = h;
+            { const sh = document.getElementById('wiki-proto-sheet'); if (sh) sh.classList.toggle('wk-night', wkUraNight && wikiState.view === 'page'); }   // 36.15
             if (wikiState.view === 'page' && wikiState.pageId) { try { wikiSecBtns(body, bookId, wikiState.pageId); } catch (x) {} try { wikiStatBtns(body); } catch (x) {} wikiPgFit(); try { wikiIdFx(body, bookId, wikiState.pageId, false); } catch (x) {} }
+            if (wkUraNight && wikiState.view === 'page') { try { wikiUraDeco(body); } catch (x) {} try { wikiNightFix(body); } catch (x) {} }   // 36.15：裏の札と、夜の色で明るいまま残った箱・暗い字
             wikiEdMount();
             wikiSizeNoteInputs();
             { const tb = document.getElementById('wk-basic'); if (tb) { const fit = () => { tb.style.height = 'auto'; tb.style.height = Math.max(tb.scrollHeight + 4, Math.round(innerHeight * 0.55)) + 'px'; }; fit(); tb.addEventListener('input', fit); } }
@@ -19845,6 +19969,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             if (act === 'bbs') { wikiState.view = 'bbs'; wikiState.draft = null; const st = wikiBbsSt(); st.add = false; st.reply = null; wikiRender(); const wb = document.getElementById('wiki-body'); if (wb) wb.scrollTop = 0; return; }   // 36
             if (act === 'bbs-tab') { wikiBbsSt().tab = el.dataset.t || ''; wikiRender(); return; }
+            if (act === 'ura') { wikiUraSet(bookId, el.dataset.v === '1'); const b = document.getElementById('wiki-body'), sc = b ? b.scrollTop : 0; wikiRender(); if (b) b.scrollTop = sc; return; }   // 36.15
             if (act === 'bbs-sort') { wikiBbsSt().sort = el.dataset.s || ''; wikiRender(); return; }   // 36.14
             if (act === 'bbs-like') { wikiBbsLike(bookId, el); return; }
             if (act === 'bbs-open') { const st = wikiBbsSt(), k = el.dataset.k; if (st.open[k]) delete st.open[k]; else st.open[k] = true; if (st.reply === k) st.reply = null; wikiBbsPaint(); return; }
@@ -20462,8 +20587,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '36.14';
-        const APP_BUILD = '20261214180725';
+        const APP_VERSION = '36.15';
+        const APP_BUILD = '20261214191232';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
