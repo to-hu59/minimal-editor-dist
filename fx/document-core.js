@@ -38,7 +38,7 @@ function isSource(src){return /^［(?:手紙|書類)\s[^\n］]*見た目=提供�
 function parse(src){
   const m=String(src).trim().match(/^［(手紙|書類)\s([^\n］]*)］/);if(!m||!/(?:^|\s)見た目=提供版(?:\s|$)/.test(m[2]))return null;
   const data=m[2].match(/(?:^|\s)データ=([A-Za-z0-9+/=]+)/);if(!data){const L=bodyLines(src);return L.length?sanitize(m[1]==='手紙'?letterHTML(L):reportHTML(L)):example(m[1]==='手紙'?'letter':'report');}
-  const value=JSON.parse(decode(data[1]));if(value.v!==1||typeof value.html!=='string')throw new Error('未対応の文書形式です。');return sanitize(value.html);
+  const value=JSON.parse(decode(data[1]));if(value.v!==1||typeof value.html!=='string')throw new Error('未対応の文書形式です。');return addrFix(sanitize(value.html));
 }
 // 36.10：データのない「［手紙 見た目=提供版］〜［／手紙］」は、中の文から作る（文を選んでメーカーを開いたとき）
 function bodyLines(src){
@@ -46,12 +46,29 @@ function bodyLines(src){
   const out=L.map(x=>x.trim());while(out.length&&!out[0])out.shift();while(out.length&&!out[out.length-1])out.pop();return out;
 }
 const shortLine=x=>!!x&&x.length<=20&&!/[。．！？!?、]$/.test(x)&&!/^[「『（(]/.test(x);
+// 36.13：宛先らしい行（「〜殿下」「〜様」「〜へ」など。うしろの「。」はあってもよい）
+const ADDR=/(?:様|さま|殿|殿下|陛下|閣下|猊下|へ|君|くん|ちゃん|さん|各位|拝啓|前略|謹啓)[。、！!]?$/;
+const addrLike=(x,blank)=>!!x&&x.length<=20&&!/^[「『（(]/.test(x)&&(ADDR.test(x)||blank);
+// 前に入れた手紙：宛先があいていて、本文のはじめの行が宛先らしければ、宛先へ（読む・直す画面に出すときだけ。直すまで中身はそのまま）
+function addrFix(html){
+  if(!/letter-container/.test(html))return html;
+  const box=document.createElement('div');box.innerHTML=html;const root=box.firstElementChild,title=root&&root.querySelector('.letter-title');
+  if(!title||title.textContent.trim())return html;
+  const body=[...root.querySelectorAll('[contenteditable="true"]')].find(f=>f!==title&&!f.contains(title));if(!body)return html;
+  const ns=[...body.childNodes],k=ns.findIndex(n=>n.nodeType===1&&n.tagName==='BR');if(k<=0||ns.slice(0,k).some(n=>n.nodeType!==3))return html;
+  const line=ns.slice(0,k).map(n=>n.data).join('').trim(),nx=ns[k+1],blank=!!nx&&nx.nodeType===1&&nx.tagName==='BR';
+  if(!addrLike(line,blank)||ns.length<=k+1)return html;
+  ns.slice(0,k+1).forEach(n=>n.remove());
+  while(body.firstChild&&((body.firstChild.nodeType===1&&body.firstChild.tagName==='BR')||(body.firstChild.nodeType===3&&!body.firstChild.data.trim())))body.firstChild.remove();
+  if(!body.textContent.trim())return html;
+  title.textContent=line;return root.outerHTML;
+}
 // はじめの短い行は題（宛名）、終わりの短い行（「〜より」など）は差出人、あいだは本文
 function letterHTML(L){
   L=L.slice();let title='',sender='';
-  if(L.length>=2&&shortLine(L[0]))title=L.shift();
+  if(L.length>=2&&(shortLine(L[0])||addrLike(L[0],L[1]==='')))title=L.shift();   // 36.13：「大公殿下。」のように「。」があっても宛先
   while(L.length&&!L[0])L.shift();
-  const z=L[L.length-1];if(L.length>=2&&z&&z.length<=30&&(shortLine(z)||/(?:より|から)$/.test(z))&&!/^[「『]/.test(z))sender=L.pop();
+  const z=L[L.length-1];if(L.length>=2&&z&&z.length<=30&&(shortLine(z)||/(?:より|から)[。]?$/.test(z))&&!/^[「『]/.test(z))sender=L.pop();
   while(L.length&&!L[L.length-1])L.pop();
   if(!L.length){if(sender){L.push(sender);sender='';}else if(title){L.push(title);title='';}}
   return '<div class="letter-container" contenteditable="false"><div style="text-align:center;"><span class="letter-title" contenteditable="true">'+esc(title)+'</span></div><div contenteditable="true">'+L.map(esc).join('<br>')+'</div><div style="width:fit-content;margin-left:auto;text-align:left;margin-top:2.4rem;" contenteditable="true">'+esc(sender)+'</div></div>';
