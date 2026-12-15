@@ -252,6 +252,49 @@
         .toc-row.toc-last { box-shadow: inset 3px 0 0 #b8923f; }
         .toc-num { min-width: 2.4em; text-align: center; font-size: 11px; color: #8a6a1f; background: #e9e0cc; border-radius: 3px; padding: 1px 4px; margin-right: 8px; flex: none; }
         .toc-title { font-size: 13px; color: #2a2118; }
+        /* 38.1：目次で選ぶ形 */
+        .toc-ck { flex: none; width: 20px; height: 20px; margin: 0 8px 0 2px; border: 1.5px solid #b8923f; border-radius: 5px; background: #fff; color: #fff; display: inline-flex; align-items: center; justify-content: center; font: 700 12px/1 sans-serif; cursor: pointer; position: relative; }
+        .toc-ck::after { content: ''; position: absolute; inset: -11px -8px -11px -10px; }
+        .toc-ck[data-st="1"] { background: #b8923f; } .toc-ck[data-st="2"] { background: #f0dfb4; color: #6b4a1c; }
+        .toc-selecting .toc-on, .toc-selecting .toc-grp-row:has(> .toc-on) { background: #fdf0c9 !important; }
+        .toc-selecting .toc-row, .toc-selecting .toc-chunk-head, .toc-selecting .toc-part-head { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+        .toc-selecting .item-menu, .toc-selecting .toc-grp-menu, .toc-selecting .toc-row button { display: none; } .toc-selecting .toc-row { padding-right: 10px; }
+        .toc-selecting #reorder-toolbar button, .toc-selecting #btn-add-new-part-header { visibility: hidden; }
+        .toc-selecting #detail-accordion-container { padding-bottom: 110px; }
+        .toc-selecting .toc-vol > .toc-chunk-head > div:first-of-type, .toc-selecting .toc-part-head > div:first-of-type { flex: 1; }
+        body:has(.toc-selecting) #assist-btn, body:has(.toc-selecting) #assist-panel { display: none !important; }
+        #toc-sel-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #f7f0e0; border-top: 2px solid #b8923f; padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); font-size: 13px; color: #4b3f35; box-shadow: 0 -6px 18px rgba(0,0,0,.2); }
+        #toc-sel-bar > div { display: flex; align-items: center; gap: 7px; max-width: 760px; margin: 0 auto; } #toc-sel-bar .a { margin-bottom: 8px; } #toc-sel-bar b { flex: 1; min-width: 0; font-size: 14px; }
+        #toc-sel-bar button { border: 1px solid #cdbf9f; background: #fff; border-radius: 10px; padding: 5px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; } #toc-sel-bar button.on { background: #fdf0c9; border-color: #b8923f; }
+        #toc-sel-bar .g button { flex: 1; padding: 10px; font-size: 13.5px; } #toc-sel-bar .g .d { background: #a5402d; border-color: #a5402d; color: #fff; } #toc-sel-bar button:disabled { opacity: .4; }
+        #toc-undo { display: flex; align-items: center; gap: 8px; margin: 8px 20px 4px; padding: 5px 6px 5px 11px; border: 1px solid #d8c48f; border-radius: 10px; background: #fdf6e0; font-size: 12px; color: #4b3f35; } #toc-undo span { flex: 1; min-width: 0; }
+        #toc-undo button { flex: none; font-weight: 700; padding: 4px 10px; border-radius: 8px; } #toc-undo [data-u="back"] { background: #23594e; color: #fff; }
+        #sheet-actions-menu { max-height: 94vh; max-height: 94dvh; overflow-y: auto; }
+        /* 38.1：題をまとめて直す・消す前の窓 */
+        .tm-ov { position: fixed; inset: 0; z-index: 99990; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 10px; font-size: 13px; color: #4b3f35; }
+        .tm-bx { background: #f7f0e0; border: 1px solid #cdbf9f; border-radius: 16px; width: 100%; max-width: 520px; max-height: 96vh; max-height: 96dvh; display: flex; flex-direction: column; overflow: hidden; } .tm-bx.wide { max-width: 980px; }
+        .tm-hd { background: #ece2ca; padding: 8px 8px 8px 14px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; border-bottom: 1px solid #d8cba9; } .tm-hd button { padding: 2px 10px; font-size: 14px; }
+        .tm-bar { padding: 8px 12px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .tm-bar:empty { display: none; } .tm-bar select { border: 1px solid #cdbf9f; border-radius: 9px; background: #fff; padding: 5px 8px; font-size: 12px; font-weight: 700; max-width: 100%; color: #4b3f35; }
+        .tm-seg { display: flex; border: 1px solid #cdbf9f; border-radius: 9px; overflow: hidden; background: #fff; } .tm-seg button { padding: 5px 11px; font-size: 12px; font-weight: 700; color: #8a7a62; } .tm-seg .on { background: #b8923f; color: #fff; }
+        .tm-only { font-size: 12px; font-weight: 700; } .tm-only button { margin-left: 8px; color: #23594e; text-decoration: underline; }
+        .tm-tabs { display: flex; gap: 4px; padding: 8px 12px 0; border-bottom: 1px solid #d8cba9; } .tm-tabs button { padding: 6px 10px; font-size: 12.5px; font-weight: 700; border: 1px solid transparent; border-radius: 9px 9px 0 0; color: #8a7a62; white-space: nowrap; } .tm-tabs .on { background: #fffdf7; border-color: #d8cba9; border-bottom-color: #fffdf7; color: #6b4a1c; margin-bottom: -1px; }
+        .tm-in { background: #fffdf7; padding: 8px 12px; overflow: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; } .tm-p { font-weight: 700; font-size: 13px; margin: 8px 0 2px; color: #23594e; } .tm-p:first-child { margin-top: 0; }
+        .tm-r { display: flex; align-items: center; gap: 6px; padding: 2px 0; } .tm-n { flex: none; width: 58px; text-align: right; font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tm-n:not(:disabled) { text-decoration: underline dotted #cdbf9f; text-underline-offset: 3px; }
+        .tm-r.v { margin-top: 6px; } .tm-r.v:first-child { margin-top: 0; } .tm-r.v .tm-n { width: 34px; text-align: left; font-size: 14px; color: #8a5a17; } .tm-r.g .tm-n { width: 46px; color: #8a5a17; }
+        .tm-i { flex: 1; min-width: 0; border: 1px solid #d8cba9; border-radius: 7px; background: #fff; padding: 5px 8px; font-size: 13px; line-height: 18px; color: #2a2118; outline: none; } .tm-i:focus { border-color: #b8923f; box-shadow: 0 0 0 1px #b8923f; } .tm-i.ch { background: #fdf0c9; border-color: #d9a93a; font-weight: 700; } .tm-i::placeholder { color: #b9ab92; font-weight: 400; }
+        .tm-s { flex: none; font-size: 11px; border: 1px solid #d8cba9; background: #fff; border-radius: 7px; padding: 5px 7px; color: #8a7a62; white-space: nowrap; }
+        .tm-l { font-size: 12px; font-weight: 700; margin: 9px 0 4px; } .tm-l:first-child { margin-top: 0; } #td-ep > .tm-l, #tm-fp > .tm-l { margin-top: 10px; } .tm-lr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; } .tm-lr span { display: flex; gap: 5px; } .tm-q { font-size: 12px; color: #7a6a52; line-height: 1.55; margin: 5px 0 0; }
+        .tm-in textarea { width: 100%; box-sizing: border-box; height: 190px; border: 1px solid #cdbf9f; border-radius: 9px; background: #fff; padding: 8px 10px; line-height: 1.65; font-size: 13px; color: #2a2118; outline: none; resize: vertical; } .tm-in textarea:focus { border-color: #b8923f; }
+        .tm-pv { border: 1px solid #d8cba9; border-radius: 9px; background: #fff; } .tm-pv > div { display: flex; gap: 6px; padding: 4px 9px; border-bottom: 1px solid #f0e6d2; font-size: 12.5px; align-items: baseline; } .tm-pv > div:last-child { border: 0; }
+        .tm-pv .o { flex: none; width: 30%; color: #7a6a52; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tm-pv .a { flex: none; color: #b8923f; } .tm-pv .t { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; } .tm-pv .t.n { font-weight: 400; color: #7a6a52; }
+        .tm-pv .k { flex: none; font-size: 11px; border-radius: 6px; padding: 1px 7px; } .tm-pv .k.w { background: #fdf0c9; color: #7a5414; } .tm-pv .k.z { background: #eee8da; color: #7a6a52; } .tm-pv .k.g { background: #dcefe0; color: #1d6b3a; } .tm-pv .k.x { background: #f8dcd6; color: #a5402d; }
+        .tm-op { display: flex; flex-wrap: wrap; gap: 5px; } .tm-op button { border: 1px solid #d8cba9; background: #fff; border-radius: 8px; padding: 5px 10px; font-size: 12px; color: #6b5d48; } .tm-op .on { background: #fdf0c9; border-color: #b8923f; color: #6b4a1c; font-weight: 700; }
+        .tm-o { display: flex; gap: 7px; align-items: center; font-size: 12.5px; margin-top: 5px; line-height: 1.45; } .tm-o input { flex: none; width: 16px; height: 16px; accent-color: #b8923f; } #tm-ep:not(:empty) { background: #fffdf7; border-top: 1px solid #e2d6bb; padding: 7px 12px 8px; }
+        .tm-ft { background: #ece2ca; border-top: 1px solid #d8cba9; padding: 9px 12px; display: flex; align-items: center; gap: 8px; } .tm-ft > span { flex: 1; min-width: 0; font-size: 12px; } .tm-b { border: 1px solid #cdbf9f; background: #fff; border-radius: 10px; padding: 7px 13px; font-weight: 700; font-size: 12.5px; white-space: nowrap; } .tm-b.p { background: #b8923f; color: #fff; border-color: #b8923f; } .tm-b.del { background: #a5402d; border-color: #a5402d; color: #fff; } .tm-b.m { padding: 4px 9px; font-size: 11.5px; } .tm-b:disabled { opacity: .45; }
+        .tm-cf { background: #fffdf7; border-radius: 16px; border: 1px solid #cdbf9f; padding: 14px 15px; width: 100%; max-width: 440px; max-height: 92vh; max-height: 92dvh; overflow: auto; } .tm-cf h4 { font-size: 15px; font-weight: 700; margin: 0 0 8px; } .tm-f { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+        .tm-li { border: 1px solid #e2d6bb; border-radius: 9px; background: #fff; max-height: 34vh; overflow: auto; } .tm-li div { display: flex; gap: 10px; justify-content: space-between; padding: 5px 10px; border-bottom: 1px solid #f0e6d2; font-size: 13px; } .tm-li div:last-child { border: 0; } .tm-li b { font-weight: 400; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tm-li span { flex: none; color: #8a7a62; font-size: 12px; } .tm-li .sub { padding-left: 24px; }
+        @media (min-width: 700px) { .tm-two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; overflow: hidden; } .tm-two > div { min-height: 0; max-height: calc(96vh - 190px); overflow: auto; } .tm-two textarea { height: 420px; max-height: calc(96vh - 260px); } .tm-bar, .tm-tabs { padding-left: 14px; } }
+        @media (max-width: 699px) { .tm-two > div + div > .tm-l:first-child { margin-top: 10px; } .tm-in textarea, .tm-i { font-size: 16px; } .tm-in textarea { height: 150px; line-height: 1.5; } .tm-ov { padding: 8px; } }
         .toc-numbering-choices { display: flex; gap: 6px; }
         .toc-numbering-choices button { flex: 1; min-height: 40px; font-size: 12px; border: 1px solid #cdbf9f; border-radius: 4px; background: transparent; color: #6b5320; }
         .toc-numbering-choices button[aria-pressed="true"] { background: #23352c; color: #e3c783; border-color: #23352c; }
@@ -2626,6 +2669,14 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <i class="fa-solid fa-folder-minus text-woodAccent text-sm w-5 text-center"></i>
                     <span id="btn-sheet-hide-part-label">部なしにする（中身は残す）</span>
                 </button>
+                <button type="button" id="btn-sheet-titles" class="hidden w-full py-3 px-3 rounded-2xl hover:bg-kinariDark/60 flex items-center space-x-3 text-xs font-bold text-softText active:scale-98 transition text-left">
+                    <i class="fa-solid fa-heading text-woodAccent text-sm w-5 text-center"></i>
+                    <span>題をまとめて直す</span>
+                </button>
+                <button type="button" id="btn-sheet-select" class="hidden w-full py-3 px-3 rounded-2xl hover:bg-kinariDark/60 flex items-center space-x-3 text-xs font-bold text-softText active:scale-98 transition text-left">
+                    <i class="fa-solid fa-square-check text-woodAccent text-sm w-5 text-center"></i>
+                    <span>まとめて選ぶ（消す・題を直す）</span>
+                </button>
                 <button type="button" id="btn-sheet-edit-item" class="w-full py-3 px-3 rounded-2xl hover:bg-kinariDark/60 flex items-center space-x-3 text-xs font-bold text-softText active:scale-98 transition text-left">
                     <i class="fa-solid fa-pen text-woodAccent text-sm w-5 text-center"></i>
                     <span>名前・形式を変更</span>
@@ -3096,11 +3147,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.1（2026-12-16）</b><br>話・章・巻の題を、まとめて入れたり直したりできるようにしました。「追加」の「題をまとめて入れる・直す」か、部・巻・章の「⋮」から開きます。一覧で打つ・貼り付けで入れる・番号の形をそろえる、の3つがあり、変わるのは題だけです。目次の話・巻・章を長押しすると、まとめて選んで、題を直すか消せます。前に長押しで出ていたメニューは「⋮」から開きます。消す前に中身と字数が出て、アプリを閉じるまでは元に戻せます。話の番号がずれるときは、Wiki の「○話から」も同じ話を指すように直せます。題だけの一覧を貼って「上書きする」を選ぶと本文が消えていたのと、「まとめて作る」で同じ番号の話が二重にできていたのを直しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38（2026-12-14）</b><br>大きな更新です。Wiki の地図に「移り変わり」を足しました。持ち主が変わった話と、新しく出た場所が、地図の上の帯に順に並びます。押すとその時点の地図に変わり、「▶ 順に見る」で、はじめから今の進捗まで順に送ります。その話で変わったピンには赤い輪と札が出て、下には国ごとの領地の数と増え減りが出ます。「人の足あと」も足しました。人物のページのプロフィールに居場所の行を書くと、通った順の番号と点線、今いる所が地図に出ます（3人まで）。人物のページの「地図で足あとを見る」からも開けます。TOP の「世界観・地図」には、主人公の今の居場所が出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 37（2026-12-14）</b><br>大きな更新です。Wiki の項目に IF ルートのページを足しました。「【IF】ルートの名前」と書くと、タブの右はしに紫の点線の「IF」のタブが出ます。正史とは別のページで、相関図・年表・関係には入りません。IF に書いたプロフィールとステータスは、正史の値に重なります。運命の記録では「## 世界の名前（IF）」が点線の枝になり、「- 分かれ目：出来事」から矢印が出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.16（2026-12-14）</b><br>Wiki の人物のページで、名前の下の肩書きの行と、その「→」の行、プロフィールの「過去」に「[[ ]]」がそのまま出ていたのを直しました。プロフィールの値の「**〜**」も太字で出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.15（2026-12-14）</b><br>Wiki の項目のページに「表の顔／裏の顔」の切りかえを足しました。行の頭の「裏：」と、見出しの「【裏】」が裏の印です。表の顔では裏の所を出しません。裏の顔では紫の「裏」の札を付けて、ページを夜の色にします。</div>
-<div class="mb-1.5"><b class="text-softText">Version 36.14（2026-12-14）</b><br>作中掲示板に、閲覧数といいねを出せるようにしました。スレの頭に閲覧といいねの数を書き、書きこみの終わりに♥と数を書くと出ます。いいねのいちばん多い書きこみには BEST が付きます。Wiki 全体の掲示板では、いいねの多いスレに HOT が付き、並びを変えられます。自分で「いいね」も押せます（本文の数は変わりません）。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -5378,7 +5429,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // ========================================================
         function openDetail(bookId) {
             if (reorderMode) setReorderMode(false);
-            closeMetadataEditor();
+            tocSelEnd(); closeMetadataEditor();
             state.currentBookId = bookId;
             const book = state.books.find(b => b.id === bookId);
             if (!book) return;
@@ -5763,14 +5814,17 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             pop.className = 'fixed z-50 bg-white border border-woodBorder rounded-xl shadow-xl py-1 text-xs text-softText';
             const r = el.getBoundingClientRect(); pop.style.top = Math.min(innerHeight - (volId ? 190 : 150), r.bottom + 4) + 'px'; pop.style.right = Math.max(8, innerWidth - r.right) + 'px';
             const it = (act, ic, lb) => '<button type="button" data-a="' + act + '" class="w-full text-left px-3 py-2 hover:bg-kinariDark/60 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid ' + ic + ' text-woodAccent w-4 text-center"></i>' + lb + '</button>';
-            pop.innerHTML = it('name', 'fa-pen', '名前を変える') + it('range', 'fa-arrows-left-right', '範囲を変える（入れる・出す）') + it('sum', 'fa-file-lines', 'この章のあらすじ') + (volId ? it('add', 'fa-layer-group', 'この章に話を足す（箱だけ）') : '') + it('del', 'fa-scissors', '区切りを外す（話は消えません）');
+            pop.style.top = Math.min(innerHeight - (volId ? 262 : 222), r.bottom + 4) + 'px';
+            pop.innerHTML = it('select', 'fa-square-check', 'まとめて選ぶ（消す・題を直す）') + it('titles', 'fa-heading', 'この章の題をまとめて直す') + it('name', 'fa-pen', '名前を変える') + it('range', 'fa-arrows-left-right', '範囲を変える（入れる・出す）') + it('sum', 'fa-file-lines', 'この章のあらすじ') + (volId ? it('add', 'fa-layer-group', 'この章に話を足す（箱だけ）') : '') + it('del', 'fa-scissors', '区切りを外す（話は消えません）');
             document.body.appendChild(pop);
             const close = () => { pop.remove(); document.removeEventListener('click', outside, true); };
             const outside = e => { if (!pop.contains(e.target)) close(); };
             setTimeout(() => document.addEventListener('click', outside, true), 0);
             pop.addEventListener('click', e => {
                 const a = (e.target.closest('[data-a]') || {}).dataset?.a; if (!a) return; close();
-                if (a === 'name') { const n = prompt('章の名前', g.title || ''); if (n === null) return; if (volId) { vhDo(book, '章の名前を変えました', () => { g.title = n.trim(); }); return; } g.title = String(n).trim(); save(); renderDetailAccordion(); }
+                if (a === 'select') tocSelStart('head', pIdx, volId || null, null, gid);
+                else if (a === 'titles') tmOpen({ pi: pIdx, vol: volId || null, gid });
+                else if (a === 'name') { const n = prompt('章の名前', g.title || ''); if (n === null) return; if (volId) { vhDo(book, '章の名前を変えました', () => { g.title = n.trim(); }); return; } g.title = String(n).trim(); save(); renderDetailAccordion(); }
                 else if (a === 'range') tocGroupRange(pIdx, gid, volId);
                 else if (a === 'add') vhBoxes(pIdx, volId, gid);
                 else if (a === 'sum') sumOpen(null, { view: 'group', partIdx: pIdx, groupId: gid, volId: volId || null });
@@ -5914,9 +5968,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const n = vhNo(p.title), m = n && VH_RE.exec(p.title); return m ? vhSetNo(m[1] + m[2] + (m[3] || ''), n + 1).trim() : (gs.length + 1) + '章';
         }
         // 見出しを変える前に書いてあった印（{{1巻2章から}} など）が、変えたあとも同じ話を指すように書き直す。fn の中で見出しを変える
-        function vhKeepMarks(book, fn) {
+        function vhKeepMarks(book, fn, num) {   // num：「12話」の形の時点も合わせる（38.1）
             const RE = /\{\{\s*第?\s*\d{1,4}\s*[^\d{}\s]{1,8}[^{}]{0,24}?\s*(?:から|で)/g, CELL = /(\|\s*)(第?\s*\d{1,4}\s*巻[^|\n{}]{1,20}?)(?=\s*(?:から|〜|～|時点|で)?\s*\|)/g;
-            const memo = f => { const o = wkMemo; wkMemo = new Map(); try { return f(); } finally { wkMemo = o; } };
+            const bef = num ? epSeq(book) : null, memo = f => { const o = wkMemo; wkMemo = new Map(); try { return f(); } finally { wkMemo = o; } };
             const rec = () => (wJson(WIKI_KEY, {}, true)[book.id]) || null, pins = new Map(), at = new Map();
             const map = (o, f) => { if (typeof o === 'string') return f(o); if (Array.isArray(o)) { let d = null; o.forEach((x, i) => { const y = map(x, f); if (y !== x) (d = d || o.slice())[i] = y; }); return d || o; } if (o && typeof o === 'object') { let d = null; for (const k in o) { const y = map(o[k], f); if (y !== o[k]) (d = d || Object.assign({}, o))[k] = y; } return d || o; } return o; };
             const each = f => {   // あらすじの文（本文は見ない）
@@ -5932,10 +5986,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 map(rec(), see); each(see);
             });
             const out = fn();
+            if (bef) { const f = epShiftFn(bef, book); if (f) epShiftRefs(book, f); }
             if (![...pins.values()].some(Boolean)) return out;
             memo(() => {
                 const fl = getFlatChapters(book), nn = epNumbers(book, fl), no = new Map(fl.map((x, i) => [x.chap.id, nn[i]])), to = new Map();
-                for (const [s, cid] of pins) { const n = cid && no.get(cid); if (!n) continue; if (s[0] === '{') { if (noOf(s) !== n) to.set(s, '{{' + epMarkText(book, n) + s.match(/から$|で$/)[0]); } else if (wkCellEp(book, s) !== n) to.set(s, epMarkText(book, n)); }
+                const next = cid => { if (!bef || no.has(cid)) return cid; for (let i = bef.findIndex(x => x.id === cid) + 1; i > 0 && i < bef.length; i++) if (no.has(bef[i].id)) return bef[i].id; return cid; };
+                for (const [s, c0] of pins) { const cid = c0 && next(c0), n = cid && no.get(cid); if (!n) continue; if (s[0] === '{') { if (noOf(s) !== n) to.set(s, '{{' + epMarkText(book, n) + s.match(/から$|で$/)[0]); } else if (wkCellEp(book, s) !== n) to.set(s, epMarkText(book, n)); }
                 if (!to.size) return;
                 const put = t => { if (t.indexOf('{{') >= 0) t = t.replace(RE, m => to.get(m) || m); if (t.indexOf('|') >= 0) t = t.replace(CELL, (m, a, s) => to.has(s) ? a + to.get(s) : m); return t; };
                 each(put);
@@ -5994,6 +6050,556 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             };
         }
         window.vhBoxes = vhBoxes;
+        // ===== 38.1：話の番号がずれる直しのあと、Wiki の時点が同じ話を指すように書き直す =====
+        // epSeq：いまの並び [{ n：通し番号, id：話の id }]。epShiftFn：直す前の番号 → 直したあとの番号（ずれなければ null）
+        function epSeq(book) { const fl = getFlatChapters(book), nn = epNumbers(book, fl); return fl.map((x, i) => ({ n: nn[i], id: x.chap.id })); }
+        function epShiftFn(bef, book) {
+            const to = new Map(epSeq(book).map(x => [x.id, x.n])), B = bef.map(x => ({ n: x.n, m: to.get(x.id) || 0 }));
+            if (!B.some(x => x.m && x.m !== x.n)) return null;
+            const memo = new Map();
+            return n => {
+                if (!(n > 0)) return n; if (memo.has(n)) return memo.get(n);
+                let r; const same = B.filter(x => x.n === n), hit = same.find(x => x.m), next = B.find(x => x.m && x.n >= n);
+                if (hit) r = hit.m;
+                else if (next) r = same.length ? next.m : Math.max(1, n + next.m - next.n);   // 消した話の時点は、すぐ次の話へ（前へ動かすと、まだ読んでいない中身が出てしまう）
+                else { const last = B.filter(x => x.m).pop(); r = last ? Math.max(1, n + last.m - last.n) : n; }
+                memo.set(n, r); return r;
+            };
+        }
+        const EP_OLDMARK = /\{\{\s*第?\s*\d{1,4}\s*(?:巻|[A-Za-z.]{2,12})\s*[^{}]{0,24}?(?:から|で)|\|\s*第?\s*\d{1,4}\s*巻[^|\n{}]{1,20}\|/;
+        // 文の中の時点：{{5話から}}・{{5話で…}}・表の「| 5話 |」・「初登場：5話」。ふつうの文の中の「5話」は変えない
+        function epShiftText(t, f, hit) {
+            if (t.indexOf('話') < 0) return t;
+            const g = n => { const m = f(Number(n)); if (m !== Number(n)) hit(); return m; };
+            if (t.indexOf('{{') >= 0) t = t.replace(/(\{\{\s*第?\s*)(\d{1,4})((?:\s*話)?\s*[〜～~\-－]\s*第?\s*)(\d{1,4})(?=\s*話)/g, (m, a, n, s, k) => a + g(n) + s + g(k)).replace(/(\{\{\s*第?\s*)(\d{1,4})(?=\s*話(?!\s*[〜～~\-－]\s*第?\s*\d))/g, (m, a, n) => a + g(n));
+            if (t.indexOf('|') >= 0) t = t.replace(/(\|\s*第?\s*)(\d{1,4})(?=\s*話\s*(?:から|〜|～|時点|で)?\s*\|)/g, (m, a, n) => a + g(n));
+            return t.replace(/^([ \t]*(?:[-*・●][ \t]*)?(?:初登場|開始|いつから)[ \t]*[：:][ \t]*第?\s*)(\d{1,4})(?=\s*話)/gm, (m, a, n) => a + g(n));
+        }
+        // 作品の Wiki（項目・地図・TOP・運命の記録）と、あらすじの時点を書き直す。dry：数えるだけ。戻り値：変わる所の数
+        function epShiftRefs(book, f, dry) {
+            let n = 0; const hit = () => { n++; };
+            const walk = (o, k) => {
+                if (typeof o === 'string') return k === 'svg' || k === 'id' || k === 'img' ? o : epShiftText(o, f, hit);
+                if (!o || typeof o !== 'object') return o;
+                if (Array.isArray(o)) { let d = null; o.forEach((x, i) => { const y = walk(x); if (y !== x) (d = d || o.slice())[i] = y; }); return d || o; }
+                let d = null; const num = typeof o.ep === 'number';
+                for (const q in o) {
+                    if (q === 'legacyBackup') continue; const v = o[q]; let y;
+                    if (typeof v === 'number') { if (!(q === 'ep' || q === 'parentEp' || (q === 'from' && num)) || !(v > 0)) continue; y = f(v); if (y !== v) hit(); } else y = walk(v, q);
+                    if (y !== v) (d = d || Object.assign({}, o))[q] = y;
+                }
+                return d || o;
+            };
+            const sum = o => { for (const k of ['summary', 'text']) if (o && o[k]) { const y = walk(o[k], k); if (!dry && y !== o[k]) o[k] = y; } };
+            for (const p of book.parts || []) { sum(p); (p.groups || []).forEach(sum); for (const v of p.volumes || []) { sum(v); (v.groups || []).forEach(sum); } }
+            for (const x of getFlatChapters(book)) sum(x.chap);
+            (book.rangeSummaries || []).forEach(sum);
+            const r = wJson(WIKI_KEY, {}, true)[book.id]; if (!r) return n; let r2 = r;
+            for (const k of ['entries', 'maps', 'hubs', 'story']) { if (!r[k]) continue; const y = walk(r[k], k); if (y !== r[k]) { if (r2 === r) r2 = Object.assign({}, r); r2[k] = y; } }
+            if (dry || r2 === r) return n;
+            if (r2.entries !== r.entries) r2.entries = r2.entries.map((e, i) => e === r.entries[i] ? e : Object.assign({}, e, { upd: Date.now() }));
+            wSave(WIKI_KEY, Object.assign({}, wJson(WIKI_KEY, {}, true), { [book.id]: r2 })); return n;
+        }
+        // 中身の文は写さずに、並びと題だけを写した作品（直す前に、番号がどうずれるかを試すため）
+        function shapeSim(book) {
+            const G = gs => gs && gs.map(g => Object.assign({}, g, { text: '' })), C = cs => cs && cs.map(c => ({ id: c.id, title: c.title }));
+            return Object.assign({}, book, { rangeSummaries: null, parts: (book.parts || []).map(p => Object.assign({}, p, { summary: '', groups: G(p.groups), chapters: C(p.chapters), volumes: p.volumes && p.volumes.map(v => Object.assign({}, v, { summary: '', groups: G(v.groups), gids: v.gids && v.gids.slice(), chapters: C(v.chapters) })) })) });
+        }
+        // run(作品) をすると、Wiki の時点が何か所ずれるか（0 なら聞かない）
+        function shapeShift(book, run) {
+            const s = shapeSim(book); run(s); (s.parts || []).forEach(p => (p.volumes || []).forEach(v => volGSync(v)));
+            const f = epShiftFn(epSeq(book), s); if (!f) return 0;
+            const r = wJson(WIKI_KEY, {}, true)[book.id], n = epShiftRefs(book, f, true);
+            return n || (r && EP_OLDMARK.test(JSON.stringify([r.entries, r.maps, r.story])) ? 1 : 0);
+        }
+        const shiftAskHtml = (nm, first) => '<div class="tm-l">' + (first || 'うしろの話の番号がずれます') + '。Wiki の時点（○話から）は？</div><label class="tm-o"><input type="radio" name="' + nm + '" value="all" checked>今と同じ話を指すように直す</label><label class="tm-o"><input type="radio" name="' + nm + '" value="none">番号はそのまま（二重の話を消す・番号のまちがいを直すとき）</label>';
+        // 並びや題を変える操作：控えを取る → 変える（how：all＝時点もぜんぶ合わせる・none＝時点はさわらない・ほか＝「1巻2章から」の形だけ守る）→ 保存。戻り値：控え
+        function shapeDo(book, how, run) {
+            const U = { id: book.id, snap: bookShapeSnap(book), rs: JSON.stringify(book.rangeSummaries || null), rec: wJson(WIKI_KEY, {}, true)[book.id] || null, last: pageReader.last[book.id] ? Object.assign({}, pageReader.last[book.id]) : null, how };
+            const go = () => run(book); if (how === 'none') go(); else vhKeepMarks(book, go, how === 'all');
+            readKeep(book, JSON.parse(U.snap).parts);
+            save(); updateDetailStats(); renderDetailAccordion();
+            U.after = shapeSig(book); U.rec2 = strSig(JSON.stringify(wJson(WIKI_KEY, {}, true)[book.id] || null)); U.last2 = JSON.stringify(pageReader.last[book.id] || null); return U;
+        }
+        const strSig = t => { let a = 5381, b = 52711; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = (a * 33 ^ c) | 0; b = (b * 31 + c) | 0; } return t.length + '_' + a + '_' + b; };
+        const shapeSig = book => strSig(JSON.stringify([book.parts, book.structureType, book.rangeSummaries || null]));
+        // 読んでいた話が消えたとき：すぐ前の話まで読んだことにする（分からなくなると、Wiki のネタバレの鍵が外れてしまう）
+        function readKeep(book, old) {
+            const l = pageReader.last[book.id], fl = getFlatChapters(book), here = new Set(fl.map(x => x.chap.id)), of = getFlatChapters({ parts: old });
+            const near = id => { let i = of.findIndex(x => x.chap.id === id); if (i < 0) return null; for (let k = i - 1; k >= 0; k--) if (here.has(of[k].chap.id)) return fl.find(x => x.chap.id === of[k].chap.id); return fl[0] || null; };
+            if (l && l.chapter && !here.has(l.chapter)) { const x = near(l.chapter); if (x) pageReader.last[book.id] = { chapter: x.chap.id, volume: x.volId, part: x.partIdx }; else delete pageReader.last[book.id]; savePagePreferences(); }
+            else if (l && l.chapter) { const x = fl.find(y => y.chap.id === l.chapter); if (x && (x.partIdx !== l.part || x.volId !== (l.volume || null))) { pageReader.last[book.id] = Object.assign({}, l, { volume: x.volId, part: x.partIdx }); savePagePreferences(); } }
+            if (state.currentBookId === book.id && state.currentChapterId && !here.has(state.currentChapterId)) { const x = near(state.currentChapterId); state.currentChapterId = x ? x.chap.id : null; state.currentVolumeId = x ? x.volId : null; if (x) state.currentPartIdx = x.partIdx; }
+        }
+        // 控えのとおりに戻す。そのあとに何か直していたら、消した話だけを元の場所へ入れる（D：消したものの控え）
+        function shapeBack(U, D) {
+            const book = state.books.find(b => b.id === U.id); if (!book) return false;
+            const recNow = JSON.stringify(wJson(WIKI_KEY, {}, true)[U.id] || null), same = shapeSig(book) === U.after, wikiSame = strSig(recNow) === U.rec2;
+            const o = JSON.parse(U.snap), full = () => { book.parts = o.parts; book.structureType = o.st; const rs = JSON.parse(U.rs); if (rs) book.rangeSummaries = rs; else delete book.rangeSummaries; };
+            const redo = run => { if (U.how === 'none') run(); else vhKeepMarks(book, run, U.how === 'all'); };
+            if (same && wikiSame) {
+                full(); if (U.rec && recNow !== JSON.stringify(U.rec)) { const now = JSON.parse(recNow) || {}, old = new Map((now.entries || []).map(e => [e.id, JSON.stringify(e)])); wSave(WIKI_KEY, Object.assign({}, wJson(WIKI_KEY, {}, true), { [U.id]: Object.assign({}, U.rec, { entries: (U.rec.entries || []).map(e => old.get(e.id) === JSON.stringify(e) ? e : Object.assign({}, e, { upd: Date.now() })) }) })); }
+            } else if (same) redo(full);
+            else redo(() => D ? shapePutBack(book, o.parts, D) : shapeNameBack(book, o.parts));   // そのあとに直した所は残す
+            if (JSON.stringify(pageReader.last[U.id] || null) === U.last2) { if (U.last) pageReader.last[U.id] = U.last; else delete pageReader.last[U.id]; savePagePreferences(); }
+            save(); updateDetailStats(); renderDetailAccordion(); toast('元に戻しました'); return true;
+        }
+        // 題だけを前に戻す。いっしょに作った空の箱と見出しは外す（そのあとに文を書いた箱は残す）
+        function shapeNameBack(book, old) {
+            const was = new Map(), each = (ps, f) => (ps || []).forEach(p => [p].concat(p.volumes || []).forEach(o => { if (o !== p) f('v', o); (o.groups || []).forEach(g => f('g', g)); (o.chapters || []).forEach(c => f('c', c)); }));
+            each(old, (k, x) => was.set(k + x.id, x.title)); const D = { parts: new Set(), vols: new Set(), heads: new Set(), unhead: new Set(), chaps: new Set() };
+            each(book.parts, (k, x) => { if (was.has(k + x.id)) x.title = was.get(k + x.id); else if (k === 'c') { if (impEmpty(x)) D.chaps.add(x.id); } else if (k === 'g') D.unhead.add(x.id); else if ((x.chapters || []).every(c => !was.has('c' + c.id) && impEmpty(c))) D.vols.add(x.id); });
+            tocDelRun(book, D);
+        }
+        // 消した話・章・巻・部だけを、今の作品へ入れ直す（前の並びで、すぐ前にあったもののあと）
+        function shapePutBack(book, old, D) {
+            const slot = (olds, now, i) => { for (let k = i - 1; k >= 0; k--) { const j = now.findIndex(x => x.id === olds[k].id); if (j >= 0) return j + 1; } for (let k = i + 1; k < olds.length; k++) { const j = now.findIndex(x => x.id === olds[k].id); if (j >= 0) return j; } return now.length; };
+            const shiftG = (o, at, gid) => { for (const x of o.groups || []) { if (gid && x.id === gid) { if (x.from - 1 > at) x.from = at + 1; x.to = Math.max(x.to + 1, at + 1); } else if (x.from - 1 >= at) { x.from++; x.to++; } else if (x.to > at) x.to++; } };
+            const chaps = (o, was, vol) => {   // 1つの巻（か単話の部）へ、話を戻す
+                if (vol) volGSync(o); const now = o.chapters || (o.chapters = []), gs = sumGroups(was);
+                (was.chapters || []).forEach((c, i) => { if (!D.chaps.has(c.id) || now.some(x => x.id === c.id)) return; const at = slot(was.chapters, now, i), g0 = gs.find(g => i + 1 >= g.from && i + 1 <= g.to), g = g0 && (o.groups || []).find(x => x.id === g0.id); now.splice(at, 0, c); shiftG(o, at, g ? g.id : ''); });
+                gs.forEach(g0 => { const gk = was.chapters.slice(g0.from - 1, g0.to); if ((o.groups || []).some(x => x.id === g0.id) || !(D.heads.has(g0.id) || D.unhead.has(g0.id) || (gk.length && gk.every(c => D.chaps.has(c.id))))) return; { const t = (g0.title || '章') + '\n' + g0.text; if (String(g0.text || '').trim() && typeof o.summary === 'string' && o.summary.endsWith(t)) o.summary = o.summary.slice(0, -t.length).trim(); } const ks = was.chapters.slice(g0.from - 1, g0.to).map(c => now.findIndex(x => x.id === c.id) + 1).filter(k => k > 0); if (!ks.length) return; const a = Math.min(...ks), b = Math.max(...ks), hit = sumGroups(o).find(x => a >= x.from && a <= x.to);
+                    if (hit && hit.from === a) return; if (hit) { if (hit.to > b) return; hit.to = a - 1; } o.groups = (o.groups || []).concat([Object.assign({}, g0, { from: a, to: Math.min(b, ...sumGroups(o).filter(x => x.from > a).map(x => x.from - 1)) })]); });
+                if (vol) { if ((o.groups || []).length) { o.groups = sumGroups(o); o.gids = now.map(c => c.id); } else { delete o.groups; delete o.gids; } }
+            };
+            const here = (p, i) => (book.parts || []).find(q => (p.uid && q.uid === p.uid)) || (book.parts || []).find(q => (q.volumes || []).some(v => (p.volumes || []).some(w => w.id === v.id)) || (q.chapters || []).some(c => (p.chapters || []).some(d => d.id === c.id))) || (book.parts || []).find(q => (q.partName || '') === (p.partName || '') && !!q.hidden === !!p.hidden && (q.formatType || 'simple') === (p.formatType || 'simple')) || null;
+            old.forEach((p, i) => {
+                const q = here(p, i); if (!q || D.parts.has(i)) { book.parts.splice(Math.min(i, book.parts.length), 0, p); return; }
+                (p.volumes || []).forEach((v, k) => {
+                    const now = q.volumes || (q.volumes = []), w = now.find(x => x.id === v.id); if (w) { chaps(w, v, true); return; }
+                    if (!D.vols.has(v.id) && !(v.chapters || []).some(c => D.chaps.has(c.id))) return;
+                    const at = slot(p.volumes, now, k), g0 = sumGroups(p).find(g => k + 1 >= g.from && k + 1 <= g.to); now.splice(at, 0, v); if (q.formatType === 'ebook') shiftG(q, at, g0 && (q.groups || []).some(x => x.id === g0.id) ? g0.id : '');
+                });
+                if ((p.chapters || []).length) chaps(q, p, false);
+            });
+        }
+
+        // ===== 38.1：目次で選んで、まとめて消す =====
+        // 範囲の見出し（章・まとまり）を、消したあとの並びに合わせる。中身がなくなった見出しのあらすじは、巻のひとことへ（見出しごと消すと決めたものは、いっしょに消す）
+        function cutGroups(o, items, gone, heads) {
+            if (!(o.groups || []).length) return; const keep = [], left = (a, b) => { let n = 0; for (let k = a; k < b; k++) if (items[k] && !gone.has(items[k].id)) n++; return n; };
+            for (const g of sumGroups(o)) { const c = left(g.from - 1, g.to), a = left(0, g.from - 1); if (c) { g.from = a + 1; g.to = a + c; keep.push(g); } else if (!heads.has(g.id) && String(g.text || '').trim() && typeof (o.summary || '') === 'string') o.summary = [o.summary, (g.title || '章') + '\n' + g.text].filter(x => x && String(x).trim()).join('\n\n'); }
+            o.groups = keep;
+        }
+        // D：{ parts：部の番号, vols：巻の id（箱ごと）, heads：章の id（中の話ごと）, unhead：見出しだけ外す章の id, chaps：話の id }
+        function tocDelRun(book, D) {
+            (book.parts || []).forEach((p, i) => {
+                if (D.parts.has(i)) return;
+                for (const v of p.volumes || []) {
+                    if (D.vols.has(v.id)) continue; volGSync(v);
+                    for (const gid of D.unhead) if ((v.groups || []).some(g => g.id === gid)) vhRemove(v, gid);
+                    if ((v.chapters || []).some(c => D.chaps.has(c.id))) { cutGroups(v, v.chapters, D.chaps, D.heads); v.chapters = v.chapters.filter(c => !D.chaps.has(c.id)); }
+                    if ((v.groups || []).length) v.gids = (v.chapters || []).map(c => c.id); else { delete v.groups; delete v.gids; }
+                }
+                if ((p.volumes || []).some(v => D.vols.has(v.id))) { if (p.formatType === 'ebook') cutGroups(p, p.volumes, D.vols, new Set()); p.volumes = p.volumes.filter(v => !D.vols.has(v.id)); }
+                if (p.formatType !== 'ebook') {
+                    let un = false; if ((p.groups || []).some(g => D.unhead.has(g.id))) { p.groups = p.groups.filter(g => !D.unhead.has(g.id)); un = true; }
+                    if ((p.chapters || []).some(c => D.chaps.has(c.id))) { cutGroups(p, p.chapters, D.chaps, D.heads); p.chapters = p.chapters.filter(c => !D.chaps.has(c.id)); }
+                    if (un) tocGroupRenumber(p);
+                }
+            });
+            if (D.parts.size) book.parts = book.parts.filter((p, i) => !D.parts.has(i));
+        }
+        let tocUndo = null;   // いちばん新しい1回分。アプリを閉じるまで
+        const tocChs = (o, g) => (o.chapters || []).slice(g.from - 1, g.to);
+        // 消す前の窓。S：{ chaps, vols, heads：選んだもの, xv・xh：見出しの印を押して選んだもの, parts }
+        function tocDelAsk(S) {
+            const book = state.books.find(b => b.id === state.currentBookId); if (!book) return; const E = escapeHtml, all = S.chaps;
+            const num = n => n.toLocaleString() + '字', len = cs => cs.reduce((a, c) => a + chapVisibleLen(c), 0);
+            const us = new Set(getFlatChapters(book).filter(x => all.has(x.chap.id)).map(x => epUnitOf(book, x.volId))), uW = us.size === 1 ? [...us][0] : '話';
+            const rows = [], whole = { v: [], h: [], fall: [] }, single = new Set(all); let notes = 0;
+            const seeSum = o => { if (o && (sumHasAny(o) || (typeof o.summary === 'string' && o.summary.trim()) || String(o.text || '').trim())) notes++; };
+            const line = (c, sub) => { const cm = commentCount(c); rows.push('<div' + (sub ? ' class="sub"' : '') + '><b>' + E(c.title || '（名前なし）') + '</b><span>' + num(chapVisibleLen(c)) + (cm ? '・コメント' + cm : '') + '</span></div>'); seeSum(c); };
+            const list = cs => { if (cs.length <= 6) cs.forEach(c => line(c, true)); else { rows.push('<div class="sub"><b>' + E(cs[0].title) + '〜' + E(cs[cs.length - 1].title) + '</b><span>' + num(len(cs)) + '</span></div>'); cs.forEach(seeSum); } };
+            (book.parts || []).forEach((p, i) => {
+                if (S.parts.has(i)) { const cs = sumPartChaps(p); rows.push('<div><b>' + E(p.partName || '部') + '</b><span>' + ((p.volumes || []).length ? p.volumes.length + '巻・' : '') + (cs.length ? cs.length + '話ごと・' + num(len(cs)) : '中身なし') + '</span></div>'); cs.forEach(c => single.delete(c.id)); seeSum(p); cs.forEach(seeSum); return; }
+                const heads = o => {
+                    const gs = o.formatType === 'ebook' ? [] : sumGroups(o), done = new Set();
+                    (o.chapters || []).forEach((c, k) => {
+                        if (done.has(c.id) || !single.has(c.id)) return; const g = gs.find(x => k + 1 >= x.from && k + 1 <= x.to), cs = g ? tocChs(o, g) : [];
+                        if (g && cs.every(x => all.has(x.id))) { (S.xh.has(g.id) ? whole.h : whole.fall).push(g); rows.push('<div><b>' + E(sumGroupName(o, g)) + '</b><span>中の' + cs.length + '話ごと</span></div>'); seeSum(g); list(cs); cs.forEach(x => done.add(x.id)); } else line(c);
+                    });
+                };
+                (p.volumes || []).forEach(v => {
+                    const cs = v.chapters || []; if (!(cs.length ? cs.every(c => all.has(c.id)) : S.vols.has(v.id))) { heads(v); return; }
+                    whole.v.push(v); rows.push('<div><b>' + E(v.title || '巻') + '</b><span>' + (cs.length ? '中の' + cs.length + epUnitOf(book, v.id) + 'ごと・' + num(len(cs)) : '空の箱') + '</span></div>'); seeSum(v); (v.groups || []).forEach(seeSum); cs.forEach(c => { single.delete(c.id); seeSum(c); });
+                });
+                heads(p);
+            });
+            if (!rows.length) return; const nc = all.size, fullV = whole.v.filter(v => (v.chapters || []).length), box0 = fullV.every(v => S.xv.has(v.id));
+            const cut = r => r.length > 40 ? r.slice(0, 36).concat(['<div><b>ほか' + (r.length - 36) + '行</b><span></span></div>']) : r;
+            const ttl = [S.parts.size ? '部を' + S.parts.size + 'つ' : '', whole.v.length ? '巻を' + whole.v.length + 'つ' : '', whole.h.length ? '章を' + whole.h.length + 'つ' : '', nc ? uW + 'を' + nc + 'つ' : ''].filter(Boolean).join('と、') + '消します';
+            document.getElementById('toc-del')?.remove(); const m = document.createElement('div'); m.id = 'toc-del'; m.className = 'tm-ov';
+            m.innerHTML = '<div class="tm-cf"><h4>' + ttl + '</h4><div class="tm-li">' + cut(rows).join('') + '</div>'
+                + (fullV.length ? '<div class="tm-l">' + (fullV.length > 1 ? '巻の箱は？' : '「' + E(fullV[0].title || '巻') + '」の箱は？') + '</div><label class="tm-o"><input type="radio" name="td-v" value="del"' + (box0 ? ' checked' : '') + '>箱ごと消す</label><label class="tm-o"><input type="radio" name="td-v" value="keep"' + (box0 ? '' : ' checked') + '>空の箱を残す</label>' : '')
+                + (whole.h.length ? '<div class="tm-l">' + (whole.h.length > 1 ? '選んだ章の消し方' : '「' + E(whole.h[0].title || '章') + '」の消し方') + '</div><label class="tm-o"><input type="radio" name="td-h" value="del" checked>中の話ごと消す</label><label class="tm-o"><input type="radio" name="td-h" value="head">見出しだけ外す（話は残す）</label>' : '')
+                + '<div id="td-ep"></div><div class="tm-q" id="td-note"></div>'
+                + '<div class="tm-f"><button type="button" class="tm-b" data-x="no">やめる</button><button type="button" class="tm-b del" data-x="go">消す</button></div></div>';
+            document.body.appendChild(m); const pick = n => { const e = m.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; };
+            const make = () => {
+                const headOnly = pick('td-h') === 'head', hid = new Set(whole.h.map(g => g.id)), ch = new Set(all), D = { parts: S.parts, vols: new Set(whole.v.filter(v => !(v.chapters || []).length || pick('td-v') === 'del').map(v => v.id)), heads: new Set(), unhead: new Set(), chaps: ch };
+                if (headOnly) { hid.forEach(x => D.unhead.add(x)); for (const p of book.parts || []) for (const o of [p].concat(p.volumes || [])) for (const g of o.formatType === 'ebook' ? [] : sumGroups(o)) if (hid.has(g.id)) tocChs(o, g).forEach(c => ch.delete(c.id)); } else hid.forEach(x => D.heads.add(x));
+                return D;
+            };
+            const draw = () => {
+                const D = make(), keep = pick('td-e'), n = shapeShift(book, b => tocDelRun(b, D));
+                m.querySelector('#td-ep').innerHTML = n ? shiftAskHtml('td-e') : ''; if (n && keep) m.querySelector('input[name="td-e"][value="' + keep + '"]').checked = true;
+                m.querySelector('#td-note').innerHTML = [whole.fall.length && pick('td-h') !== 'head' ? '「' + whole.fall.slice(0, 3).map(g => E(g.title || '章')).join('」「') + '」は、話がなくなるので見出しも消えます。' : '', notes ? 'あらすじ・メモも消えます。' : '', S.parts.size === 1 && !nc && canHidePart(book, [...S.parts][0]) ? '中身を残すときは、「部なしにする」を使ってください。' : '', 'アプリを閉じるまでは「元に戻す」で戻せます。'].filter(Boolean).join('<br>');
+            };
+            draw(); m.addEventListener('change', e => { if (e.target.name !== 'td-e') draw(); });
+            m.addEventListener('click', e => {
+                const x = (e.target.closest('[data-x]') || {}).dataset?.x; if (e.target === m || x === 'no') { m.remove(); return; } if (x !== 'go') return;
+                const D = make(), how = pick('td-e') || 'keep'; m.remove(); tocSelEnd(true);
+                const cnt = [D.parts.size ? D.parts.size + '部' : '', D.vols.size ? D.vols.size + '巻' : '', D.heads.size + D.unhead.size ? (D.heads.size + D.unhead.size) + '章' : '', D.chaps.size ? D.chaps.size + uW : ''].filter(Boolean).join('・'), msg = (D.unhead.size && !D.chaps.size && !D.vols.size ? '見出しを' + D.unhead.size + 'つ外しました' : cnt + 'を消しました');
+                const U = shapeDo(book, how, b => { tocDelRun(b, D); if (D.parts.size) ensurePartless(b); }); const d = new Date(); tocUndo = { U, D, msg, at: d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') };
+                tocUndoPaint(); bulkUndoBar(msg, tocUndoGo, 8000);
+            });
+        }
+        function tocUndoGo() { const t = tocUndo; if (!t) return; tocUndo = null; document.getElementById('bulk-undo-bar')?.remove(); shapeBack(t.U, t.D); tocUndoPaint(); }
+        // 目次の上の「消しました　元に戻す」（下の帯が消えたあとも、アプリを閉じるまで出す）
+        function tocUndoPaint() {
+            document.getElementById('toc-undo')?.remove(); const c = document.getElementById('detail-accordion-container'); if (!tocUndo || tocUndo.U.id !== state.currentBookId || !c || reorderMode) return;
+            const d = document.createElement('div'); d.id = 'toc-undo'; d.innerHTML = '<span>' + escapeHtml(tocUndo.msg) + '（' + tocUndo.at + '）</span><button type="button" data-u="back">元に戻す</button><button type="button" data-u="x" aria-label="この表示を消す">×</button>';
+            d.onclick = e => { const u = e.target.dataset.u; if (u === 'back') tocUndoGo(); else if (u === 'x' && confirm('この表示を消すと、もう元に戻せません。消しますか？')) { tocUndo = null; tocUndoPaint(); } }; c.parentNode.insertBefore(d, c);
+        }
+
+        // 選ぶ形：話・巻・章を長押しで始まる。c：選んだ話の id, v：選んだ空の巻, xv・xh：見出しの印で選んだ巻と章
+        let tocSel = null, tocSelSkip = false;
+        function tocSelStart(type, pIdx, volId, chapId, gid) {
+            const book = state.books.find(b => b.id === state.currentBookId); if (!book || reorderMode) return; if (!document.getElementById('modal-bottom-sheet-backdrop').classList.contains('hidden')) closeBottomSheet(); document.getElementById('toc-grp-pop')?.remove();
+            tocSel = { c: new Set(), v: new Set(), xv: new Set(), xh: new Set(), last: null, range: false };
+            const v = volId ? volById(book, volId) : null, put = cs => cs.forEach(c => { tocSel.c.add(c.id); tocSel.last = c.id; });
+            if (type === 'chapter' && chapId) { tocSel.c.add(chapId); tocSel.last = chapId; }
+            else if (type === 'head') { const o = v || book.parts[pIdx], g = o && sumGroups(o).find(x => x.id === gid); if (g) { put(tocChs(o, g)); tocSel.xh.add(g.id); } }
+            else if (type === 'volume' && v) { if ((v.chapters || []).length) put(v.chapters); else tocSel.v.add(v.id); tocSel.xv.add(v.id); }
+            tocSelPaint();
+        }
+        function tocSelEnd(quiet) { if (!tocSel) return; tocSel = null; tocSelPaint(); }
+        const tocSelRows = () => [...document.querySelectorAll('#detail-accordion-container .toc-row[data-id]')];
+        // 見出し（巻・章・10話ごとの段・部）が受け持つ話と、空の巻
+        function tocSelKids(h) {
+            const vol = h.closest('.toc-vol'), own = vol && h.parentElement === vol ? vol : null, box = own || h.closest('.toc-chunk') || h.closest('.part-accordion-card'); if (!box) return null;
+            const ids = [...box.querySelectorAll('.toc-row[data-id]')].map(x => x.dataset.id), vs = (own ? [own] : [...box.querySelectorAll('.toc-vol')]).filter(x => !x.querySelector('.toc-row')).map(x => x.dataset.id);
+            return { ids, vs, vol: own ? own.dataset.id : '', head: own ? '' : box.dataset.gid || '', all: own ? [own.dataset.id] : [...box.querySelectorAll('.toc-vol')].map(x => x.dataset.id), heads: [...box.querySelectorAll('[data-gid]')].map(x => x.dataset.gid).concat(own ? [] : box.dataset.gid || []) };
+        }
+        const tocSelHeads = () => [...document.querySelectorAll('#detail-accordion-container .toc-part-head, #detail-accordion-container .toc-chunk-head')];
+        function tocSelFix() {   // 外した話がある巻・章の「まるごと」の印を外す
+            const book = state.books.find(b => b.id === state.currentBookId), S = tocSel; if (!book || !S) return;
+            for (const p of book.parts || []) for (const o of [p].concat(p.volumes || [])) { if (o !== p && S.xv.has(o.id) && (o.chapters || []).some(c => !S.c.has(c.id))) S.xv.delete(o.id); for (const g of o.formatType === 'ebook' ? [] : sumGroups(o)) if (S.xh.has(g.id) && tocChs(o, g).some(c => !S.c.has(c.id))) S.xh.delete(g.id); }
+        }
+        function tocSelTap(el) {   // 行か、見出しの印を押した
+            const S = tocSel, row = el.closest('.toc-row');
+            if (row) {
+                const id = row.dataset.id;
+                if (S.range && S.last) { const R = tocSelRows().map(x => x.dataset.id), a = R.indexOf(S.last), b = R.indexOf(id); if (a >= 0 && b >= 0) R.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => S.c.add(x)); S.range = false; S.last = id; }
+                else { if (S.c.has(id)) S.c.delete(id); else S.c.add(id); S.last = id; }
+            } else {
+                const h = el.closest('.toc-chunk-head, .toc-part-head'), K = h && tocSelKids(h); if (!K || !(K.ids.length + K.vs.length)) return;
+                const on = K.ids.every(x => S.c.has(x)) && K.vs.every(x => S.v.has(x)); S.range = false;
+                K.ids.forEach(x => on ? S.c.delete(x) : S.c.add(x)); K.vs.forEach(x => on ? S.v.delete(x) : S.v.add(x));
+                if (!on) { K.all.forEach(x => S.xv.add(x)); K.heads.forEach(x => S.xh.add(x)); if (K.ids.length) S.last = K.ids[K.ids.length - 1]; }
+            }
+            tocSelFix(); tocSelPaint();
+        }
+        function tocSelPaint() {
+            const c = document.getElementById('detail-accordion-container'), view = document.getElementById('view-detail'); if (!c) return; tocUndoPaint();
+            view.classList.toggle('toc-selecting', !!tocSel); let bar = document.getElementById('toc-sel-bar');
+            if (!tocSel) { c.querySelectorAll('.toc-ck').forEach(x => x.remove()); c.querySelectorAll('.toc-on').forEach(x => x.classList.remove('toc-on')); bar?.remove(); return; }
+            const S = tocSel, book = state.books.find(b => b.id === state.currentBookId), put = (host, st) => { let k = host.querySelector(':scope > .toc-ck'); if (!k) { k = document.createElement('span'); k.className = 'toc-ck'; host.insertBefore(k, host.firstChild); } k.dataset.st = st; k.textContent = st === 1 ? '✓' : st === 2 ? '－' : ''; };
+            { const here = new Set(getFlatChapters(book).map(x => x.chap.id)); for (const x of [...S.c]) if (!here.has(x)) S.c.delete(x); }
+            const R = tocSelRows(); R.forEach(r => { const on = S.c.has(r.dataset.id); put(r, on ? 1 : 0); r.classList.toggle('toc-on', on); r.setAttribute('aria-selected', on); });
+            tocSelHeads().forEach(h => {
+                const K = tocSelKids(h), n = K ? K.ids.length + K.vs.length : 0; let on = K ? K.ids.filter(x => S.c.has(x)).length + K.vs.filter(x => S.v.has(x)).length : 0;
+                if (K && K.vol && on === n && n) { const v = volById(book, K.vol); if (v && (v.chapters || []).some(x => !S.c.has(x.id))) on = -1; }   // お気に入りだけの表示などで、見えていない話があるとき
+                put(h, !n || !on ? 0 : on === n ? 1 : 2); h.classList.toggle('toc-on', !!n && on === n && !h.classList.contains('toc-part-head'));
+            });
+            if (!bar) { bar = document.createElement('div'); bar.id = 'toc-sel-bar'; view.appendChild(bar); bar.addEventListener('click', tocSelBar); }
+            const n = S.c.size, units = new Set(getFlatChapters(book).filter(x => S.c.has(x.chap.id)).map(x => epUnitOf(book, x.volId))), u = units.size === 1 ? [...units][0] : 'つ', every = R.length && R.every(r => S.c.has(r.dataset.id));
+            const txt = S.range ? '終わりの話を押してください' : n + S.v.size ? [n ? n + u : '', S.v.size ? '空の巻' + S.v.size + 'つ' : ''].filter(Boolean).join('・') + 'を選択中' : '話を押して選んでください';
+            bar.innerHTML = '<div class="a"><b aria-live="polite">' + txt + '</b><button type="button" data-s="range"' + (S.range ? ' class="on"' : '') + '>ここまで選ぶ</button><button type="button" data-s="all">' + (every ? 'ぜんぶ外す' : 'ぜんぶ') + '</button><button type="button" data-s="end">やめる</button></div><div class="g"><button type="button" data-s="title"' + (n + S.v.size ? '' : ' disabled') + '>題を直す</button><button type="button" class="d" data-s="del"' + (n + S.v.size ? '' : ' disabled') + '>消す</button></div>';
+        }
+        function tocSelBar(e) {
+            const a = (e.target.closest('[data-s]') || {}).dataset?.s, S = tocSel; if (!a || !S) return;
+            if (a === 'end') tocSelEnd();
+            else if (a === 'range') { if (!S.last || !S.c.size) { toast('はじめの話を選んでから、押してください'); return; } S.range = !S.range; tocSelPaint(); }
+            else if (a === 'all') { const R = tocSelRows().map(r => r.dataset.id), on = R.length && R.every(x => S.c.has(x)), V = [...document.querySelectorAll('#detail-accordion-container .toc-vol')]; S.range = false; if (on) { S.c.clear(); S.v.clear(); S.xv.clear(); S.xh.clear(); } else { R.forEach(x => S.c.add(x)); V.forEach(v => { S.xv.add(v.dataset.id); if (!v.querySelector('.toc-row')) S.v.add(v.dataset.id); }); document.querySelectorAll('#detail-accordion-container [data-gid]').forEach(g => S.xh.add(g.dataset.gid)); S.last = R[R.length - 1] || null; tocSelFix(); } tocSelPaint(); }
+            else if (a === 'del') tocDelAsk({ chaps: new Set(S.c), vols: new Set(S.v), xv: new Set(S.xv), xh: new Set(S.xh), parts: new Set() });
+            else if (a === 'title') { const keys = new Set(); S.c.forEach(x => keys.add('e:' + x)); S.v.forEach(x => keys.add('v:' + x)); S.xv.forEach(x => keys.add('v:' + x)); S.xh.forEach(x => keys.add('g:' + x)); tmOpen({ keys }); }
+        }
+        // 選ぶ形のあいだは、行を押しても話を開かない（見出しは、印を押すと選ぶ・ほかを押すと開く／たたむ）
+        function tocSelHook() {
+            const c = document.getElementById('detail-accordion-container'); if (!c) return;
+            c.addEventListener('click', e => {
+                if (tocSelSkip) { tocSelSkip = false; e.stopPropagation(); e.preventDefault(); return; }
+                if (!tocSel) return; const t = e.target, ck = t.closest('.toc-ck'), row = t.closest('.toc-row'); if (!ck && !row) return;
+                e.stopPropagation(); e.preventDefault(); tocSelTap(ck || row);
+            }, true);
+            c.addEventListener('pointerdown', () => { tocSelSkip = false; }, true);
+            // 指を動かしたとき（目次を送っているとき）は、長押しにしない
+            let x0 = 0, y0 = 0; c.addEventListener('touchstart', e => { const t = e.touches[0]; if (t) { x0 = t.clientX; y0 = t.clientY; } }, { passive: true, capture: true });
+            c.addEventListener('touchmove', e => { const t = e.touches[0]; if (t && Math.hypot(t.clientX - x0, t.clientY - y0) > 8) cancelLongPressItem(); }, { passive: true }); c.addEventListener('touchcancel', () => cancelLongPressItem(), { passive: true });
+            c.addEventListener('contextmenu', e => { if (tocSel || tocSelSkip) e.preventDefault(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && tocSel && !document.querySelector('.tm-ov')) tocSelEnd(); });
+            ['btn-detail-back', 'btn-detail-go-home', 'start-reorder'].forEach(id => document.getElementById(id)?.addEventListener('click', () => tocSelEnd(), true));
+        }
+
+        // ===== 38.1：題をまとめて直す（巻・章の見出し・話）=====
+        // 題名を「番号」「あいだ」「題」に分ける。k：v＝巻・g＝章の見出し・e＝話（巻の中では章のことも）・p＝部
+        const TM_KNUM = '[一二三四五六七八九十百]{1,6}', tmSepOf = t => new RegExp('^[' + HEAD_SEP + ']*').exec(t)[0];
+        function tmKan(t) { let n = 0, c = 0; for (const x of t) { const d = '一二三四五六七八九'.indexOf(x) + 1; if (d) c = d; else { n += (c || 1) * (x === '百' ? 100 : 10); c = 0; } } return n + c; }
+        function tmSplit(k, t) {
+            t = String(t == null ? '' : t).trim(); const no = { n: 0, has: false, pre: '', num: '', unit: '', head: '', sep: '', rest: t };
+            let m = t.match(/^(第\s*|[#＃]\s*|No[.．]\s*|Vol(?:ume)?[.．]?\s*|EP(?:isode)?[.．]?\s*|CH(?:AP(?:TER)?)?[.．]?\s*)?([0-9０-９]{1,5}(?:[.．][0-9０-９]{1,2}(?=\s*(?:話|章|巻|回)))?)(\s*(?:話|章|巻|回|部|節|幕))?/i);
+            if (m && !m[1] && !m[3]) { const r = t.slice(m[0].length); if (r && !tmSepOf(r)) m = null; }   // 「100日後」は番号と見ない
+            if (!m) m = t.match(new RegExp('^(第\\s*)?(' + TM_KNUM + ')(\\s*(?:話|章|巻|回|部|幕))'));
+            if (!m) return no;
+            const z = m[2].replace(/[０-９．]/g, c => c === '．' ? '.' : String(NUM_ZEN.indexOf(c))), n = /^[\d.]+$/.test(z) ? Number(z) : tmKan(m[2]), r = t.slice(m[0].length), sep = tmSepOf(r);
+            return { n, has: true, pre: m[1] || '', num: m[2], unit: (m[3] || '').trim(), head: m[0], sep, rest: r.slice(sep.length) };
+        }
+        // 番号のところはそのままに、題だけを入れる。sep：題がなかったときに、番号と題のあいだに入れる字
+        function tmJoin(k, s, rest, sep) {
+            rest = String(rest || '').trim(); if (!s.has) return rest; const bare = !s.unit && !s.pre, vb = k === 'v' && bare;   // 巻の名前が数字だけなら「1巻」に
+            if (!rest) return bare && s.sep.trim() ? s.head + s.sep.trim() : s.head;
+            return (vb ? s.head + '巻' : s.head) + (vb ? sep : s.rest || s.sep.trim() ? s.sep : sep) + rest;
+        }
+        // 直すものの一覧（画面の並びのとおり）。sc：{ pi：部, vol：巻の id, gid：章の id }
+        function tmItems(book, sc) {
+            const out = [], parts = book.parts || [], many = parts.filter(p => sumPartChaps(p).length || (p.volumes || []).length || !p.hidden).length > 1; sc = sc || {};
+            const add = (k, o, t, x) => { const i = Object.assign({ key: k + ':' + o.id, k, o, t: String(t || '').trim() }, x); i.s = tmSplit(k, i.t); out.push(i); };
+            const kids = (o, x) => { const gs = o.formatType === 'ebook' ? [] : sumGroups(o); (o.chapters || []).forEach((c, k) => { const g = gs.find(y => k + 1 >= y.from && k + 1 <= y.to) || null; if (sc.gid && (!g || g.id !== sc.gid)) return; if (g && g.from === k + 1) add('g', g, g.title, Object.assign({ owner: o, g }, x)); add('e', c, c.title, Object.assign({ owner: o, g }, x)); }); };
+            parts.forEach((p, pi) => {
+                if (sc.pi != null && sc.pi !== pi) return; if (many && sc.pi == null) out.push({ key: 'p:' + pi, k: 'p', o: p, t: p.hidden ? '部なし' : p.partName || '第' + (pi + 1) + '部', s: tmSplit('p', p.partName), p, pi });
+                if (p.formatType === 'ebook') (p.volumes || []).forEach((v, vi) => { if (sc.vol && sc.vol !== v.id) return; if (!sc.gid) add('v', v, v.title, { owner: p, p, pi, vi, v }); kids(v, { p, pi, v, vi }); }); else if (!sc.vol) kids(p, { p, pi });
+            });
+            return out;
+        }
+        const tmVolName = i => { const t = i.v ? String(i.v.title || '').trim() : ''; return !i.v ? '' : !t ? (i.vi + 1) + '巻' : /^[0-9０-９]+$/.test(t) ? t + '巻' : tmSplit('v', t).head || t.slice(0, 10); };
+        // 貼った1行を読む：「1巻 1章　港」→ 巻1・章1・題「港」。番号がなければ parts は空
+        function tmLine(t) {
+            t = String(t || '').replace(/[​﻿]/g, '').replace(/[\s　]*(?:[.．…・‥]{3,}|[…‥])\s*[0-9０-９]+\s*$/, '').trim().replace(/^(?:[-*・●○■□◆◇▼▽]+[\s　]+|[■□◆◇●○▼▽・]+|#{1,6}[\s　]+)/, '').trim();
+            const out = [], rank = { p: 0, v: 1, g: 2, e: 3 }; let u = t;
+            while (u) {
+                const s = tmSplit('e', u); if (!s.has) break; const k = s.unit === '部' ? 'p' : s.unit === '巻' || /^vol/i.test(s.pre) ? 'v' : s.unit === '章' || /^ch/i.test(s.pre) ? 'g' : s.unit || /^(ep|[#＃])/i.test(s.pre) ? 'e' : 'n';
+                if (out.length && (k === 'n' || rank[k] <= rank[out[out.length - 1].k] || (s.rest && !s.sep))) break;   // 「2話　3章の夜」の「3章」は、題の一部
+                out.push(Object.assign({ k }, s)); if (k === 'n') break; u = s.rest;
+            }
+            return { t, parts: out, rest: out.length ? out[out.length - 1].rest : t };
+        }
+        const TM_WORD = /^(プロローグ|エピローグ|序章|序幕|終章|最終章|最終話|番外編?|幕間|外伝|あとがき|後書き|特別編)/, TM_TAIL = /^(エピローグ|終章|最終|あとがき|後書き)/;
+        // 題だけの一覧か（本文がない）：どの行も、番号つきの見出しか「プロローグ」など（番号の下に短い行があるものは、本文かもしれないので数えない）
+        function tmOnly(text) {
+            const L = String(text || '').split('\n').map(x => x.trim()).filter(Boolean); let n = 0, ttl = 0; if (L.length < 2 || L.length > 3000) return false;
+            for (const l of L) { const r = tmLine(l), p = r.parts[0]; if ((p && l.length <= 80 && !/。$/.test(l)) || (TM_WORD.test(r.t) && l.length <= 60)) { n++; if (p && r.rest) ttl++; } else return false; }
+            return n >= 2 && ttl > 0;   // 番号だけの一覧は、今までどおり空の箱を作る
+        }
+        // 貼った一覧を、今の巻・章・話に合わせる。行：{ line, it：合った項目, nt：新しい題, st：set＝変わる・same・new＝作る・x＝入れない, why, make：作るもの }
+        function tmPlan(book, sc, text, opt) {
+            sc = sc || {}; const items = tmItems(book, sc).filter(i => i.k !== 'p'); if (opt.cur) items.forEach(i => { const t = opt.cur(i); if (t !== i.t) { i.t = t; i.s = tmSplit(i.k, t); } });   // 一覧で直した題（番号も）に合わせる
+            const allE = items.filter(i => i.k === 'e'), rows = [], used = new Set(), B = { bare: 0, over: 0, box: 0, rows }, P = book.parts || [];
+            const raw = String(text || '').split('\n').map(x => ({ line: x.trim(), r: tmLine(x) })).filter(x => x.line), has = k => raw.some(x => x.r.parts.some(p => p.k === k)), L = [];
+            const plain = items.filter(i => !i.s.has && i.t), known = t => plain.find(i => !used.has(i.key) && (t === i.t || (t.startsWith(i.t) && tmSepOf(t.slice(i.t.length)))));
+            raw.forEach(x => { const q = L[L.length - 1]; if (!x.r.parts.length && q && q.r.parts.length && !q.r.rest && !q.two && !TM_WORD.test(x.r.t) && !known(x.r.t)) { q.two = true; q.r.rest = x.r.t; q.line += '　' + x.line; return; } L.push(x); });   // 番号と題が、2行に分かれている一覧
+            const sepOf = k => { const c = new Map(); items.filter(i => i.k === k && i.s.has && i.s.rest && i.s.sep).forEach(i => c.set(i.s.sep, (c.get(i.s.sep) || 0) + 1)); return [...c].sort((a, b) => b[1] - a[1]).map(x => x[0])[0] || '　'; }, seps = { v: sepOf('v'), g: sepOf('g'), e: sepOf('e') };
+            const unitE = o => { const u = allE.filter(i => !o || i.owner === o).map(i => i.s.unit).filter(Boolean); return !u.length ? '' : u.every(x => x === '章') ? '章' : '話'; };
+            const eb = p => !!p && p.formatType === 'ebook', part = (sc.pi != null ? P[sc.pi] : has('v') ? P.find(eb) : P.find(p => !eb(p) && ((p.chapters || []).length || !p.hidden))) || P[0], v0 = sc.vol ? volById(book, sc.vol) : null;
+            const gBare = items.some(i => i.k === 'g' && i.s.has && !i.s.unit && !i.s.pre); B.bareK = opt.bare || (has('e') && (gBare || eb(part)) ? 'g' : allE.length || !items.length ? 'e' : 'v');
+            const dupN = (() => { const s = new Set(); for (const i of allE) { if (!i.s.has) continue; if (s.has(i.s.n)) return true; s.add(i.s.n); } return false; })(), at = i => items.indexOf(i), runG = new Map(), runOn = o => { if (!runG.has(o)) runG.set(o, epRunOn(o)); return runG.get(o); };
+            // 「1巻…2巻…」のあとに「1話…2話…」と、種類ごとに並べた一覧：巻や章の行は、下の話を囲まない
+            const K1 = L.map(x => x.r.parts.length ? x.r.parts[x.r.parts.length - 1].k : ''), apart = k => { const a = K1.filter(x => x === k).length, z = K1.lastIndexOf(k), f = K1.findIndex(x => x && x !== 'p' && (k === 'v' ? x !== 'v' : x !== 'v' && x !== 'g')); return a > 1 && f > z; }, flatV = apart('v'), flatG = apart('g'), mix = has('g') && has('e');
+            let cp = null, cv = null, cg = sc.gid && v0 ? { owner: v0, key: sc.gid } : sc.gid && part ? { owner: part, key: sc.gid } : null, pos = -1, lastO = null;   // いま見ている部・巻・章
+            const defO = () => lastO || v0 || (eb(part) ? (part.volumes || [])[(part.volumes || []).length - 1] || null : part || null), seq = c => c.find(i => !used.has(i.key) && at(i) > pos) || c.find(i => !used.has(i.key)) || null, sameU = (c, u) => { const a = c.filter(i => !i.s.unit || !u || i.s.unit === u); return a.length ? a : c; };
+            const byPos = (c, n) => { const x = c.length && !c.some(i => i.s.has) && Number.isInteger(n) ? c[n - 1] : null; return x && !used.has(x.key) ? x : null; }, DUP = '同じ番号が上にもあります';   // どれにも番号がないときは、並びの順で合わせる
+            const put = (row, it, p, rest) => {   // 合った項目に、題を入れる
+                used.add(it.key); pos = Math.max(pos, at(it)); row.it = it; const cur = it.t, s = it.s;
+                if (!rest) { row.st = 'same'; row.nt = cur; return; }
+                row.nt = s.has ? tmJoin(it.k, s, rest, seps[it.k]) : p ? p.head + (p.sep || '　') + rest : rest;
+                if (row.nt === it.t) { row.st = 'same'; return; } if (it.s.rest && it.s.has) { B.over++; if (!opt.over) { row.why = 'もう題があります'; return; } } row.st = 'set';
+            };
+            const fresh = (row, mk, t) => { B.box++; row.make = mk; row.nt = t; if (opt.box) row.st = 'new'; else row.why = '箱がありません'; };
+            const before = row => { const r = { line: '', it: null, nt: '', st: 'x', why: '' }; rows.splice(rows.indexOf(row), 0, r); return r; }, made = (k, o, n, tk) => rows.find(r => r.make && r.make.k === k && r.make.o === o && r.make.n === n && (tk === undefined || r.make.tk === tk));
+            const like = (o, p) => {   // 新しい話の番号の形は、となりの話にそろえる
+                const c = allE.filter(i => i.owner === o && i.s.has).map(i => i.s).concat(rows.filter(r => r.make && r.make.k === 'e' && r.make.o === o && !r.make.word).map(r => tmSplit('e', r.nt))), w = c.filter(s => s.n < p.n).pop() || c[0] || (allE.filter(i => i.s.has).pop() || {}).s;
+                if (!w || !Number.isInteger(p.n) || !/^[0-9０-９]+$/.test(w.num) || (p.unit && w.unit && p.unit !== w.unit)) return { head: p.k === 'n' && !p.sep.trim() ? p.head + '話' : p.head, sep: p.sep.trim() && p.k === 'n' ? p.sep : seps.e };
+                return { head: w.pre + numW(String(p.n).padStart(/^[0０]/.test(w.num) ? w.num.length : 0, '0'), /[０-９]/.test(w.num)) + w.unit, sep: w.sep.trim() || (w.sep && w.rest) ? w.sep : seps.e };
+            };
+            for (const x of L) {
+                const row = { line: x.line, it: null, nt: '', st: 'x', why: '' }, ps = x.r.parts; rows.push(row);
+                if (flatV && cv && ps.length === 1 && ps[0].k !== 'v') { cv = null; pos = -1; } if (flatG && cg && !cg.mk && ps.length === 1 && ps[0].k === 'e') { cg = null; pos = -1; }
+                if (!ps.length) {
+                    const it = known(x.r.t); if (it) { used.add(it.key); pos = at(it); row.it = it; row.nt = x.r.t; row.st = row.nt === it.t ? 'same' : 'set'; if (it.k === 'e') lastO = it.owner; continue; }
+                    const o = (cg && cg.owner) || (cv && (cv.o || cv.mk)) || defO(); if (TM_WORD.test(x.r.t) && o && !(cv && cv.none)) { fresh(row, { k: 'e', o, word: true, tk: cg ? cg.key || cg.mk : null }, x.r.t); lastO = o; } else row.why = '番号がありません'; continue;
+                }
+                ps.forEach((p, j) => {
+                    const last = j === ps.length - 1, rest = last ? x.r.rest : '', inP = i => cp == null || i.pi === cp; let k = p.k; if (k === 'n') { B.bare++; k = B.bareK; }
+                    if (k === 'p') { if (last) row.why = '部の名前は、ここでは変えません'; const it = tmItems(book, {}).find(i => i.k === 'p' && i.s.has && i.s.n === p.n); cp = it && sc.pi == null ? it.pi : null; cv = cg = null; const f = it ? items.findIndex(i => i.pi === it.pi) : -1; if (f >= 0) pos = f - 1; return; }
+                    if (p.k === 'g') { const o = cg && !cv ? null : cv ? cv.o || cv.mk : null, u = unitE(o && o.chapters ? o : null), gs = o && o.chapters ? (o.groups || []).length : items.some(i => i.k === 'g'); k = gs ? 'g' : o && !o.chapters ? (has('e') ? 'g' : 'e') : u === '話' ? 'g' : u === '章' ? 'e' : has('e') ? 'g' : 'e'; }   // 「1章」が、見出しのことか、巻の中の章（話と同じ箱）のことか
+                    if (k === 'v') {
+                        cg = null; const pt = cp != null ? P[cp] : part;
+                        if (v0) { const s0 = tmSplit('v', v0.title), i0 = P.flatMap(q => q.volumes || []).indexOf(v0), me = s0.has ? s0.n === p.n : i0 + 1 === p.n; cv = me ? { o: v0 } : { none: true }; const it = items.find(i => i.k === 'v'); if (last) { if (me && it && !used.has(it.key)) put(row, it, p, rest); else row.why = me ? '巻の名前は、範囲の外です' : 'ほかの巻です'; } return; }
+                        const c = items.filter(i => i.k === 'v' && inP(i)), it = c.find(i => i.s.has && i.s.n === p.n && !used.has(i.key) && at(i) > pos) || c.find(i => i.s.has && i.s.n === p.n) || byPos(c, p.n), mk0 = it ? null : made('v', pt, p.n);
+                        if (it) { cv = { o: it.o }; if (!last) pos = Math.max(pos, at(it)); else if (used.has(it.key)) row.why = DUP; else put(row, it, p, rest); return; }
+                        if (mk0) { cv = { mk: mk0.make }; if (last) row.why = DUP; return; } if (!eb(pt)) { cv = null; if (last) row.why = 'ここには巻がありません'; return; }
+                        const V = (c.filter(i => i.s.has).pop() || {}).s, hd = V && Number.isInteger(p.n) && /^[0-9０-９]+$/.test(V.num) && (V.unit || V.pre) ? V.pre + numW(p.n, /[０-９]/.test(V.num)) + V.unit : p.head, mk = { k: 'v', n: p.n, o: pt };
+                        fresh(last ? row : before(row), mk, rest ? hd + seps.v + rest : hd); cv = { mk }; return;
+                    }
+                    if (cv && cv.none) { row.why = 'ほかの巻です'; return; }
+                    if (k === 'g') {
+                        const c = items.filter(i => i.k === 'g' && inP(i) && (!cv || i.owner === cv.o)), hit = c.filter(i => (i.s.has ? i.s.n : vhNo(i.t)) === p.n), it = seq(hit) || (hit.length ? null : byPos(c, p.n));
+                        if (it) { cg = { owner: it.owner, key: it.o.id, v: !!cv }; if (last) put(row, it, p, rest); else pos = Math.max(pos, at(it) - 1); return; }
+                        if (hit.length && !last) { const g = hit[hit.length - 1]; cg = { owner: g.owner, key: g.o.id, v: !!cv }; return; } if (hit.length && cv) { row.why = DUP; return; }
+                        const o = cv ? cv.o || cv.mk : defO(); if (!o) { row.why = '入れる巻がありません'; return; } const m0 = made('g', o, p.n); if (m0 && (cv || !last)) { cg = { owner: o, mk: m0.make, v: !!cv }; if (last) row.why = DUP; return; }
+                        const r = last ? row : before(row); r.make = { k: 'g', o, n: p.n }; r.nt = p.head + (rest ? (p.sep || '　') + rest : ''); r.why = '中の話の行がありません'; cg = { owner: o, mk: r.make, need: r, v: !!cv }; return;
+                    }
+                    // 話（巻の中の章も）
+                    { const u0 = cg ? cg.owner : cv ? cv.o : v0; if (mix && p.k === 'e' && !(cg && cg.mk) && unitE(u0 && u0.chapters ? u0 : null) === '章') { row.why = 'この巻は、章の中に話がない形です'; return; } }
+                    const own = cg ? cg.owner : cv ? cv.o || cv.mk : v0, tk = cg ? cg.key || cg.mk : null; let c = sameU(allE.filter(i => inP(i) && (!own || i.owner === own)), p.k === 'n' ? '' : p.unit), it;
+                    if (cg && cg.key && !runOn(cg.owner)) c = c.filter(i => i.g && i.g.id === cg.key); const same = c.filter(i => i.s.has && i.s.n === p.n);
+                    it = own ? same.find(i => !used.has(i.key)) || (same.length ? null : byPos(c, p.n)) : seq(same) || (!same.length && new Set(c.map(i => i.owner)).size < 2 ? byPos(c, p.n) : null);
+                    if (!it && !same.length && cg && !cg.v && !dupN && (it = allE.find(i => i.s.has && i.s.n === p.n && !used.has(i.key)) || null) && it.owner !== cg.owner) cg = null;   // 巻の行がない一覧で、次の巻へ進んだとき
+                    if (it) { lastO = it.owner; if (last) put(row, it, p, rest); }
+                    else {
+                        let o = own || defO(); if (same.length && !(cg && cg.mk)) { row.why = DUP; return; } if (!o && !eb(part)) { row.why = '入れる所がありません'; return; }
+                        if (!o) { const m0 = made('v', part, 1); if (m0) o = m0.make; else { o = { k: 'v', n: 1, o: part }; fresh(before(row), o, '1巻'); } cv = { mk: o }; }
+                        if (made('e', o, p.n, tk)) { row.why = DUP; return; } const h = like(o, p); fresh(row, { k: 'e', o, n: p.n, tk, seq: !o.chapters || !!(cg && cg.mk) }, rest ? h.head + h.sep + rest : h.head + h.sep.trim()); lastO = o;
+                    }
+                    if (cg && cg.need && (row.it ? row.it.owner === cg.owner : row.st === 'new')) {   // 今はない章の見出し：その下の最初の話から始める
+                        const h = cg.need, G = row.it && row.it.g, g0 = G && cg.owner.chapters[G.from - 1] === row.it.o ? items.find(i => i.k === 'g' && i.o === G) : null; cg.need = null; h.why = '';
+                        if (g0) { if (used.has(g0.key) || g0.s.has) h.why = 'ここは「' + (g0.t || '章') + '」の始まりです'; else { h.it = g0; used.add(g0.key); h.st = h.nt === g0.t ? 'same' : 'set'; } delete h.make; cg = { owner: cg.owner, key: g0.o.id, v: cg.v }; }
+                        else { h.make.at = row.it ? { id: row.it.o.id } : { row }; B.box++; if (opt.box) h.st = 'new'; else h.why = '見出しがありません'; }
+                    }
+                });
+            }
+            return B;
+        }
+        // 貼った一覧の「作るもの」を、id と番号だけの形にする。箱が先・見出しがあと
+        function tmMakes(book, rows) {
+            const id = new Map(), ref = o => id.has(o) ? { mk: id.get(o) } : (book.parts || []).indexOf(o) >= 0 ? { pi: book.parts.indexOf(o) } : { vol: o.id }, out = [], heads = []; let n = 0, prev = null;
+            for (const r of rows) {
+                if (r.it && r.it.k === 'e') prev = { id: r.it.o.id }; const m = r.make; if (!m || r.st !== 'new') continue; id.set(m, ++n); r.mk = n;
+                if (m.k === 'v') { out.push({ k: 'v', mk: n, n: m.n, o: ref(m.o), title: r.nt }); prev = null; }
+                else if (m.k === 'e') { out.push({ k: 'e', mk: n, o: ref(m.o), g: typeof m.tk === 'string' ? m.tk : '', word: !!m.word, seq: !!m.seq, prev, title: r.nt }); prev = { mk: n }; }
+                else heads.push(r);
+            }
+            for (const r of heads) { const a = r.make.at; if (a) out.push({ k: 'g', mk: r.mk, o: ref(r.make.o), at: a.id ? { id: a.id } : { mk: a.row.mk }, title: r.nt }); }
+            return out;
+        }
+        // 題と、足りない箱・見出しを入れる。R：{ set：Map(key → 題), make：[…] }。id で探すので、写し（shapeSim）にも使える
+        function tmRun(book, R) {
+            const chap = new Map(), vol = new Map(), grp = new Map(), made = new Map(); (book.parts || []).forEach(p => { for (const o of [p].concat(p.volumes || [])) { if (o !== p) { vol.set(o.id, o); volGSync(o); } (o.groups || []).forEach(g => grp.set(g.id, g)); (o.chapters || []).forEach(c => chap.set(c.id, c)); } });
+            for (const [key, t] of R.set) { const x = { v: vol, g: grp, e: chap }[key[0]].get(key.slice(2)); if (x) x.title = t; }
+            const own = r => r.mk ? made.get(r.mk) : r.vol ? vol.get(r.vol) : book.parts[r.pi], one = r => !r ? null : r.mk ? made.get(r.mk) : chap.get(r.id);
+            for (const m of R.make) {
+                const o = own(m.o); if (!o) continue;
+                if (m.k === 'v') {
+                    const vs = o.volumes || (o.volumes = []), v = { id: bulkNewId('vol'), title: m.title, favorite: false, chapters: [] }, S = vs.map(x => tmSplit('v', x.title)), nx = S.every(s => s.has) ? S.findIndex(s => s.n > m.n) : -1, at = nx < 0 ? vs.length : nx;
+                    for (const g of o.groups || []) { if (g.from - 1 >= at) { g.from++; g.to++; } else if (g.to > at) g.to++; } vs.splice(at, 0, v); made.set(m.mk, v);
+                } else if (m.k === 'e') {
+                    const c = { id: bulkNewId('chap'), title: m.title, favorite: false, content: '' }, b = one(m.prev), by = b && (o.chapters || (o.chapters = [])).includes(b), n = (o.chapters || (o.chapters = [])).length;
+                    const S = (m.seq || m.word) && by ? epBeside(o, b) : m.seq || (m.word && TM_TAIL.test(m.title)) ? { at: n, g: epIsPart(o) ? null : sumGroupOf(o, n) } : m.word ? { at: 0, g: sumGroupOf(o, 1) } : epSpot(o, m.title, (o.groups || []).some(g => g.id === m.g) ? m.g : '');
+                    epPut(o, c, S); made.set(m.mk, c);
+                } else { const c = one(m.at), k = c ? o.chapters.indexOf(c) + 1 : 0; if (!k) continue; if (!epIsPart(o)) volGSync(o); const g = vhCut(o, k, m.title, false); if (epIsPart(o)) delete o.gids; if (g) made.set(m.mk, g); }
+            }
+        }
+        const tmNz = t => [...String(t)].map(c => { const k = c.normalize('NFKC'); return k.length === c.length ? k : c; }).join('');   // 全角と半角のちがいをなくす（長さは変えない）
+        // そろえる。F：{ e・g・v：番号の形, num：数字, sep：あいだ, a→b：言葉の置きかえ }
+        function tmFormat(i, t, F, dsep, unitE) {
+            const s = tmSplit(i.k, t); let rest = s.has ? s.rest : t;
+            if (F.a) { const A = tmNz(F.a), N = tmNz(rest); let r = '', p = 0; for (let q; (q = N.indexOf(A, p)) >= 0; p = q + A.length) r += rest.slice(p, q) + (F.b || ''); rest = (r + rest.slice(p)).trim(); if (!s.has) return rest || t; }
+            if (!s.has) return t; const kan = !/^[0-9０-９.．]+$/.test(s.num), form = F[i.k] || '', u = i.k === 'v' ? '巻' : i.k === 'g' ? '章' : s.unit || unitE || '話';
+            let num = kan && form ? numW(s.n, F.num === 'zen') : s.num; if (F.num && !(kan && !form)) num = F.num === 'zen' ? num.replace(/\d/g, d => NUM_ZEN[d]).replace(/\./g, '．') : num.replace(/[０-９．]/g, c => c === '．' ? '.' : String(NUM_ZEN.indexOf(c)));
+            const head = form === 'n' ? num + u : form === 'dai' ? '第' + num + u : form === 'dot' ? num + '．' : form === 'sharp' ? '#' + num : s.pre + num + s.unit, bare = !s.unit && !s.pre;
+            if (form === 'dot') return head + rest; if (!rest) return form ? head : head + (bare ? s.sep.trim() : '');
+            return head + (F.sep ? (F.sep === 'zen' ? '　' : ' ') : form && (s.sep.trim() || (bare && !s.sep) || (form === 'sharp' && !s.sep)) ? dsep : s.sep) + rest;
+        }
+        // 画面。o：{ pi, vol, gid：はじめの範囲, keys：選んだものだけ, text：貼った一覧, done：変えたあとにすること }
+        function tmOpen(o) {
+            const book = state.books.find(b => b.id === state.currentBookId); if (!book) return; o = o || {}; document.getElementById('tm')?.remove(); document.getElementById('toc-grp-pop')?.remove(); const E = escapeHtml;
+            const S = { sc: { pi: o.pi == null ? null : o.pi, vol: o.vol || null, gid: o.gid || null }, keys: o.keys && o.keys.size ? o.keys : null, kind: '', ed: new Map(), raw: new Set(), text: o.text || '', box: true, over: true, bare: '', F: {}, base: null, plan: null, tab: 0 };
+            const all = tmItems(book, {}), IM = new Map(all.map(i => [i.key, i])), T = i => S.ed.has(i.key) ? S.ed.get(i.key).t : i.t, put = (i, t, s) => { if (t === i.t || !t) S.ed.delete(i.key); else S.ed.set(i.key, { t, s }); };   // ed：直した題。s は、貼り付けで入れたか（paste）、ほかか（list）
+            S.tab = o.text || !tmItems(book, S.sc).some(i => i.k !== 'p') ? 1 : 0;
+            const kinds = ['v', 'g', 'e'].filter(k => all.some(i => i.k === k)), dsep = (() => { let z = 0, h = 0; all.forEach(i => { if (i.s.has && i.s.rest) { if (/　/.test(i.s.sep)) z++; else if (/^\s+$/.test(i.s.sep)) h++; } }); return h > z ? ' ' : '　'; })();
+            const uE = (u => u.length && u.every(i => i.s.unit === '章') ? '章' : '話')(all.filter(i => i.k === 'e' && i.s.unit)), KN = { v: '巻', g: '章', e: uE === '章' && !kinds.includes('g') ? '章' : '話' }, manyV = all.filter(i => i.k === 'v').length > 1;
+            const m = document.createElement('div'); m.id = 'tm'; m.className = 'tm-ov'; document.body.appendChild(m); const q = s => m.querySelector(s);
+            const shown = () => tmItems(book, S.keys ? {} : S.sc).filter(i => i.k === 'p' ? !S.kind && !S.keys : (!S.kind || i.k === S.kind) && (!S.keys || S.keys.has(i.key)));
+            const scopeSel = () => {
+                const ps = book.parts || [], many = ps.filter(p => sumPartChaps(p).length || (p.volumes || []).length).length > 1, op = [], cur = S.sc.gid ? 'g' : S.sc.vol ? 'v:' + S.sc.vol : S.sc.pi != null && many ? 'p:' + S.sc.pi : '';
+                ps.forEach((p, i) => { if (many) op.push(['p:' + i, p.hidden ? '部なし' : p.partName || '第' + (i + 1) + '部']); if (p.formatType === 'ebook') (p.volumes || []).forEach((v, vi) => { const s = tmSplit('v', v.title); op.push(['v:' + v.id, (many ? '　' : '') + tmVolName({ v, vi }) + (s.has && s.rest ? ' ' + s.rest.slice(0, 12) : '')]); }); });
+                if (S.sc.gid) { const g = IM.get('g:' + S.sc.gid); op.unshift(['g', g && g.t ? g.t : 'この章']); } else if (op.length < 2) return '';
+                return '<select id="tm-sc" aria-label="範囲"><option value="">作品ぜんぶ</option>' + op.map(x => '<option value="' + E(x[0]) + '"' + (x[0] === cur ? ' selected' : '') + '>' + E(x[1]) + '</option>').join('') + '</select>';
+            };
+            const barHtml = () => (S.tab !== 1 && kinds.length > 1 ? '<div class="tm-seg">' + [['', 'ぜんぶ']].concat(kinds.map(k => [k, KN[k]])).map(x => '<button type="button" data-k="' + x[0] + '"' + (x[0] === S.kind ? ' class="on"' : '') + '>' + x[1] + '</button>').join('') + '</div>' : '') + (S.keys && S.tab !== 1 ? '<span class="tm-only">選んだ' + S.keys.size + 'つだけ<button type="button" data-x="unkey">ぜんぶ出す</button></span>' : scopeSel());
+            const rowHtml = i => {
+                if (i.k === 'p') return '<div class="tm-p">' + E(i.t) + '</div>'; const t = T(i), s = tmSplit(i.k, t), raw = S.raw.has(i.key) || !s.has, bare = !s.unit && !s.pre, lb = raw ? (i.k === 'v' ? '巻' : i.k === 'g' ? '章' : '名前') : s.head.trim() + (bare ? (i.k === 'v' ? '巻' : s.sep.trim()) : '');
+                return '<div class="tm-r ' + i.k + '"><button type="button" class="tm-n" data-n="' + E(i.key) + '"' + (s.has ? ' title="番号も直す"' : ' disabled') + '>' + E(lb) + '</button><input type="text" class="tm-i' + (t !== i.t ? ' ch' : '') + '" data-i="' + E(i.key) + '" value="' + E(raw ? t : s.rest) + '" placeholder="' + (raw ? '名前' : '題なし') + '" aria-label="' + E(lb) + 'の題" autocomplete="off">' + (i.k === 'e' ? '<button type="button" class="tm-s" data-c="' + E(i.key) + '" title="上の題の続き（再会① → 再会②）">↓続き</button>' : '') + '</div>';
+            };
+            const TAG = { set: ['w', '変わる'], same: ['z', '同じ'], new: ['g', '箱を作る'] }, label = i => (i.v && i.k !== 'v' && manyV ? tmVolName(i) + ' ' : '') + (i.t || '（名前なし）');
+            const pvRow = (a, b, t) => '<div><span class="o">' + E(a) + '</span><span class="a">→</span><span class="t">' + E(b) + '</span>' + (t ? '<span class="k ' + t[0] + '">' + t[1] + '</span>' : '') + '</div>', more = n => n > 0 ? '<div><span class="t n">ほか' + n + '件</span></div>' : '';
+            const pvHtml = () => {
+                if (!S.plan) return '<p class="tm-q">「1話　タイトル」のような一覧を貼ると、ここに前とあとが並びます。</p>'; const R = S.plan.rows;
+                return '<div class="tm-pv">' + R.slice(0, 400).map(r => r.st === 'x' ? '<div><span class="o">' + E(r.it ? label(IM.get(r.it.key)) : r.line || r.nt) + '</span><span class="a">？</span><span class="t n">' + E(r.why) + '</span><span class="k x">入れない</span></div>' : pvRow(r.it ? label(IM.get(r.it.key)) : '（なし）', r.it ? T(IM.get(r.it.key)) : r.nt, r.st === 'new' && r.make.k === 'g' ? ['g', '見出しを作る'] : TAG[r.st])).join('') + more(R.length - 400) + '</div>';
+            };
+            const ckHtml = () => { const P = S.plan; return !P ? '' : (P.bare ? '<div class="tm-l">「1.」のような番号だけの行は</div><div class="tm-op" data-f="bare">' + ['e', 'g', 'v'].map(k => '<button type="button" data-v="' + k + '"' + (P.bareK === k ? ' class="on"' : '') + '>' + { e: KN.e, g: '章の見出し', v: '巻' }[k] + '</button>').join('') + '</div>' : '') + (P.box ? '<label class="tm-o"><input type="checkbox" id="tm-box"' + (S.box ? ' checked' : '') + '>ない番号は、空の箱や見出しを作る（' + P.box + '件）</label>' : '') + (P.over ? '<label class="tm-o"><input type="checkbox" id="tm-over"' + (S.over ? ' checked' : '') + '>もう題があるところも、入れかえる（' + P.over + '件）</label>' : ''); };
+            const opts = (f, ttl, L) => '<div class="tm-l">' + ttl + '</div><div class="tm-op" data-f="' + f + '">' + [['', 'そのまま']].concat(L).map(x => '<button type="button" data-v="' + x[0] + '"' + ((S.F[f] || '') === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>').join('') + '</div>', base = i => S.base && S.base.has(i.key) ? S.base.get(i.key).t : i.t;
+            const fmtPv = () => { const C = shown().filter(i => i.k !== 'p' && T(i) !== base(i)); return '<div class="tm-l">こうなります' + (C.length ? '（' + C.length + 'か所）' : '') + '</div>' + (C.length ? '<div class="tm-pv">' + C.slice(0, 300).map(i => pvRow(base(i), T(i))).join('') + more(C.length - 300) + '</div>' : '<p class="tm-q">上から形を選ぶと、ここに前とあとが並びます。</p>'); };
+            const bodyHtml = () => {
+                if (S.tab === 0) { const L = shown(); return '<div class="tm-in">' + (L.some(i => i.k !== 'p') ? L.map(rowHtml).join('') + '<p class="tm-q">番号はそのままで、題だけを打ちます。Enter で次の行へ動きます。番号も直すときは、番号を押します。</p>' : '<p class="tm-q">まだ話がありません。「貼り付けで入れる」に一覧を貼ると、箱も作れます。</p>') + '</div>'; }
+                if (S.tab === 1) return '<div class="tm-in tm-two"><div><div class="tm-l tm-lr">1行に1つ書く・貼る<span><button type="button" class="tm-b m" data-x="now">今の題を入れる</button><button type="button" class="tm-b m" data-x="clip">コピーした文章を入れる</button></span></div><textarea id="tm-text" placeholder="1話　タイトル&#10;2話　タイトル&#10;（巻・章もいっしょに書けます）" aria-label="題の一覧">' + E(S.text) + '</textarea><p class="tm-q">話だけ・巻だけ・章だけでも、混ざっていても入ります。番号で合わせるので、途中の話だけでも大丈夫です。</p></div><div><div class="tm-l">こうなります</div><div id="tm-pvb">' + pvHtml() + '</div><div id="tm-ck">' + ckHtml() + '</div></div></div>';
+                const K = kinds.filter(k => !S.kind || k === S.kind), u = KN.e;
+                return '<div class="tm-in">' + (K.includes('e') ? opts('e', '番号の形（' + u + '）', [['n', '1' + u], ['dai', '第1' + u], ['dot', '1．'], ['sharp', '#1']]) : '') + (K.includes('g') ? opts('g', '番号の形（章）', [['n', '1章'], ['dai', '第1章'], ['dot', '1．']]) : '') + (K.includes('v') ? opts('v', '番号の形（巻）', [['n', '1巻'], ['dai', '第1巻']]) : '') + opts('num', '数字', [['han', '半角'], ['zen', '全角']]) + opts('sep', '番号と題のあいだ', [['zen', '全角の空白'], ['han', '半角の空白']])
+                    + '<div class="tm-l">言葉の置きかえ（題の中だけ）</div><div class="tm-r"><input type="text" class="tm-i" id="tm-a" value="' + E(S.F.a || '') + '" placeholder="さがす言葉" aria-label="さがす言葉"><span>→</span><input type="text" class="tm-i" id="tm-b" value="' + E(S.F.b || '') + '" placeholder="空なら消す" aria-label="入れる言葉"></div><div id="tm-fp">' + fmtPv() + '</div></div>';
+            };
+            const result = () => ({ set: new Map([...S.ed].map(([k, v]) => [k, v.t])), make: S.plan ? tmMakes(book, S.plan.rows) : [] });
+            const foot = () => {
+                const R = result(), n = R.set.size, b = R.make.filter(x => x.k !== 'g').length, h = R.make.length - b, keep = (q('input[name="tm-e"]:checked') || {}).value;
+                q('#tm-cnt').textContent = [n ? n + 'か所が変わります' : '', b ? '箱を' + b + 'つ作ります' : '', h ? '見出しを' + h + 'つ作ります' : ''].filter(Boolean).join('・') || 'まだ何も変わりません'; q('[data-x="go"]').disabled = !(n + R.make.length);
+                const sh = n + R.make.length ? shapeShift(book, x => tmRun(x, R)) : 0; q('#tm-ep').innerHTML = sh ? shiftAskHtml('tm-e', '話の番号がずれるところがあります') : ''; if (sh && keep) q('input[name="tm-e"][value="' + keep + '"]').checked = true;
+            };
+            let tmr = 0; const later = (f, ms) => { clearTimeout(tmr); tmr = setTimeout(() => { if (m.isConnected) f(); }, ms); };
+            const replan = () => {   // 貼った一覧を読み直す（一覧で直した題は残す。同じ所なら、貼ったほう）
+                for (const [k, v] of [...S.ed]) if (v.s === 'paste') S.ed.delete(k); if (!S.text.trim()) { S.plan = null; return; }
+                S.plan = tmPlan(book, S.sc, S.text, { box: S.box, over: S.over, bare: S.bare, cur: T }); for (const r of S.plan.rows) if (r.it && r.st === 'set') put(IM.get(r.it.key), r.nt, 'paste');
+            };
+            const refmt = () => { S.ed = new Map(S.base); if (Object.keys(S.F).some(k => k !== 'b' && S.F[k])) for (const i of shown()) if (i.k !== 'p') { const t = T(i), n = tmFormat(i, t, S.F, dsep, uE); if (n !== t) put(i, n, (S.base.get(i.key) || { s: 'list' }).s); } };
+            const draw = () => { m.innerHTML = '<div class="tm-bx' + (S.tab === 1 ? ' wide' : '') + '" role="dialog" aria-label="題をまとめて直す"><div class="tm-hd">題をまとめて直す<button type="button" data-x="no" aria-label="閉じる">✕</button></div><div class="tm-bar">' + barHtml() + '</div><div class="tm-tabs">' + ['一覧で直す', '貼り付けで入れる', 'そろえる'].map((t, i) => '<button type="button" data-t="' + i + '"' + (i === S.tab ? ' class="on" aria-current="true"' : '') + '>' + t + '</button>').join('') + '</div>' + bodyHtml() + '<div id="tm-ep"></div><div class="tm-ft"><span id="tm-cnt"></span><button type="button" class="tm-b" data-x="no">やめる</button><button type="button" class="tm-b p" data-x="go">変える</button></div></div>'; foot(); };
+            const paintPv = () => { q('#tm-pvb').innerHTML = pvHtml(); q('#tm-ck').innerHTML = ckHtml(); foot(); };
+            const tab = t => { if (S.tab === 2 && t !== 2) { S.F = {}; S.base = null; } if (t === 2 && S.tab !== 2) { S.base = new Map(S.ed); S.F = {}; } S.tab = t; S.raw.clear(); draw(); };
+            const shut = () => { if ((S.ed.size || S.text.trim()) && !confirm('直したところを使わずに、閉じますか？')) return; m.remove(); };
+            const typed = (i, v) => { const s = tmSplit(i.k, T(i)); put(i, S.raw.has(i.key) || !s.has ? v.trim() : tmJoin(i.k, i.s.rest && i.s.has && !s.rest ? Object.assign({}, s, { sep: i.s.sep, rest: '_' }) : s, v, dsep), 'list'); };
+            m.addEventListener('input', e => {
+                const t = e.target;
+                if (t.dataset.i) { const i = IM.get(t.dataset.i); typed(i, t.value); t.classList.toggle('ch', S.ed.has(i.key)); later(foot, 160); }
+                else if (t.id === 'tm-text') { S.text = t.value; later(() => { replan(); paintPv(); }, S.text.length > 4000 ? 260 : 90); }
+                else if (t.id === 'tm-a' || t.id === 'tm-b') { S.F[t.id.slice(3)] = t.value; refmt(); q('#tm-fp').innerHTML = fmtPv(); later(foot, 160); }
+            });
+            m.addEventListener('change', e => {
+                const t = e.target; if (t.id === 'tm-box' || t.id === 'tm-over') { S[t.id.slice(3)] = t.checked; replan(); paintPv(); return; }
+                if (t.id !== 'tm-sc' || t.value === 'g') return; const v = t.value, id = v.slice(2); S.sc = { pi: v[0] === 'p' ? Number(id) : v[0] === 'v' ? IM.get('v:' + id).pi : null, vol: v[0] === 'v' ? id : null, gid: null }; if (S.text.trim()) replan(); if (S.tab === 2) refmt(); draw();
+            });
+            m.addEventListener('keydown', e => {
+                if (e.isComposing) return; if (e.key === 'Escape') { e.stopPropagation(); shut(); return; } if (e.key !== 'Enter' || !e.target.dataset.i) return;
+                e.preventDefault(); const L = [...m.querySelectorAll('.tm-i[data-i]')], n = L[L.indexOf(e.target) + (e.shiftKey ? -1 : 1)]; if (n) { n.focus(); n.select(); n.scrollIntoView({ block: 'nearest' }); }
+            });
+            const find = (a, k) => k ? m.querySelector('[data-' + a + '="' + CSS.escape(k) + '"]') : null, swap = (el, i) => { el.closest('.tm-r').outerHTML = rowHtml(i); };
+            m.addEventListener('click', async e => {
+                const t = e.target, D = a => (t.closest('[data-' + a + ']') || { dataset: {} }).dataset[a], x = D('x');
+                if (t === m || x === 'no') return shut(); if (D('t') !== undefined) return tab(Number(D('t')));
+                if (D('k') !== undefined) { S.kind = D('k'); if (S.tab === 2) refmt(); draw(); return; }
+                if (D('n')) { const k = D('n'); if (S.raw.has(k)) S.raw.delete(k); else S.raw.add(k); swap(t, IM.get(k)); const n = find('i', k); if (n) { n.focus(); if (S.raw.has(k)) n.setSelectionRange(0, (n.value.match(/^\D*\d+/) || [''])[0].length); } return; }
+                if (D('c')) {
+                    const L = shown().filter(i => i.k === 'e'), j = L.findIndex(i => i.key === D('c')), ps = j > 0 ? tmSplit('e', T(L[j - 1])) : null, nx = ps ? titleSeqNext(ps.rest) : ''; if (!nx) { toast(ps && ps.rest ? '上の題の終わりに、①や1のような番号を入れてください' : '上の行に、題を入れてください'); return; }
+                    if (S.raw.has(L[j].key)) S.raw.delete(L[j].key); typed(L[j], nx); swap(t, L[j]); const n = find('c', (L[j + 1] || {}).key); if (n) n.focus(); later(foot, 160); return;
+                }
+                if (D('v') !== undefined) { const f = t.closest('[data-f]').dataset.f; if (f === 'bare') { S.bare = D('v'); replan(); paintPv(); return; } S.F[f] = D('v'); refmt(); const y = q('.tm-in').scrollTop; draw(); q('.tm-in').scrollTop = y; return; }
+                if (x === 'unkey') { S.keys = null; draw(); return; }
+                if (x === 'now') { if (S.text.trim() && !confirm('今の欄の文を消して、今の題を入れますか？')) return; S.text = ''; replan(); S.text = tmItems(book, S.sc).map(i => i.k === 'p' ? i.t : i.k === 'v' && /^[0-9０-９]+$/.test(T(i)) ? T(i) + '巻' : T(i)).filter(Boolean).join('\n'); replan(); draw(); q('#tm-text').focus(); return; }
+                if (x === 'clip') { try { const c = (await navigator.clipboard.readText()).replace(/\r\n?/g, '\n').trim(); if (!c) return toast('コピーした文章がありません'); if (S.text.includes(c)) return toast('同じ文章が、もう入っています'); S.text = S.text.trim() ? S.text.replace(/\n*$/, '') + '\n' + c : c; replan(); draw(); } catch (er) { toast('読み取れないときは、欄を長押しして貼ってください'); } return; }
+                if (x !== 'go') return;
+                clearTimeout(tmr); if (S.tab === 1) replan(); const R = result(), n = R.set.size, b = R.make.length; if (!(n + b)) return; foot(); const how = (q('input[name="tm-e"]:checked') || {}).value || 'keep'; m.remove(); tocSelEnd();
+                const bk = state.books.find(y => y.id === book.id); if (!bk) return; const U = shapeDo(bk, how, y => tmRun(y, R)); bulkUndoBar([n ? n + 'か所の題を変えました' : '', b ? b + 'つ作りました' : ''].filter(Boolean).join('・'), () => shapeBack(U, null), 12000); if (o.done) o.done();
+            });
+            if (S.text) replan(); draw(); if (S.tab === 1 && innerWidth > 700) q('#tm-text').focus();
+        }
+        Object.assign(window, { tmOpen, tocSelStart, tocSelEnd, tocDelAsk });
         // ===== 34.14：話を足す場所（番号の順）・同じ番号の話・別の章へ移す =====
         // o は、巻か単話の部（どちらも chapters と groups を持つ）
         // 題名の頭の番号と数え方：「６話 再会」→ 6・話。「1．題」のように数え方がなければ ''。番号がなければ null
@@ -6351,6 +6957,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if(typeC)renderTocTypeTabs(container,tocTab);
 
             initSortableForDetail(book);
+            tocSelPaint();
         }
 
         // 上の「＋ 追加」：部・話・章/巻・まとめて作る・貼り付け・ファイル、を1か所にまとめたメニュー
@@ -6424,6 +7031,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (fmt === 'ebook') rows.push(['章・巻を追加', "openAddItemModalForPart(" + sel + ", 'ebook')"], ['巻・章をまとめて作る（箱だけ）', "openBulkAdd(" + sel + ", 'ebook')"]); if (fmt === 'ebook' && vols.length > 1) rows.push(['いまある巻に、章を足す（まとめて）', "openBulkAdd(" + sel + ", 'ebook', '__all')"]);
                     if (fmt !== 'ebook') rows.push(['話を追加', "openAddItemModalForPart(" + sel + ", 'chapter')"], ['話をまとめて作る（箱だけ）', "openBulkAdd(" + sel + ", 'simple')"]);
                     rows.push(['貼り付けて追加', 'pasteQuickAddChapter(' + sel + (fmt === 'ebook' && vi >= 0 ? ", '" + vols[vi].id + "'" : '') + ')'], ['まとめて貼り付け（見出しで分ける）', 'pasteBulkForPart(' + sel + (fmt === 'ebook' && vi >= 0 ? ", '" + vols[vi].id + "'" : '') + ')'], ['ファイルから', 'importFileForPart(' + sel + ')']);
+                    rows.push(['題をまとめて入れる・直す', 'tmOpen({ pi: ' + sel + ' })']);
                     if (mixedD && empty) rows.push(fmt === 'ebook' ? ['話を追加（この部を単話にする）', "switchEmptyPart(" + sel + ", 'simple')"] : ['巻を追加（この部をebookにする）', "switchEmptyPart(" + sel + ", 'ebook')"], fmt === 'ebook' ? ['話をまとめて作る（この部を単話にする）', "switchEmptyPart(" + sel + ", 'simple', true)"] : ['巻をまとめて作る（この部をebookにする）', "switchEmptyPart(" + sel + ", 'ebook', true)"]);
                 }
                 else rows.push(['部なしで、話を追加（単話だけの作品にする）', "bookToPartless('simple')"], ['部なしで、章・巻を追加（ebookだけの作品にする）', "bookToPartless('ebook')"]);
@@ -7109,12 +7717,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // ========================================================
         // 4. 【ボトムシート】長押し ＆ 三点リーダー (スクショ2・3枚目完全準拠)
         // ========================================================
-        window.startLongPressItem = function(type, partIdx, volId = null, chapId = null) {
-            if (reorderMode) return;
+        window.startLongPressItem = function(type, partIdx, volId = null, chapId = null, gid = null) {
+            if (reorderMode || tocSel) return;
             cancelLongPressItem();
             pressTimer = setTimeout(() => {
-                vibrateTouch(35);
-                openItemBottomSheet(type, partIdx, volId, chapId);
+                vibrateTouch(35); tocSelSkip = true;   // 指をはなしたときの「押した」は、数えない
+                if (type === 'part') openItemBottomSheet(type, partIdx, volId, chapId); else tocSelStart(type, partIdx, volId, chapId, gid);   // 38.1：話・巻・章は、選ぶ形になる。前のメニューは⋮から
             }, 500);
         };
 
@@ -7158,6 +7766,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             document.getElementById('btn-sheet-new-group').classList.toggle('hidden', type !== 'chapter');
             document.getElementById('btn-sheet-reorder').classList.toggle('hidden', !['part', 'volume', 'chapter'].includes(type));
             document.getElementById('btn-sheet-reorder-label').textContent = type === 'part' ? '並べ替え（部・話）' : type === 'volume' ? '並べ替え（この巻を動かす）' : '並べ替え（この話を動かす）';
+            document.getElementById('btn-sheet-titles').classList.toggle('hidden', type === 'chapter');
+            document.getElementById('btn-sheet-select').classList.toggle('hidden', type === 'hidden');
             document.getElementById('btn-sheet-new-part').classList.toggle('hidden', type !== 'hidden');
             document.getElementById('btn-sheet-hide-part').classList.toggle('hidden', !(type === 'part' && canHidePart(book, partIdx)));
             document.getElementById('btn-sheet-hide-part-label').textContent = book.structureType === 'mixed_parts' ? '部なしにする（' + (formatType === 'ebook' ? 'ebook' : '単話') + 'だけの作品に変える）' : '部なしにする（中身は残す）';
@@ -7469,44 +8079,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const book = state.books.find(b => b.id === state.currentBookId);
             if (!book) return;
 
-            const { type, partIdx, volId, chapId, title } = state.sheetTarget;
-            const dp = type === 'part' ? book.parts[partIdx] : null, dn = dp ? (dp.chapters || []).length : 0, dv = dp ? (dp.volumes || []).length : 0;
-            const partWarn = dn || dv ? `<br><strong class="text-rose-500">中の${dv ? dv + '巻' : ''}${dn ? dn + '話' : ''}も消えます。</strong>${canHidePart(book, partIdx) ? '<br>中身を残すときは、「部なしにする」を使ってください。' : ''}` : '';
-
-            showDeleteConfirmModal(
-                '項目の削除確認',
-                `「<strong class="text-softText">${escapeHtml(title)}</strong>」を本当に削除しますか？<br>この操作は取り消せません。${partWarn}`,
-                () => {
-                    if (type === 'part') {
-                        book.parts.splice(partIdx, 1); ensurePartless(book);
-                    } else if (type === 'volume') {
-                        const vols = book.parts[partIdx]?.volumes;
-                        if (vols) {
-                            const idx = vols.findIndex(v => v.id === volId);
-                            if (idx !== -1) vols.splice(idx, 1);
-                        }
-                    } else if (type === 'chapter') {
-                        if (volId) {
-                            const vol = book.parts[partIdx]?.volumes?.find(v => v.id === volId);
-                            if (vol?.chapters) {
-                                const idx = vol.chapters.findIndex(c => c.id === chapId);
-                                if (idx !== -1) vol.chapters.splice(idx, 1);
-                            }
-                        } else {
-                            const chaps = book.parts[partIdx]?.chapters;
-                            if (chaps) {
-                                const idx = chaps.findIndex(c => c.id === chapId);
-                                if (idx !== -1) chaps.splice(idx, 1);
-                            }
-                        }
-                    }
-                    save();
-                    updateDetailStats();
-                    renderDetailAccordion();
-                    closeBottomSheet();
-                    toast('項目を削除しました');
-                }
-            );
+            const { type, partIdx, volId, chapId } = state.sheetTarget, S = { chaps: new Set(), vols: new Set(), xv: new Set(), xh: new Set(), parts: new Set() }; closeBottomSheet();
+            if (type === 'part') S.parts.add(partIdx);
+            else if (type === 'volume') { const v = volById(book, volId); if (!v) return; S.xv.add(volId); if ((v.chapters || []).length) v.chapters.forEach(c => S.chaps.add(c.id)); else S.vols.add(volId); }
+            else if (type === 'chapter') S.chaps.add(chapId); else return;
+            tocDelAsk(S);
         }
 
         window.togglePartAccordion = function(partKey) {
@@ -7762,6 +8339,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             });
             return groups;
         }
+        const impTitle = (ex, chap) => chap.noNum ? chap.title : epTitleOver(ex.title, chap.title);
         const impStyle = t => /^\s*第/.test(t) ? 1 : /^\s*[A-Za-z#]/.test(t) ? 2 : 0;   // 「第23話」か「23話」か「EP.23」か
         function impBuildPlan(part, groups) {   // 入れる場所を決める：巻は、番号で合わせる／話は、番号か題名で合わせる。空の話は「中身を入れる」、中身がある話は、はじめは「触らない」
             const ebook = part.formatType === 'ebook', used = new Set(), seen = new Map(), bare = t => String(t || '').replace(/\s/g, '');
@@ -7777,7 +8355,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (!ex && k && hd && list !== base && epRunOn(vol)) ex = base.find(c => { const e = !used.has(c) && epKey(c.title); return e && e.n === k.n && epSameUnit(e, k); }) || null;   // 番号が章をまたいで続く巻：ほかの章にある同じ番号の話
                     if (ex) used.add(ex);
                     if (chap.alts) { const w = ex || list.concat().reverse().find(c => epKey(c.title)) || base.concat().reverse().find(c => epKey(c.title)), [a, b] = chap.alts; chap.title = w ? (impStyle(a) !== impStyle(w.title) && impStyle(b) === impStyle(w.title) ? b : a) : a; if (impStyle(chap.title) === 2 && !(w && impStyle(w.title) === 2) && impStyle(b) !== 2) chap.title = b; }   // 34.25：前からの話の書き方（第23話・23話）にそろえる
-                    const act = !ex ? 'new' : impEmpty(ex) ? 'fill' : 'skip', r = { chap, ex, act, chk: act !== 'skip' };
+                    const act = !ex ? 'new' : impEmpty(chap) ? (impTitle(ex, chap) !== ex.title ? 'title' : 'skip') : impEmpty(ex) ? 'fill' : 'skip', r = { chap, ex, act, chk: act !== 'skip' };   // 38.1：見出しだけ（0字）のときは、題だけ
                     // 貼った文章の中に、同じ話が2回あるとき：中身も同じなら、2つめははじめから外しておく
                     const key = (vol ? vol.id : 'n' + g.volNum) + '|' + (chap.head || '') + '|' + (k ? k.n + k.u : chap.title), up = seen.get(key) || []; seen.set(key, up.concat(chap));
                     if (up.length) { r.dup = up.some(c => bare(c.content) === bare(chap.content)) ? 'same' : 'num'; if (r.dup === 'same') { if (ex) used.delete(ex); r.ex = null; r.act = 'new'; r.chk = false; } }
@@ -7791,7 +8369,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const S = epSpot(o, r.chap.title, H ? H.id : g.gsel); return S.at >= o.chapters.length && !S.g ? '' : '（' + epWhere(o, r.chap.head ? Object.assign({}, S, { g: null }) : S) + '）';
         }
         function impApply(part, groups, titleToo) {   // 戻り値：{ filled：中身を入れた話, added：足した話 }
-            let filled = 0, added = 0; const rid = p => p + Math.random().toString(36).substring(2, 9);
+            let filled = 0, added = 0, titled = 0; const rid = p => p + Math.random().toString(36).substring(2, 9);
             groups.forEach(g => {
                 const sel = g.rows.filter(r => r.chk && r.act !== 'skip'); if (!sel.length) return;
                 let o = part, vol = null;
@@ -7807,7 +8385,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const rows = sel.slice(i, j), gid = () => { const H = hd ? vhMatch(vol, hd) : null; return H ? H.id : hd ? '' : g.gsel || ''; }, num = r => !r.chap.noNum && !!epKey(r.chap.title);
                     const put = (r, S) => { r.it = { id: rid('chap_'), title: r.chap.title, favorite: false, content: r.chap.content }; added++; if (hd && !gid()) { epPutHead(vol, r.it, hd); return; } S = S || epSpot(o, r.chap.noNum ? '' : r.chap.title, gid()); if (!r.chap.noNum) r.it.title = epWide(r.it.title, S.zen); epPut(o, r.it, S); };
                     rows.forEach(r => {
-                        if ((r.act === 'fill' || r.act === 'overwrite') && r.ex) { r.ex.content = r.chap.content; if (titleToo) r.ex.title = r.chap.noNum ? r.chap.title : epTitleOver(r.ex.title, r.chap.title); filled++; r.it = r.ex; if (hd && !vhMatch(vol, hd)) { volGSync(vol); vhCut(vol, o.chapters.indexOf(r.ex) + 1, hd); } }
+                        if (r.act === 'title' && r.ex) { r.ex.title = impTitle(r.ex, r.chap); titled++; r.it = r.ex; if (hd && !vhMatch(vol, hd)) { volGSync(vol); vhCut(vol, o.chapters.indexOf(r.ex) + 1, hd); } }
+                        else if ((r.act === 'fill' || r.act === 'overwrite') && r.ex) { r.ex.content = r.chap.content; if (titleToo) r.ex.title = r.chap.noNum ? r.chap.title : epTitleOver(r.ex.title, r.chap.title); filled++; r.it = r.ex; if (hd && !vhMatch(vol, hd)) { volGSync(vol); vhCut(vol, o.chapters.indexOf(r.ex) + 1, hd); } }
                         else if (num(r)) put(r);
                     });
                     rows.forEach((r, x) => {
@@ -7816,9 +8395,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     });
                 }
             });
-            return { filled, added };
+            return { filled, added, titled };
         }
-        const impMsg = r => [r.filled ? r.filled + '話に、中身を入れました' : '', r.added ? r.added + '話を追加しました' : ''].filter(Boolean).join('・');
+        function impDone(book, snap, r, over, marks) {
+            if (!over && !r.titled) { savedToast(impMsg(r)); return; }
+            const sig = shapeSig(book); bulkUndoBar(impMsg(r), () => { const b = state.books.find(x => x.id === book.id); if (!b || (shapeSig(b) !== sig && !confirm('このあとに直したところも、入れる前に戻ります。戻しますか？'))) return; const rd = commentFindChap(b.id, state.currentChapterId), was = rd ? rd.chap.content : null, o = JSON.parse(snap), back = () => { b.parts = o.parts; b.structureType = o.st; }; if (marks) vhKeepMarks(b, back); else back(); save(); updateDetailStats(); renderDetailAccordion(); readerAfterAdd(was); toast('元に戻しました'); }, 12000);
+        }
+        const impOver = plan => plan.groups.some(g => g.rows.some(r => r.chk && r.act === 'overwrite'));
+        const impMsg = r => [r.titled ? r.titled + '話の題を変えました' : '', r.filled ? r.filled + '話に、中身を入れました' : '', r.added ? r.added + '話を追加しました' : ''].filter(Boolean).join('・');
         function importPlanDialog(part, fileName, lines, fileTitle, opts = {}) {   // 取り込む前の確認の画面。戻り値：{ groups, titleToo } か、やめたら null
             return new Promise(resolve => {
                 let mode = 'auto', titleToo = true, groups = []; const ebook = part.formatType === 'ebook';
@@ -7827,7 +8411,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const E = escapeHtml, close = v => { ov.remove(); resolve(v); };
                 const paint = () => {
                     const vsOpts = g => (part.volumes || []).map(v => '<option value="' + E(v.id) + '"' + (g.vol && g.vol.id === v.id ? ' selected' : '') + '>' + E(v.title) + '</option>').join('') + '<option value=""' + (g.vol ? '' : ' selected') + '>（新しい巻を作る）</option>';
-                    let body = '', fillN = 0, newN = 0;
+                    let body = '', fillN = 0, newN = 0, ttlN = 0;
                     groups.forEach((g, gi) => {
                         const gsel = ebook && g.vol && volHeaded(g.vol) && g.rows.some(r => !r.chap.head) ? '<span style="white-space:nowrap">入れる章：<select data-gsel="' + gi + '" style="max-width:190px;padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="">番号に合わせる</option>' + sumGroups(g.vol).map(x => '<option value="' + E(x.id) + '"' + (x.id === g.gsel ? ' selected' : '') + '>' + E(sumGroupName(g.vol, x)) + '</option>').join('') + '</select></span>' : '';
                         const head = (g.volTitle ? E(g.volTitle) + (ebook ? (g.vol ? '　→ 今の「' + E(g.vol.title) + '」に入れる' : '　→ 新しい巻を作る') : '') : (ebook ? '入れる巻：<select data-vsel="' + gi + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff">' + vsOpts(g) + '</select>' : '')) + (gsel ? '　' + gsel : '');
@@ -7835,10 +8419,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         let hd0 = '', open = false;
                         g.rows.forEach((r, ri) => {
                             if ((r.chap.head || '') !== hd0) { hd0 = r.chap.head || ''; if (open) body += '</div>'; open = !!hd0; if (hd0) body += '<div class="ip-head" style="margin-top:6px;padding:2px 10px;font-weight:700;color:#23594e">' + E(hd0) + '</div><div style="padding-left:12px">'; }
-                            const on = r.chk && r.act !== 'skip'; if (on) { if (r.act === 'new' || r.act === 'append') newN++; else fillN++; }
+                            const on = r.chk && r.act !== 'skip'; if (on) { if (r.act === 'new' || r.act === 'append') newN++; else if (r.act === 'title') ttlN++; else fillN++; }
                             let st;
                             if (r.act === 'new') st = r.dup === 'same' && !r.chk ? '→ 上の「' + E(r.chap.title) + '」と同じ話なので、入れません' : '→ 新しい話として追加' + E(impWhere(part, g, r)) + (r.dup ? '<br>上にも「' + E(r.chap.title) + '」があります' + (r.dup === 'same' ? '（中身も同じ）' : '（中身はちがいます）') : '');
                             else if (r.act === 'fill') st = '→ 今の「' + E(r.ex.title) + '」（空）に、中身を入れる';
+                            else if (impEmpty(r.chap)) st = '→ 今の「' + E(r.ex.title) + '」' + (impTitle(r.ex, r.chap) === r.ex.title ? 'と同じ題です' : '') + '：<select data-act="' + gi + ',' + ri + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff">' + (impTitle(r.ex, r.chap) === r.ex.title ? '' : '<option value="title"' + (r.act === 'title' ? ' selected' : '') + '>題だけ変える（本文はそのまま）</option>') + '<option value="skip"' + (r.act === 'skip' ? ' selected' : '') + '>触らない</option><option value="append"' + (r.act === 'append' ? ' selected' : '') + '>別の話として追加</option></select>';
                             else st = '→ 今の「' + E(r.ex.title) + '」には、中身があります' + (r.chap.content.replace(/\s/g, '') === String(r.ex.content).replace(/\s/g, '') ? '（同じ中身）' : '') + '：<select data-act="' + gi + ',' + ri + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="skip"' + (r.act === 'skip' ? ' selected' : '') + '>触らない</option><option value="overwrite"' + (r.act === 'overwrite' ? ' selected' : '') + '>上書きする</option><option value="append"' + (r.act === 'append' ? ' selected' : '') + '>別の話として追加</option></select>';
                             body += '<label style="display:flex;gap:8px;align-items:flex-start;padding:7px 2px;border-bottom:1px solid #e3d9c4"><input type="checkbox" data-chk="' + gi + ',' + ri + '"' + (r.chk && r.act !== 'skip' ? ' checked' : '') + (r.act === 'skip' ? ' disabled' : '') + ' style="margin-top:3px"><span style="flex:1;min-width:0"><b>' + E(r.chap.title) + '</b><span style="color:#9a8a72;font-size:10px">（' + r.chap.content.length.toLocaleString() + '字）</span><br><span style="color:#7a6a52;font-size:11px">' + st + '</span></span></label>';
                         });
@@ -7849,8 +8434,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         + '<label style="padding:0 16px 6px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ip-title"' + (titleToo ? ' checked' : '') + '><span>題名も、' + (opts.src || 'ファイル') + 'の見出しに変える（空の話に入れるとき）</span></label>'
                         + (mg => mg ? '<div id="ip-mg" style="padding:0 16px 6px;color:#23594e">同じ番号の見出しは、1話にまとめました（' + mg + 'か所）</div>' : '')(groups.reduce((a, g) => a + (g.merged || 0), 0))
                         + '<div style="overflow:auto;padding:0 16px;flex:1">' + (body || '<div style="padding:12px 0;color:#7a6a52">取り込める話が、見つかりませんでした</div>') + '</div>'
-                        + '<div style="padding:10px 16px 4px;color:#7a6a52">中身を入れる ' + fillN + '話／新しく追加 ' + newN + '話</div>'
-                        + '<div style="padding:8px 16px 14px;display:flex;gap:8px;justify-content:flex-end"><button type="button" id="ip-cancel" class="px-4 py-2 rounded-xl border border-woodBorder bg-white">やめる</button><button type="button" id="ip-go" class="px-4 py-2 rounded-xl text-white font-bold" style="background:#b8923f;opacity:' + (fillN + newN ? 1 : .45) + '"' + (fillN + newN ? '' : ' disabled') + '>取り込む</button></div></div>';
+                        + '<div style="padding:10px 16px 4px;color:#7a6a52">' + (ttlN ? '題を変える ' + ttlN + '話／' : '') + '中身を入れる ' + fillN + '話／新しく追加 ' + newN + '話</div>'
+                        + '<div style="padding:8px 16px 14px;display:flex;gap:8px;justify-content:flex-end"><button type="button" id="ip-cancel" class="px-4 py-2 rounded-xl border border-woodBorder bg-white">やめる</button><button type="button" id="ip-go" class="px-4 py-2 rounded-xl text-white font-bold" style="background:#b8923f;opacity:' + (fillN + newN + ttlN ? 1 : .45) + '"' + (fillN + newN + ttlN ? '' : ' disabled') + '>取り込む</button></div></div>';
                 };
                 const rebuild = () => { groups = impMerge(impParse(lines, fileTitle, mode, ebook)); if (opts.fix) opts.fix(groups); impBuildPlan(part, groups); paint(); };
                 ov.addEventListener('change', e => {
@@ -7868,7 +8453,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // 取り込む：part（部）に、ファイルの話を入れる（取り込む前に、見つかった巻・話と、入れる場所を見せて、選んでもらう）
         async function importFilesIntoPart(book, part, files) {
-            let added = 0, filled = 0, toastTail = '';
+            let added = 0, filled = 0, titled = 0, over = false, toastTail = '';
             const images = files.filter(isImageFile); files = files.filter(f => !isImageFile(f));
             if (images.length) { const chaps = await imagesToChapters(images); if (chaps && chaps.length) { addChaptersToPart(part, chaps); added += chaps.length; } }
             for (const file of files) {
@@ -7877,9 +8462,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 catch (err) { toast(err.code === 'doc' ? '古い形式（.doc）は読めません。Wordで「名前を付けて保存」から、.docx にして、取り込んでください' : '「' + file.name + '」を読めませんでした'); continue; }
                 const fileTitle = file.name.replace(/\.[^/.]+$/, ''), plan = await importPlanDialog(part, file.name, lines, fileTitle);
                 if (!plan) continue;
-                const go = () => impApply(part, plan.groups, plan.titleToo), r = part.formatType === 'ebook' ? vhKeepMarks(book, go) : go(); added += r.added; filled += r.filled;
+                const go = () => impApply(part, plan.groups, plan.titleToo), r = part.formatType === 'ebook' ? vhKeepMarks(book, go) : go(); added += r.added; filled += r.filled; titled += r.titled; over = over || impOver(plan);
             }
-            return { added, filled, toastTail };
+            return { added, filled, titled, over, toastTail };
         }
         window.importFileForPart = function(partIdx) {
             const input = document.createElement('input');
@@ -7888,8 +8473,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             input.onchange = async (e) => {
                 const files = [...e.target.files]; if (!files.length) return;
                 const book = state.books.find(b => b.id === state.currentBookId), part = book && book.parts[partIdx]; if (!part) return;
-                const r = await importFilesIntoPart(book, part, files);
-                if (r.added || r.filled) { save(); updateDetailStats(); renderDetailAccordion(); savedToast(impMsg(r)); }
+                const snap = bookShapeSnap(book), r = await importFilesIntoPart(book, part, files);
+                if (r.added || r.filled || r.titled) { save(); updateDetailStats(); renderDetailAccordion(); impDone(book, snap, r, r.over, part.formatType === 'ebook'); }
             };
             input.click();
         };
@@ -7923,6 +8508,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const text = area.value.replace(/\r\n?/g, '\n');
                 if (!text.trim()) return toast('文章を貼ってください');
                 const book = state.books.find(b => b.id === state.currentBookId), part = book && book.parts[partIdx]; if (!part) return;
+                if (!readerShown() && !ov.querySelector('#pb-title').value.trim() && tmOnly(text) && confirm('題だけの一覧のようです（本文がありません）。\n\nOK：題だけを入れる（「題をまとめて直す」で、前とあとを確かめます）\nキャンセル：このまま話に分ける')) {
+                    tmOpen({ pi: partIdx, vol: volId && !text.split('\n').some(l => tmLine(l).parts.some(p => p.k === 'v')) ? volId : null, text, done: () => ov.remove() }); return;
+                }
                 const lines = textToLines(text, (text.match(/^#{1,6}\s+\S/gm) || []).length >= 2);
                 const typed = ov.querySelector('#pb-title').value.trim(), first = ((lines.find(l => l.t.trim()) || {}).t || '').trim();
                 const isHead = !typed && first.length <= 60 && PASTE_HEAD.test(first) && !impProseLine(first);
@@ -7940,9 +8528,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const plan = await importPlanDialog(part, '貼り付けた文章', lines, title, { src: '貼った文章', fix });
                 if (!plan) return;   // やめたら、貼る画面に戻る
                 const rd = commentFindChap(book.id, state.currentChapterId), was = rd ? rd.chap.content : null;
-                const go = () => impApply(part, plan.groups, plan.titleToo), r = part.formatType === 'ebook' ? vhKeepMarks(book, go) : go();
+                const snap = bookShapeSnap(book), over = impOver(plan), go = () => impApply(part, plan.groups, plan.titleToo), r = part.formatType === 'ebook' ? vhKeepMarks(book, go) : go();
                 ov.remove();
-                if (r.added || r.filled) { save(); updateDetailStats(); renderDetailAccordion(); readerAfterAdd(was); savedToast(impMsg(r)); }
+                if (r.added || r.filled || r.titled) { save(); updateDetailStats(); renderDetailAccordion(); readerAfterAdd(was); impDone(book, snap, r, over, part.formatType === 'ebook'); }
             };
             area.focus();
         };
@@ -10965,10 +11553,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const ck = tocRenderCtx.book.id + ':' + pIdx + ':g' + (b.g ? b.g.id : (volId || '') + a);
                 const open = ck in state.tocChunkOpen ? state.tocChunkOpen[ck] : (anyLast ? hasLast(b) : n === 0);
                 const name = b.g ? sumGroupName(part, b.g) : (part.formatType !== 'ebook' ? tocNoRange(b.list) : '') || a + '〜' + z + unit, cnt = b.g && b.g.title ? sumGroupLabel(part, b.g) : b.list.length + unit;
-                const head = '<button type="button" class="toc-chunk-head" aria-expanded="' + open + '" onclick="toggleTocChunk(\'' + ck + '\', this)"><i class="fa-solid fa-chevron-' + (open ? 'down' : 'right') + '"></i><span>' + escapeHtml(name) + '</span><span class="toc-count">' + cnt + '</span></button>';
+                const hd = b.g && part.formatType !== 'ebook', lp = hd ? 'startLongPressItem(\'head\', ' + pIdx + ', ' + (volId ? '\'' + escapeHtml(volId) + '\'' : 'null') + ', null, \'' + escapeHtml(b.g.id) + '\')' : '', press = hd ? ' onmousedown="' + lp + '" onmouseup="cancelLongPressItem()" onmouseleave="cancelLongPressItem()" ontouchstart="' + lp + '" ontouchend="cancelLongPressItem()"' : '';
+                const head = '<button type="button" class="toc-chunk-head select-none" aria-expanded="' + open + '" onclick="toggleTocChunk(\'' + ck + '\', this)"' + press + '><i class="fa-solid fa-chevron-' + (open ? 'down' : 'right') + '"></i><span>' + escapeHtml(name) + '</span><span class="toc-count">' + cnt + '</span></button>';
                 // 単話の章（区切り）：見出しの⋮で、名前・外す・あらすじ
                 const menu = b.g && part.formatType !== 'ebook' ? '<button type="button" class="toc-grp-menu" aria-label="この章の操作" onclick="event.stopPropagation(); tocGroupMenu(' + pIdx + ', \'' + escapeHtml(b.g.id) + '\', this' + (volId ? ', \'' + escapeHtml(volId) + '\'' : '') + ')"><i class="fa-solid fa-ellipsis-vertical"></i></button>' : '';
-                return '<div class="toc-chunk' + (b.g ? ' toc-grp' : '') + '">' + (menu ? '<div class="toc-grp-row">' + head + menu + '</div>' : head) + '<div class="toc-chunk-body"' + (open ? '' : ' hidden') + '>' + rowsFn(b.list) + '</div></div>';
+                return '<div class="toc-chunk' + (b.g ? ' toc-grp' : '') + '"' + (hd ? ' data-gid="' + escapeHtml(b.g.id) + '"' : '') + '>' + (menu ? '<div class="toc-grp-row">' + head + menu + '</div>' : head) + '<div class="toc-chunk-body"' + (open ? '' : ' hidden') + '>' + rowsFn(b.list) + '</div></div>';
             }).join('');
         }
         function tocPartSumHtml(book, part, pIdx) {
@@ -13388,6 +13977,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const bookId = state.currentBookId, chapId = t.chapId;
                 closeBottomSheet(); openChapterComments(bookId, chapId);
             });
+            document.getElementById('btn-sheet-titles').addEventListener('click', () => { const t = state.sheetTarget; if (!t) return; closeBottomSheet(); tmOpen({ pi: t.partIdx, vol: t.volId || null }); });
+            document.getElementById('btn-sheet-select').addEventListener('click', () => { const t = state.sheetTarget; if (!t) return; tocSelStart(t.type, t.partIdx, t.volId, t.chapId); });
+            tocSelHook();
             // 並べ替え：はじめて、動かすものの所までスクロールして、少し色を付ける
             document.getElementById('btn-sheet-reorder').addEventListener('click', () => {
                 const t = state.sheetTarget; if (!t) return; closeBottomSheet();
@@ -20899,8 +21491,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38';
-        const APP_BUILD = '20261214220649';
+        const APP_VERSION = '38.1';
+        const APP_BUILD = '20261216081535';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -25026,7 +25618,7 @@ function setupPaging(){
         }
         // まとめて作る：章（話）の箱（まだ何も変えない）
         function bulkChapPlan(existing, v) {
-            const plan = { error: '', skipped: 0, count: 0, lines: [], chapters: [], extended: 0 };
+            const plan = { error: '', skipped: 0, count: 0, lines: [], chapters: [], extended: 0, named: [] };
             const f = numFormOf(v.fmt);
             if (!f) { plan.error = '番号の形に、数字を入れてください（例：1話）'; return plan; }
             const a = numInt(v.from), b = numInt(v.to);
@@ -25035,8 +25627,13 @@ function setupPaging(){
             if (n > BULK_MAX) { plan.error = `一度に作れるのは ${BULK_MAX} までです`; return plan; }
             if (titles.length > b - a + 1) plan.extended = a + n - 1;
             const nz = t => String(t).trim().replace(/[０-９]/g, c => NUM_ZEN.indexOf(c)), have = new Set((existing || []).map(c => nz(c.title)));
-            for (let i = 0; i < n; i++) { const t = joinHead(numFormMake(f, a + i), titles[i]); if (have.has(nz(t))) plan.skipped++; else { plan.chapters.push(t); have.add(nz(t)); } }
-            plan.lines = plan.chapters.slice(); plan.count = plan.chapters.length;
+            // 38.1：同じ番号の箱があるときは、作らない。その箱に題がなければ、題を入れる
+            const keyed = (existing || []).map(c => ({ c, k: epKey(c.title) })).filter(x => x.k);
+            for (let i = 0; i < n; i++) {
+                const t = joinHead(numFormMake(f, a + i), titles[i]), k = epKey(t), ex = k ? keyed.find(x => x.k.n === k.n && epSameUnit(x.k, k)) : null;
+                if (have.has(nz(t))) plan.skipped++; else if (ex) { if (k.rest && !ex.k.rest) plan.named.push({ c: ex.c, t: tmJoin('e', tmSplit('e', ex.c.title), k.rest, '　') }); else plan.skipped++; } else { plan.chapters.push(t); have.add(nz(t)); }
+            }
+            plan.lines = plan.named.map(x => x.t + '（今の箱に題を入れます）').concat(plan.chapters); plan.count = plan.chapters.length;
             return plan;
         }
         // まとめて作る：新しい巻（と、その中の章の箱）
@@ -25211,8 +25808,9 @@ function setupPaging(){
                 if (plan.error) { pv.innerHTML = `<span class="text-red-700">${escapeHtml(plan.error)}</span>`; ok.disabled = true; return; }
                 const Ls = plan.lines, show = isAll ? (Ls.length > 14 ? Ls.slice(0, 12).concat(['…'], Ls.slice(-1)) : Ls) : Ls.length > 8 ? Ls.slice(0, 6).concat(['…'], Ls.slice(-1)) : Ls;
                 const unit = format === 'simple' ? '話' : (isNew ? '件（巻と章）' : '章');
-                pv.innerHTML = `<b>${plan.count}${unit}</b>ができます${plan.extended ? `（題名が多いので、${plan.extended}までにしました）` : ''}${plan.skipped ? (isAll ? `（もうある ${plan.skipped} 件は、作りません）` : `（同じ名前が すでにある ${plan.skipped} 件は、作りません）`) : ''}${useTitle() && !isNew ? '' : `<div class="mt-1 text-softMuted">${show.map(escapeHtml).join('<br>')}</div>`}`;
-                ok.disabled = plan.count === 0;
+                const nmN = (plan.named || []).length;
+                pv.innerHTML = `${nmN ? `今ある${nmN}${unit}に、題を入れます。` : ''}<b>${plan.count}${unit}</b>ができます${plan.extended ? `（題名が多いので、${plan.extended}までにしました）` : ''}${plan.skipped ? (isAll ? `（もうある ${plan.skipped} 件は、作りません）` : `（同じ番号が もうある ${plan.skipped} 件は、作りません）`) : ''}${useTitle() && !isNew ? '' : `<div class="mt-1 text-softMuted">${show.map(escapeHtml).join('<br>')}</div>`}`;
+                ok.disabled = plan.count + nmN === 0;
             };
             m.addEventListener('input', e => {
                 const t = e.target;
@@ -25235,9 +25833,9 @@ function setupPaging(){
             const close = () => m.remove();
             q('bulk-close').onclick = close; q('bulk-cancel').onclick = close;
             q('bulk-ok').onclick = () => {
-                refresh(); if (plan.error || !plan.count) return;
+                refresh(); const named = plan.named || []; if (plan.error || !(plan.count + named.length)) return;
                 const snap = JSON.stringify({ chapters: part.chapters, volumes: part.volumes, groups: part.groups }), w = where(), putIn = (o, t) => epPut(o, box(t), epSpot(o, t));
-                const box = t => ({ id: bulkNewId('chap'), title: t, favorite: false, content: '' });
+                const box = t => ({ id: bulkNewId('chap'), title: t, favorite: false, content: '' }); named.forEach(x => { x.c.title = x.t; });
                 if (format === 'simple') { if (!part.chapters) part.chapters = []; plan.chapters.forEach(t => putIn(part, t)); }
                 else if (w === '__all') { plan.vols.forEach(x => { const vol = vols.find(v => v.id === x.id); if (!vol) return; if (!vol.chapters) vol.chapters = []; x.chapters.forEach(c => bulkInsertByNum(vol.chapters, box(c.t), c.n, plan.f)); }); }
                 else if (w !== '__new') { const vol = vols.find(v => v.id === w); if (!vol) return; plan.chapters.forEach(t => putIn(vol, t)); }
@@ -25251,7 +25849,7 @@ function setupPaging(){
                     });
                 }
                 save(); updateDetailStats(); renderDetailAccordion(); close();
-                bulkUndoBar(`${plan.count}件の箱を作りました`, () => {
+                bulkUndoBar([named.length ? `${named.length}件に題を入れました` : '', plan.count ? `${plan.count}件の箱を作りました` : ''].filter(Boolean).join('・'), () => {
                     const sn = JSON.parse(snap);
                     if (sn.chapters === undefined) delete part.chapters; else part.chapters = sn.chapters;
                     if (sn.volumes === undefined) delete part.volumes; else part.volumes = sn.volumes;
