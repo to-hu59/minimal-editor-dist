@@ -244,6 +244,7 @@
         .toc-chunk-head { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; background: rgba(233,224,204,.6); border: 0; border-bottom: 1px solid #e0d5bd; color: #6b5320; font-size: 12px; text-align: left; }
         .toc-chunk-head i { font-size: 10px; color: #b8923f; }
         .toc-vol .toc-chunk-body { padding-left: 10px; } .toc-vol .toc-grp-row { background: rgba(255,252,244,.75); } .toc-vol .toc-grp-row .toc-chunk-head { padding-left: 16px; color: #23594e; } .toc-vol .toc-grp-row .toc-chunk-head span:first-of-type { font-weight: 700; }
+        .toc-vck > .toc-chunk-head { padding-left: 24px; background: rgba(255,252,244,.75); }
         .toc-grp-row { display: flex; align-items: stretch; background: rgba(233,224,204,.6); border-bottom: 1px solid #e0d5bd; }
         .toc-grp-row > .toc-chunk-head { flex: 1; min-width: 0; background: transparent; border-bottom: 0; }
         .toc-grp-menu { flex: none; width: 40px; display: flex; align-items: center; justify-content: center; color: #8a7a5c; font-size: 12px; }
@@ -3147,11 +3148,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.2（2026-12-18）</b><br>Wiki の取り込みで、見出しの中が「○話〜」の小見出しに細かく分かれないようにしました。1つの一覧になり、話数は行の右に付きます。もう分かれているページは、ページの下の案内から直せます。ほかのページもまとめて直せて、元に戻せます。ステータスや装備のような、値が変わる欄はそのままです。目次では、巻の中の章が30をこえると30章ごとにたたみます。巻は、前に読んだ巻だけが開きます。閉じた巻に章を足すと、その巻が開きます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.1（2026-12-16）</b><br>話・章・巻の題を、まとめて入れたり直したりできるようにしました。「追加」の「題をまとめて入れる・直す」か、部・巻・章の「⋮」から開きます。一覧で打つ・貼り付けで入れる・番号の形をそろえる、の3つがあり、変わるのは題だけです。目次の話・巻・章を長押しすると、まとめて選んで、題を直すか消せます。前に長押しで出ていたメニューは「⋮」から開きます。消す前に中身と字数が出て、アプリを閉じるまでは元に戻せます。話の番号がずれるときは、Wiki の「○話から」も同じ話を指すように直せます。題だけの一覧を貼って「上書きする」を選ぶと本文が消えていたのと、「まとめて作る」で同じ番号の話が二重にできていたのを直しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38（2026-12-14）</b><br>大きな更新です。Wiki の地図に「移り変わり」を足しました。持ち主が変わった話と、新しく出た場所が、地図の上の帯に順に並びます。押すとその時点の地図に変わり、「▶ 順に見る」で、はじめから今の進捗まで順に送ります。その話で変わったピンには赤い輪と札が出て、下には国ごとの領地の数と増え減りが出ます。「人の足あと」も足しました。人物のページのプロフィールに居場所の行を書くと、通った順の番号と点線、今いる所が地図に出ます（3人まで）。人物のページの「地図で足あとを見る」からも開けます。TOP の「世界観・地図」には、主人公の今の居場所が出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 37（2026-12-14）</b><br>大きな更新です。Wiki の項目に IF ルートのページを足しました。「【IF】ルートの名前」と書くと、タブの右はしに紫の点線の「IF」のタブが出ます。正史とは別のページで、相関図・年表・関係には入りません。IF に書いたプロフィールとステータスは、正史の値に重なります。運命の記録では「## 世界の名前（IF）」が点線の枝になり、「- 分かれ目：出来事」から矢印が出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 36.16（2026-12-14）</b><br>Wiki の人物のページで、名前の下の肩書きの行と、その「→」の行、プロフィールの「過去」に「[[ ]]」がそのまま出ていたのを直しました。プロフィールの値の「**〜**」も太字で出ます。</div>
-<div class="mb-1.5"><b class="text-softText">Version 36.15（2026-12-14）</b><br>Wiki の項目のページに「表の顔／裏の顔」の切りかえを足しました。行の頭の「裏：」と、見出しの「【裏】」が裏の印です。表の顔では裏の所を出しません。裏の顔では紫の「裏」の札を付けて、ページを夜の色にします。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -6885,6 +6886,18 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
              container.insertAdjacentHTML('afterbegin','<div class="toc-type-tabs" role="tablist">'+[['simple','単話'],['ebook','ebook']].map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(k===tab)+'" onclick="setTocFormatTab(\''+k+'\')">'+l+'</button>').join('')+'</div>');
          }
          function setTocFormatTab(t) { state.tocFormatTab = state.tocFormatTab || {}; state.tocFormatTab[state.currentBookId] = t; renderDetailAccordion(); }
+        // 38.2：はじめに開いておく巻と、新しく章が入った巻（3つまで。閉じた巻に足しても、足した章が見えるように）
+        let tocVolSeen = { id: null, m: null };
+        function tocVolOpenPlan(book, projection) {
+            const C = tocRenderCtx, vs = projection.flatMap(x => x.part.formatType === 'ebook' ? x.part.volumes || [] : []), has = v => (v.chapters || []).some(c => c.id === C.last);
+            C.openVol = ((C.last && vs.find(has)) || vs.find(v => (v.chapters || []).length) || {}).id || null;
+            const m = new Map(); (book.parts || []).forEach(p => (p.volumes || []).forEach(v => m.set(v.id, new Set((v.chapters || []).map(c => c.id)))));
+            if (tocVolSeen.id === book.id) {
+                const N = []; m.forEach((s, id) => { const o = tocVolSeen.m.get(id), add = [...s].filter(x => !o || !o.has(x)); if (add.length) N.push([id, add]); });
+                if (N.length && N.length <= 3) { C.fresh = new Set(N.flatMap(x => x[1])); N.forEach(([id]) => { state.collapsedVolumes['vol_' + id] = false; }); }
+            }
+            tocVolSeen = { id: book.id, m };
+        }
         function renderDetailAccordion() {
             state.tocChunkOpen = state.tocChunkOpen || {};
             const book = state.books.find(b => b.id === state.currentBookId);
@@ -6904,6 +6917,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if(typeC)projection=projection.filter(({part})=>(part.formatType||'simple')===tocTab);
             if(!projection.length){container.innerHTML=typeC?'<p role="status" class="p-8 text-center text-xs text-softMuted">まだありません</p>':'<p id="toc-empty-favorites" role="status">お気に入りの話・章はありません。各話の星を押すと、ここに表示されます。</p>';if(typeC)renderTocTypeTabs(container,tocTab);return;}
             tocRenderCtx = { book, numbers: tocNumberMap(book), last: pageReader.last[book.id]?.chapter || null };
+            tocVolOpenPlan(book, projection);
             container.innerHTML = projection.map(({part, pIdx}) => {
                 // 部なし（隠れた部）：見出しを出さず、話・巻を直接並べる。中身がなく、ほかに部があるときは出さない
                 if (part.hidden) {
@@ -7583,7 +7597,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
 
                 const volHtml = vol => {
                             const volKey = `vol_${vol.id}`;
-                            const isVolCollapsed = !!state.collapsedVolumes[volKey];
+                            const isVolCollapsed = volKey in state.collapsedVolumes ? !!state.collapsedVolumes[volKey] : !(reorderMode || state.tocSortMode === 'favorites' || vol.id === tocRenderCtx.openVol);
                             const chaps = vol.chapters || [];
 
                             return `
@@ -7613,7 +7627,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                                     </div>
 
                                     <div id="vol-chapters-${vol.id}" class="${isVolCollapsed ? 'hidden' : 'block'}">
-                                        ${chaps.length === 0 ? '<div class="py-2 text-center text-[10px] text-softMuted">章がありません</div>' : (!reorderMode && volHeaded(vol) && tocGroupsHtml(vol, pIdx, chaps, (volById(tocRenderCtx.book, vol.id) || vol).chapters, l => l.map(chap => tocRowHtml(chap, pIdx, vol.id)).join(''), '話', TOC_CHUNK, vol.id)) || chaps.map(chap => tocRowHtml(chap, pIdx, vol.id)).join('')}
+                                        ${chaps.length === 0 ? '<div class="py-2 text-center text-[10px] text-softMuted">章がありません</div>' : (!reorderMode && volHeaded(vol) && tocGroupsHtml(vol, pIdx, chaps, (volById(tocRenderCtx.book, vol.id) || vol).chapters, l => l.map(chap => tocRowHtml(chap, pIdx, vol.id)).join(''), '話', TOC_CHUNK, vol.id)) || (!reorderMode && chaps.length > TOC_CHUNK ? tocVolChunksHtml(vol, pIdx, chaps, l => l.map(chap => tocRowHtml(chap, pIdx, vol.id)).join('')) : chaps.map(chap => tocRowHtml(chap, pIdx, vol.id)).join(''))}
                                     </div>
                                 </div>
                             `;
@@ -7625,6 +7639,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 let out = '';
                 for (let i = 0, k = 0; i < vols.length; i += VOL_CHUNK, k++) {
                     const c = vols.slice(i, i + VOL_CHUNK), key = `${tocRenderCtx.book.id}:${pIdx}:v${i + 1}`;
+                    if (tocRenderCtx.fresh && c.some(v => (v.chapters || []).some(x => tocRenderCtx.fresh.has(x.id)))) state.tocChunkOpen[key] = true;   // 38.2
                     const open = key in state.tocChunkOpen ? state.tocChunkOpen[key] : k === lastChunk;
                     out += `<div class="toc-chunk"><button type="button" class="toc-chunk-head" aria-expanded="${open}" onclick="toggleTocChunk('${key}', this)"><i class="fa-solid fa-chevron-${open ? 'down' : 'right'}"></i><span>${i + 1}〜${i + c.length}巻</span><span class="toc-count">${c.length}巻</span></button><div class="toc-chunk-body"${open ? '' : ' hidden'}>${c.map(volHtml).join('')}</div></div>`;
                 }
@@ -8097,8 +8112,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         };
 
         window.toggleVolumeAccordion = function(volKey) {
-            state.collapsedVolumes[volKey] = !state.collapsedVolumes[volKey];
             const el = document.getElementById('vol-chapters-' + volKey.slice(4));
+            state.collapsedVolumes[volKey] = !el.classList.contains('hidden');
             el.classList.toggle('hidden', state.collapsedVolumes[volKey]);
             el.classList.toggle('block', !state.collapsedVolumes[volKey]);
             const icon = el.previousElementSibling.querySelector('i');
@@ -10354,6 +10369,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 36.9：「## ▸ 取り込んだ説明」の箱があるページ
         // 36.11：同じ見出しが2つ以上あるページ・所属の家が位の順でないページ
         function wikiTidy(e) { return window.WikiImport && WikiImport.tidyHeads ? WikiImport.tidyHeads(String(e.basic || ''), /人物|キャラ/.test(e.category || '')) : null; }
+        // 38.2：「{{20話から}}」だけの行で「20話〜」の小見出しに分かれている所（「このままにする」を押したページは出さない）
+        function wikiPeriodMk(e) { return !e.perKeep && window.WikiImport && WikiImport.inlineMarks ? WikiImport.inlineMarks(String(e.basic || '')) : null; }
+        function wikiPeriodIds(bookId) { return wkMemoGet(wikiPeriodIds, 'ids', bookId, () => wikiEntries(bookId).filter(e => wikiPeriodMk(e)).map(e => e.id)); }
         function wikiTidyIds(bookId) { return wkMemoGet(wikiTidyIds, 'ids', bookId, () => wikiEntries(bookId).filter(e => wikiTidy(e)).map(e => e.id)); }
         function wikiImpBoxIds(bookId) { return wkMemoGet(wikiImpBoxIds, 'ids', bookId, () => !window.WikiImport ? [] : wikiEntries(bookId).filter(e => String(e.basic || '').indexOf('取り込んだ説明') >= 0 && WikiImport.importedSec(String(e.basic || '')).h >= 0).map(e => e.id)); }
         // 箱を本文にした形（時点の付いた分は、その時点の追記へ）。変わらないときは null
@@ -11532,6 +11550,17 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             h += '<div style="margin-top:12px;font-weight:700;font-size:13px;color:#7a6a4a">あらすじ</div>' + ta(g && g.text, 'このまとまりのあらすじ') + tip;
             if (g) h += '<button type="button" data-s="gdel" style="margin-top:18px;padding:8px 14px;border-radius:10px;border:1px solid #c9b88f;background:#fff;color:#a33">このまとまりを消す（' + unit + 'とあらすじは残ります）</button>';
             return h;
+        }
+        // 38.2：章の見出しのない巻で、章が30をこえるとき。30ごとにたたむ（前に読んだ章のある区切りだけ開く。なければ、はじめの区切り）
+        function tocVolChunksHtml(vol, pIdx, chaps, rowsFn) {
+            const orig = ((volById(tocRenderCtx.book, vol.id) || vol).chapters || []).map(c => c.id), L = [], C = tocRenderCtx; for (let i = 0; i < chaps.length; i += TOC_CHUNK) L.push(chaps.slice(i, i + TOC_CHUNK));
+            const at = L.findIndex(c => c.some(x => x.id === C.last)), fr = C.fresh ? L.findIndex(c => c.some(x => C.fresh.has(x.id))) : -1;
+            return L.map((c, k) => {
+                const ps = c.map(x => orig.indexOf(x.id) + 1), a = Math.min(...ps), b = Math.max(...ps), ns = c.map(x => tmSplit('e', x.title)).filter(s => s.has && s.n > 0), unit = ns.length && ns.every(s => s.unit === '話') ? '話' : '章', n0 = Math.min(...ns.map(s => s.n)), n1 = Math.max(...ns.map(s => s.n));
+                const key = C.book.id + ':' + pIdx + ':c' + vol.id + ':' + a; if (k === fr) state.tocChunkOpen[key] = true;
+                const open = key in state.tocChunkOpen ? state.tocChunkOpen[key] : k === (at >= 0 ? at : 0);
+                return '<div class="toc-chunk toc-vck"><button type="button" class="toc-chunk-head select-none" aria-expanded="' + open + '" onclick="toggleTocChunk(\'' + escapeHtml(key) + '\', this)"><i class="fa-solid fa-chevron-' + (open ? 'down' : 'right') + '"></i><span>' + (ns.length ? (n0 === n1 ? n0 : n0 + '〜' + n1) : a + '〜' + b) + unit + '</span><span class="toc-count">' + c.length + unit + '</span></button><div class="toc-chunk-body"' + (open ? '' : ' hidden') + '>' + rowsFn(c) + '</div></div>';
+            }).join('');
         }
         // 目次：まとまりがある部は、30話・10巻ごとの区切りの代わりに、まとまりで区切る
         function tocGroupsHtml(part, pIdx, items, origArr, rowsFn, unit, size, volId) {   // volId：巻の中の章（part は、その巻）
@@ -17414,6 +17443,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     h += '<div class="wk-muted wk-impbody" style="font-size:12px;margin-top:6px;padding:8px 10px;border:1px dashed #b8923f;border-radius:10px">「取り込んだ説明」の箱を、本文の見出し（概要・特徴など）にもどせます' + (impP.blocks.some(b => b.ep) ? '（話数の付いた分は、その話の追記へ）' : '') + '。<button type="button" class="wk-mini" data-w="imp-body" data-id="' + wEsc(e.id) + '" style="margin-left:6px">本文にする</button>' + (nB ? '<button type="button" class="wk-mini" data-w="imp-body-all" style="margin-left:6px">ほかの' + nB + 'ページもまとめて</button>' : '') + '</div>'; }
                 { const td = wikiTidy(e); if (td) { const nT = wikiTidyIds(bookId).filter(x => x !== e.id).length;   // 36.11：同じ見出しを1つに・所属の家を位の順に
                     h += '<div class="wk-muted wk-tidy" style="font-size:12px;margin-top:6px;padding:8px 10px;border:1px dashed #b8923f;border-radius:10px">' + (td.merged.length ? '同じ見出し（' + td.merged.map(wEsc).join('・') + '）が2つあります。1つにまとめられます' + (td.sorted.length ? '（家は位の順に）' : '') : '「' + td.sorted.map(wEsc).join('・') + '」の家を、位の順に並べられます') + '。<button type="button" class="wk-mini" data-w="tidy" data-id="' + wEsc(e.id) + '" style="margin-left:6px">' + (td.merged.length ? '1つにまとめる' : '位の順に並べる') + '</button>' + (nT ? '<button type="button" class="wk-mini" data-w="tidy-all" style="margin-left:6px">ほかの' + nT + 'ページも</button>' : '') + '</div>'; } }
+                { const pm = wikiPeriodMk(e); if (pm) { const nP = wikiPeriodIds(bookId).filter(x => x !== e.id).length, nm = pm.secs.slice(0, 3).map(wEsc).join('・') + (pm.secs.length > 3 ? 'など' : '');   // 38.2
+                    h += '<div class="wk-muted wk-period" style="font-size:12px;margin-top:6px;padding:8px 10px;border:1px dashed #b8923f;border-radius:10px">「' + nm + '」が「○話〜」の小見出しで分かれています。1つの一覧に直せます（話数は行の右に付きます）。<span style="display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:6px;vertical-align:middle"><button type="button" class="wk-mini" data-w="period" data-id="' + wEsc(e.id) + '">1つの一覧にする</button>' + (nP ? '<button type="button" class="wk-mini" data-w="period-all">ほかの' + nP + 'ページもまとめて</button>' : '') + '<button type="button" class="wk-mini" data-w="period-keep" data-id="' + wEsc(e.id) + '">このままにする</button></span></div>'; } }
                 { const js = wikiJunkStatSecs(e.basic || ''); if (js.length) h += '<div class="wk-muted" style="font-size:12px;margin-top:6px;padding:8px 10px;border:1px dashed #b03a2e;border-radius:10px">前の取り込みで、人物のステータスや説明が、この項目に入ってしまっています（' + js.length + 'か所：' + wEsc(js.map(x => x.title).slice(0, 3).join('・')) + (js.length > 3 ? '…' : '') + '）。人物の項目へは、もう一度取り込むと正しく入ります。<button type="button" class="wk-mini" data-w="junk-stat-del" data-id="' + wEsc(e.id) + '" style="margin-left:6px">ここから消す</button></div>'; }
                 if (!pgN && wikiSplitPlan(bookId, eAll)) h += '<div class="wk-muted" style="font-size:12px;margin-top:6px;padding:8px 10px;border:1px dashed #b8923f;border-radius:10px">自分で書いた説明と、取り込んだ説明が、まざっているようです。<button type="button" class="wk-mini" data-w="imp-split" data-id="' + wEsc(e.id) + '" style="margin-left:6px">取り込んだ文を分ける</button></div>';
                 let lockedRows = 0, wkp = { secs: [] };
@@ -20819,6 +20850,16 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 bulkUndoBar(js.length + 'か所を消しました', () => { wikiSetEntries(bookId, before); wikiRender(); });
                 return;
             }
+            if (act === 'period' || act === 'period-all' || act === 'period-keep') {   // 38.2：「○話〜」の小見出しを、1つの一覧に（ページごと・まとめて）。「元に戻す」で戻せる
+                const bookId = state.currentBookId, all = wikiEntries(bookId), keep = act === 'period-keep', ids = act === 'period-all' ? wikiPeriodIds(bookId) : [el.dataset.id], done = new Map();
+                for (const id of ids) { const e0 = all.find(x => x.id === id), t = e0 && wikiPeriodMk(e0); if (t) done.set(id, { e: Object.assign({}, e0, keep ? { perKeep: 1 } : { basic: t.basic }), t }); }
+                if (!done.size) return; const D = [...done.values()];
+                if (act === 'period-all' && !confirm(done.size + 'ページの「○話〜」の小見出しを、1つの一覧に直します。\n' + D.slice(0, 8).map(x => '・' + x.e.name + '（' + x.t.secs.slice(0, 3).join('・') + (x.t.secs.length > 3 ? 'など' : '') + '）').join('\n') + (done.size > 8 ? '\n…' : '') + '\n\n文は変わりません。話数は行の右に付きます。よろしいですか？（「元に戻す」で戻せます）')) return;
+                const before = all.map(x => ({ ...x })), body = document.getElementById('wiki-body'), top = body ? body.scrollTop : 0;
+                wikiSetEntries(bookId, all.map(x => done.has(x.id) ? done.get(x.id).e : x)); wikiRender(); const b2 = document.getElementById('wiki-body'); if (b2) b2.scrollTop = top;
+                bulkUndoBar(keep ? 'このままにしました（案内は、もう出しません）' : done.size > 1 ? done.size + 'ページを1つの一覧にしました' : '「' + D[0].t.secs.slice(0, 3).join('・') + '」を1つの一覧にしました', () => { wikiSetEntries(bookId, before); wikiRender(); });
+                return;
+            }
             if (act === 'tidy' || act === 'tidy-all') {   // 36.11：同じ見出しを1つにまとめる・所属の家を位の順に（ページごと・まとめて）。「元に戻す」で戻せる
                 const bookId = state.currentBookId, all = wikiEntries(bookId), ids = act === 'tidy' ? [el.dataset.id] : wikiTidyIds(bookId), done = new Map();
                 for (const id of ids) { const e0 = all.find(x => x.id === id), t = e0 && wikiTidy(e0); if (t) done.set(id, { e: Object.assign({}, e0, { basic: t.basic }), t }); }
@@ -21491,8 +21532,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.1';
-        const APP_BUILD = '20261216081535';
+        const APP_VERSION = '38.2';
+        const APP_BUILD = '20261218230754';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;

@@ -1120,6 +1120,51 @@
     for (const sc of keep) { trimE(sc.lines); if (out.length) out.push(''); out.push(sc.head, ...sc.lines); }
     return { basic: out.join('\n') + '\n', merged: [...new Set(merged)], sorted: [...new Set(sorted)] };
   }
+  // 38.2：見出しの中の「{{20話から}}」だけの行を、その下の行の終わりの印に直す。次の印か見出しまでを、同じ話数と見る（今ある見出しへ足すときと同じ）
+  // 直すのは、画面で「20話〜」の小見出しになる所だけ。値を置きかえる見出し（プロフィール・ステータスなど）、「▸」や表のある所、題の付いた区切り（{{20話から}} 題）はそのまま
+  // only：この見出しの中だけ（secKeyOf の Set）。→ { basic, secs: [見出し], n: 印を付けた行の数 }。直す所がなければ null
+  const MK_ONLY = /^\s*(\{\{[^{}]*から\s*\}\})\s*$/, MK_LEAD = /^\s*\{\{[^{}]*から\s*\}\}\s*\S/, MK_STAY = /プロフィール|基本情報|ステータス|能力値|スキル|技能|装備|アイテム|所持品|攻略|好感度|ルート|取り込んだ説明/;
+  const PG_EDGE = /^\s{0,3}(?:#{1,4}\s*)?【\s*(?:[0-9０-９]{1,2}\s*(?:[PpＰｐ]|ページ)|[IiＩｉ][FfＦｆ])\s*】/;
+  function rowMark(l, mk) {
+    const epF = x => Number((normMarks(x).match(/\{\{\s*第?\s*(\d{1,4})\s*話\s*から/) || [])[1]) || 0, own = l.match(/\{\{[^{}]*から\s*\}\}/), t = l.replace(/\s+$/, '');
+    if (own) { const a = epF(own[0]), b = epF(mk); return a && b && a < b ? t.replace(own[0], () => mk) : t; }   // 行にも印があるときは、あとの話のほう
+    const e = t.match(/(?:\s*\{\{[^{}]*話\s*で[^{}]*\}\})+$/);   // 終わりの印（{{50話で 解消}}）の前へ
+    return e ? t.slice(0, e.index) + ' ' + mk + ' ' + e[0].trim() : t + ' ' + mk;
+  }
+  function inlineMarks(basic, only) {
+    const L = String(basic || '').split('\n'); if (!L.some(l => MK_ONLY.test(l))) return null;
+    const HD = /^\s{0,3}(#{1,6})\s+(.*)$/, edge = l => HD.test(l) || PG_EDGE.test(l), bul = l => /^\s*[-*・●]\s/.test(String(l || '')), lastOf = a => { for (let k = a.length - 1; k >= 0; k--) if (a[k].trim()) return a[k]; return ''; };
+    const out = [], secs = []; let n = 0, i = 0, stay = 0, top = '';
+    while (i < L.length) {
+      const hm = L[i].match(HD), pg = PG_EDGE.test(L[i]); out.push(L[i]); i++; if (pg) { stay = 0; top = ''; continue; } if (!hm) continue;
+      const lv = hm[1].length, key = tHeadKey(hm[2]); if (lv <= 2) top = secKeyOf(hm[2]);
+      if (stay && lv > stay) continue; stay = 0;
+      if (MK_STAY.test(key) || REL_SEC.test(key)) { stay = lv; continue; }
+      if (only && !only.has(top)) continue;
+      let j = i; while (j < L.length && !edge(L[j])) j++;
+      const B = L.slice(i, j), at = B.map((l, k) => MK_ONLY.test(l) ? k : -1).filter(k => k >= 0);
+      if (!at.length || at.length + (B.slice(0, at[0]).some(l => l.trim()) ? 1 : 0) < 2) continue;
+      if (B.some(l => /^\s*[▸▶►]\s/.test(l) || /^\s*(\||```)/.test(l) || MK_LEAD.test(l))) continue;
+      const R = []; let mk = '', c = 0;
+      for (let k = 0; k < B.length; k++) {
+        const l = B[k], m = l.match(MK_ONLY);
+        if (m) {
+          let z = k + 1; while (z < B.length && !B[z].trim()) z++;
+          if (z >= B.length || MK_ONLY.test(B[z])) { mk = ''; continue; }   // 下に何もない印は、外す（空の小見出しになるため）
+          mk = m[1]; const p = lastOf(R);
+          if (p && bul(p) && bul(B[z])) while (R.length && !R[R.length - 1].trim()) R.pop(); else if (p && R[R.length - 1].trim()) R.push('');
+          k = z - 1; continue;
+        }
+        if (!mk || !l.trim() || /^\s*([-*_])\1{2,}\s*$/.test(l)) { R.push(l); continue; }
+        const f = l.match(/^\s*［(掲示板|報道)(?:[\s　][^］]*)?］/);   // 掲示板・SNS の枠：はじまりの行だけに付ける
+        if (f) { const z = B.findIndex((x, y) => y > k && x.trim() === '［／' + f[1] + '］'); if (z > 0) { R.push(rowMark(l, mk), ...B.slice(k + 1, z + 1)); c++; k = z; continue; } }
+        R.push(rowMark(l, mk)); c++;
+      }
+      if (!c) continue;
+      out.push(...R); i = j; n += c; secs.push(tHeadKey(hm[2]).replace(/\[\[|\]\]/g, ''));
+    }
+    return n ? { basic: out.join('\n'), secs: [...new Set(secs)], n } : null;
+  }
   // 取り込んだ説明を足す。同じ時点のものは書きかえる。同じ文が前の時点にあれば、足さない。能力の行は abil で返す（呼ぶ側が「能力」の欄へ）
   function addImported(basic, lines, ep, isName) {
     const all = lines.map(x => String(x).trim()).filter(Boolean);
@@ -2158,7 +2203,7 @@
     const entries = JSON.parse(JSON.stringify(opts.existing || []));
     const ep = Number(opts.ep) || 0, ov = opts.overrides || {}, memoSkip = opts.memoSkip || new Set();
     normMarks = typeof opts.normMarks === 'function' ? opts.normMarks : (x => x); labelOf = typeof opts.labelOf === 'function' ? opts.labelOf : null;
-    const created = [], updated = new Set(), warnings = [], cats = new Set(), notesAdded = [], replaced = [], wholeDone = new Map();
+    const created = [], updated = new Set(), warnings = [], cats = new Set(), notesAdded = [], replaced = [], wholeDone = new Map(), rpSecs = new Map();   // rpSecs（38.2）：見出しを選んで入れかえたページ → 見出し
     const newEntry = (name, category) => {
       const e = { id: opts.newId(), at: Date.now(), name, aliases: [], category: category || '未分類', groups: [], sections: [], basic: '', notes: [], rels: [], events: [] };
       entries.push(e); created.push(e); cats.add(e.category); return e;
@@ -2190,7 +2235,7 @@
           else { replaceWhole(e, it, !!opts.keepNotes); updated.add(e); replaced.push(e.name); }
         }
       }
-      if (!whole && !isNew && o.replace && o.replace.length) { const rp = replaceSecs(e, it, o.replace); if (rp.n) { it = rp.it; updated.add(e); } }   // 32：選んだ見出しは、足さずに入れかえる
+      if (!whole && !isNew && o.replace && o.replace.length) { const rp = replaceSecs(e, it, o.replace); if (rp.n) { it = rp.it; updated.add(e); rpSecs.set(e, new Set(o.replace.map(secKeyOf))); } }   // 32：選んだ見出しは、足さずに入れかえる
       if (!whole) {   // 34.28
         const r = putEnds(e, it.lines), js = (it.jobSecs || []).map(j => { const y = putEnds(e, j.lines, j.title); r.n += y.n; return y.lines === j.lines ? j : { ...j, lines: y.lines }; });
         it = { ...it, lines: r.lines, jobSecs: js }; if (r.n && !isNew) updated.add(e);
@@ -2335,6 +2380,8 @@
       let B = resolve(title); if (!B) B = newEntry(title, '未分類');
       for (const [t, ls] of use) if (addSectionLines(B, t, ls, created.includes(B) ? 0 : ep) && !created.includes(B)) updated.add(B);
     }
+    for (const e of new Set(created.concat(entries.filter(x => replaced.includes(x.name))))) { const t = inlineMarks(e.basic); if (t) e.basic = t.basic; }   // 38.2
+    for (const [e, ks] of rpSecs) { const t = inlineMarks(e.basic, ks); if (t) e.basic = t.basic; }
     for (const e of new Set([...created, ...updated])) { const t = tidyHeads(e.basic, /人物|キャラ/.test(e.category || '')); if (t) e.basic = t.basic; }   // 36.11
     return { entries, created: created.map(e => e.name), updated: [...updated].map(e => e.name), warnings, cats: [...cats], notes: notesAdded, replaced };
   }
@@ -2682,5 +2729,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { tidyHeads, nobleRank, weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, boxToBody, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { inlineMarks, tidyHeads, nobleRank, weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, boxToBody, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);
