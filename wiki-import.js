@@ -243,6 +243,7 @@
     const start = t => { sec = { name, title: String(t).replace(/\{\{[^{}]*\}\}/g, '').replace(/^[\s▸▶►]+/, '').trim(), lines: [] }; out.push(sec); };
     for (const raw of String(src || '').split('\n')) {
       const t = raw.trim();
+      if (t === TM_CUT) { name = ''; sec = null; continue; }
       if (PG_LINE.test(t)) { sec = null; continue; }
       const bm = t.match(/^【([^】]{1,40})】\s*$/);
       if (bm) { if (name && STAT_HEAD.test(secKeyOf(bm[1]))) start('ステータス'); else { name = splitName(bm[1]).name; sec = null; } continue; }
@@ -324,6 +325,7 @@
     const L = String(src || '').split('\n'); let inBlock = false, secLv = 0, kind = null;
     return L.map((l, i) => {
       const t = l.trim();
+      if (t === TM_CUT) { inBlock = false; secLv = 0; kind = null; return l; }
       if (PG_LINE.test(t)) return l;
       if (/^【[^】]{1,40}】\s*$/.test(t)) { inBlock = true; return l; }
       const m = t.match(/^(#{1,6})\s+(.*)$/); if (!m) return l;
@@ -339,6 +341,7 @@
     const L = String(src || '').split('\n'); let inBlock = false;
     return L.map((l, i) => {
       const t = l.trim();
+      if (t === TM_CUT) { inBlock = false; return l; }
       if (PG_LINE.test(t)) return l;
       if (/^【[^】]{1,40}】\s*$/.test(t)) { inBlock = true; return l; }
       const m = t.match(/^(#{1,2})(?!#)\s+(.*)$/); if (!m || !inBlock) return l;
@@ -359,6 +362,7 @@
     const O = String(orig == null ? src || '' : orig).split('\n');
     for (const [li, line] of String(src || '').split('\n').entries()) {
       const t = line.trim(), raw = O[li] == null ? line : O[li];
+      if (t === TM_CUT) { cur = null; inNote = inner = turn = false; secLv = 0; continue; }
       if (PG_LINE.test(t)) { inNote = inner = false; secLv = 0; if (cur) cur.lines.push(raw); continue; }
       const mh = t.match(/^(#{1,6})\s+(.*)$/);
       const bare = !mh && t && t.length <= 30 && !/^([*\-・●•]|\d+[.)、])\s*/.test(t) ? cleanHead(t) : '';
@@ -382,7 +386,7 @@
   }
   // 「【名前】」のない文は、全部が本文（はじめの時点だけの行は除く）
   function topText(src) {
-    return bodyText(String(src || '').split('\n').filter((l, i) => !(i < 3 && l.trim().length <= 24 && detectTimepoint(l))));
+    return bodyText(String(src || '').split('\n').filter(l => l.trim() !== TM_CUT).filter((l, i) => !(i < 3 && l.trim().length <= 24 && detectTimepoint(l))));
   }
   function dropHeads(text, skip) {
     const keys = new Set([...(skip || [])].map(secKeyOf)); if (!keys.size) return text;
@@ -496,8 +500,82 @@
     for (let i = 0; i < lines.length; i++) { if (!isLabLine(lines[i])) continue; let j = i + 1, n = 0, any = false; while (j < lines.length && !/^(#{1,6}\s|[▸▶►]|\*\*)/.test(lines[j].trim()) && !/^(?:[-*・●•]\s*)?[^：:\s][^：:]{0,19}[：:]/.test(lines[j].trim())) { n++; if (K[j]) any = true; j++; } if (n) K[i] = any; }
     return lines.filter((x, i) => K[i]);
   }
+  // 38.4：時点の見出し（「# 20話時点」「■20話時点」「# 作品名　20話時点」「# 登場人物（20話時点）」）。すぐ下に【名前】か種類の見出し（「## 登場人物」）があるものだけ
+  // timeParts(文) → [{ tp, text }]（時点ごと。出てきた順）。分けることも直すことも要らなければ null
+  const TM_WORD = /^(?:第|の|で|に|を|は|分|まで|まとめ|時点|情報|更新|追加|内容|終了|読了|完了|現在|最新|今|版|ネタバレ|あり|注意|範囲|対象|設定|資料|全体|登場|人物)*$/;
+  const TM_TOPIC = /感情|変化|考察|感想|要点|流れ|年表|比較|メモ|記録|俯瞰|総括|分析|ポイント|予想|疑問|状況|ステータス|能力|レベル|所持|持ち物|一覧|整理|関係|章題|[。！？!?]/, TM_CUT = '@@TP';
+  function timeMark(line) {   // → { lv, tp, only, keep, title }。lv：「#」の数（「■」「【】」「20話時点」だけの行は 0）
+    const t = String(line || '').trim(); if (!t || t.length > 60 || !/[\d０-９一二三四五六七八九]/.test(t) || /追記|あらすじ/.test(t) || /^([*\-・●•]|\d+[.)、])\s*/.test(t)) return null;
+    const mh = /^(#{1,6})(\s+|(?=.*時点))(.+)$/.exec(t), lv = mh ? mh[1].length : 0, b = mh ? mh[3].trim() : t; if (/^[▸▶►]/.test(b) || (!mh && !/^[【\[［〔■□◆◇▼▶]/.test(b) && !/時点/.test(b))) return null;
+    const x = b.replace(/^[【\[［〔■□◆◇▼▶★☆\s]+/, '').replace(/[】\]］〕\s：:#]+$/, ''), sp = noteSpan(x); if (!sp) return null;
+    const rest = rgBare(noteHalf(x).slice(0, sp.from) + noteHalf(x).slice(sp.to)), word = TM_WORD.test(rest), k = mh ? kindOf(x) : null; if (word && !k) return { lv, tp: sp.tp, only: true, mh: !!mh };
+    if (!mh || lv > 2 || (!word && !/時点/.test(x))) return null;
+    if (k) return /^(people|groups|items|world|relations|foreshadow|progress)$/.test(k) ? { lv, tp: sp.tp, keep: true, k, mh: true } : null;
+    return TM_TOPIC.test(rest) ? null : { lv, tp: sp.tp, title: true, mh: true };
+  }
+  function timeParts(text) {
+    const L = String(text || '').replace(/^\uFEFF/, '').replace(/\r/g, '').split('\n'); if (!L.some(l => /[\d０-９]\s*(?:話|章|巻|部)|時点|^\s*#.*第[一二三四五六七八九]/.test(l) && timeMark(l))) return null;
+    const nextOf = i => { let j = i + 1; while (j < L.length && !L[j].trim()) j++; return j; }, brName = t => { const m = /^【([^】]{1,40})】$/.exec(t); return !!m && !isSubBr(t) && !noteHead(t) && !timeMark(t) && looksLikeEntity(splitName(m[1]).name); };
+    // 種類の見出し（「# 登場人物」）か。項目の中の見出し（「## ▸ 〜」「## 能力」「### 〜」）は数えない
+    const region = (i, open) => {
+      const t = L[i].trim(), m = /^(#{1,6})\s+(.+)$/.exec(t), x = cleanHead(m ? m[2] : t); if (!m) return t.length <= 30 && !/^([*\-・●•]|\d+[.)、])\s*/.test(t) && !/^【/.test(t) && BARE_HEAD.test(x) ? { lv: 2, k: kindOf(x) } : null;
+      let k = kindOf(x); const n = String(L[nextOf(i)] || '').trim(), br = /^【[^】]{1,40}】$/.test(n); if (!k && isTermHead(x) && (!open || br)) k = 'world';   // 「# 用語」
+      if (!k || /^[▸▶►]/.test(x) || (open && m[1].length >= 3)) return null;
+      if (open && INNER_HEAD.test(stripMarks(x).replace(/\s+/g, '')) && !br && !/[↔⇔]|<->/.test(n)) return null;
+      return { lv: m[1].length, k };
+    };
+    const marks = new Map(); let open = false, lvOk = 0; const stack = [];   // stack：いま中にいる見出し { lv, line（種類）, time（時点） }
+    const anc = lv => stack.filter(s => !lv || s.lv < lv);
+    for (let i = 0; i < L.length; i++) {
+      const t = L[i].trim(); if (!t) continue;
+      const mk = timeMark(t);
+      if (mk) {
+        const A = anc(mk.lv), inRel = A.length && A[A.length - 1].k === 'relations', free = !open || (mk.lv && mk.lv <= 2 && mk.lv === lvOk); let nx = '';
+        for (let j = nextOf(i), n = 0; j < L.length && n < 8; j = nextOf(j), n++) {
+          const u = L[j].trim(); if (/^【[^】]{1,40}】$/.test(u)) { nx = brName(u) ? 'name' : ''; break; }
+          if (parseRelation(bulletOff(u))) { if (inRel || mk.k === 'relations') nx = 'rel'; break; }
+          const r = region(j, open && mk.lv !== lvOk); if (r) { nx = r.k === 'skip' || r.k === 'highlights' || (mk.lv && /^#/.test(u) && r.lv < mk.lv) ? '' : 'kind'; break; }
+          if (/^#/.test(u)) { const m2 = timeMark(u); nx = mk.only && m2 && m2.only && m2.lv > mk.lv ? 'time' : ''; break; }
+          if (mk.keep && /^(foreshadow|progress)$/.test(mk.k)) { nx = 'text'; break; }
+          if (!free) break;
+        }
+        if (mk.keep && nx === 'kind') nx = ''; if (mk.title && !nx) nx = '';
+        if (nx) {
+          if (mk.lv) { while (stack.length && stack[stack.length - 1].lv >= mk.lv) stack.pop(); lvOk = mk.lv; }
+          const up = stack.filter(s => s.time).map(s => s.time), own = mk.tp.text; let tp = mk.tp;
+          if (up.length) { const j = up.concat(own).join(' '), sp = noteSpan(j); if (sp && sp.from === 0 && !rgBare(noteHalf(j).slice(sp.to))) tp = sp.tp; }   // 「# 1巻」の中の「## 1章」
+          if (nx === 'time') marks.set(i, { drop: true }); else marks.set(i, { mk, tp: Object.assign({}, tp, { text: tpWord(tp.text) }), nx, up: mk.mh && mk.lv ? stack.filter(s => s.k).map(s => s.line) : anc(0).filter(s => s.k).map(s => s.line) });
+          if (mk.lv) stack.push({ lv: mk.lv, time: mk.only ? own : '', k: mk.keep ? mk.k : '', line: L[i] }); open = false; continue;
+        }
+      }
+      if (brName(t)) { open = true; continue; }
+      const r = region(i, open); if (r) { while (stack.length && stack[stack.length - 1].lv >= r.lv) stack.pop(); stack.push({ lv: r.lv, k: r.k, line: L[i] }); open = false; if (marks.size) marks.set(i, { out: r.lv }); }
+    }
+    const ms = [...marks].filter(([, m]) => m.mk); if (!ms.length) return null;
+    // はじめの見出しより前：中身があれば、それも1つの時点（書いてなければ時点なし）。なければ、はじめの時点の文に付ける
+    const first = ms[0][0], pre = L.slice(0, first), q = parseText(pre.join('\n'), { part: true }), has = !!(q.items.length || q.relations.length || q.synopses.length || q.synopsis.story.length || q.foreshadow.length || q.progress.length), preTp = q.timepoint;
+    const key = tp => tp ? JSON.stringify([tp.part, tp.vol, tp.chap, tp.sub, tp.ep, tp.last, tp.start && [tp.start.part, tp.start.vol, tp.start.chap, tp.start.sub, tp.start.ep]]) : '', parts = [], by = new Map();
+    const partOf = tp => { const k = key(tp); if (!by.has(k)) { const p = { tp, L: [] }; by.set(k, p); parts.push(p); } return by.get(k); };
+    let cur = null, scope = 0, rest = pre; if (has) { partOf(preTp).L.push(...pre); rest = []; }
+    for (let i = first; i < L.length; i++) {
+      const m = marks.get(i); if (m && m.drop) continue;
+      if (m && m.mk) { cur = partOf(m.tp); scope = m.mk.lv || 7; cur.L.push(...rest, TM_CUT, ...m.up); rest = []; if (m.mk.keep) cur.L.push(L[i]); continue; }
+      if (m && preTp && m.out < scope) { cur = partOf(preTp); scope = 0; cur.L.push(TM_CUT); }   // 時点の見出しより上の段の見出し（「# 伏線」）：文ぜんたいの時点へ
+      cur.L.push(L[i]);
+    }
+    if (parts.length === 1 && !ms.some(([, m]) => m.mk.mh && !m.mk.keep && m.nx !== 'kind')) return null;   // 今までの読み方で読める
+    return parts.map(p => ({ tp: p.tp, text: p.L.join('\n') }));
+  }
+
   function parseText(text, opt) {
     opt = opt || {};
+    if (!opt.html && !opt.part) {   // 38.4
+      const ps = timeParts(text);
+      if (ps) {
+        const qs = ps.map(x => { const q = parseText(x.text, Object.assign({}, opt, { part: true })); q.timepoint = x.tp; if (q.alt) q.alt.timepoint = x.tp; return q; }); if (qs.length === 1) return qs[0];
+        const o = Object.assign(emptyParsed(), mergeParsed(qs)); o.timepoint = qs[0].timepoint; o.parts = qs; return o;
+      }
+    }
     const out = emptyParsed(), rp = pullRoutes(String(text || '').replace(/\r/g, '')); text = rp.rest; if (rp.blocks.length) out.routes = rp.blocks;
     worldFallback = '場所';
     const src0 = markTerms(String(text || '').replace(/^﻿/, '').replace(/\r/g, '')), src1 = opt.html ? src0 : joinOne(src0), src = opt.whole ? markInner(src1) : src1; if (opt.html) out.html = true;
@@ -569,6 +647,7 @@
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
       if (!line) continue;
+      if (line === TM_CUT) { setKind('none', null); kindLv = 0; memoTop = null; noteCur = null; jobSec = null; bagOwner = null; turn = null; inSec = false; triBlock = null; labRow = null; continue; }   // 38.4
       if (PG_LINE.test(line)) { noteCur = null; jobSec = null; bagOwner = null; continue; }
       if (jobSec && (jobSec.owner !== block || (jobSec.inner && line.includes('追記') && (noteHead(line) || {}).tp))) jobSec = null;
       if (jobSec) { const jm = line.match(/^(#{1,6})\s/); if ((jm && jm[1].length <= 2) || (/^【[^】]{1,40}】\s*$/.test(line) && !isSubBr(line))) jobSec = null; else { jobSec.lines.push(line); continue; } }
