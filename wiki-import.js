@@ -878,7 +878,7 @@
     try { return new TextDecoder('utf-8', { fatal: true }).decode(raw); } catch (e) {}
     try { return new TextDecoder('shift_jis').decode(raw); } catch (e) { return new TextDecoder('utf-8').decode(raw); }
   }
-  async function unzipAll(bytes) {
+  async function unzipAll(bytes, want) {
     let eocd = -1;
     for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) { if (u32(bytes, i) === 0x06054b50) { eocd = i; break; } }
     if (eocd < 0) throw new Error('zipではありません');
@@ -891,6 +891,7 @@
       const name = zipName(bytes.subarray(p + 46, p + 46 + nlen), flag & 0x800);
       p += 46 + nlen + xlen + clen;
       if (/\/$/.test(name) || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
+      if (want && !want(name)) { out.push({ name, data: null }); continue; }   // 38.3
       const start = loff + 30 + u16(bytes, loff + 26) + u16(bytes, loff + 28), raw = bytes.subarray(start, start + csize);
       let data = null;
       if (method === 0) data = raw;
@@ -2224,7 +2225,7 @@
       for (const a of it.aliases || []) if (a && a !== e.name && !(e.aliases || []).includes(a)) { (e.aliases = e.aliases || []).push(a); if (!created.includes(e)) updated.add(e); }
       const isNew = created.includes(e), nid = () => 'n_' + Date.now() + Math.random().toString(36).slice(2, 7);
       if (!isNew && o.recat && o.category && o.category !== e.category) { e.category = o.category; cats.add(o.category); updated.add(e); }   // 30.9：取り込みの一覧で、今ある項目の種類を変えた
-      const whole = !!opts.whole && !!it.full;   // 33：置きかえる。「【名前】」のまとまりがある項目だけ
+      const whole = !!opts.whole && !!it.full && !(opts.noWhole && opts.noWhole.has(e.name));   // 38.3：noWhole（前のファイルで置きかえたページ）。33：置きかえる。「【名前】」のまとまりがある項目だけ
       if (whole) {
         const w = wholeDone.get(e);
         if (w) { w.full += '\n\n' + it.full; e.basic = wholeBody(w.full, w.olds); }
@@ -2518,6 +2519,24 @@
     else items.push({ name, category: null, lines, aliases: [], pri: 2, notes, rawSecs: raws, full });
     return Object.assign({}, parsed, { items, memo: (parsed.memo || []).filter(m => !use.includes(m)) });
   }
+  // 38.3：何個ものファイルの読み取り結果を、確かめる画面で見せる1つにまとめる（入れるのは、ファイルごと）。同じ名前の項目は1つに。srcs：どのファイルにあったか（list の番号）、_k：図やあらすじの持ち主
+  function mergeParsed(list) {
+    const o = { items: [], relations: [], memo: [], foreshadow: [], progress: [], rawTop: [], fullTop: '', synopsis: { sub: '', story: [], points: [] }, synopses: [], figures: [], routes: [], zipImgs: [], zipSums: [], zipPins: [], images: [] }, by = new Map(), rel = new Set();
+    list.forEach((p, i) => {
+      if (!p) return; const own = x => Object.assign({}, x, { _k: i });
+      for (const it of p.items || []) {
+        const q = by.get(it.name); if (!q) { const c = Object.assign({}, it, { srcs: [i] }); by.set(it.name, c); o.items.push(c); continue; }
+        if (!q.srcs.includes(i)) q.srcs.push(i);
+        for (const k in it) { if (Array.isArray(it[k])) q[k] = (q[k] || []).concat(k === 'aliases' || k === 'from' ? it[k].filter(a => !(q[k] || []).includes(a)) : it[k]); else if (k === 'full' && it.full) q.full = q.full ? q.full + '\n\n' + it.full : it.full; else if (q[k] == null) q[k] = it[k]; }
+      }
+      for (const r of p.relations || []) { const k = [r.a, r.b, r.label].join('|'); if (!rel.has(k)) { rel.add(k); o.relations.push(r); } }
+      for (const k of ['memo', 'foreshadow', 'progress', 'rawTop', 'synopses', 'routes', 'zipPins']) o[k].push(...(p[k] || []));
+      for (const k of ['figures', 'zipImgs', 'zipSums']) o[k].push(...(p[k] || []).map(own));
+      if (p.fullTop) o.fullTop += (o.fullTop ? '\n\n' : '') + p.fullTop;
+      const s = p.synopsis || {}; if (s.sub) o.synopsis.sub = o.synopsis.sub || s.sub; o.synopsis.story.push(...(s.story || [])); o.synopsis.points.push(...(s.points || []));
+    });
+    return o;
+  }
   function memoTitles(parsed) {
     const t = [];
     if ((parsed.foreshadow || []).length) t.push(['伏線', parsed.foreshadow.length]);
@@ -2708,13 +2727,17 @@
     z.docs = z.docs.filter(d => !/^read[ _-]?me$/i.test(d.base));   // 30.10：README（ZIP の中身の説明）は、Wiki の文として読まない
     const pinDocs = z.docs.filter(isPinDoc); z.docs = z.docs.filter(d => !isPinDoc(d));
     const sums = z.docs.filter(isSumDoc), rest = z.docs.filter(d => !isSumDoc(d));
-    const rk = new Map(rest.map(d => [d, zipDocRank(d)]));   // 34.8
+    const isMd = d => /^(md|markdown)$/.test(d.ext), epName = d => d.ext === 'txt' && !/wiki|ウィキ/i.test(d.base) && (/^translation__/i.test(d.base) || /[0-9０-９一二三四五六七八九十]\s*(?:話|章)|^[0-9０-９]+$/.test(d.base)), hasMd = rest.some(d => isMd(d) && zipDocRank(d) < 20);
+    const rk = new Map(rest.map(d => [d, zipDocRank(d) + (hasMd && epName(d) ? 40 : 0)]));   // 34.8。38.3：.md の Wiki があるとき、「1話.txt」のような本文は、Wiki の文として選ばない
     rest.sort((a, b) => rk.get(a) - rk.get(b));
     const main = (pick && rest.find(d => d.path === pick)) || rest[0], more = (z.more || []).filter(d => !isSumDoc(d) && !isPinDoc(d) && !/^read[ _-]?me$/i.test(d.base));
-    let p;
-    if (!main) p = parseText('');
-    else if (main.ext === 'docx') { const r = await docxRead(main.data.buffer.slice(main.data.byteOffset, main.data.byteOffset + main.data.byteLength)); p = parseText(r.text); p.images = r.images; }
-    else p = readText(td.decode(main.data), main.name.toLowerCase());
+    const readDoc = async d => { if (d.ext !== 'docx') return readText(td.decode(d.data), d.name.toLowerCase()); const r = await docxRead(d.data.buffer.slice(d.data.byteOffset, d.data.byteOffset + d.data.byteLength)), q = parseText(r.text); q.images = r.images; return q; };
+    const p = main ? await readDoc(main) : parseText('');
+    if (main && !pick) {   // 38.3
+      const tier = d => rk.get(d) < 10 ? 0 : rk.get(d) < 20 ? 1 : 2, fam = d => isMd(d) || d.ext === 'txt' ? 'text' : d.ext, off = /旧|前の|古い|old|backup|控え|見本|sample|view|閲覧|見る用|preview|プレビュー/i, seen = new Set();
+      const on = rest.filter(d => { if (tier(d) > 1 || tier(d) !== tier(main) || fam(d) !== fam(main) || (d !== main && off.test(d.base))) return false; const k = d.path.replace(/\.[^.]+$/, ''); return !seen.has(k) && seen.add(k); });
+      if (on.length > 1) { p.zipAll = []; for (const d of rest.concat(more)) { let q = null; if (d !== main) { try { q = await readDoc(d); } catch (e) { continue; } } p.zipAll.push({ path: d.path, name: d.name, on: on.includes(d), p: q }); } }
+    }
     p.zipMain = main ? main.name : ''; p.zipPath = main ? main.path : ''; p.zipDocs = rest.concat(more).map(d => ({ path: d.path, name: d.name }));
     p.zipImgs = z.imgs;
     p.zipSums = sums.map(d => ({ name: d.name, text: td.decode(d.data) }));
@@ -2729,5 +2752,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { inlineMarks, tidyHeads, nobleRank, weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, boxToBody, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { mergeParsed, inlineMarks, tidyHeads, nobleRank, weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, boxToBody, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
 })(typeof window !== 'undefined' ? window : globalThis);
