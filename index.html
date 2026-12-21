@@ -3148,11 +3148,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.8（2026-12-22）</b><br>Wiki の取り込みで、ファイルをとても多く選んだときに速くなりました。iPhone で1000個を取り込んだとき、19秒ほどかかっていたのが4秒ほどになります。取り込んだ中身は前と同じです。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.7（2026-12-21）</b><br>Wiki の取り込みでも、ファイルをたくさん選んだときに速く読めるようになりました。iPhone で300個を選んだとき、5秒ほどかかっていたのが1秒ほどになります。読む間と取り込む間は、進んだ数が出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.6（2026-12-21）</b><br>ファイルをたくさん選んだときに、速く読めるようになりました。iPhone で1000話を選んだとき、16秒ほどかかっていたのが2秒ほどになります。時間がかかるときは、画面の下に読んでいる数が出ます。ふつうの名前のファイルを1つだけ選んだときも、1行目の「17話　題」を題にします。Drive の名前のファイルから作品を作ると、作品名が「translation__ep」になっていたのも直しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.5（2026-12-21）</b><br>「translation__ep-0017__r0001.txt」のような Drive の納品の名前のファイルを1つだけ取り込むと、題がファイルの名前のままになっていたのを直しました。1つだけでも何個も選んだときと同じように読み、題は1行目の「17話　題」になります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.4（2026-12-21）</b><br>Wiki の取り込みで、「# 20話時点」「## 第20話」のような時点の見出しを読めるようになりました。すぐ下に「【名前】」や「## 登場人物」があれば、その下はその時点の分として入ります。1つのファイルに時点がいくつかあるときは、時点ごとに分けて早い順に入れます。Word・HTML のファイルに画像と追記の両方があると、「取り込む」を押しても何も起きなかったのも直しました。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.3（2026-12-21）</b><br>ファイルの取り込みで、何個選んでも確かめる画面が1つになりました。話の順に並べて、まとめて入れます。ZIP のままでも選べるので、Drive からまとめてダウンロードしたものも、そのまま使えます。本文（.txt）と Wiki・あらすじ（.md）がまざっているときは、自動で分けます。Wiki の取り込みも何個でも選べて、時点の早い順に入れます。どちらも、すぐなら1回で元に戻せます。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -20681,13 +20681,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 if (many) { const g = out.querySelector('#wk-imp-go'); g.disabled = true; g.textContent = '取り込んでいます…'; await new Promise(r => setTimeout(r, 30)); }
                 const mine = (key, i, s) => { const x = (P[key] || [])[Number(i)]; return x && (!s || x._k === s.k) ? x : null; };
                 let runK = 0, runT = performance.now();   // 38.7：時間がかかるときは、ボタンに「取り込んでいます…　120 / 1000」
+                const qc = new Map(), qa = sel => { let r = qc.get(sel); if (!r) qc.set(sel, r = [...out.querySelectorAll(sel)]); return r; }, q1 = sel => qa(sel)[0] || null;   // 38.8：取り込む間、画面の欄は変わらない。探すのは1回だけ（ファイルが多いと、毎回全部の行から探して遅かった）
                 for (const s of run) { try {
                 if (many && run.length > 1 && performance.now() - runT > 500) { const g = out.querySelector('#wk-imp-go'); if (g) g.textContent = '取り込んでいます…　' + runK + ' / ' + run.length; runT = performance.now(); await new Promise(r => setTimeout(r, 0)); }
                 runK++;
                 if (s) parsed = s.q;
-                const atId = s ? s.at : out.querySelector('#wk-imp-at').value, ep = atId ? epNo(bk, atId) : 0, fromId = s ? s.from : out.querySelector('#wk-imp-from')?.value, fromEp = fromId ? epNo(bk, fromId) : 0;
+                const atId = s ? s.at : q1('#wk-imp-at').value, ep = atId ? epNo(bk, atId) : 0, fromId = s ? s.from : q1('#wk-imp-from')?.value, fromEp = fromId ? epNo(bk, fromId) : 0;
                 // 図：画像の棚に入れる（時点があれば「人物相関図（1巻 1章）」のように、時点ごとに分けて置く）
-                const figSel = [...out.querySelectorAll('.wk-imp-fig')].filter(cb => cb.checked).map(cb => mine('figures', cb.dataset.i, s)).filter(Boolean), figNames = [];
+                const figSel = [...qa('.wk-imp-fig')].filter(cb => cb.checked).map(cb => mine('figures', cb.dataset.i, s)).filter(Boolean), figNames = [];
                 if (figSel.length && window.ImgShelf) {
                     const lb = ep ? epLabel(bk, ep) : '', shelf = await ImgShelf.list(bookId);
                     for (const f of figSel) {
@@ -20698,22 +20699,22 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     }
                 }
                 let nImg = 0, nZsum = 0, zChap = null; const zPut = [];
-                if ((parsed.zipImgs || []).length && out.querySelector('#wk-imp-zimg')?.checked) for (const im of parsed.zipImgs) { try { if (await shelfPutImage(bookId, im.name, im.blob, { replace: true })) { nImg++; zPut.push(im.name); } } catch (e) {} }
-                { const zov = !!out.querySelector('#wk-imp-zsumover')?.checked;
-                  for (const cb of out.querySelectorAll('.wk-imp-zsum')) { if (!cb.checked) continue; const z = mine('zipSums', cb.dataset.i, s); if (!z) continue; const r = sumBulkParse(bk, z.text); sumBulkPlan(bk, r, zov); nZsum += sumBulkApply(bk, r); if (!zChap) { const c = r.items.find(it => it.kind === 'chap' || it.kind === 'vhead'); if (c) zChap = c.chap || { id: (vhTp(bk, parsed.timepoint) || {}).id || atId, get summary() { return { story: c.g.text || '' }; }, set summary(x) { c.g.text = x.story || ''; } }; } }
+                if ((parsed.zipImgs || []).length && q1('#wk-imp-zimg')?.checked) for (const im of parsed.zipImgs) { try { if (await shelfPutImage(bookId, im.name, im.blob, { replace: true })) { nImg++; zPut.push(im.name); } } catch (e) {} }
+                { const zov = !!q1('#wk-imp-zsumover')?.checked;
+                  for (const cb of qa('.wk-imp-zsum')) { if (!cb.checked) continue; const z = mine('zipSums', cb.dataset.i, s); if (!z) continue; const r = sumBulkParse(bk, z.text); sumBulkPlan(bk, r, zov); nZsum += sumBulkApply(bk, r); if (!zChap) { const c = r.items.find(it => it.kind === 'chap' || it.kind === 'vhead'); if (c) zChap = c.chap || { id: (vhTp(bk, parsed.timepoint) || {}).id || atId, get summary() { return { story: c.g.text || '' }; }, set summary(x) { c.g.text = x.story || ''; } }; } }
                   if (nZsum) { save(); try { renderDetailAccordion(); } catch (e) {} } }
                 if ((parsed.images || []).length) { const r = await importImagesTo(bookId, { items: parsed.items, synopsis: parsed.synopsis, synopses: parsed.synopses, memo: parsed.memo, rawTop: parsed.rawTop || [], fullTop: parsed.fullTop || '' }, parsed.images, (parsed.srcName || '取り込み').replace(/\.[^.]+$/, '')); parsed = Object.assign({}, parsed, r.obj); nImg = r.n; }
                 const pv = s ? P.pv : WikiImport.previewItems(parsed, wikiEntries(bookId)), overrides = {}; if (!s || s === run[0]) wikiImpLearn(bookId, out, pv, s ? P : parsed);
-                out.querySelectorAll('.wk-imp-on').forEach(cb => { const x = pv[Number(cb.dataset.i)]; if (!x) return; const s = out.querySelector('.wk-imp-cat[data-i="' + cb.dataset.i + '"]'); overrides[x.name] = { skip: !cb.checked, category: s ? s.value : x.category, recat: !!s && !x.isNew && s.value !== x.category, replace: [...out.querySelectorAll('.wk-imp-rep[data-i="' + cb.dataset.i + '"]')].filter(c => c.checked).map(c => c.dataset.t).filter(t => !s || !(repDone.get(x.name) || new Set()).has(t)) }; });   // 前のファイルで入れかえた見出しは、あとのファイルでは足す
-                const memoSkip = new Set([...out.querySelectorAll('.wk-imp-memo')].filter(cb => !cb.checked).map(cb => cb.dataset.t));
-                { const toId = out.querySelector('#wk-imp-to')?.value, to = toId && wikiEntries(bookId).find(x => x.id === toId); if (to) { parsed = WikiImport.memoToItem(parsed, to.name, memoSkip); const rp = [...out.querySelectorAll('.wk-imp-rep[data-i="to"]')].filter(c => c.checked).map(c => c.dataset.t); if (rp.length) overrides[to.name] = Object.assign({}, overrides[to.name], { replace: rp }); } }   // 選んだページへ
+                qa('.wk-imp-on').forEach(cb => { const x = pv[Number(cb.dataset.i)]; if (!x) return; const s = q1('.wk-imp-cat[data-i="' + cb.dataset.i + '"]'); overrides[x.name] = { skip: !cb.checked, category: s ? s.value : x.category, recat: !!s && !x.isNew && s.value !== x.category, replace: [...qa('.wk-imp-rep[data-i="' + cb.dataset.i + '"]')].filter(c => c.checked).map(c => c.dataset.t).filter(t => !s || !(repDone.get(x.name) || new Set()).has(t)) }; });   // 前のファイルで入れかえた見出しは、あとのファイルでは足す
+                const memoSkip = new Set([...qa('.wk-imp-memo')].filter(cb => !cb.checked).map(cb => cb.dataset.t));
+                { const toId = q1('#wk-imp-to')?.value, to = toId && wikiEntries(bookId).find(x => x.id === toId); if (to) { parsed = WikiImport.memoToItem(parsed, to.name, memoSkip); const rp = [...qa('.wk-imp-rep[data-i="to"]')].filter(c => c.checked).map(c => c.dataset.t); if (rp.length) overrides[to.name] = Object.assign({}, overrides[to.name], { replace: rp }); } }   // 選んだページへ
                 // 34.18：ルートの進み → 「システムの記録」
-                let rmN = 0; if ((parsed.routes || []).length && out.querySelector('#wk-imp-rm')?.checked) { const was = fateRaw(bookId, 'sys'), t = rmTake(was, parsed.routes, ep ? fateMark(ep) : ''); if (t !== was && wikiStoryPut(bookId, { sys: t }) !== false) rmN = parsed.routes.filter(b => b.name).length || 1; if (out.querySelector('#wk-imp-rmtop')?.checked) rmTopPut(bookId); }
-                const whole = !!out.querySelector('#wk-imp-whole')?.checked, keepNotes = !out.querySelector('#wk-imp-delnotes')?.checked, before = wikiEntries(bookId);   /* 33：置きかえる */
+                let rmN = 0; if ((parsed.routes || []).length && q1('#wk-imp-rm')?.checked) { const was = fateRaw(bookId, 'sys'), t = rmTake(was, parsed.routes, ep ? fateMark(ep) : ''); if (t !== was && wikiStoryPut(bookId, { sys: t }) !== false) rmN = parsed.routes.filter(b => b.name).length || 1; if (q1('#wk-imp-rmtop')?.checked) rmTopPut(bookId); }
+                const whole = !!q1('#wk-imp-whole')?.checked, keepNotes = !q1('#wk-imp-delnotes')?.checked, before = wikiEntries(bookId);   /* 33：置きかえる */
                 if (s && whole && s.b && done.size) parsed = Object.assign({}, parsed, { items: parsed.items.map(it => done.has(it.name) ? s.b.items.find(x => x.name === it.name) || it : it) });   // 前のファイルで置きかえたページ：足すときの読み方で
                 if (s) for (const it of parsed.items) { const q = overrides[it.name]; if (q && q.replace.length) { const has = WikiImport.sameSecsFor(parsed, before, it.name).filter(t => q.replace.includes(t)); if (has.length) repDone.set(it.name, new Set([...(repDone.get(it.name) || []), ...has])); } }
                 if (s && whole && parsed.relations.length) { later.push({ rel: parsed.relations, ep, overrides }); parsed = Object.assign({}, parsed, { relations: [] }); }   // 置きかえるとき：関係は、全部のファイルの置きかえが済んでから入れる（先に入れた行が、あとの置きかえで消えないように）
-                const res = WikiImport.applyPlan(parsed, { whole, noWhole: s ? done : null, keepNotes, existing: before, bookTitle: bk.title || '作品', newId: () => 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), ep, overrides, memoSkip, figureNames: figNames, from: epPair(fromEp, ep).ep === ep ? epPair(fromEp, ep).from || 0 : 0, fromOne: !!parsed.timepoint && !parsed.timepoint.start, epOf: (tp, first) => { const id = chapOf(tp, first); return id ? epNo(bk, id) : 0; }, normMarks: t => epMarkNorm(bk, t), labelOf: n => epLabel(bk, n) });
+                const res = WikiImport.applyPlan(parsed, { whole, noWhole: s ? done : null, keepNotes, existing: before, bookTitle: bk.title || '作品', newId: () => 'w_' + Date.now() + Math.random().toString(36).slice(2, 7), ep, overrides, memoSkip, figureNames: figNames, from: epPair(fromEp, ep).ep === ep ? epPair(fromEp, ep).from || 0 : 0, fromOne: !!parsed.timepoint && !parsed.timepoint.start, epOf: (tp, first) => { const id = chapOf(tp, first); return id ? epNo(bk, id) : 0; }, normMarks: t => epMarkNorm(bk, t), labelOf: (M => n => { if (!M.has(n)) M.set(n, epLabel(bk, n)); return M.get(n); })(new Map()) });   // 38.8：話の名前は、このファイルの間は覚えておく（毎回、全部の話を数え直していた）
                 for (const c of res.cats) if (c && !wikiCats().includes(c)) wikiAddCat(c);
                 if (s) { for (const n of (res.replaced || []).concat(whole ? res.created : [])) done.add(n); } else undoable = !!(res.replaced || []).length && wikiImpUndoSave(bookId, before, res.entries, res.replaced);
                 if (!whole) { const was = new Map(before.map(x => [x.id, x.basic])); res.entries = res.entries.map(x => { const o = was.get(x.id), t = o && o !== x.basic && WIKI_PG_Q.test(o) ? wikiPgTail(o, x.basic) : x.basic; return t === x.basic ? x : { ...x, basic: t }; }); }   // 34.7：新しくできた見出しは、1ページ目へ
@@ -20721,12 +20722,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 try { wikiSyncTextRels(bookId); } catch (x) {}   // 本文の「人間関係」の行から、関係を作り直す
                 // あらすじ：時点の話・章の「一行」「あらすじ」「ポイント」へ
                 let synDone = false;
-                const synCb = out.querySelector('#wk-imp-syn');
+                const synCb = q1('#wk-imp-syn');
                 if (synCb && synCb.checked && atId) {
                     const hit = getFlatChapters(bk).find(x => x.chap.id === atId), hx = vhTp(bk, parsed.timepoint);
-                    if (hx && hx.g && hx.id === atId) { const sy = parsed.synopsis; synDone = vhPutSyn(hx.g, { sub: sy.sub, story: sy.story.join('\n\n'), points: sy.points.join('\n') }, !!out.querySelector('#wk-imp-synover')?.checked); if (synDone) save(); }
+                    if (hx && hx.g && hx.id === atId) { const sy = parsed.synopsis; synDone = vhPutSyn(hx.g, { sub: sy.sub, story: sy.story.join('\n\n'), points: sy.points.join('\n') }, !!q1('#wk-imp-synover')?.checked); if (synDone) save(); }
                     else if (hit) {
-                        const over = !!out.querySelector('#wk-imp-synover')?.checked, syn = parsed.synopsis, s = Object.assign({}, hit.chap.summary || {});
+                        const over = !!q1('#wk-imp-synover')?.checked, syn = parsed.synopsis, s = Object.assign({}, hit.chap.summary || {});
                         const put = (k, v) => { if (v && (over || !s[k])) { s[k] = v; synDone = true; } };
                         put('sub', syn.sub); put('story', syn.story.join('\n\n')); put('points', syn.points.join('\n'));
                         if (synDone) { hit.chap.summary = s; save(); }
@@ -20734,9 +20735,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 }
                 // 時点ごとのあらすじ（「あらすじ　1巻 CHAPTER 2時点」）：それぞれの章へ
                 let synN = 0; const synMiss = [];
-                const synsCb = out.querySelector('#wk-imp-syns');
+                const synsCb = q1('#wk-imp-syns');
                 if (synsCb && synsCb.checked) {
-                    const over = !!out.querySelector('#wk-imp-synover')?.checked, flc = getFlatChapters(bk);
+                    const over = !!q1('#wk-imp-synover')?.checked, flc = getFlatChapters(bk);
                     for (const sy of parsed.synopses || []) {
                         const id = chapOf(sy.tp), hit = id && flc.find(x => x.chap.id === id); if (!hit) { synMiss.push(sy.tpText); continue; }
                         const hx = vhTp(bk, sy.tp); if (hx && hx.g) { if (vhPutSyn(hx.g, { sub: sy.sub, story: sy.story.join('\n\n'), points: sy.points.join('\n'), memo: sy.memo.join('\n') }, over)) synN++; continue; }
@@ -20750,7 +20751,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 // ZIP の図：Wiki にもあらすじにも出ていない図を、その章（ZIP のあらすじの章。なければ時点の章）のあらすじの終わりに並べる
                 let nZfig = 0, nZwk = 0;
                 // 30.10：図ごとに選んだ入れ先（章のあらすじ・Wikiのページ）。選んだ図は、下の「まとめて」には入れない
-                const zTo = new Map(); out.querySelectorAll('.wk-imp-zto').forEach(sl => { const im = mine('zipImgs', sl.dataset.i, s); if (im && sl.value && zPut.includes(im.name)) zTo.set(im.name, sl.value); });
+                const zTo = new Map(); qa('.wk-imp-zto').forEach(sl => { const im = mine('zipImgs', sl.dataset.i, s); if (im && sl.value && zPut.includes(im.name)) zTo.set(im.name, sl.value); });
                 if (zTo.size) {
                     const by = new Map(); for (const [nm, v] of zTo) { if (v === 'none') continue; if (!by.has(v)) by.set(v, []); by.get(v).push(nm); }
                     let chN = 0;
@@ -20760,14 +20761,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     }
                     if (chN) { save(); try { renderDetailAccordion(); } catch (e) {} }
                 }
-                if (zPut.some(nm => !zTo.has(nm)) && out.querySelector('#wk-imp-zfig')?.checked) {
+                if (zPut.some(nm => !zTo.has(nm)) && q1('#wk-imp-zfig')?.checked) {
                     const tgt = zChap || (atId ? (getFlatChapters(bk).find(x => x.chap.id === atId) || {}).chap : null);
                     if (tgt) { const k = sumAddFigs(bookId, bk, tgt, zPut.filter(nm => !zTo.has(nm))); nZfig += k; if (k) { save(); try { renderDetailAccordion(); } catch (e) {} } }
                 }
                 // ZIP の図：「地図にも」の図を、地図の一覧に入れる（画像の棚に入った図だけ）
                 let nZmap = 0, nZpin = 0;
                 if (zPut.length) {
-                    const want = [...out.querySelectorAll('.wk-imp-zmap')].filter(cb => cb.checked).map(cb => mine('zipImgs', cb.dataset.i, s)).filter(im => im && zPut.includes(im.name));
+                    const want = [...qa('.wk-imp-zmap')].filter(cb => cb.checked).map(cb => mine('zipImgs', cb.dataset.i, s)).filter(im => im && zPut.includes(im.name));
                     if (want.length) { try { const r = await wikiMapsFromFigs(bookId, bk, want, ep || (zChap ? epNo(bk, zChap.id) : 0), parsed.zipPins || [], (parsed.zipImgs || []).map(x => x.name)); nZmap = r.maps; nZpin = r.pins; } catch (e) {} }
                 }
                 for (const n of res.created) T.c.add(n); for (const n of res.updated) if (!T.c.has(n)) T.u.add(n); for (const n of res.replaced || []) if (!T.r.includes(n)) T.r.push(n);
@@ -21784,8 +21785,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.7';
-        const APP_BUILD = '20261221221945';
+        const APP_VERSION = '38.8';
+        const APP_BUILD = '20261222070105';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
