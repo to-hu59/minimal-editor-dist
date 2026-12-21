@@ -2796,32 +2796,53 @@
     return out;
   }
 
+  // 38.9：照合メモ・試験や検品の記録（Wiki の文ではない）・確定版・読書解説の見分け
+  const DOC_META = /review|照合|試験|検品|監査|audit/i, DOC_VIEW = /view[ _-]?only|preview|閲覧|見る用|プレビュー/i, DOC_FINAL = /(?:^|[^a-z])final(?:[^a-z]|$)|(?:^|[^未不])確定|最終版|完成版/i;
+  const docFinal = b => DOC_FINAL.test(String(b || ''));
+  // 名前の範囲（wiki_delta__range-ep-0011--ep-0020__r0001 → range-ep-0011--ep-0020）。この形でなければ ''
+  const docUnit = b => { const s = String(b || '').split('__'); return s.length >= 2 && /^(range-|vol-?\d|ch-?\d|ep-?\d)/i.test(s[1]) ? s[1].toLowerCase() : ''; };
+  // 外すわけ（名前だけで決める）。なければ ''。old：旧・控えなども見る（ZIP の中）
+  const docWhy = (b, old) => { b = String(b || ''); return DOC_VIEW.test(b) && old ? '閲覧用' : DOC_META.test(b) ? (/試験|検品/.test(b) ? '試験・検品の記録' : '照合メモ') : old && /旧|前の|古い|old|backup|控え|見本|sample/i.test(b) ? '前の版・控え' : ''; };
+  // 読書解説のファイル → その話の「メモ」へ入れる形（■20話 / メモ：…）。範囲の名前なら、範囲の終わりの話
+  const isExplName = b => /^reading_explanation__|読書解説/i.test(String(b || ''));
+  function explText(b, text) {
+    let u = docUnit(b); const r = /^range-(.+?)--(.+)$/i.exec(u); if (r) u = r[2];
+    const x = /^(?:vol-?(\d+))?(?:-?ch-?(\d+))?(?:-?ep-?(\d+))?$/i.exec(u), m = String(b || '').match(/(\d{1,4})\s*話/g);
+    const lb = x && (x[1] || x[2] || x[3]) ? [x[1] && Number(x[1]) + '巻', x[2] && Number(x[2]) + '章', x[3] && Number(x[3]) + '話'].filter(Boolean).join(' ') : m ? Number(m[m.length - 1].replace(/\D/g, '')) + '話' : '';
+    text = String(text || '').replace(/^\uFEFF/, '').trim(); return lb ? '■' + lb + '\nメモ：' + text + '\n' : text;
+  }
   // ZIP の文書の、読む順。名前に wiki がある → 「【名前】」の行がある文 → 今までの順。見るための HTML は、いちばん後ろ
   function zipDocRank(d) {
     const tx = /^(txt|md|markdown)$/.test(d.ext), i = ['txt', 'md', 'markdown', 'json', 'docx', 'html', 'htm'].indexOf(d.ext);
-    if (/wiki|ウィキ/i.test(d.base) && !/(prompt|プロンプト|説明|使い方|書き方)/i.test(d.base)) return i;
-    if (tx && !/^(fate|system|progress|運命|システム|進み具合|目次|index)/i.test(d.base)) { const n = (new TextDecoder('utf-8').decode(d.data.subarray(0, 60000)).match(/^\s*【(?!\s*\d+\s*[PＰ])(?!あらすじ|ポイント|一行|メモ|今回|要点|感想)[^】\n]{1,24}】\s*$/gm) || []).length; if (n) return 10 + i; }
+    if (/wiki|ウィキ/i.test(d.base) && !/(prompt|プロンプト|説明|使い方|書き方)/i.test(d.base) && !DOC_META.test(d.base)) return i;   // 38.9：照合メモ（wiki_review）は Wiki の文にしない
+    if (tx && !/^(fate|system|progress|運命|システム|進み具合|目次|index)/i.test(d.base) && !DOC_META.test(d.base)) { const n = (new TextDecoder('utf-8').decode(d.data.subarray(0, 60000)).match(/^\s*【(?!\s*\d+\s*[PＰ])(?!あらすじ|ポイント|一行|メモ|今回|要点|感想)[^】\n]{1,24}】\s*$/gm) || []).length; if (n) return 10 + i; }
     return 20 + ['html', 'htm', 'docx', 'json', 'md', 'markdown', 'txt'].indexOf(d.ext) + (/^html?$/.test(d.ext) && /(view[ _-]?only|preview|閲覧|見る用|プレビュー)/i.test(d.base) ? 20 : 0);
   }
   async function readZip(buf, pick) {
     const z = await zipBundle(buf, pick), td = new TextDecoder('utf-8');
     z.docs = z.docs.filter(d => !/^read[ _-]?me$/i.test(d.base));   // 30.10：README（ZIP の中身の説明）は、Wiki の文として読まない
     const pinDocs = z.docs.filter(isPinDoc); z.docs = z.docs.filter(d => !isPinDoc(d));
-    const sums = z.docs.filter(isSumDoc), rest = z.docs.filter(d => !isSumDoc(d));
+    const isExpl = d => /^(md|markdown|txt)$/.test(d.ext) && isExplName(d.base);   // 38.9：読書解説 → あらすじのメモ欄へ
+    const sums = z.docs.filter(d => isSumDoc(d) && !isExpl(d)), expl = z.docs.filter(isExpl), rest = z.docs.filter(d => !isSumDoc(d) && !isExpl(d));
     const isMd = d => /^(md|markdown)$/.test(d.ext), epName = d => d.ext === 'txt' && !/wiki|ウィキ/i.test(d.base) && (/^translation__/i.test(d.base) || /[0-9０-９一二三四五六七八九十]\s*(?:話|章)|^[0-9０-９]+$/.test(d.base)), hasMd = rest.some(d => isMd(d) && zipDocRank(d) < 20);
     const rk = new Map(rest.map(d => [d, zipDocRank(d) + (hasMd && epName(d) ? 40 : 0)]));   // 34.8。38.3：.md の Wiki があるとき、「1話.txt」のような本文は、Wiki の文として選ばない
     rest.sort((a, b) => rk.get(a) - rk.get(b));
-    const main = (pick && rest.find(d => d.path === pick)) || rest[0], more = (z.more || []).filter(d => !isSumDoc(d) && !isPinDoc(d) && !/^read[ _-]?me$/i.test(d.base));
+    let main = (pick && rest.find(d => d.path === pick)) || rest[0]; const more = (z.more || []).filter(d => !isSumDoc(d) && !isPinDoc(d) && !isExpl(d) && !/^read[ _-]?me$/i.test(d.base));
     const readDoc = async d => { if (d.ext !== 'docx') return readText(td.decode(d.data), d.name.toLowerCase()); const r = await docxRead(d.data.buffer.slice(d.data.byteOffset, d.data.byteOffset + d.data.byteLength)), q = parseText(r.text); q.images = r.images; return q; };
-    const p = main ? await readDoc(main) : parseText('');
+    let on = null; const why = new Map();
     if (main && !pick) {   // 38.3
       const tier = d => rk.get(d) < 10 ? 0 : rk.get(d) < 20 ? 1 : 2, fam = d => isMd(d) || d.ext === 'txt' ? 'text' : d.ext, off = /旧|前の|古い|old|backup|控え|見本|sample|view|閲覧|見る用|preview|プレビュー/i, seen = new Set();
-      const on = rest.filter(d => { if (tier(d) > 1 || tier(d) !== tier(main) || fam(d) !== fam(main) || (d !== main && off.test(d.base))) return false; const k = d.path.replace(/\.[^.]+$/, ''); return !seen.has(k) && seen.add(k); });
-      if (on.length > 1) { p.zipAll = []; for (const d of rest.concat(more)) { let q = null; if (d !== main) { try { q = await readDoc(d); } catch (e) { continue; } } p.zipAll.push({ path: d.path, name: d.name, on: on.includes(d), p: q }); } }
+      on = rest.filter(d => { if (tier(d) > 1 || tier(d) !== tier(main) || fam(d) !== fam(main) || (d !== main && off.test(d.base))) return false; const k = d.path.replace(/\.[^.]+$/, ''); return !seen.has(k) && seen.add(k); });
+      // 38.9：確定版があれば、同じ範囲の下書き（候補・前の原稿）は、はじめは外す。確定版を、はじめに読む文にする
+      const key = d => d.path.replace(/[^/]*$/, '') + '|' + docUnit(d.base), fin = on.filter(d => docFinal(d.base) && docUnit(d.base)), ks = new Set(fin.map(key));
+      if (fin.length) { for (const d of on) if (!docFinal(d.base) && ks.has(key(d))) why.set(d, '確定版があるので外しました'); on = on.filter(d => !why.has(d)); if (!on.includes(main)) main = fin[0]; }
+      for (const d of rest.concat(more)) if (!on.includes(d) && !why.has(d)) { const t = docWhy(d.base, true); if (t) why.set(d, t); }
     }
+    const p = main ? await readDoc(main) : parseText('');
+    if (on && (on.length > 1 || (on.length && [...why.values()].some(t => /確定版|照合|試験/.test(t))))) { p.zipAll = []; for (const d of rest.concat(more)) { let q = null; if (d !== main) { try { q = await readDoc(d); } catch (e) { continue; } } p.zipAll.push({ path: d.path, name: d.name, on: on.includes(d), why: on.includes(d) ? '' : why.get(d) || '', p: q }); } }   // 38.9：外したわけ。確定版・照合メモ・試験の記録で外したときは、入れるのが1つでも一覧にする（閲覧用・控えだけなら、今までどおり）
     p.zipMain = main ? main.name : ''; p.zipPath = main ? main.path : ''; p.zipDocs = rest.concat(more).map(d => ({ path: d.path, name: d.name }));
     p.zipImgs = z.imgs;
-    p.zipSums = sums.map(d => ({ name: d.name, text: td.decode(d.data) }));
+    p.zipSums = sums.map(d => ({ name: d.name, text: td.decode(d.data) })).concat(expl.map(d => ({ name: d.name, text: explText(d.base, td.decode(d.data)), off: true, why: '読書解説' })));
     p.zipPins = []; p.zipPinDocs = pinDocs.map(d => d.name);
     for (const d of pinDocs) p.zipPins.push(...parsePinDoc(td.decode(d.data)));
     return p;
@@ -2833,5 +2854,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { mergeParsed, inlineMarks, tidyHeads, nobleRank, weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, boxToBody, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne };
+  global.WikiImport = { mergeParsed, inlineMarks, tidyHeads, nobleRank, weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, boxToBody, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne, docFinal, docUnit, docWhy, isExplName, explText };
 })(typeof window !== 'undefined' ? window : globalThis);
