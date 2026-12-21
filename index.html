@@ -3148,11 +3148,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.6（2026-12-21）</b><br>ファイルをたくさん選んだときに、速く読めるようになりました。iPhone で1000話を選んだとき、16秒ほどかかっていたのが2秒ほどになります。時間がかかるときは、画面の下に読んでいる数が出ます。ふつうの名前のファイルを1つだけ選んだときも、1行目の「17話　題」を題にします。Drive の名前のファイルから作品を作ると、作品名が「translation__ep」になっていたのも直しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.5（2026-12-21）</b><br>「translation__ep-0017__r0001.txt」のような Drive の納品の名前のファイルを1つだけ取り込むと、題がファイルの名前のままになっていたのを直しました。1つだけでも何個も選んだときと同じように読み、題は1行目の「17話　題」になります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.4（2026-12-21）</b><br>Wiki の取り込みで、「# 20話時点」「## 第20話」のような時点の見出しを読めるようになりました。すぐ下に「【名前】」や「## 登場人物」があれば、その下はその時点の分として入ります。1つのファイルに時点がいくつかあるときは、時点ごとに分けて早い順に入れます。Word・HTML のファイルに画像と追記の両方があると、「取り込む」を押しても何も起きなかったのも直しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.3（2026-12-21）</b><br>ファイルの取り込みで、何個選んでも確かめる画面が1つになりました。話の順に並べて、まとめて入れます。ZIP のままでも選べるので、Drive からまとめてダウンロードしたものも、そのまま使えます。本文（.txt）と Wiki・あらすじ（.md）がまざっているときは、自動で分けます。Wiki の取り込みも何個でも選べて、時点の早い順に入れます。どちらも、すぐなら1回で元に戻せます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.2（2026-12-18）</b><br>Wiki の取り込みで、見出しの中が「○話〜」の小見出しに細かく分かれないようにしました。1つの一覧になり、話数は行の右に付きます。もう分かれているページは、ページの下の案内から直せます。ほかのページもまとめて直せて、元に戻せます。ステータスや装備のような、値が変わる欄はそのままです。目次では、巻の中の章が30をこえると30章ごとにたたみます。巻は、前に読んだ巻だけが開きます。閉じた巻に章を足すと、その巻が開きます。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.1（2026-12-16）</b><br>話・章・巻の題を、まとめて入れたり直したりできるようにしました。「追加」の「題をまとめて入れる・直す」か、部・巻・章の「⋮」から開きます。一覧で打つ・貼り付けで入れる・番号の形をそろえる、の3つがあり、変わるのは題だけです。目次の話・巻・章を長押しすると、まとめて選んで、題を直すか消せます。前に長押しで出ていたメニューは「⋮」から開きます。消す前に中身と字数が出て、アプリを閉じるまでは元に戻せます。話の番号がずれるときは、Wiki の「○話から」も同じ話を指すように直せます。題だけの一覧を貼って「上書きする」を選ぶと本文が消えていたのと、「まとめて作る」で同じ番号の話が二重にできていたのを直しました。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -8373,14 +8373,23 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // 選んだファイルを開く。ZIP は中のファイルに分ける（Drive でいくつか選んでダウンロードすると、ZIP になる）
         async function impUnpack(files) {
-            const L = [], bad = [], skip = [];
-            const add = async (file, path) => { const name = path.split('/').pop(), ext = ((name.match(/\.([^.]+)$/) || [])[1] || '').toLowerCase(); try { L.push({ name, base: name.replace(/\.[^.]+$/, '').trim(), ext, dir: path.split('/').slice(0, -1).join('/'), file, lines: await fileToLines(file) }); } catch (err) { bad.push([name, err.code === 'doc' ? '古い形式の .doc は読めません。.docx にしてください' : '読めませんでした']); } };
+            const L = [], bad = [], skip = [], jobs = [], prog = impProgress();   // 38.6：16個ずつまとめて開く（iPhone の Safari は1つずつだと、1000個で15秒かかった）。並びは選んだ順のまま
+            const add = (file, path) => jobs.push(async () => { const name = path.split('/').pop(), ext = ((name.match(/\.([^.]+)$/) || [])[1] || '').toLowerCase(); try { return { ok: { name, base: name.replace(/\.[^.]+$/, '').trim(), ext, dir: path.split('/').slice(0, -1).join('/'), file, lines: await fileToLines(file) } }; } catch (err) { return { bad: [name, err.code === 'doc' ? '古い形式の .doc は読めません。.docx にしてください' : '読めませんでした'] }; } });
             for (const f of files) {
-                if (!/\.zip$/i.test(f.name)) { await add(f, f.name); continue; }
-                try { const TX = /\.(txt|md|markdown|docx?|html?)$/i; for (const e of await WikiImport.unzipAll(new Uint8Array(await f.arrayBuffer()), n => TX.test(n))) { const n = e.name.split('/').pop(); if (TX.test(n) && e.data) await add(new File([e.data], n), e.name); else skip.push(n); } }
+                if (!/\.zip$/i.test(f.name)) { add(f, f.name); continue; }
+                prog('ZIP を開いています');
+                try { const TX = /\.(txt|md|markdown|docx?|html?)$/i; for (const e of await WikiImport.unzipAll(new Uint8Array(await f.arrayBuffer()), n => TX.test(n))) { const n = e.name.split('/').pop(); if (TX.test(n) && e.data) add(new File([e.data], n), e.name); else skip.push(n); } }
                 catch (err) { bad.push([f.name, 'ZIP を開けませんでした']); }
             }
+            try { for (let i = 0; i < jobs.length; i += 16) { prog('ファイルを読んでいます　' + i + ' / ' + jobs.length); for (const r of await Promise.all(jobs.slice(i, i + 16).map(j => j()))) { if (r.ok) L.push(r.ok); else bad.push(r.bad); } } }
+            finally { prog(null); }
             return { L, bad, skip };
+        }
+        // 38.6：0.4秒より長くかかるときだけ、画面の下に進み具合を出す。prog(null) で消す
+        function impProgress() {
+            let el = null, last = '', on = false; const tm = setTimeout(() => { on = true; show(); }, 400);
+            const show = () => { if (!on || !last) return; if (!el) { el = document.createElement('div'); el.id = 'imp-reading'; el.setAttribute('role', 'status'); el.className = 'fixed bottom-14 left-1/2 -translate-x-1/2 bg-softText/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xl'; el.style.cssText = 'z-index:100010;pointer-events:none;white-space:nowrap'; document.body.appendChild(el); } el.textContent = last; };
+            return msg => { if (msg === null) { clearTimeout(tm); on = false; if (el) el.remove(); el = null; return; } last = msg; show(); };
         }
         // 本文か、Wiki か、あらすじか。本文の .txt があるときは、.md を本文に入れない
         function impKinds(L) {
@@ -8425,6 +8434,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (!a) { if (b && !b.rest && /[ぁ-んァ-ヶ一-龠]/.test(f.title)) c.title = hd + '　' + f.title; else c.title = hd; c.noNum = false; drop(); return; }
             if (!b || a.n !== b.n || !epSameUnit(a, b)) return;
             if (b.rest && !a.rest) { c.title = hd; drop(); } else if (!b.rest || nz(a.rest).includes(nz(b.rest))) drop();
+        }
+        // 38.6：1つだけ選んだときも、1話だけのファイルの1行目が「17話　題」なら題に使い、本文から外す（何個も選んだときと同じ）。名前に巻・章があるときは、さわらない
+        function impFirstOne(groups, fileTitle, mode) {
+            const cs = groups.flatMap(g => g.chaps); if (mode === 'single' || cs.length !== 1 || cs[0].title !== fileTitle) return;
+            const f = impNames([{ name: fileTitle, base: fileTitle, dir: '', lines: [] }])[0]; if (!f.volTok && !f.head) impFirstLine(cs[0], f);
         }
         function impParseMany(files, mode, ebook) {   // 何個ものファイルを、巻ごとの1つの一覧にする
             const useVol = ebook && mode !== 'flat', by = new Map(), out = [], recs = files.map(f => {
@@ -8552,7 +8566,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         + '<div style="padding:10px 16px 4px;color:#7a6a52">' + (ttlN ? '題を変える ' + ttlN + '話／' : '') + '中身を入れる ' + fillN + '話／新しく追加 ' + newN + '話</div>'
                         + '<div style="padding:8px 16px 14px;display:flex;gap:8px;justify-content:flex-end"><button type="button" id="ip-cancel" class="px-4 py-2 rounded-xl border border-woodBorder bg-white">やめる</button><button type="button" id="ip-go" class="px-4 py-2 rounded-xl text-white font-bold" style="background:#b8923f;opacity:' + (fillN + newN + ttlN || (toWiki && fwd().length) ? 1 : .45) + '"' + (fillN + newN + ttlN || (toWiki && fwd().length) ? '' : ' disabled') + '>' + (!(fillN + newN + ttlN) && toWiki && fwd().length ? 'Wiki の取り込みへ' : '取り込む') + '</button></div></div>';
                 };
-                const rebuild = () => { groups = opts.files ? impParseMany(impNames(opts.files.filter(f => f.body)), mode, ebook) : impMerge(impParse(lines, fileTitle, mode, ebook)); if (opts.fix) opts.fix(groups); impBuildPlan(part, groups); paint(); };
+                const rebuild = () => { groups = opts.files ? impParseMany(impNames(opts.files.filter(f => f.body)), mode, ebook) : impMerge(impParse(lines, fileTitle, mode, ebook)); if (opts.fix) opts.fix(groups, mode); impBuildPlan(part, groups); paint(); };
                 ov.addEventListener('change', e => {
                     const t = e.target;
                     if (t.id === 'ip-mode') { mode = t.value; rebuild(); return; }
@@ -8583,7 +8597,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 let lines;
                 try { lines = await fileToLines(file); }
                 catch (err) { toast(err.code === 'doc' ? '古い形式（.doc）は読めません。Wordで「名前を付けて保存」から、.docx にして、取り込んでください' : '「' + file.name + '」を読めませんでした'); continue; }
-                const fileTitle = file.name.replace(/\.[^/.]+$/, ''), plan = await importPlanDialog(part, file.name, lines, fileTitle);
+                const fileTitle = file.name.replace(/\.[^/.]+$/, ''), plan = await importPlanDialog(part, file.name, lines, fileTitle, { fix: (gs, mode) => impFirstOne(gs, fileTitle, mode) });
                 if (!plan) continue;
                 const go = () => impApply(part, plan.groups, plan.titleToo), r = part.formatType === 'ebook' ? vhKeepMarks(book, go) : go(); added += r.added; filled += r.filled; titled += r.titled; over = over || impOver(plan);
             }
@@ -21760,8 +21774,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.5';
-        const APP_BUILD = '20261221214233';
+        const APP_VERSION = '38.6';
+        const APP_BUILD = '20261221220322';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -26247,7 +26261,8 @@ function setupPaging(){
                     try { const parsed = JSON.parse(await jf.text()); if (window.backupPlanOf(parsed)) { window.importBackupParsed(parsed); return; } } catch (e) {}
                     toast('このファイルは、バックアップではないようです'); return;
                 }
-                const ti = document.getElementById('new-book-title'); if (!ti.value.trim()) ti.value = (files.length === 1 && impPlain(files[0].name.replace(/\.[^/.]+$/, '')) ? '新しい作品' : impCommon(files.filter(f => !isImageFile(f)).map(f => f.name.replace(/\.[^/.]+$/, '')))).replace(/[\s　_＿\-－・:：]+$/, '') || files[0].name.replace(/\.[^/.]+$/, '');
+                const ti = document.getElementById('new-book-title'); if (!ti.value.trim()) { const nm = files.filter(f => !isImageFile(f)).map(f => f.name.replace(/\.[^/.]+$/, '')), own = nm.filter(n => !impPlain(n.trim()) && !/^drive-download-\d/i.test(n));   // 38.6：Drive の名前には作品名がない
+                    ti.value = impCommon(own).replace(/[\s　_＿\-－・:：]+$/, '') || (own.length < nm.length ? '新しい作品' : own[0] || files[0].name.replace(/\.[^/.]+$/, '')); }
                 const nb = handleCreateNewBook({ noOpen: true }); if (!nb) return;
                 const r = await importFilesIntoPart(nb, nb.parts[0], files);
                 if (!r.added && !r.filled && !(r.rest || []).length) { state.books = state.books.filter(b => b.id !== nb.id); save(); renderShelf(); toast('取り込みをやめました（作品は、作りませんでした）'); return; }
