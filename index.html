@@ -3148,11 +3148,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.5（2026-12-21）</b><br>「translation__ep-0017__r0001.txt」のような Drive の納品の名前のファイルを1つだけ取り込むと、題がファイルの名前のままになっていたのを直しました。1つだけでも何個も選んだときと同じように読み、題は1行目の「17話　題」になります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.4（2026-12-21）</b><br>Wiki の取り込みで、「# 20話時点」「## 第20話」のような時点の見出しを読めるようになりました。すぐ下に「【名前】」や「## 登場人物」があれば、その下はその時点の分として入ります。1つのファイルに時点がいくつかあるときは、時点ごとに分けて早い順に入れます。Word・HTML のファイルに画像と追記の両方があると、「取り込む」を押しても何も起きなかったのも直しました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.3（2026-12-21）</b><br>ファイルの取り込みで、何個選んでも確かめる画面が1つになりました。話の順に並べて、まとめて入れます。ZIP のままでも選べるので、Drive からまとめてダウンロードしたものも、そのまま使えます。本文（.txt）と Wiki・あらすじ（.md）がまざっているときは、自動で分けます。Wiki の取り込みも何個でも選べて、時点の早い順に入れます。どちらも、すぐなら1回で元に戻せます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.2（2026-12-18）</b><br>Wiki の取り込みで、見出しの中が「○話〜」の小見出しに細かく分かれないようにしました。1つの一覧になり、話数は行の右に付きます。もう分かれているページは、ページの下の案内から直せます。ほかのページもまとめて直せて、元に戻せます。ステータスや装備のような、値が変わる欄はそのままです。目次では、巻の中の章が30をこえると30章ごとにたたみます。巻は、前に読んだ巻だけが開きます。閉じた巻に章を足すと、その巻が開きます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.1（2026-12-16）</b><br>話・章・巻の題を、まとめて入れたり直したりできるようにしました。「追加」の「題をまとめて入れる・直す」か、部・巻・章の「⋮」から開きます。一覧で打つ・貼り付けで入れる・番号の形をそろえる、の3つがあり、変わるのは題だけです。目次の話・巻・章を長押しすると、まとめて選んで、題を直すか消せます。前に長押しで出ていたメニューは「⋮」から開きます。消す前に中身と字数が出て、アプリを閉じるまでは元に戻せます。話の番号がずれるときは、Wiki の「○話から」も同じ話を指すように直せます。題だけの一覧を貼って「上書きする」を選ぶと本文が消えていたのと、「まとめて作る」で同じ番号の話が二重にできていたのを直しました。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38（2026-12-14）</b><br>大きな更新です。Wiki の地図に「移り変わり」を足しました。持ち主が変わった話と、新しく出た場所が、地図の上の帯に順に並びます。押すとその時点の地図に変わり、「▶ 順に見る」で、はじめから今の進捗まで順に送ります。その話で変わったピンには赤い輪と札が出て、下には国ごとの領地の数と増え減りが出ます。「人の足あと」も足しました。人物のページのプロフィールに居場所の行を書くと、通った順の番号と点線、今いる所が地図に出ます（3人まで）。人物のページの「地図で足あとを見る」からも開けます。TOP の「世界観・地図」には、主人公の今の居場所が出ます。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -8573,7 +8573,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             let added = 0, filled = 0, titled = 0, over = false, toastTail = '';
             const images = files.filter(isImageFile); files = files.filter(f => !isImageFile(f));
             if (images.length) { const chaps = await imagesToChapters(images); if (chaps && chaps.length) { addChaptersToPart(part, chaps); added += chaps.length; } }
-            if (files.length > 1 || (files[0] && /\.zip$/i.test(files[0].name))) {   // 38.3：何個でも、ZIP でも、1つの画面で確かめて入れる
+            if (files.length > 1 || (files[0] && (/\.zip$/i.test(files[0].name) || impPlain(files[0].name.replace(/\.[^.]+$/, '').trim())))) {   // 38.3：何個でも、ZIP でも、1つの画面で確かめて入れる。38.5：Drive の納品の名前なら、1つでも
                 const { L, bad, skip } = await impUnpack(files), { use, old } = impNewest(L); if (!use.length) { toast('読めるファイルがありませんでした' + (bad.length ? '（' + bad[0][0] + '）' : '')); return { added, filled, titled, over, toastTail }; }
                 impKinds(use); const plan = await importPlanDialog(part, '', null, '', { files: use, bad, old, skip });
                 if (plan) { const go = () => impApply(part, plan.groups, plan.titleToo), r = part.formatType === 'ebook' ? vhKeepMarks(book, go) : go(); added += r.added; filled += r.filled; titled += r.titled; over = true; }   // over：「元に戻す」を出す
@@ -21760,8 +21760,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.4';
-        const APP_BUILD = '20261221065736';
+        const APP_VERSION = '38.5';
+        const APP_BUILD = '20261221214233';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
