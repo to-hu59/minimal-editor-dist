@@ -3096,7 +3096,8 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                         <button id="btn-backup-list" class="w-full py-2.5 bg-white hover:bg-kinariDark text-softText border border-woodBorder rounded-xl font-bold flex items-center justify-center space-x-2 shadow-xs mb-2 active:scale-95 transition"><i class="fa-solid fa-folder-open text-woodAccent"></i><span>バックアップの一覧（フォルダ）</span></button>
                         <p class="text-[10px] text-softMuted mb-1">追加したフォントと、Googleのログイン情報は、入りません。</p>
                         <label class="block text-[10px] text-softMuted mb-1">JSONファイルから読み込み（今の作品に足します。今の作品は消えません）:</label>
-                        <input type="file" id="input-import-json" accept=".json" class="w-full text-xs text-softMuted file:mr-2 file:py-1 file:px-3 file:rounded-xl file:border-0 file:bg-white file:border-woodBorder file:text-softText file:font-bold">
+                        <p class="text-[10px] text-softMuted mb-1">本文のファイル（ZIP・テキスト・Word）も選べます。ファイルの名前のはじめが作品名と同じなら、その作品に足します。</p>
+                        <input type="file" id="input-import-json" multiple accept=".json,.zip,.txt,.md,.docx,.html,.htm,application/json,application/zip" class="w-full text-xs text-softMuted file:mr-2 file:py-1 file:px-3 file:rounded-xl file:border-0 file:bg-white file:border-woodBorder file:text-softText file:font-bold">
                     </div>
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">アプリの更新</span>
@@ -3148,11 +3149,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.10（2026-12-23）</b><br>設定の「JSONファイルから読み込み」で、本文のファイル（ZIP・テキスト・Word）を選んでも取り込めるようにしました。ファイルの名前のはじめ（「__」より前）が作品名と同じなら、その作品に足します。同じ名前の作品がなければ、新しい作品を作ります。「ファイルから作る」の作品名も、その形の名前なら「__」より前だけになります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.9（2026-12-22）</b><br>Wiki の取り込みで、ZIP や何個ものファイルを選んだときの選び方を直しました。確定版（名前に final・確定版）があれば、同じ範囲の下書きや候補は、はじめは外します。照合メモと試験の記録も外して、外したわけを出します。読書解説は、その話のあらすじの「メモ」の終わりに足せます（はじめは外してあります）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.8（2026-12-22）</b><br>Wiki の取り込みで、ファイルをとても多く選んだときに速くなりました。iPhone で1000個を取り込んだとき、19秒ほどかかっていたのが4秒ほどになります。取り込んだ中身は前と同じです。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.7（2026-12-21）</b><br>Wiki の取り込みでも、ファイルをたくさん選んだときに速く読めるようになりました。iPhone で300個を選んだとき、5秒ほどかかっていたのが1秒ほどになります。読む間と取り込む間は、進んだ数が出ます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.6（2026-12-21）</b><br>ファイルをたくさん選んだときに、速く読めるようになりました。iPhone で1000話を選んだとき、16秒ほどかかっていたのが2秒ほどになります。時間がかかるときは、画面の下に読んでいる数が出ます。ふつうの名前のファイルを1つだけ選んだときも、1行目の「17話　題」を題にします。Drive の名前のファイルから作品を作ると、作品名が「translation__ep」になっていたのも直しました。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.5（2026-12-21）</b><br>「translation__ep-0017__r0001.txt」のような Drive の納品の名前のファイルを1つだけ取り込むと、題がファイルの名前のままになっていたのを直しました。1つだけでも何個も選んだときと同じように読み、題は1行目の「17話　題」になります。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -21795,8 +21796,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.9';
-        const APP_BUILD = '20261222072723';
+        const APP_VERSION = '38.10';
+        const APP_BUILD = '20261223194221';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -25164,8 +25165,10 @@ function setupPaging(){
             }
             window.importBackupParsed = importParsed; window.backupPlanOf = backupPlan; window.backupNameOf = backupNameOf;   // 「＋」の「ファイルから作る」からも使う
             document.getElementById('input-import-json').addEventListener('change', (e) => {
-                const file = e.target.files[0];
+                const all = [...e.target.files], file = all.find(f => /\.json$/i.test(f.name)) || all[0];
                 if (!file) return;
+                if (!/\.json$/i.test(file.name) && all.some(f => /\.(zip|txt|md|markdown|docx|html?)$/i.test(f.name) || /zip/i.test(f.type || ''))) {   // 38.10：本文のファイル（ZIP・テキストなど）は、本文の取り込みへ回す
+                    e.target.value = ''; document.getElementById('modal-global-settings').classList.add('hidden'); importFilesByName(all).catch(() => toast('読み込みエラーが発生しました')); return; }
                 const reader = new FileReader();
                 reader.onload = (evt) => { try { importParsed(JSON.parse(evt.target.result)); } catch (err) { toast('読み込みエラーが発生しました'); } };
                 reader.readAsText(file); e.target.value = '';
@@ -26272,26 +26275,42 @@ function setupPaging(){
             savedToast('新しい作品を登録しました');
             openDetail(newBook.id);
         }
+        // 38.10：名前のはじめが作品名のファイル（「作品名__web-serial__ep-0005__1本__….zip」）→ 作品名。その形でなければ ''
+        function impWorkOf(base) { base = String(base || '').trim(); const s = base.split('__'); return s.length > 1 && s[0].trim() && !impPlain(base) && !/^drive-download-\d/i.test(base) ? s[0].trim() : ''; }
+        // 38.10：本文のファイルを、名前の作品に足す（いくつかの部がある作品は、最後の部）。同じ名前の作品がなければ、新しい作品を作る
+        async function importFilesByName(files) {
+            const key = t => String(t || '').replace(/[\s　]+/g, ''), names = [...new Set(files.filter(f => !isImageFile(f)).map(f => impWorkOf(f.name.replace(/\.[^/.]+$/, ''))))];
+            const book = names.length === 1 && names[0] ? state.books.find(b => key(b.title) === key(names[0])) : null;
+            if (!book) { document.getElementById('new-book-title').value = ''; return newBookFromFiles(files); }
+            openDetail(book.id); const pi = book.parts.length - 1, part = book.parts[pi]; if (!part) return;
+            toast('「' + book.title + '」に足します' + (book.parts.length > 1 ? '（' + (part.partName || (pi + 1) + '部') + '）' : ''));
+            const snap = bookShapeSnap(book), r = await importFilesIntoPart(book, part, files);
+            if (r.added || r.filled || r.titled) { save(); updateDetailStats(); renderDetailAccordion(); impDone(book, snap, r, r.over, part.formatType === 'ebook', r.rest && r.rest.length ? 90000 : 0); }
+            if (r.rest && r.rest.length) wikiOpenImport(r.rest);
+        }
         function newBookFromFile() {
             const input = document.createElement('input');
             input.type = 'file'; input.multiple = true; input.accept = '.txt,.md,.docx,.html,.htm,.json,.zip,application/zip,image/*';
-            input.onchange = async () => {
-                const files = [...input.files]; if (!files.length) return;
+            input.onchange = () => newBookFromFiles([...input.files]);
+            input.click();
+        }
+        async function newBookFromFiles(files) {
+            {
+                if (!files.length) return;
                 const jf = files.find(f => /\.json$/i.test(f.name));
                 if (jf) {   // バックアップのJSON：作品を選んで、今の作品に足す（新しい作品は、作らない）
                     try { const parsed = JSON.parse(await jf.text()); if (window.backupPlanOf(parsed)) { window.importBackupParsed(parsed); return; } } catch (e) {}
                     toast('このファイルは、バックアップではないようです'); return;
                 }
-                const ti = document.getElementById('new-book-title'); if (!ti.value.trim()) { const nm = files.filter(f => !isImageFile(f)).map(f => f.name.replace(/\.[^/.]+$/, '')), own = nm.filter(n => !impPlain(n.trim()) && !/^drive-download-\d/i.test(n));   // 38.6：Drive の名前には作品名がない
-                    ti.value = impCommon(own).replace(/[\s　_＿\-－・:：]+$/, '') || (own.length < nm.length ? '新しい作品' : own[0] || files[0].name.replace(/\.[^/.]+$/, '')); }
+                const ti = document.getElementById('new-book-title'); if (!ti.value.trim()) { const nm = files.filter(f => !isImageFile(f)).map(f => f.name.replace(/\.[^/.]+$/, '')), own = nm.filter(n => !impPlain(n.trim()) && !/^drive-download-\d/i.test(n)).map(n => impWorkOf(n) || n), uq = [...new Set(own)];   // 38.6：Drive の名前には作品名がない。38.10：「作品名__…」の名前は、作品名だけ
+                    ti.value = (uq.length === 1 && own.length > 1 ? uq[0] : impCommon(own).replace(/[\s　_＿\-－・:：]+$/, '')) || (own.length < nm.length ? '新しい作品' : own[0] || files[0].name.replace(/\.[^/.]+$/, '')); }
                 const nb = handleCreateNewBook({ noOpen: true }); if (!nb) return;
                 const r = await importFilesIntoPart(nb, nb.parts[0], files);
                 if (!r.added && !r.filled && !(r.rest || []).length) { state.books = state.books.filter(b => b.id !== nb.id); save(); renderShelf(); toast('取り込みをやめました（作品は、作りませんでした）'); return; }
                 save(); driveSoon(); renderShelf();
                 savedToast('新しい作品を登録しました' + (r.added || r.filled ? '（' + impMsg(r) + '）' : ''));
                 openDetail(nb.id); if ((r.rest || []).length) wikiOpenImport(r.rest);
-            };
-            input.click();
+            }
         }
 
         function escapeHtml(str) {
