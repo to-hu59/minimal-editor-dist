@@ -3149,11 +3149,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.13（2026-12-23）</b><br>「改行をつなぐ」で、「、」で終わる行をつながないようにしました。「、」のあとの改行は、もとの文がわざと入れていることがあるためです。つなぐのは、〈 〉や「 」などのかっこが閉じていない行だけになります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.12（2026-12-23）</b><br>文の途中の改行をつなげるようにしました。「、」で終わる行と、〈 〉や「 」などのかっこが閉じていない行を、次の行とつなぎます。本文の取り込みの確かめる画面に「文の途中の改行をつなぐ」のチェックが出ます（はじめはオフ）。もう入れた話は、目次で話を選んで下の帯の「改行をつなぐ」でつなげます。つなぐ前に数と例が出て、あとで元に戻せます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.11（2026-12-23）</b><br>本文の取り込みで、1話だけのファイルの1行目が「数と点と題」の形のときも、題として読むようにしました。数がファイルの名前の話数と同じときだけです。その行は本文から外します。前に入れた同じ話（題が番号だけで、本文の頭に題の行が残っている話）にもう一度取り込むと、はじめから「上書きする」が選ばれて、題が入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.10（2026-12-23）</b><br>設定の「JSONファイルから読み込み」で、本文のファイル（ZIP・テキスト・Word）を選んでも取り込めるようにしました。ファイルの名前のはじめ（「__」より前）が作品名と同じなら、その作品に足します。同じ名前の作品がなければ、新しい作品を作ります。「ファイルから作る」の作品名も、その形の名前なら「__」より前だけになります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.9（2026-12-22）</b><br>Wiki の取り込みで、ZIP や何個ものファイルを選んだときの選び方を直しました。確定版（名前に final・確定版）があれば、同じ範囲の下書きや候補は、はじめは外します。照合メモと試験の記録も外して、外したわけを出します。読書解説は、その話のあらすじの「メモ」の終わりに足せます（はじめは外してあります）。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.8（2026-12-22）</b><br>Wiki の取り込みで、ファイルをとても多く選んだときに速くなりました。iPhone で1000個を取り込んだとき、19秒ほどかかっていたのが4秒ほどになります。取り込んだ中身は前と同じです。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -8524,7 +8524,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             return { filled, added, titled };
         }
         // 38.12：文の途中の改行をつなぐ → { text, n：つないだ数, ex：はじめの3つの例 [前の行の終わり, 次の行のはじめ] }
-        //   「、」で終わる行は次の行と／かっこ（「」『』（）〈〉《》〔〕）が閉じていない行は、3行先までに閉じるなら閉じる行まで。次が空行のとき・見出しや表や印の行は、つながない
+        //   かっこ（「」『』（）〈〉《》〔〕）が閉じていない行は、3行先までに閉じるなら閉じる行まで。次が空行のとき・見出しや表や印の行は、つながない
+        //   38.13：「、」で終わる行は、つながない（「、」のあとの改行は、原文や訳文がわざと入れたもの。回想の演出・クエスト表示など）
         function impJoinLines(text) {
             const L = String(text || '').split('\n'), out = [], ex = [], mark = /^[\s　]*(?:#{1,6}[\s　]|\[\[|\||!\[|<|【|[-*＊][\s　]|・|[*＊][\s　]*[*＊])/; let n = 0;
             const PR = { '「': '」', '『': '』', '（': '）', '〈': '〉', '《': '》', '〔': '〕' }, CL = new Set(Object.values(PR));
@@ -8533,7 +8534,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             for (let i = 0; i < L.length; i++) {
                 let s = L[i];
                 while (s.trim() && !mark.test(s) && can(i + 1)) {
-                    let k = 0; if (/[、，][\s　]*$/.test(s)) k = 1; else if (open(s)) { let t = s; for (let m = 1; m <= 3 && can(i + m); m++) { t += L[i + m]; if (!open(t)) { k = m; break; } } }
+                    let k = 0; if (open(s)) { let t = s; for (let m = 1; m <= 3 && can(i + m); m++) { t += L[i + m]; if (!open(t)) { k = m; break; } } }
                     if (!k) break;
                     for (; k > 0; k--) { const a = s.replace(/[\s　]+$/, ''), b = L[i + 1].replace(/^[\s　]+/, ''); if (ex.length < 3) ex.push([a.slice(-14), b.slice(0, 14)]); s = a + b; i++; n++; }
                 }
@@ -8545,11 +8546,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function tocJoinAsk(ids) {
             const book = state.books.find(b => b.id === state.currentBookId); if (!book) return; const E = escapeHtml;
             const hit = getFlatChapters(book).filter(x => ids.has(x.chap.id)).map(x => ({ c: x.chap, r: impJoinLines(x.chap.content) })).filter(x => x.r.n), n = hit.reduce((a, x) => a + x.r.n, 0);
-            if (!hit.length) { toast('選んだ話には、つなぐところ（「、」で終わる行・かっこが閉じていない行）が、ありませんでした'); return; }
+            if (!hit.length) { toast('選んだ話には、つなぐところ（かっこが閉じていない行）が、ありませんでした'); return; }
             const rows = hit.map(x => '<div><b>' + E(x.c.title || '（名前なし）') + '</b><span>' + x.r.n + 'か所</span></div>'), ex = hit.flatMap(x => x.r.ex).slice(0, 3);
             document.getElementById('toc-join')?.remove(); const m = document.createElement('div'); m.id = 'toc-join'; m.className = 'tm-ov';
             m.innerHTML = '<div class="tm-cf"><h4>文の途中の改行をつなぎます（' + hit.length + '話・' + n + 'か所）</h4><div class="tm-li">' + (rows.length > 40 ? rows.slice(0, 36).concat(['<div><b>ほか' + (rows.length - 36) + '話</b><span></span></div>']) : rows).join('') + '</div>'
-                + '<div class="tm-q" id="tj-ex">' + ex.map(([a, b]) => '…' + E(a) + '<b style="color:#a5402d">⏎</b>' + E(b) + '…').join('<br>') + '</div><div class="tm-q">「、」で終わる行と、〈 〉や「 」が閉じていない行を、次の行とつなぎます。「⏎」のところの改行がなくなります。次の行が空いているところは、つなぎません。つないだあとに「元に戻す」が出ます。</div>'
+                + '<div class="tm-q" id="tj-ex">' + ex.map(([a, b]) => '…' + E(a) + '<b style="color:#a5402d">⏎</b>' + E(b) + '…').join('<br>') + '</div><div class="tm-q">〈 〉や「 」などのかっこが閉じていない行を、閉じる行までつなぎます。「⏎」のところの改行がなくなります。「、」で終わる行は、つなぎません。次の行が空いているところは、つなぎません。つないだあとに「元に戻す」が出ます。</div>'
                 + '<div class="tm-f"><button type="button" class="tm-b" data-x="no">やめる</button><button type="button" class="tm-b p" data-x="go">つなぐ</button></div></div>';
             document.body.appendChild(m);
             m.addEventListener('click', e => {
@@ -8605,7 +8606,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     ov.innerHTML = '<div class="bg-kinari rounded-2xl border border-woodBorder text-xs" style="width:100%;max-width:460px;max-height:85vh;display:flex;flex-direction:column"><div style="padding:14px 16px 4px;font-weight:700;font-size:13px">取り込む話を選ぶ</div><div style="padding:0 16px 6px;color:#7a6a52;word-break:break-all">' + (opts.files ? (L => L.length ? '本文のファイル ' + L.length + '個：' + small(L) : '本文のファイルはありません')(impNames(opts.files.filter(f => f.body)).map(f => f.name)) : E(fileName)) + '</div>' + manyHtml()
                         + '<div style="padding:0 16px 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>形式：</span><select id="ip-mode" style="padding:3px 6px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="auto"' + (mode === 'auto' ? ' selected' : '') + '>自動で判別（巻・章・話）</option><option value="flat"' + (mode === 'flat' ? ' selected' : '') + '>話だけ</option><option value="single"' + (mode === 'single' ? ' selected' : '') + '>' + (opts.files ? '1ファイルを1話にする' : '1つの話にまとめる') + '</option></select></div>'
                         + '<label style="padding:0 16px 6px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ip-title"' + (titleToo ? ' checked' : '') + '><span>題名も、' + (opts.src || 'ファイル') + 'の見出しに変える（空の話に入れるとき）</span></label>'
-                        + (joinN ? '<label style="padding:0 16px 6px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ip-join"' + (joinC ? ' checked' : '') + ' style="margin-top:2px"><span>文の途中の改行をつなぐ（' + joinN + 'か所）<span style="color:#9a8a72">　「、」のあと・〈 〉などのかっこの中</span></span></label>' : '')
+                        + (joinN ? '<label style="padding:0 16px 6px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ip-join"' + (joinC ? ' checked' : '') + ' style="margin-top:2px"><span>文の途中の改行をつなぐ（' + joinN + 'か所）<span style="color:#9a8a72">　〈 〉や「 」などのかっこの中</span></span></label>' : '')
                         + (mg => mg ? '<div id="ip-mg" style="padding:0 16px 6px;color:#23594e">同じ番号の見出しは、1話にまとめました（' + mg + 'か所）</div>' : '')(groups.reduce((a, g) => a + (g.merged || 0), 0))
                         + '<div style="overflow:auto;padding:0 16px;flex:1">' + (body || '<div style="padding:12px 0;color:#7a6a52">取り込める話が、見つかりませんでした</div>') + '</div>'
                         + '<div style="padding:10px 16px 4px;color:#7a6a52">' + (ttlN ? '題を変える ' + ttlN + '話／' : '') + '中身を入れる ' + fillN + '話／新しく追加 ' + newN + '話</div>'
@@ -21841,8 +21842,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.12';
-        const APP_BUILD = '20261223204349';
+        const APP_VERSION = '38.13';
+        const APP_BUILD = '20261223210930';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
