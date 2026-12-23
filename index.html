@@ -3149,11 +3149,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.11（2026-12-23）</b><br>本文の取り込みで、1話だけのファイルの1行目が「数と点と題」の形のときも、題として読むようにしました。数がファイルの名前の話数と同じときだけです。その行は本文から外します。前に入れた同じ話（題が番号だけで、本文の頭に題の行が残っている話）にもう一度取り込むと、はじめから「上書きする」が選ばれて、題が入ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.10（2026-12-23）</b><br>設定の「JSONファイルから読み込み」で、本文のファイル（ZIP・テキスト・Word）を選んでも取り込めるようにしました。ファイルの名前のはじめ（「__」より前）が作品名と同じなら、その作品に足します。同じ名前の作品がなければ、新しい作品を作ります。「ファイルから作る」の作品名も、その形の名前なら「__」より前だけになります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.9（2026-12-22）</b><br>Wiki の取り込みで、ZIP や何個ものファイルを選んだときの選び方を直しました。確定版（名前に final・確定版）があれば、同じ範囲の下書きや候補は、はじめは外します。照合メモと試験の記録も外して、外したわけを出します。読書解説は、その話のあらすじの「メモ」の終わりに足せます（はじめは外してあります）。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.8（2026-12-22）</b><br>Wiki の取り込みで、ファイルをとても多く選んだときに速くなりました。iPhone で1000個を取り込んだとき、19秒ほどかかっていたのが4秒ほどになります。取り込んだ中身は前と同じです。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.7（2026-12-21）</b><br>Wiki の取り込みでも、ファイルをたくさん選んだときに速く読めるようになりました。iPhone で300個を選んだとき、5秒ほどかかっていたのが1秒ほどになります。読む間と取り込む間は、進んだ数が出ます。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.6（2026-12-21）</b><br>ファイルをたくさん選んだときに、速く読めるようになりました。iPhone で1000話を選んだとき、16秒ほどかかっていたのが2秒ほどになります。時間がかかるときは、画面の下に読んでいる数が出ます。ふつうの名前のファイルを1つだけ選んだときも、1行目の「17話　題」を題にします。Drive の名前のファイルから作品を作ると、作品名が「translation__ep」になっていたのも直しました。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -8430,8 +8430,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function impOrder(a, b) { const cmp = (x, y) => String(x).localeCompare(String(y), 'ja', { numeric: true }); return (a.vol || 0) - (b.vol || 0) || vhNo(a.head) - vhNo(b.head) || a.rank - b.rank || a.n - b.n || cmp(a.title, b.title) || cmp(a.name, b.name); }
         // 1話だけのファイルの1行目が「第1話　出会い」のとき：題に使う。名前の番号とちがうときは、さわらない
         function impFirstLine(c, f) {
-            const L = c.content.split('\n'), i = L.findIndex(l => l.trim()), t = i < 0 ? '' : L[i].trim(); if (!t || t.length > 60 || !PASTE_HEAD.test(t) || impProseLine(t) || !L.slice(i + 1).some(l => l.trim())) return;
-            const hd = t.replace(/^#{1,6}\s+/, ''), a = epKey(f.title), b = epKey(hd), nz = s => s.replace(/[\s　]/g, ''), drop = () => { c.keepT = false; c.content = L.slice(i + 1).join('\n').replace(/^\s*\n+/, ''); };
+            const L = c.content.split('\n'), i = L.findIndex(l => l.trim()), t = i < 0 ? '' : L[i].trim(); if (!t || t.length > 60 || !L.slice(i + 1).some(l => l.trim())) return;
+            const dot = /^([0-9０-９]{1,4})\s*[.．](?![0-9０-９])\s*(\S[\s\S]*)$/.exec(t); if (!dot && (!PASTE_HEAD.test(t) || impProseLine(t))) return;   // 38.11：「05. 題」（数と点）
+            const hd = t.replace(/^#{1,6}\s+/, ''), a = epKey(f.title), b = epKey(hd), nz = s => s.replace(/[\s　]/g, ''), drop = () => { c.keepT = false; c.cut = L.slice(0, i + 1).join('\n'); c.content = L.slice(i + 1).join('\n').replace(/^\s*\n+/, ''); };
+            if (dot) { const rest = dot[2].trim(); if (!a || a.n !== numInt(dot[1]) || /[。、]$/.test(t)) return; if (!a.rest) { c.title = String(f.title).trim() + '　' + rest; drop(); } else if (nz(a.rest).includes(nz(rest))) drop(); return; }   // 数が名前の話数と同じときだけ
             if (!a) { if (b && !b.rest && /[ぁ-んァ-ヶ一-龠]/.test(f.title)) c.title = hd + '　' + f.title; else c.title = hd; c.noNum = false; drop(); return; }
             if (!b || a.n !== b.n || !epSameUnit(a, b)) return;
             if (b.rest && !a.rest) { c.title = hd; drop(); } else if (!b.rest || nz(a.rest).includes(nz(b.rest))) drop();
@@ -8477,7 +8479,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (!ex && k && hd && list !== base && epRunOn(vol)) ex = base.find(c => { const e = !used.has(c) && epKey(c.title); return e && e.n === k.n && epSameUnit(e, k); }) || null;   // 番号が章をまたいで続く巻：ほかの章にある同じ番号の話
                     if (ex) used.add(ex);
                     if (chap.alts) { const w = ex || list.concat().reverse().find(c => epKey(c.title)) || base.concat().reverse().find(c => epKey(c.title)), [a, b] = chap.alts; chap.title = w ? (impStyle(a) !== impStyle(w.title) && impStyle(b) === impStyle(w.title) ? b : a) : a; if (impStyle(chap.title) === 2 && !(w && impStyle(w.title) === 2) && impStyle(b) !== 2) chap.title = b; }   // 34.25：前からの話の書き方（第23話・23話）にそろえる
-                    const act = !ex ? 'new' : impEmpty(chap) ? (impTitle(ex, chap) !== ex.title ? 'title' : 'skip') : impEmpty(ex) ? 'fill' : 'skip', r = { chap, ex, act, chk: act !== 'skip' };   // 38.1：見出しだけ（0字）のときは、題だけ
+                    const again = !!(ex && chap.cut && !impEmpty(chap) && (e => e && !e.rest)(epKey(ex.title)) && bare(ex.content) === bare(chap.cut + chap.content));   // 38.11：前に入れた同じ話（題が番号だけで、本文の頭に題の行が残っている）
+                    const act = !ex ? 'new' : impEmpty(chap) ? (impTitle(ex, chap) !== ex.title ? 'title' : 'skip') : impEmpty(ex) ? 'fill' : again ? 'overwrite' : 'skip', r = { chap, ex, act, chk: act !== 'skip', again };   // 38.1：見出しだけ（0字）のときは、題だけ
                     // 貼った文章の中に、同じ話が2回あるとき：中身も同じなら、2つめははじめから外しておく
                     const key = (vol ? vol.id : 'n' + g.volNum) + '|' + (chap.head || '') + '|' + (k ? k.n + k.u : chap.title), up = seen.get(key) || []; seen.set(key, up.concat(chap));
                     if (up.length) { r.dup = up.some(c => bare(c.content) === bare(chap.content)) ? 'same' : 'num'; if (r.dup === 'same') { if (ex) used.delete(ex); r.ex = null; r.act = 'new'; r.chk = false; } }
@@ -8554,7 +8557,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                             if (r.act === 'new') st = r.dup === 'same' && !r.chk ? '→ 上の「' + E(r.chap.title) + '」と同じ話なので、入れません' : '→ 新しい話として追加' + E(impWhere(part, g, r)) + (r.dup ? '<br>上にも「' + E(r.chap.title) + '」があります' + (r.dup === 'same' ? '（中身も同じ）' : '（中身はちがいます）') : '');
                             else if (r.act === 'fill') st = '→ 今の「' + E(r.ex.title) + '」（空）に、中身を入れる';
                             else if (impEmpty(r.chap)) st = '→ 今の「' + E(r.ex.title) + '」' + (impTitle(r.ex, r.chap) === r.ex.title ? 'と同じ題です' : '') + '：<select data-act="' + gi + ',' + ri + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff">' + (impTitle(r.ex, r.chap) === r.ex.title ? '' : '<option value="title"' + (r.act === 'title' ? ' selected' : '') + '>題だけ変える（本文はそのまま）</option>') + '<option value="skip"' + (r.act === 'skip' ? ' selected' : '') + '>触らない</option><option value="append"' + (r.act === 'append' ? ' selected' : '') + '>別の話として追加</option></select>';
-                            else st = '→ 今の「' + E(r.ex.title) + '」には、中身があります' + (r.chap.content.replace(/\s/g, '') === String(r.ex.content).replace(/\s/g, '') ? '（同じ中身）' : '') + '：<select data-act="' + gi + ',' + ri + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="skip"' + (r.act === 'skip' ? ' selected' : '') + '>触らない</option><option value="overwrite"' + (r.act === 'overwrite' ? ' selected' : '') + '>上書きする</option><option value="append"' + (r.act === 'append' ? ' selected' : '') + '>別の話として追加</option></select>';
+                            else st = '→ 今の「' + E(r.ex.title) + '」には、中身があります' + (r.chap.content.replace(/\s/g, '') === String(r.ex.content).replace(/\s/g, '') ? '（同じ中身）' : '') + '：<select data-act="' + gi + ',' + ri + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="skip"' + (r.act === 'skip' ? ' selected' : '') + '>触らない</option><option value="overwrite"' + (r.act === 'overwrite' ? ' selected' : '') + '>上書きする</option><option value="append"' + (r.act === 'append' ? ' selected' : '') + '>別の話として追加</option></select>' + (r.again && r.act === 'overwrite' ? '<br><span class="ip-again" style="color:#23594e">前に入れた同じ話です。題を入れて、本文の1行目（題）を外します</span>' : '');
                             body += '<label style="display:flex;gap:8px;align-items:flex-start;padding:7px 2px;border-bottom:1px solid #e3d9c4"><input type="checkbox" data-chk="' + gi + ',' + ri + '"' + (r.chk && r.act !== 'skip' ? ' checked' : '') + (r.act === 'skip' ? ' disabled' : '') + ' style="margin-top:3px"><span style="flex:1;min-width:0"><b>' + E(r.chap.title) + '</b><span style="color:#9a8a72;font-size:10px">（' + r.chap.content.length.toLocaleString() + '字' + (r.chap.file && r.chap.file.replace(/\.[^/.]+$/, '') !== r.chap.title ? '・' + E(r.chap.file) : '') + '）</span><br><span style="color:#7a6a52;font-size:11px">' + st + '</span></span></label>';
                         });
                         if (open) body += '</div>';
@@ -21796,8 +21799,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.10';
-        const APP_BUILD = '20261223194221';
+        const APP_VERSION = '38.11';
+        const APP_BUILD = '20261223195728';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
