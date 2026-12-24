@@ -3153,11 +3153,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.18（2026-12-25）</b><br>「当てはめる決まり」で、掲示板と SNS の投稿も拾えるようにしました。始まりの言葉ではなく、形で見つけます。掲示板は、書き込みと返信が2行以上続くところを見つけて、すぐ上の題と本文もいっしょに掲示板の枠にします。見た目（テーマ・ならべ方・出し方）を選べて、題や板の名前の言葉で、掲示板ごとに見た目を分けられます。SNS は、名前と ID の行から数の行までを、1つの投稿にします。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.17（2026-12-24）</b><br>作品ごとに「当てはめる決まり」を登録できるようにしました（作品の詳細設定の「特殊演出」）。始まりの言葉・どこまで入れるか・当てる演出を決めておくと、決まりに当たった行を、演出の枠に入れられます。ファイルを取り込む画面と、目次で話を選んだときの「演出を当てる／戻す」で使います。入れる前に場所を全部見て、外したり、枠の終わりを1行ずつ動かしたりできます。入れた演出は、あとから戻せます。演出の枠の中の行は、「改行をつなぐ」でつながなくなりました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.16（2026-12-23）</b><br>つないだ改行を、あとから戻せるようにしました。目次で話を選んだときのボタンが「改行をつなぐ／戻す」になり、前につないだ場所を選んで、つなぐ前の行に戻せます。つないだあとに、ほかのところを直していても戻せます。取り込みのときにつないだ場所も、同じように戻せます。この版より前につないだ場所は、戻せません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.15（2026-12-23）</b><br>「改行をつなぐ」で、つなぐ前に、つなぐ場所を全部見て、場所ごとに選べるようにしました。取り込みの確かめる画面では、チェックを入れるか「場所を見る」を押すと、場所のならんだ窓が出ます（はじめはオフのままです）。目次で選んだ話の「改行をつなぐ」でも、同じ窓が出ます。外したところは、そのまま残ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.14（2026-12-23）</b><br>「改行をつなぐ」でつなぐのを、〈 〉が閉じていない行だけにしました。「 」や（ ）などの中の改行は、もとの文がわざと入れていることがあるので、つなぎません。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.13（2026-12-23）</b><br>「改行をつなぐ」で、「、」で終わる行をつながないようにしました。「、」のあとの改行は、もとの文がわざと入れていることがあるためです。つなぐのは、〈 〉や「 」などのかっこが閉じていない行だけになります。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -8605,15 +8605,27 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 38.17：作品ごとの「当てはめる決まり」（book.fx.rules）。こういう行があったら、この演出の枠に入れる
         //   決まり：{ id, name, starts：始まりの言葉, end：'line' その行だけ｜'close' かっこが閉じるまで｜'word' 終わりの言葉の行まで｜'blank' 次の空き行まで, ends：終わりの言葉, fx：FRAME_KINDS の id か 'style:この作品に保存した演出の id' }
         const FXR_FRAME = ['win-blue', 'win-brown', 'win-red', 'win-black', 'quest', 'status'], FXR_LINE = ['sys', 'sys-warn', 'sys-item', 'sys-skill'];
-        const FXR_ENDS = [['line', 'その行だけ（続く行は、まとめる）'], ['close', 'かっこが閉じるまで'], ['word', '終わりの言葉の行まで'], ['blank', '次の空き行まで']];
+        const FXR_ENDS = [['line', 'その行だけ（続く行は、まとめる）'], ['close', 'かっこが閉じるまで'], ['word', '終わりの言葉の行まで'], ['blank', '次の空き行まで'], ['bbs', '書き込みが続くあいだ（掲示板）'], ['sns', '数の行まで（SNS の投稿）']];
+        // 38.18：形で見つける決まり（始まりの言葉はいらない）。bbs：「- 」「└」の書き込みが2行以上続くところ。sns：「名前 @ID」の行から、数の行まで
+        const FXR_SHAPE = { bbs: [['bbs-tree', '掲示板']], sns: [['tl-xd', 'SNS（X ダーク）', 'Xダーク'], ['tl-xl', 'SNS（X ライト）', 'Xライト'], ['tl-ig', 'SNS（インスタ）', 'インスタ'], ['tl-fb', 'SNS（フェイスブック）', 'フェイスブック']] };
+        const FXR_RE = { reply: /^[\s　]*[└ㄴ↳]+[\s　─]*/, post: /^[\s　]*[-－][\s　]+(?=\S)/, weak: /^[\s　]*[-－](?=[^\s　\-－―—])/, at: /^(.{1,40}?)[\s　]+(@[A-Za-z0-9_.]{2,40})$/, cnt: /^(?:[^\s　0-9０-９:：]{1,10}[\s　]*[:：]?[\s　]*[0-9０-９][0-9０-９,，.]*[万千億KkMm]?[\s　]*){2,}$/, ttl: /^[\[［【]/ };
+        // 掲示板の見た目：テーマ（空は、今までの定番）・ならべ方・出し方。テーマを選んだときだけ、ならべ方と出し方が効く
+        const FXR_BT = [['', '定番（今までの見た目）'], ['classic', 'クラシック（昔の掲示板風）'], ['dark', 'ダーク'], ['modern', 'モダン（スマホのチャット風）'], ['pink', 'かわいいピンク'], ['fantasy', 'ファンタジー（羊皮紙風）'], ['terminal', 'ターミナル（黒い画面に緑の字）'], ['neon', 'サイバーパンク（ネオン風）'], ['underground', 'アングラ（裏掲示板風）']];
+        const FXR_BL = [['tree', '返信ツリー'], ['flat', '通常（上から順にならべる）'], ['chat', 'チャット（左右の吹き出し）']], FXR_BE = [['none', 'すぐ出す'], ['pop', 'ポンポンと出す'], ['typing', 'カタカタと出す']];
+        const fxrLook = r => { const th = r && FXR_BT.some(x => x[0] && x[0] === r.theme) ? r.theme : ''; return th ? { theme: th, layout: FXR_BL.some(x => x[0] === r.layout) ? r.layout : 'tree', effect: FXR_BE.some(x => x[0] === r.effect) ? r.effect : 'none' } : null; };
+        const fxrBbsName = r => { const lk = fxrLook(r), sh = (a, v) => a.find(x => x[0] === v)[1].split('（')[0]; return '掲示板（' + (lk ? sh(FXR_BT, lk.theme) + '・' + sh(FXR_BL, lk.layout) : '定番・返信ツリー') + '）'; };
+        const fxrOpts = (a, cur) => a.map(x => '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + '>' + x[1] + '</option>').join('');
+        const fxrShape = r => r && (r.end === 'bbs' || r.end === 'sns') ? r.end : '';
+        const fxrMk = t => FXR_RE.reply.test(t) ? 'r' : FXR_RE.post.test(t) ? 'p' : FXR_RE.weak.test(t) ? 'q' : '';   // 返信・書き込み・「-」のすぐあとに字が続く行（これだけでは、書き込みと見ない）
         const fxrN = s => String(s || '').normalize('NFKC').replace(/[\s　]+/g, '').toLowerCase();   // 全角と半角・大文字と小文字・すきまのちがいは、同じに見る
         // 当てる演出：{ name, open, close }（枠）か { name, line, end }（1行ずつ）。なくなった演出は null
-        function fxrKind(book, fx) {
+        function fxrKind(book, fx, r) {
+            for (const c in FXR_SHAPE) { const s = FXR_SHAPE[c].find(x => x[0] === fx); if (s) return { name: c === 'bbs' && r ? fxrBbsName(r) : s[1], conv: c, look: s[2] || '', r }; }
             if (/^style:/.test(fx || '')) { const s = fxStyles(book).find(x => x.id === fx.slice(6)), L = s ? String(s.src).replace(/\r\n?/g, '\n').trim().split('\n') : [], m = L.length > 1 && L[0].trim().match(/^［([^\s　／］:：]+)[^］]*］$/); return m && L[L.length - 1].trim() === '［／' + m[1] + '］' ? { name: s.name, open: L[0].trim(), close: L[L.length - 1].trim() } : null; }
             const k = FRAME_KINDS.find(x => x.id === fx && (FXR_FRAME.includes(x.id) || FXR_LINE.includes(x.id))); return !k ? null : k.block ? { name: k.name, open: k.block, close: k.close } : { name: k.name, line: k.line, end: k.end };
         }
         const fxrAll = book => Array.isArray(book && book.fx && book.fx.rules) ? book.fx.rules : [];
-        const fxrLive = book => fxrAll(book).filter(r => r && Array.isArray(r.starts) && r.starts.some(w => fxrN(w)) && fxrKind(book, r.fx));   // 使える決まり（上から順に見る）
+        const fxrLive = book => fxrAll(book).filter(r => { const kd = r && fxrKind(book, r.fx); return !!kd && (kd.conv || '') === fxrShape(r) && (!!kd.conv || (Array.isArray(r.starts) && r.starts.some(w => fxrN(w)))); });   // 使える決まり（上から順に見る）
         const fxrHas = book => !!book && (fxrLive(book).length > 0 || getFlatChapters(book).some(x => x.chap.fxBak && x.chap.fxBak.length));
         // すでに演出の印がある行と、演出の枠の中の行（決まりも「改行をつなぐ」も、ここは見ない）
         function fxrSkip(L) {
@@ -8628,28 +8640,80 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         // 当たる場所をさがす → { L：行, all：[{ a・b：はじめと終わりの行, ri：決まりの番号, max：終わりをのばせる、いちばん下の行 }] }
         function fxrFind(text, rules) {
             const L = String(text || '').split('\n'), all = []; if (!rules.length) return { L, all };
-            const N = L.map(fxrN), sk = fxrSkip(L), blank = i => !L[i].trim(), RS = rules.map(r => ({ r, st: r.starts.map(fxrN).filter(Boolean), en: (r.ends || []).map(fxrN).filter(Boolean) }));
+            const N = L.map(fxrN), sk = fxrSkip(L), blank = i => !L[i].trim(), RS = rules.map(r => ({ r, cd: fxrShape(r) === 'bbs' ? (r.cond || []).map(fxrN).filter(Boolean) : [], st: fxrShape(r) ? [] : (r.starts || []).map(fxrN).filter(Boolean), en: (r.ends || []).map(fxrN).filter(Boolean) }));
             const H = L.map((x, i) => { if (sk.has(i) || blank(i)) return -1; for (let k = 0; k < RS.length; k++) if (RS[k].st.some(w => N[i].startsWith(w))) return k; return -1; });
             const nb = j => { j++; while (j < L.length && blank(j)) j++; return j; };
-            const cut = i => H[i] >= 0 || sk.has(i) || /^[\s　]*(?:「|#{1,6}[\s　]|[*＊][\s　]*[*＊])/.test(L[i]);   // 次の始まり・演出・せりふ・見出し・場面の切れ目
+            const hard = i => /^[\s　]*(?:「|#{1,6}[\s　]|[*＊][\s　]*[*＊])/.test(L[i]);   // せりふ・見出し・場面の切れ目
+            // 38.18：形で見つける決まり（掲示板・SNS）。空きでない行だけをならべて見る。1行ごとに空き行がある文（dbl）は、空き行1つを「続き」と見る
+            const SH = new Map(), used = new Set(), NB = []; L.forEach((x, i) => { if (x.trim()) NB.push(i); });
+            const gap = k => k ? NB[k] - NB[k - 1] - 1 : 99, dbl = NB.length >= 6 && NB.filter((x, k) => k && gap(k) === 0).length <= (NB.length - 1) * 0.05 && NB.filter((x, k) => k && gap(k) === 1).length >= 3, brk = k => gap(k) >= (dbl ? 2 : 1), far = dbl ? 3 : 1;
+            RS.forEach((x, si) => {
+                const sh = fxrShape(x.r); if (!sh) return; const free = k => { const i = NB[k]; return !sk.has(i) && !used.has(i) && !(H[i] >= 0 && H[i] < si); }, put = (s, e) => { SH.set(NB[s], { a: NB[s], b: NB[e], ri: si }); for (let i = NB[s]; i <= NB[e]; i++) used.add(i); };
+                for (let k = 0; k < NB.length; k++) {
+                    if (!free(k)) continue; const t = L[NB[k]];
+                    if (sh === 'bbs') {
+                        const m0 = fxrMk(t); if (!m0) continue; let e = k, n = 1, strong = m0 !== 'q';
+                        for (;;) { const q = e + 1; if (q >= NB.length || !free(q) || hard(NB[q])) break; const m = fxrMk(L[NB[q]]); if (m && gap(q) <= 1) { e = q; n++; if (m !== 'q') strong = true; continue; } if (!m && !brk(q) && /^[\s　]/.test(L[NB[q]])) { e = q; continue; } break; }   // 字下げの行は、すぐ上の書き込みの続き
+                        if (n < 2 || !strong) { k = e; continue; }   // 1行だけの「-」や、「-せりふ」だけが続くところは、当てない
+                        // すぐ上の題と本文：同じかたまりか、1つ上のかたまりが、[ ] で始まるとき。条件のある決まりは、題の行にその言葉があるときだけ
+                        let s = k, top = -1; if (!brk(k)) { top = k; while (!brk(top)) top--; } else if (gap(k) <= far) { top = k - 1; while (top > 0 && !brk(top)) top--; }
+                        let has = top >= 0 && top < k && k - top <= 8 && FXR_RE.ttl.test(L[NB[top]].trim()); if (has) for (let j = top; j < k; j++) if (!free(j) || hard(NB[j]) || fxrMk(L[NB[j]])) { has = false; break; }
+                        if (x.cd.length && !(has && x.cd.some(w => N[NB[top]].includes(w)))) { k = e; continue; }
+                        if (has && x.r.head !== false) s = top;
+                        put(s, e); k = e;
+                    } else {
+                        if (!FXR_RE.at.test(t.trim())) continue; let e = -1, cur = k;
+                        for (;;) {   // cur：「名前 @ID」の行。数の行が見つかったら、そこまで。すぐ次も投稿なら、続ける
+                            let c = -1; for (let q = cur + 1, n = 0; q < NB.length && n < 10; q++, n++) { const u = L[NB[q]].trim(); if (!free(q) || hard(NB[q]) || gap(q) > far || FXR_RE.at.test(u)) break; if (FXR_RE.cnt.test(u)) { c = q; break; } }
+                            if (c < 0) break; e = c; const z = c + 1; if (z < NB.length && gap(z) <= far && free(z) && FXR_RE.at.test(L[NB[z]].trim())) { cur = z; continue; } break;
+                        }
+                        if (e < 0) continue; put(k, e); k = e;
+                    }
+                }
+            });
+            const cut = i => H[i] >= 0 || sk.has(i) || used.has(i) || hard(i);   // 次の始まり・演出・形の決まりの場所・せりふ・見出し・場面の切れ目
             const isEnd = (i, en) => { const n = N[i], c = n.indexOf(':'), key = c > 0 && c <= 16 && !/^[「『]/.test(n) ? n.slice(0, c) : ''; return en.some(w => n.startsWith(w) || (key && key.includes(w))); };
             const PR = { '〈': '〉', '<': '>', '＜': '＞', '[': ']', '［': '］', '【': '】', '《': '》', '（': '）', '(': ')', '「': '」', '『': '』', '〔': '〕' };
             const closeOf = i => { const op = L[i].trim()[0], cl = PR[op]; if (!cl) return i; let d = 0, j = i, n = 0; for (;;) { for (const ch of L[j]) { if (ch === op) d++; else if (ch === cl) d--; } if (d <= 0) return j; const q = nb(j); if (q >= L.length || cut(q) || ++n >= 12) return i; j = q; } };
             for (let i = 0; i < L.length; i++) {
+                if (SH.has(i)) { const p = SH.get(i); all.push(p); i = p.b; continue; } if (used.has(i)) continue;
                 const k = H[i]; if (k < 0) continue; const { r, en } = RS[k]; let b = i;
                 if (r.end === 'word') {
                     let j = i, n = 0, e = -1; while (n < 12) { j = nb(j); if (j >= L.length || cut(j)) break; n++; if (isEnd(j, en)) { e = j; break; } }
                     if (e >= 0) { for (;;) { let q = e, m = 0, f = -1; while (m < 3) { q = nb(q); if (q >= L.length || cut(q)) break; m++; if (isEnd(q, en)) { f = q; break; } } if (f < 0) break; e = f; } b = e; }   // 3行以内にまた終わりの言葉が出たら、そこまで
                     else while (b + 1 < L.length && !blank(b + 1) && !cut(b + 1)) b++;   // 終わりの言葉がない：空き行・せりふの手前まで
-                } else if (r.end === 'blank') { while (b + 1 < L.length && !blank(b + 1) && !sk.has(b + 1)) b++; }
-                else { const span = x => r.end === 'close' ? closeOf(x) : x; b = span(i); while (b + 1 < L.length && H[b + 1] === k) b = span(b + 1); }   // すぐ下に同じ決まりの行が続くなら、まとめる
+                } else if (r.end === 'blank') { while (b + 1 < L.length && !blank(b + 1) && !sk.has(b + 1) && !used.has(b + 1)) b++; }
+                else { const span = x => r.end === 'close' ? closeOf(x) : x; b = span(i); while (b + 1 < L.length && H[b + 1] === k && !used.has(b + 1)) b = span(b + 1); }   // すぐ下に同じ決まりの行が続くなら、まとめる
                 all.push({ a: i, b, ri: k }); i = b;
             }
             all.forEach((p, n) => { let m = n + 1 < all.length ? all[n + 1].a - 1 : L.length - 1; for (let j = p.b + 1; j <= m; j++) if (sk.has(j)) { m = j - 1; break; } while (m > p.b && blank(m)) m--; p.max = m; });
             return { L, all };
         }
         // 枠にする：枠は、行をそのまま中へ（［ ］は〔 〕に）。1行ずつの通知は、外側のかっこを外して「文=」に入れる
+        // 掲示板：はじめの書き込みより上は、題（[ ] の行。「[板] 題」なら板と題）と本文。「- 」は書き込み、「└」は、すぐ上の書き込みへの返信。印のない行は、すぐ上の続き
+        function fxrBbs(lines, r) {
+            const T = lines.filter(x => x.trim()), f = T.findIndex(x => fxrMk(x)), body = (f < 0 ? T : T.slice(0, f)).map(x => x.trim()), rest = f < 0 ? [] : T.slice(f), posts = []; let title = '', board = '', top = null;
+            if (body.length) { const m = body[0].match(/^[\[［【]([^\]］】]+)[\]］】][\s　]*(.*)$/); if (m) { if (m[2]) { board = m[1].trim(); title = m[2].trim(); } else title = m[1].trim(); body.shift(); } }
+            if (body.length) { posts.push({ parent: null, text: body.join('\n') }); top = 0; }
+            for (const x of rest) { const k = fxrMk(x); if (k === 'r') posts.push({ parent: top, text: x.replace(FXR_RE.reply, '').trim() }); else if (k) { posts.push({ parent: null, text: x.replace(/^[\s　]*[-－][\s　]*/, '').trim() }); top = posts.length - 1; } else if (posts.length) posts[posts.length - 1].text += '\n' + x.trim(); else posts.push({ parent: null, text: x.trim() }); }
+            const b = AzBoardEditor.empty(); b.title = title; b.board = board; b.mode = 'tree'; b.numbered = false; b.look = '定番'; const lk = fxrLook(r); if (lk) { b.presentation = lk; b.mode = lk.layout === 'flat' ? 'flat' : 'tree'; }
+            b.posts = posts.map((p, i) => ({ key: 'p' + (i + 1), number: i + 1, name: '名無しさん', authorId: '', parent: p.parent === null ? null : 'p' + (p.parent + 1), parts: [{ type: 'text', text: p.text }] }));
+            return AzBoardEditor.serialize(b).split('\n');
+        }
+        // タイムライン：「名前 @ID」の行で投稿が始まる。数の行は、共有→RP・ハート→いいね などに読みかえる（読みかえられない数は、本文の終わりに残す）
+        function fxrSns(lines, look) {
+            const tx = v => String(v).replace(/｜/g, '|').replace(/／/g, '/').split('［').join('〔').split('］').join('〕').trim(), posts = []; let cur = null;
+            for (const raw of lines) {
+                const t = raw.trim(); if (!t) continue; const m = t.match(FXR_RE.at); if (m) { cur = { name: m[1].trim(), id: m[2], tx: [], at: {} }; posts.push(cur); continue; }
+                if (!cur) { cur = { name: '名前', id: '@user', tx: [], at: {} }; posts.push(cur); }
+                if (!FXR_RE.cnt.test(t)) { cur.tx.push(t); continue; } const rest = [];
+                t.replace(/([^\s　0-9０-９:：]{1,10})[\s　]*[:：]?[\s　]*([0-9０-９][0-9０-９,，.]*[万千億KkMm]?)/g, (_, k, v) => { const key = /共有|リポスト|リツイート|拡散|^R[TP]$/i.test(k) ? 'RP' : /ハート|いいね|スキ|♡|♥/.test(k) ? 'いいね' : /返信|コメント|リプ/.test(k) ? '返信' : /表示|閲覧|ビュー/.test(k) ? '表示' : ''; if (key && !cur.at[key]) cur.at[key] = v.normalize('NFKC'); else rest.push(k + ' ' + v); return ''; });
+                if (rest.length) cur.tx.push(rest.join('　'));
+            }
+            return ['［報道 形=タイムライン 見た目=' + look + '］'].concat(posts.map(p => '投稿：' + tx(p.name) + '｜' + p.id + '｜' + p.tx.map(tx).join('／') + ['返信', 'RP', 'いいね', '表示'].filter(k => p.at[k]).map(k => '｜' + k + '=' + p.at[k]).join('')), ['［／報道］']);
+        }
         function fxrBlock(lines, kd) {
+            if (kd.conv === 'bbs') return fxrBbs(lines, kd.r); if (kd.conv === 'sns') return fxrSns(lines, kd.look);
             const esc = t => t.split('［').join('〔').split('］').join('〕');
             if (kd.line) return lines.filter(x => x.trim()).map(x => { let t = x.trim(); const m = t.match(/^[［\[【]([\s\S]+)[］\]】]$/); if (m) t = m[1].trim(); return kd.line + esc(t) + kd.end; });
             return [kd.open].concat(lines.map(esc), [kd.close]);
@@ -8660,7 +8724,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             f.all.forEach((p, x) => { p.e = adj && adj.has(x) ? Math.max(p.a, Math.min(p.max, adj.get(x))) : p.b; while (p.e > p.a && !L[p.e].trim()) p.e--; p.on = !(off && off.has(x)); });
             for (const p of f.all) {
                 if (!p.on) continue; while (i < p.a) { mp[i] = out.length; out.push(L[i++]); }
-                const src = L.slice(p.a, p.e + 1), blk = fxrBlock(src, fxrKind(book, rules[p.ri].fx)); for (let j = p.a; j <= p.e; j++) mp[j] = out.length;
+                const src = L.slice(p.a, p.e + 1), blk = fxrBlock(src, fxrKind(book, rules[p.ri].fx, rules[p.ri])); for (let j = p.a; j <= p.e; j++) mp[j] = out.length;
                 pos.push(out.length); recs.push({ a: blk.join('\n'), o: src.join('\n') }); out.push(...blk); i = p.e + 1; n++;
             }
             while (i < L.length) { mp[i] = out.length; out.push(L[i++]); }
@@ -8695,7 +8759,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const fxrCut = (t, n) => { t = String(t).trim(); return t.length > n ? t.slice(0, n) + '…' : t; };
         function fxrPlaces(book, f, adj) {
             const E = escapeHtml, rules = fxrLive(book), L = f.L, blank = i => !L[i].trim(), up = j => { j++; while (j < L.length && blank(j)) j++; return j; }, dn = j => { j--; while (j > 0 && blank(j)) j--; return j; };
-            return f.all.map((p, x) => { const end = () => adj.has(x) ? adj.get(x) : p.b, kd = fxrKind(book, rules[p.ri].fx); return {
+            return f.all.map((p, x) => { const end = () => adj.has(x) ? adj.get(x) : p.b, kd = fxrKind(book, rules[p.ri].fx, rules[p.ri]); return {
                 html: () => { const e = end(), nx = up(e), cnt = L.slice(p.a, e + 1).filter(t => t.trim()).length; return '<b>' + E(fxrCut(L[p.a], 30)) + '</b>' + (e > p.a ? '<br>〜 ' + E(fxrCut(L[e], 30)) + '（' + cnt + '行）' : '') + '<small>' + E(rules[p.ri].name || '') + ' → ' + E(kd.name) + (nx < L.length ? '<br><span class="fr-x">枠の次：' + E(fxrCut(L[nx], 24)) + '</span>' : '') + '</small>'; },
                 can: d => d > 0 ? up(end()) <= p.max : end() > p.a, move: d => { adj.set(x, d > 0 ? up(end()) : Math.max(p.a, dn(end()))); } }; });
         }
@@ -8745,7 +8809,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         function fxrCardHtml(book) {
             const E = escapeHtml, all = fxrAll(book);
             let h = '<div class="sp-h" style="margin-top:10px">当てはめる決まり（' + all.length + '件）</div><div class="sp-note">「こういう行があったら、この演出の枠に入れる」を、作品ごとに登録します。ファイルを取り込む画面と、目次で話を選んだときの「演出を当てる／戻す」で使います。上にある決まりから、先に見ます。</div>';
-            h += all.map((r, i) => { const kd = fxrKind(book, r.fx); return '<div class="sp-row" data-fxr="' + i + '"><span style="flex:1;min-width:0;line-height:1.4"><b>' + E(r.name || '（名前なし）') + '</b><br><span style="font-size:11px;color:#7a6a52;word-break:break-all">' + E((r.starts || []).join('／')) + ' → ' + (kd ? E(kd.name) : '<span style="color:#a33">演出が見つかりません</span>') + '</span></span>' + (i ? '<button type="button" class="sp-add" data-sp-act="fxr-up" data-i="' + i + '" aria-label="上へ" style="padding:0 9px">↑</button>' : '') + '<button type="button" class="sp-add" data-sp-act="fxr-edit" data-i="' + i + '">直す</button><button type="button" class="sp-del" data-sp-act="fxr-del" data-i="' + i + '" aria-label="削除">×</button></div>'; }).join('');
+            h += all.map((r, i) => { const kd = fxrKind(book, r.fx, r); return '<div class="sp-row" data-fxr="' + i + '"><span style="flex:1;min-width:0;line-height:1.4"><b>' + E(r.name || '（名前なし）') + '</b><br><span style="font-size:11px;color:#7a6a52;word-break:break-all">' + E(fxrShape(r) === 'bbs' ? '「- 」「└」の書き込みが続くところ' + ((r.cond || []).some(w => fxrN(w)) ? '（題に' + r.cond.filter(w => fxrN(w)).map(w => '「' + w + '」').join('') + '）' : '') : fxrShape(r) === 'sns' ? '「名前 @ID」の行から、数の行まで' : (r.starts || []).join('／')) + ' → ' + (kd ? E(kd.name) : '<span style="color:#a33">演出が見つかりません</span>') + '</span></span>' + (i ? '<button type="button" class="sp-add" data-sp-act="fxr-up" data-i="' + i + '" aria-label="上へ" style="padding:0 9px">↑</button>' : '') + '<button type="button" class="sp-add" data-sp-act="fxr-edit" data-i="' + i + '">直す</button><button type="button" class="sp-del" data-sp-act="fxr-del" data-i="' + i + '" aria-label="削除">×</button></div>'; }).join('');
             return h + '<div class="sp-row"><button type="button" class="sp-add" data-sp-act="fxr-add">＋ 決まりを足す</button></div>';
         }
         async function fxrCardAct(book, act, i) {
@@ -8762,21 +8826,26 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 document.getElementById('fxr-ed')?.remove(); const m = document.createElement('div'); m.id = 'fxr-ed'; m.className = 'tm-ov'; m.style.zIndex = '100020';
                 m.innerHTML = '<div class="tm-cf fr-ed"><h4>' + (rule ? '決まりを直す' : '決まりを足す') + '</h4>'
                     + '<label for="fxr-name" style="margin-top:0">名前</label><input type="text" id="fxr-name" value="' + E(r.name || '') + '" placeholder="クエストの枠">'
-                    + '<label for="fxr-st">始まりの言葉（1行に1つ）</label><textarea id="fxr-st" placeholder="[System&#10;[Quest">' + E((r.starts || []).join('\n')) + '</textarea><div class="n">行のはじめがこの言葉の行を、見つけます。全角と半角・大文字と小文字・すきまのちがいは、同じに見ます。</div>'
-                    + '<label for="fxr-end">どこまで入れるか</label><select id="fxr-end">' + FXR_ENDS.map(([v, n]) => '<option value="' + v + '"' + ((r.end || 'line') === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>'
+                    + '<label for="fxr-end">見つけ方・どこまで入れるか</label><select id="fxr-end"><optgroup label="始まりの言葉で見つける">' + FXR_ENDS.filter(x => !FXR_SHAPE[x[0]]).map(([v, n]) => '<option value="' + v + '"' + ((r.end || 'line') === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</optgroup><optgroup label="形で見つける">' + FXR_ENDS.filter(x => FXR_SHAPE[x[0]]).map(([v, n]) => '<option value="' + v + '"' + (r.end === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</optgroup></select>'
+                    + '<div id="fxr-st-box"><label for="fxr-st">始まりの言葉（1行に1つ）</label><textarea id="fxr-st" placeholder="[System&#10;[Quest">' + E((r.starts || []).join('\n')) + '</textarea><div class="n">行のはじめがこの言葉の行を、見つけます。全角と半角・大文字と小文字・すきまのちがいは、同じに見ます。</div></div>'
+                    + '<div id="fxr-bbs-box"><div class="n" style="margin-top:6px">「- 」で始まる書き込みと、「└」で始まる返信が、2行以上続くところを見つけます。「-」1行だけのところは、当てません。</div><label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="fxr-head"' + (r.head === false ? '' : ' checked') + ' style="margin-top:2px"><span>すぐ上の題（[ ] で始まる行）と本文も、掲示板に入れる</span></label><label for="fxr-cond">題や板の名前に、この言葉があるときだけ（1行に1つ）</label><textarea id="fxr-cond" style="min-height:44px" placeholder="空なら、どの掲示板にも当てます">' + E((r.cond || []).join('\n')) + '</textarea><div class="n">掲示板ごとに見た目を変えたいときに、使います。言葉を入れた決まりを上に、空の決まりを下に置きます。</div></div>'
+                    + '<div id="fxr-sns-box"><div class="n" style="margin-top:6px">「名前 @ID」の行から、「共有 12　ハート 34」のように数がならんだ行までを、1つの投稿にします。すぐ下に次の投稿が続くときは、同じ枠に入れます。</div></div>'
                     + '<div id="fxr-en-box"><label for="fxr-en">終わりの言葉（1行に1つ）</label><textarea id="fxr-en" placeholder="報酬&#10;ペナルティ">' + E((r.ends || []).join('\n')) + '</textarea><div class="n">「成功報酬：…」のように、項目の名前にこの言葉が入っている行まで入れます（間の空き行は、またぎます）。見つからないときは、空き行かせりふの手前までです。</div></div>'
-                    + '<label for="fxr-fx">当てる演出</label><select id="fxr-fx"><optgroup label="枠に入れる">' + FXR_FRAME.map(kn).join('') + '</optgroup><optgroup label="1行ずつの通知にする">' + FXR_LINE.map(kn).join('') + '</optgroup>' + (sty.length ? '<optgroup label="この作品の演出">' + sty.map(s => opt('style:' + s.id, s.name)).join('') + '</optgroup>' : '') + '</select>'
+                    + '<label for="fxr-fx">当てる演出</label><select id="fxr-fx"></select>'
+                    + '<div id="fxr-look-box"><label for="fxr-th">掲示板の見た目</label><select id="fxr-th">' + fxrOpts(FXR_BT, (fxrLook(r) || {}).theme || '') + '</select><div id="fxr-look2" style="display:flex;gap:8px;margin-top:6px"><select id="fxr-lay" aria-label="ならべ方" style="flex:1;min-width:0">' + fxrOpts(FXR_BL, (fxrLook(r) || {}).layout || 'tree') + '</select><select id="fxr-ef" aria-label="出し方" style="flex:1;min-width:0">' + fxrOpts(FXR_BE, (fxrLook(r) || {}).effect || 'none') + '</select></div></div>'
                     + '<div class="n" id="fxr-try" style="margin-top:9px;font-weight:700;color:#23594e;min-height:1.5em"></div>'
                     + '<div class="tm-f"><button type="button" class="tm-b" data-x="no">やめる</button><button type="button" class="tm-b p" data-x="go">決める</button></div></div>';
                 document.body.appendChild(m);
                 const $ = q => m.querySelector(q), lines = q => $(q).value.split('\n').map(x => x.trim()).filter(Boolean);
-                const read = () => { const st = lines('#fxr-st'); return { id: r.id || 'fr_' + Date.now().toString(36), name: $('#fxr-name').value.trim() || st[0] || '', starts: st, end: $('#fxr-end').value, ends: lines('#fxr-en'), fx: $('#fxr-fx').value }; };
-                let tm = 0; const tryIt = () => { const x = read(), el = $('#fxr-try'); if (!x.starts.some(w => fxrN(w))) { el.textContent = ''; return; } let ep = 0, pl = 0; getFlatChapters(book).forEach(c => { const n = fxrFind(c.chap.content, [x]).all.length; if (n) { ep++; pl += n; } }); el.textContent = pl ? '今の作品では、' + ep + '話の ' + pl + 'か所に当たります' : '今の作品では、当たるところがありません'; };
-                const upd = () => { $('#fxr-en-box').hidden = $('#fxr-end').value !== 'word'; clearTimeout(tm); tm = setTimeout(tryIt, 250); };
+                const fxOpts = sh => sh ? FXR_SHAPE[sh].map(x => opt(x[0], x[1])).join('') : '<optgroup label="枠に入れる">' + FXR_FRAME.map(kn).join('') + '</optgroup><optgroup label="1行ずつの通知にする">' + FXR_LINE.map(kn).join('') + '</optgroup>' + (sty.length ? '<optgroup label="この作品の演出">' + sty.map(s => opt('style:' + s.id, s.name)).join('') + '</optgroup>' : '');
+                let shNow = null; const setFx = () => { const sh = FXR_SHAPE[$('#fxr-end').value] ? $('#fxr-end').value : ''; if (sh === shNow) return; shNow = sh; $('#fxr-fx').innerHTML = fxOpts(sh); $('#fxr-st-box').hidden = !!sh; $('#fxr-bbs-box').hidden = sh !== 'bbs'; $('#fxr-sns-box').hidden = sh !== 'sns'; $('#fxr-look-box').hidden = sh !== 'bbs'; $('#fxr-name').placeholder = sh === 'bbs' ? '掲示板' : sh === 'sns' ? 'SNS' : 'クエストの枠'; }; setFx();
+                const read = () => { const sh = shNow, st = sh ? [] : lines('#fxr-st'), v = { id: r.id || 'fr_' + Date.now().toString(36), name: $('#fxr-name').value.trim() || (sh === 'bbs' ? '掲示板' : sh === 'sns' ? 'SNS' : st[0] || ''), starts: st, end: $('#fxr-end').value, ends: sh ? [] : lines('#fxr-en'), fx: $('#fxr-fx').value }; if (sh === 'bbs') { v.head = $('#fxr-head').checked; v.cond = lines('#fxr-cond'); v.theme = $('#fxr-th').value; if (v.theme) { v.layout = $('#fxr-lay').value; v.effect = $('#fxr-ef').value; } } return v; };
+                let tm = 0; const tryIt = () => { const x = read(), el = $('#fxr-try'); if (!fxrShape(x) && !x.starts.some(w => fxrN(w))) { el.textContent = ''; return; } let ep = 0, pl = 0; getFlatChapters(book).forEach(c => { const n = fxrFind(c.chap.content, [x]).all.length; if (n) { ep++; pl += n; } }); el.textContent = pl ? '今の作品では、' + ep + '話の ' + pl + 'か所に当たります' : '今の作品では、当たるところがありません'; };
+                const upd = () => { setFx(); $('#fxr-look2').style.display = $('#fxr-th').value ? 'flex' : 'none'; $('#fxr-en-box').hidden = $('#fxr-end').value !== 'word'; clearTimeout(tm); tm = setTimeout(tryIt, 250); };
                 m.addEventListener('input', upd); m.addEventListener('change', upd); upd();
                 m.addEventListener('click', e => {
                     const x = (e.target.closest('[data-x]') || {}).dataset?.x; if (x === 'no') { clearTimeout(tm); m.remove(); res(null); return; } if (x !== 'go') return;
-                    const v = read(); if (!v.starts.some(w => fxrN(w))) { toast('始まりの言葉を、1つは入れてください'); return; } if (v.end === 'word' && !v.ends.some(w => fxrN(w))) { toast('終わりの言葉を、1つは入れてください'); return; }
+                    const v = read(); if (!fxrShape(v) && !v.starts.some(w => fxrN(w))) { toast('始まりの言葉を、1つは入れてください'); return; } if (v.end === 'word' && !v.ends.some(w => fxrN(w))) { toast('終わりの言葉を、1つは入れてください'); return; }
                     if (v.end !== 'word') v.ends = []; clearTimeout(tm); m.remove(); res(v);
                 });
             });
@@ -22094,8 +22163,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.17';
-        const APP_BUILD = '20261224202651';
+        const APP_VERSION = '38.18';
+        const APP_BUILD = '20261225063616';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
