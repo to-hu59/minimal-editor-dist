@@ -293,6 +293,9 @@
         .tm-o { display: flex; gap: 7px; align-items: center; font-size: 12.5px; margin-top: 5px; line-height: 1.45; } .tm-o input { flex: none; width: 16px; height: 16px; accent-color: #b8923f; } #tm-ep:not(:empty) { background: #fffdf7; border-top: 1px solid #e2d6bb; padding: 7px 12px 8px; }
         .tm-ft { background: #ece2ca; border-top: 1px solid #d8cba9; padding: 9px 12px; display: flex; align-items: center; gap: 8px; } .tm-ft > span { flex: 1; min-width: 0; font-size: 12px; } .tm-b { border: 1px solid #cdbf9f; background: #fff; border-radius: 10px; padding: 7px 13px; font-weight: 700; font-size: 12.5px; white-space: nowrap; } .tm-b.p { background: #b8923f; color: #fff; border-color: #b8923f; } .tm-b.del { background: #a5402d; border-color: #a5402d; color: #fff; } .tm-b.m { padding: 4px 9px; font-size: 11.5px; } .tm-b:disabled { opacity: .45; }
         .tm-cf { background: #fffdf7; border-radius: 16px; border: 1px solid #cdbf9f; padding: 14px 15px; width: 100%; max-width: 440px; max-height: 92vh; max-height: 92dvh; overflow: auto; } .tm-cf h4 { font-size: 15px; font-weight: 700; margin: 0 0 8px; } .tm-f { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+        .fr-p { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-top: 1px solid #efe6d0; font-size: 12.5px; line-height: 1.5; } .fr-p.off > label { opacity: .45; } .fr-p > label { display: flex; gap: 8px; align-items: flex-start; flex: 1; min-width: 0; } .fr-p input { margin-top: 3px; flex: none; } .fr-p label > span { flex: 1; min-width: 0; word-break: break-all; } .fr-p small { display: block; color: #9a8a72; font-size: 11px; } .fr-p .fr-x { color: #b0a48c; } .fr-m { flex: none; display: flex; flex-direction: column; gap: 4px; } .fr-m button { border: 1px solid #cdbf9f; background: #fff; border-radius: 8px; padding: 3px 7px; font-weight: 700; font-size: 11.5px; white-space: nowrap; } .fr-m button:disabled { opacity: .35; }
+        .fr-ed label { display: block; font-size: 12px; font-weight: 700; margin: 9px 0 3px; } .fr-ed input[type=text], .fr-ed textarea, .fr-ed select { width: 100%; border: 1px solid #cdbf9f; border-radius: 9px; padding: 6px 8px; background: #fff; font-size: 14px; } .fr-ed textarea { height: 62px; line-height: 1.45; } .fr-ed .n { font-size: 11px; color: #7a6a52; margin-top: 2px; line-height: 1.5; }
+        @media (max-width: 699px) { .fr-ed input[type=text], .fr-ed textarea, .fr-ed select { font-size: 16px; } } @media (max-width: 520px) { #toc-sel-bar .g.w4 { flex-wrap: wrap; } #toc-sel-bar .g.w4 button { flex: 1 1 40%; } }
         .tj-li { border: 1px solid #e2d6bb; border-radius: 9px; background: #fff; max-height: 50vh; overflow: auto; } .tj-h { display: flex; justify-content: space-between; gap: 10px; padding: 4px 10px; background: #f6efdd; font-size: 12px; position: sticky; top: 0; } .tj-h b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tj-h span { flex: none; color: #8a7a62; } .tj-p { display: flex; gap: 8px; align-items: flex-start; padding: 6px 10px; border-bottom: 1px solid #f0e6d2; font-size: 13px; line-height: 1.55; word-break: break-all; cursor: pointer; } .tj-p input { margin-top: 4px; flex: none; } .tj-p b { color: #a5402d; } .tj-p.off span { color: #a89a82; } .tj-p.off b { color: #c9b9a0; }
         .tm-li { border: 1px solid #e2d6bb; border-radius: 9px; background: #fff; max-height: 34vh; overflow: auto; } .tm-li div { display: flex; gap: 10px; justify-content: space-between; padding: 5px 10px; border-bottom: 1px solid #f0e6d2; font-size: 13px; } .tm-li div:last-child { border: 0; } .tm-li b { font-weight: 400; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tm-li span { flex: none; color: #8a7a62; font-size: 12px; } .tm-li .sub { padding-left: 24px; }
         @media (min-width: 700px) { .tm-two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; overflow: hidden; } .tm-two > div { min-height: 0; max-height: calc(96vh - 190px); overflow: auto; } .tm-two textarea { height: 420px; max-height: calc(96vh - 260px); } .tm-bar, .tm-tabs { padding-left: 14px; } }
@@ -3150,11 +3153,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.17（2026-12-24）</b><br>作品ごとに「当てはめる決まり」を登録できるようにしました（作品の詳細設定の「特殊演出」）。始まりの言葉・どこまで入れるか・当てる演出を決めておくと、決まりに当たった行を、演出の枠に入れられます。ファイルを取り込む画面と、目次で話を選んだときの「演出を当てる／戻す」で使います。入れる前に場所を全部見て、外したり、枠の終わりを1行ずつ動かしたりできます。入れた演出は、あとから戻せます。演出の枠の中の行は、「改行をつなぐ」でつながなくなりました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.16（2026-12-23）</b><br>つないだ改行を、あとから戻せるようにしました。目次で話を選んだときのボタンが「改行をつなぐ／戻す」になり、前につないだ場所を選んで、つなぐ前の行に戻せます。つないだあとに、ほかのところを直していても戻せます。取り込みのときにつないだ場所も、同じように戻せます。この版より前につないだ場所は、戻せません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.15（2026-12-23）</b><br>「改行をつなぐ」で、つなぐ前に、つなぐ場所を全部見て、場所ごとに選べるようにしました。取り込みの確かめる画面では、チェックを入れるか「場所を見る」を押すと、場所のならんだ窓が出ます（はじめはオフのままです）。目次で選んだ話の「改行をつなぐ」でも、同じ窓が出ます。外したところは、そのまま残ります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.14（2026-12-23）</b><br>「改行をつなぐ」でつなぐのを、〈 〉が閉じていない行だけにしました。「 」や（ ）などの中の改行は、もとの文がわざと入れていることがあるので、つなぎません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.13（2026-12-23）</b><br>「改行をつなぐ」で、「、」で終わる行をつながないようにしました。「、」のあとの改行は、もとの文がわざと入れていることがあるためです。つなぐのは、〈 〉や「 」などのかっこが閉じていない行だけになります。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.12（2026-12-23）</b><br>文の途中の改行をつなげるようにしました。「、」で終わる行と、〈 〉や「 」などのかっこが閉じていない行を、次の行とつなぎます。本文の取り込みの確かめる画面に「文の途中の改行をつなぐ」のチェックが出ます（はじめはオフ）。もう入れた話は、目次で話を選んで下の帯の「改行をつなぐ」でつなげます。つなぐ前に数と例が出て、あとで元に戻せます。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -6319,7 +6322,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (!bar) { bar = document.createElement('div'); bar.id = 'toc-sel-bar'; view.appendChild(bar); bar.addEventListener('click', tocSelBar); }
             const n = S.c.size, units = new Set(getFlatChapters(book).filter(x => S.c.has(x.chap.id)).map(x => epUnitOf(book, x.volId))), u = units.size === 1 ? [...units][0] : 'つ', every = R.length && R.every(r => S.c.has(r.dataset.id));
             const txt = S.range ? '終わりの話を押してください' : n + S.v.size ? [n ? n + u : '', S.v.size ? '空の巻' + S.v.size + 'つ' : ''].filter(Boolean).join('・') + 'を選択中' : '話を押して選んでください';
-            bar.innerHTML = '<div class="a"><b aria-live="polite">' + txt + '</b><button type="button" data-s="range"' + (S.range ? ' class="on"' : '') + '>ここまで選ぶ</button><button type="button" data-s="all">' + (every ? 'ぜんぶ外す' : 'ぜんぶ') + '</button><button type="button" data-s="end">やめる</button></div><div class="g"><button type="button" data-s="title"' + (n + S.v.size ? '' : ' disabled') + '>題を直す</button><button type="button" data-s="join"' + (n ? '' : ' disabled') + '>改行をつなぐ／戻す</button><button type="button" class="d" data-s="del"' + (n + S.v.size ? '' : ' disabled') + '>消す</button></div>';
+            bar.innerHTML = '<div class="a"><b aria-live="polite">' + txt + '</b><button type="button" data-s="range"' + (S.range ? ' class="on"' : '') + '>ここまで選ぶ</button><button type="button" data-s="all">' + (every ? 'ぜんぶ外す' : 'ぜんぶ') + '</button><button type="button" data-s="end">やめる</button></div><div class="g' + (fxrHas(book) ? ' w4' : '') + '"><button type="button" data-s="title"' + (n + S.v.size ? '' : ' disabled') + '>題を直す</button><button type="button" data-s="join"' + (n ? '' : ' disabled') + '>改行をつなぐ／戻す</button>' + (fxrHas(book) ? '<button type="button" data-s="fxr"' + (n ? '' : ' disabled') + '>演出を当てる／戻す</button>' : '') + '<button type="button" class="d" data-s="del"' + (n + S.v.size ? '' : ' disabled') + '>消す</button></div>';
         }
         function tocSelBar(e) {
             const a = (e.target.closest('[data-s]') || {}).dataset?.s, S = tocSel; if (!a || !S) return;
@@ -6328,6 +6331,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             else if (a === 'all') { const R = tocSelRows().map(r => r.dataset.id), on = R.length && R.every(x => S.c.has(x)), V = [...document.querySelectorAll('#detail-accordion-container .toc-vol')]; S.range = false; if (on) { S.c.clear(); S.v.clear(); S.xv.clear(); S.xh.clear(); } else { R.forEach(x => S.c.add(x)); V.forEach(v => { S.xv.add(v.dataset.id); if (!v.querySelector('.toc-row')) S.v.add(v.dataset.id); }); document.querySelectorAll('#detail-accordion-container [data-gid]').forEach(g => S.xh.add(g.dataset.gid)); S.last = R[R.length - 1] || null; tocSelFix(); } tocSelPaint(); }
             else if (a === 'del') tocDelAsk({ chaps: new Set(S.c), vols: new Set(S.v), xv: new Set(S.xv), xh: new Set(S.xh), parts: new Set() });
             else if (a === 'join') tocJoinAsk(new Set(S.c));
+            else if (a === 'fxr') tocFxrAsk(new Set(S.c));
             else if (a === 'title') { const keys = new Set(); S.c.forEach(x => keys.add('e:' + x)); S.v.forEach(x => keys.add('v:' + x)); S.xv.forEach(x => keys.add('v:' + x)); S.xh.forEach(x => keys.add('g:' + x)); tmOpen({ keys }); }
         }
         // 選ぶ形のあいだは、行を押しても話を開かない（見出しは、印を押すと選ぶ・ほかを押すと開く／たたむ）
@@ -8510,10 +8514,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 for (let i = 0, j; i < sel.length; i = j) {
                     const hd = (vol && sel[i].chap.head) || ''; j = i; while (j < sel.length && ((vol && sel[j].chap.head) || '') === hd) j++;
                     const rows = sel.slice(i, j), gid = () => { const H = hd ? vhMatch(vol, hd) : null; return H ? H.id : hd ? '' : g.gsel || ''; }, num = r => !r.chap.noNum && !!epKey(r.chap.title);
-                    const put = (r, S) => { r.it = { id: rid('chap_'), title: r.chap.title, favorite: false, content: r.chap.content }; if (r.chap.joinBak) r.it.joinBak = r.chap.joinBak; added++; if (hd && !gid()) { epPutHead(vol, r.it, hd); return; } S = S || epSpot(o, r.chap.noNum ? '' : r.chap.title, gid()); if (!r.chap.noNum) r.it.title = epWide(r.it.title, S.zen); epPut(o, r.it, S); };
+                    const put = (r, S) => { r.it = { id: rid('chap_'), title: r.chap.title, favorite: false, content: r.chap.content }; if (r.chap.joinBak) r.it.joinBak = r.chap.joinBak; if (r.chap.fxBak) r.it.fxBak = r.chap.fxBak; added++; if (hd && !gid()) { epPutHead(vol, r.it, hd); return; } S = S || epSpot(o, r.chap.noNum ? '' : r.chap.title, gid()); if (!r.chap.noNum) r.it.title = epWide(r.it.title, S.zen); epPut(o, r.it, S); };
                     rows.forEach(r => {
                         if (r.act === 'title' && r.ex) { r.ex.title = impTitle(r.ex, r.chap); titled++; r.it = r.ex; if (hd && !vhMatch(vol, hd)) { volGSync(vol); vhCut(vol, o.chapters.indexOf(r.ex) + 1, hd); } }
-                        else if ((r.act === 'fill' || r.act === 'overwrite') && r.ex) { r.ex.content = r.chap.content; if (r.chap.joinBak) r.ex.joinBak = r.chap.joinBak; else delete r.ex.joinBak; if (titleToo && !(r.chap.keepT && String(r.ex.title || '').trim())) r.ex.title = r.chap.noNum ? r.chap.title : epTitleOver(r.ex.title, r.chap.title); filled++; r.it = r.ex; if (hd && !vhMatch(vol, hd)) { volGSync(vol); vhCut(vol, o.chapters.indexOf(r.ex) + 1, hd); } }
+                        else if ((r.act === 'fill' || r.act === 'overwrite') && r.ex) { r.ex.content = r.chap.content; if (r.chap.joinBak) r.ex.joinBak = r.chap.joinBak; else delete r.ex.joinBak; if (r.chap.fxBak) r.ex.fxBak = r.chap.fxBak; else delete r.ex.fxBak; if (titleToo && !(r.chap.keepT && String(r.ex.title || '').trim())) r.ex.title = r.chap.noNum ? r.chap.title : epTitleOver(r.ex.title, r.chap.title); filled++; r.it = r.ex; if (hd && !vhMatch(vol, hd)) { volGSync(vol); vhCut(vol, o.chapters.indexOf(r.ex) + 1, hd); } }
                         else if (num(r)) put(r);
                     });
                     rows.forEach((r, x) => {
@@ -8533,10 +8537,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const L = String(text || '').split('\n'), out = [], all = [], mp = [], mark = /^[\s　]*(?:#{1,6}[\s　]|\[\[|\||!\[|<|【|[-*＊][\s　]|・|[*＊][\s　]*[*＊])/; let n = 0;
             const PR = { '〈': '〉' }, CL = new Set(Object.values(PR));
             const open = t => { const st = []; for (const ch of t) { if (PR[ch]) st.push(PR[ch]); else if (CL.has(ch)) { const k = st.lastIndexOf(ch); if (k >= 0) st.length = k; } } return st.length > 0; };
-            const can = k => k < L.length && !!L[k].trim() && !mark.test(L[k]);
+            const fxIn = fxrSkip(L), can = k => k < L.length && !!L[k].trim() && !mark.test(L[k]) && !fxIn.has(k);   // 38.17：演出の枠の中の行は、つながない
             for (let i = 0; i < L.length; i++) {
                 let s = L[i], done = null; mp[i] = out.length;
-                while (s.trim() && !mark.test(s) && can(i + 1) && open(s)) {
+                while (s.trim() && !mark.test(s) && !fxIn.has(i) && can(i + 1) && open(s)) {
                     let k = 0, t = s; for (let m = 1; m <= 3 && can(i + m); m++) { t += L[i + m]; if (!open(t)) { k = m; break; } }
                     if (!k) break;
                     const on = !(off && off.has(all.length)), pl = { parts: [s].concat(L.slice(i + 1, i + k + 1)), on }; all.push(pl);
@@ -8598,6 +8602,185 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 });
             });
         }
+        // 38.17：作品ごとの「当てはめる決まり」（book.fx.rules）。こういう行があったら、この演出の枠に入れる
+        //   決まり：{ id, name, starts：始まりの言葉, end：'line' その行だけ｜'close' かっこが閉じるまで｜'word' 終わりの言葉の行まで｜'blank' 次の空き行まで, ends：終わりの言葉, fx：FRAME_KINDS の id か 'style:この作品に保存した演出の id' }
+        const FXR_FRAME = ['win-blue', 'win-brown', 'win-red', 'win-black', 'quest', 'status'], FXR_LINE = ['sys', 'sys-warn', 'sys-item', 'sys-skill'];
+        const FXR_ENDS = [['line', 'その行だけ（続く行は、まとめる）'], ['close', 'かっこが閉じるまで'], ['word', '終わりの言葉の行まで'], ['blank', '次の空き行まで']];
+        const fxrN = s => String(s || '').normalize('NFKC').replace(/[\s　]+/g, '').toLowerCase();   // 全角と半角・大文字と小文字・すきまのちがいは、同じに見る
+        // 当てる演出：{ name, open, close }（枠）か { name, line, end }（1行ずつ）。なくなった演出は null
+        function fxrKind(book, fx) {
+            if (/^style:/.test(fx || '')) { const s = fxStyles(book).find(x => x.id === fx.slice(6)), L = s ? String(s.src).replace(/\r\n?/g, '\n').trim().split('\n') : [], m = L.length > 1 && L[0].trim().match(/^［([^\s　／］:：]+)[^］]*］$/); return m && L[L.length - 1].trim() === '［／' + m[1] + '］' ? { name: s.name, open: L[0].trim(), close: L[L.length - 1].trim() } : null; }
+            const k = FRAME_KINDS.find(x => x.id === fx && (FXR_FRAME.includes(x.id) || FXR_LINE.includes(x.id))); return !k ? null : k.block ? { name: k.name, open: k.block, close: k.close } : { name: k.name, line: k.line, end: k.end };
+        }
+        const fxrAll = book => Array.isArray(book && book.fx && book.fx.rules) ? book.fx.rules : [];
+        const fxrLive = book => fxrAll(book).filter(r => r && Array.isArray(r.starts) && r.starts.some(w => fxrN(w)) && fxrKind(book, r.fx));   // 使える決まり（上から順に見る）
+        const fxrHas = book => !!book && (fxrLive(book).length > 0 || getFlatChapters(book).some(x => x.chap.fxBak && x.chap.fxBak.length));
+        // すでに演出の印がある行と、演出の枠の中の行（決まりも「改行をつなぐ」も、ここは見ない）
+        function fxrSkip(L) {
+            const sk = new Set();
+            for (let i = 0; i < L.length; i++) {
+                if (L[i].indexOf('［') < 0 || !tidyIsFx(L[i])) continue; sk.add(i);
+                const m = L[i].trim().match(/^［([^\s　／］:：]+)[^］]*］$/); if (!m) continue; const cl = '［／' + m[1] + '］';
+                for (let j = i + 1; j < L.length && j < i + 600; j++) if (L[j].trim() === cl) { for (let k = i; k <= j; k++) sk.add(k); i = j; break; }
+            }
+            return sk;
+        }
+        // 当たる場所をさがす → { L：行, all：[{ a・b：はじめと終わりの行, ri：決まりの番号, max：終わりをのばせる、いちばん下の行 }] }
+        function fxrFind(text, rules) {
+            const L = String(text || '').split('\n'), all = []; if (!rules.length) return { L, all };
+            const N = L.map(fxrN), sk = fxrSkip(L), blank = i => !L[i].trim(), RS = rules.map(r => ({ r, st: r.starts.map(fxrN).filter(Boolean), en: (r.ends || []).map(fxrN).filter(Boolean) }));
+            const H = L.map((x, i) => { if (sk.has(i) || blank(i)) return -1; for (let k = 0; k < RS.length; k++) if (RS[k].st.some(w => N[i].startsWith(w))) return k; return -1; });
+            const nb = j => { j++; while (j < L.length && blank(j)) j++; return j; };
+            const cut = i => H[i] >= 0 || sk.has(i) || /^[\s　]*(?:「|#{1,6}[\s　]|[*＊][\s　]*[*＊])/.test(L[i]);   // 次の始まり・演出・せりふ・見出し・場面の切れ目
+            const isEnd = (i, en) => { const n = N[i], c = n.indexOf(':'), key = c > 0 && c <= 16 && !/^[「『]/.test(n) ? n.slice(0, c) : ''; return en.some(w => n.startsWith(w) || (key && key.includes(w))); };
+            const PR = { '〈': '〉', '<': '>', '＜': '＞', '[': ']', '［': '］', '【': '】', '《': '》', '（': '）', '(': ')', '「': '」', '『': '』', '〔': '〕' };
+            const closeOf = i => { const op = L[i].trim()[0], cl = PR[op]; if (!cl) return i; let d = 0, j = i, n = 0; for (;;) { for (const ch of L[j]) { if (ch === op) d++; else if (ch === cl) d--; } if (d <= 0) return j; const q = nb(j); if (q >= L.length || cut(q) || ++n >= 12) return i; j = q; } };
+            for (let i = 0; i < L.length; i++) {
+                const k = H[i]; if (k < 0) continue; const { r, en } = RS[k]; let b = i;
+                if (r.end === 'word') {
+                    let j = i, n = 0, e = -1; while (n < 12) { j = nb(j); if (j >= L.length || cut(j)) break; n++; if (isEnd(j, en)) { e = j; break; } }
+                    if (e >= 0) { for (;;) { let q = e, m = 0, f = -1; while (m < 3) { q = nb(q); if (q >= L.length || cut(q)) break; m++; if (isEnd(q, en)) { f = q; break; } } if (f < 0) break; e = f; } b = e; }   // 3行以内にまた終わりの言葉が出たら、そこまで
+                    else while (b + 1 < L.length && !blank(b + 1) && !cut(b + 1)) b++;   // 終わりの言葉がない：空き行・せりふの手前まで
+                } else if (r.end === 'blank') { while (b + 1 < L.length && !blank(b + 1) && !sk.has(b + 1)) b++; }
+                else { const span = x => r.end === 'close' ? closeOf(x) : x; b = span(i); while (b + 1 < L.length && H[b + 1] === k) b = span(b + 1); }   // すぐ下に同じ決まりの行が続くなら、まとめる
+                all.push({ a: i, b, ri: k }); i = b;
+            }
+            all.forEach((p, n) => { let m = n + 1 < all.length ? all[n + 1].a - 1 : L.length - 1; for (let j = p.b + 1; j <= m; j++) if (sk.has(j)) { m = j - 1; break; } while (m > p.b && blank(m)) m--; p.max = m; });
+            return { L, all };
+        }
+        // 枠にする：枠は、行をそのまま中へ（［ ］は〔 〕に）。1行ずつの通知は、外側のかっこを外して「文=」に入れる
+        function fxrBlock(lines, kd) {
+            const esc = t => t.split('［').join('〔').split('］').join('〕');
+            if (kd.line) return lines.filter(x => x.trim()).map(x => { let t = x.trim(); const m = t.match(/^[［\[【]([\s\S]+)[］\]】]$/); if (m) t = m[1].trim(); return kd.line + esc(t) + kd.end; });
+            return [kd.open].concat(lines.map(esc), [kd.close]);
+        }
+        // 当てる：off（外す場所の番号の Set）・adj（場所の番号 → 終わりの行）→ { text, n, all, recs：当てた場所の控え [{ a：枠にしたあとの文, o：前の文 }], pos：控えごとの出力の行, mp：元の行 → 出力の行 }
+        function fxrApply(text, book, off, adj) {
+            const rules = fxrLive(book), f = fxrFind(text, rules), L = f.L, out = [], recs = [], pos = [], mp = []; let n = 0, i = 0;
+            f.all.forEach((p, x) => { p.e = adj && adj.has(x) ? Math.max(p.a, Math.min(p.max, adj.get(x))) : p.b; while (p.e > p.a && !L[p.e].trim()) p.e--; p.on = !(off && off.has(x)); });
+            for (const p of f.all) {
+                if (!p.on) continue; while (i < p.a) { mp[i] = out.length; out.push(L[i++]); }
+                const src = L.slice(p.a, p.e + 1), blk = fxrBlock(src, fxrKind(book, rules[p.ri].fx)); for (let j = p.a; j <= p.e; j++) mp[j] = out.length;
+                pos.push(out.length); recs.push({ a: blk.join('\n'), o: src.join('\n') }); out.push(...blk); i = p.e + 1; n++;
+            }
+            while (i < L.length) { mp[i] = out.length; out.push(L[i++]); }
+            return { text: out.join('\n'), n, all: f.all, recs, pos, mp };
+        }
+        // 控え（話の fxBak：[{ a, o }]。本文の上から順）。控えごとに、いまの本文の行の番号（枠を直してあって見つからないときは -1）
+        function fxrFindBak(L, recs) {
+            const res = recs.map(() => -1), by = new Map(); recs.forEach((r, n) => { if (!by.has(r.a)) by.set(r.a, []); by.get(r.a).push(n); });
+            for (const [a, ns] of by) {
+                const A = a.split('\n'), occ = [];
+                for (let i = 0; i + A.length <= L.length; i++) { if (L[i] !== A[0]) continue; let ok = true; for (let j = 1; j < A.length; j++) if (L[i + j] !== A[j]) { ok = false; break; } if (ok) { occ.push(i); i += A.length - 1; } }
+                if (occ.length !== ns.length && ns.some(n => recs[n].o !== recs[ns[0]].o)) continue;   // 数が合わず、前の文もちがうときは、決められない
+                ns.forEach((n, q) => { if (q < occ.length) res[n] = occ[q]; });
+            }
+            return res;
+        }
+        // 当てて、控えを足す（old：前からの控え）→ { text, n, recs }
+        function fxrAdd(text, book, off, adj, old) {
+            const keep = (old || []).map(r => ({ a: r.a, o: r.o })), li = fxrFindBak(String(text || '').split('\n'), keep), r = fxrApply(text, book, off, adj);
+            const rows = keep.map((x, n) => [li[n] < 0 ? Infinity : r.mp[li[n]], x]).concat(r.recs.map((x, n) => [r.pos[n], x])).sort((p, q) => p[0] - q[0]);
+            return { text: r.text, n: r.n, recs: rows.map(x => x[1]) };
+        }
+        // 戻せる場所：[{ ri：控えの番号, o：前の行のならび }]
+        function fxrBackList(text, recs) { const li = fxrFindBak(String(text || '').split('\n'), recs || []); return (recs || []).map((r, n) => ({ ri: n, at: li[n], o: String(r.o).split('\n') })).filter(x => x.at >= 0); }
+        // 戻す：pick（控えの番号の Set）の枠を、前の文に置きかえる → { text, n, recs：残った控え }
+        function fxrBack(text, recs, pick) {
+            const L = String(text || '').split('\n'), li = fxrFindBak(L, recs), at = new Map(); recs.forEach((r, n) => { if (pick.has(n) && li[n] >= 0) at.set(li[n], n); });
+            const out = []; for (let i = 0; i < L.length; i++) { if (at.has(i)) { const r = recs[at.get(i)]; out.push(...String(r.o).split('\n')); i += String(r.a).split('\n').length - 1; } else out.push(L[i]); }
+            return { text: out.join('\n'), n: at.size, recs: recs.filter((r, x) => !(pick.has(x) && li[x] >= 0)).map(r => ({ a: r.a, o: r.o })) };
+        }
+        // 場所の見本：はじめの行〜終わりの行・決まりの名前・枠のすぐ次の行。move で、終わりの行を1行ずつ動かす
+        const fxrCut = (t, n) => { t = String(t).trim(); return t.length > n ? t.slice(0, n) + '…' : t; };
+        function fxrPlaces(book, f, adj) {
+            const E = escapeHtml, rules = fxrLive(book), L = f.L, blank = i => !L[i].trim(), up = j => { j++; while (j < L.length && blank(j)) j++; return j; }, dn = j => { j--; while (j > 0 && blank(j)) j--; return j; };
+            return f.all.map((p, x) => { const end = () => adj.has(x) ? adj.get(x) : p.b, kd = fxrKind(book, rules[p.ri].fx); return {
+                html: () => { const e = end(), nx = up(e), cnt = L.slice(p.a, e + 1).filter(t => t.trim()).length; return '<b>' + E(fxrCut(L[p.a], 30)) + '</b>' + (e > p.a ? '<br>〜 ' + E(fxrCut(L[e], 30)) + '（' + cnt + '行）' : '') + '<small>' + E(rules[p.ri].name || '') + ' → ' + E(kd.name) + (nx < L.length ? '<br><span class="fr-x">枠の次：' + E(fxrCut(L[nx], 24)) + '</span>' : '') + '</small>'; },
+                can: d => d > 0 ? up(end()) <= p.max : end() > p.a, move: d => { adj.set(x, d > 0 ? up(end()) : Math.max(p.a, dn(end()))); } }; });
+        }
+        // 場所を全部ならべて、場所ごとに選ぶ窓。items：[{ title, all：[{ html(), can(d), move(d) }], off }]。「決める」で true を返し、items の off を書きかえる
+        function fxrPickDialog(items, goLabel, o = {}) {
+            return new Promise(res => {
+                const E = escapeHtml, tot = items.reduce((a, x) => a + x.all.length, 0), off = items.map(x => new Set(x.off || [])), cnt = () => tot - off.reduce((a, s) => a + s.size, 0);
+                const mv = (p, i, j) => p.move ? '<span class="fr-m"><button type="button" data-m="' + i + ',' + j + ',1"' + (p.can(1) ? '' : ' disabled') + '>＋1行</button><button type="button" data-m="' + i + ',' + j + ',-1"' + (p.can(-1) ? '' : ' disabled') + '>−1行</button></span>' : '';
+                document.getElementById('toc-fxr')?.remove(); const m = document.createElement('div'); m.id = 'toc-fxr'; m.className = 'tm-ov'; m.style.zIndex = '100010';
+                m.innerHTML = '<div class="tm-cf"><h4>' + (o.title || '演出を入れる場所を選ぶ') + '（' + items.length + '話・' + tot + 'か所）</h4>'
+                    + '<div class="tm-lr" style="margin-bottom:5px"><span id="fr-n" style="font-size:12px"></span><span><button type="button" class="tm-b m" data-x="all">全部選ぶ</button><button type="button" class="tm-b m" data-x="none">全部外す</button></span></div>'
+                    + '<div class="tj-li">' + items.map((x, i) => '<div class="tj-h"><b>' + E(x.title || '（名前なし）') + '</b><span>' + x.all.length + 'か所</span></div>' + x.all.map((p, j) => '<div class="fr-p' + (off[i].has(j) ? ' off' : '') + '"><label><input type="checkbox" data-p="' + i + ',' + j + '"' + (off[i].has(j) ? '' : ' checked') + '><span>' + p.html() + '</span></label>' + mv(p, i, j) + '</div>').join('')).join('') + '</div>'
+                    + '<div class="tm-q">' + (o.lead || '決まりに当たったところを、演出の枠に入れます。チェックを外したところは、そのまま残ります。枠の終わりがちがうときは、「＋1行」「−1行」で動かせます。') + (o.note || '') + '</div>'
+                    + '<div class="tm-f">' + (o.alt ? '<button type="button" class="tm-b m" data-x="alt" style="margin-right:auto">' + E(o.alt) + '</button>' : '') + '<button type="button" class="tm-b" data-x="no">やめる</button><button type="button" class="tm-b p" data-x="go"></button></div></div>';
+                const upd = () => { const c = cnt(), g = m.querySelector('[data-x="go"]'); m.querySelector('#fr-n').textContent = '選んだ数：' + c + '／' + tot + 'か所'; g.textContent = goLabel + '（' + c + 'か所）'; g.disabled = !c; };
+                document.body.appendChild(m); upd();
+                m.addEventListener('change', e => { const t = e.target; if (!t.dataset || t.dataset.p === undefined) return; const [i, j] = t.dataset.p.split(',').map(Number); if (t.checked) off[i].delete(j); else off[i].add(j); t.closest('.fr-p').classList.toggle('off', !t.checked); upd(); });
+                m.addEventListener('click', e => {
+                    const mb = e.target.closest('[data-m]'); if (mb) { const [i, j, d] = mb.dataset.m.split(',').map(Number), p = items[i].all[j], row = mb.closest('.fr-p'); if (!p.can(d)) return; p.move(d); row.querySelector('label > span').innerHTML = p.html(); row.querySelectorAll('[data-m]').forEach(b => { b.disabled = !p.can(Number(b.dataset.m.split(',')[2])); }); return; }
+                    const x = (e.target.closest('[data-x]') || {}).dataset?.x; if (e.target === m || x === 'no') { m.remove(); res(false); return; } if (x === 'alt') { m.remove(); res('alt'); return; }
+                    if (x === 'all' || x === 'none') { items.forEach((it, i) => { off[i] = new Set(x === 'all' ? [] : it.all.map((p, j) => j)); }); m.querySelectorAll('.fr-p input').forEach(c => { c.checked = x === 'all'; c.closest('.fr-p').classList.toggle('off', x !== 'all'); }); upd(); return; }
+                    if (x !== 'go' || !cnt()) return; items.forEach((it, i) => { it.off = off[i]; }); m.remove(); res(true);
+                });
+            });
+        }
+        // 目次で選んだ話：決まりに当たる場所を見せて、選んで当てる／前に当てた枠を選んで戻す。どちらも、すぐあとは「元に戻す」が出る
+        async function tocFxrAsk(ids, mode) {
+            const book = state.books.find(b => b.id === state.currentBookId); if (!book) return;
+            const E = escapeHtml, rules = fxrLive(book), sel = getFlatChapters(book).filter(x => ids.has(x.chap.id)).map(x => x.chap), cnt = L => L.reduce((a, x) => a + x.all.length, 0);
+            const J = sel.map(c => { const f = fxrFind(c.content, rules), adj = new Map(); return { c, title: c.title, was: c.content, n: f.all.length, adj, off: new Set(), all: fxrPlaces(book, f, adj) }; }).filter(x => x.n);
+            const R = sel.map(c => { const list = fxrBackList(c.content, c.fxBak); return { c, title: c.title, was: c.content, list, off: new Set(), all: list.map(p => ({ html: () => '<b>' + E(fxrCut(p.o[0], 30)) + '</b>' + (p.o.length > 1 ? '<br>〜 ' + E(fxrCut(p.o[p.o.length - 1], 30)) + '（' + p.o.filter(t => t.trim()).length + '行）' : '') })) }; }).filter(x => x.list.length);
+            if (!J.length && !R.length) { toast(rules.length ? '選んだ話には、決まりに当たるところも、戻せる演出も、ありませんでした' : 'この作品には、当てはめる決まりが、まだありません。作品の設定の「特殊演出」で登録できます'); return; }
+            const back = mode === 'back' ? R.length > 0 : !J.length, hit = back ? R : J;
+            const ans = back ? await fxrPickDialog(R, '戻す', { title: '戻す演出を選ぶ', lead: '決まりで入れた演出の枠を外して、入れる前の文に戻します。チェックを外したところは、枠のままです。', alt: J.length ? '演出を当てる（' + cnt(J) + 'か所）' : '' })
+                : await fxrPickDialog(J, '当てる', { note: '当てたところは、あとから「演出を当てる／戻す」で戻せます。', alt: R.length ? '当てた演出を戻す（' + cnt(R) + 'か所）' : '' });
+            if (ans === 'alt') return tocFxrAsk(ids, back ? 'apply' : 'back'); if (!ans) return;
+            const done = hit.filter(x => x.c.content === x.was).map(x => ({ c: x.c, r: back ? fxrBack(x.c.content, x.c.fxBak || [], new Set(x.list.filter((p, j) => !x.off.has(j)).map(p => p.ri))) : fxrAdd(x.c.content, book, x.off, x.adj, x.c.fxBak) })).filter(x => x.r.n), n = done.reduce((a, x) => a + x.r.n, 0); if (!done.length) return;
+            const setBak = (c, recs) => { if (recs && recs.length) c.fxBak = recs; else delete c.fxBak; };
+            tocSelEnd(true); const old = done.map(x => [x.c.id, x.c.content, x.r.text, x.c.fxBak]); done.forEach(x => { x.c.content = x.r.text; setBak(x.c, x.r.recs); }); save(); updateDetailStats(); renderDetailAccordion();
+            bulkUndoBar(done.length + '話の ' + n + 'か所' + (back ? 'の演出を戻しました' : 'に演出を入れました'), () => {
+                const b = state.books.find(y => y.id === book.id); if (!b) return; const by = new Map(getFlatChapters(b).map(y => [y.chap.id, y.chap])); let ok = 0, kept = 0;
+                for (const [id, was, now, bak] of old) { const c = by.get(id); if (c && c.content === now) { c.content = was; setBak(c, bak); ok++; } else kept++; }
+                save(); updateDetailStats(); renderDetailAccordion(); toast(ok ? '元に戻しました' + (kept ? '（そのあとに直した' + kept + '話は、そのままです）' : '') : 'そのあとに直してあるので、戻しませんでした');
+            }, 15000);
+        }
+        // 作品の設定の「特殊演出」：決まりの一覧と、足す・直す・順番・削除
+        function fxrCardHtml(book) {
+            const E = escapeHtml, all = fxrAll(book);
+            let h = '<div class="sp-h" style="margin-top:10px">当てはめる決まり（' + all.length + '件）</div><div class="sp-note">「こういう行があったら、この演出の枠に入れる」を、作品ごとに登録します。ファイルを取り込む画面と、目次で話を選んだときの「演出を当てる／戻す」で使います。上にある決まりから、先に見ます。</div>';
+            h += all.map((r, i) => { const kd = fxrKind(book, r.fx); return '<div class="sp-row" data-fxr="' + i + '"><span style="flex:1;min-width:0;line-height:1.4"><b>' + E(r.name || '（名前なし）') + '</b><br><span style="font-size:11px;color:#7a6a52;word-break:break-all">' + E((r.starts || []).join('／')) + ' → ' + (kd ? E(kd.name) : '<span style="color:#a33">演出が見つかりません</span>') + '</span></span>' + (i ? '<button type="button" class="sp-add" data-sp-act="fxr-up" data-i="' + i + '" aria-label="上へ" style="padding:0 9px">↑</button>' : '') + '<button type="button" class="sp-add" data-sp-act="fxr-edit" data-i="' + i + '">直す</button><button type="button" class="sp-del" data-sp-act="fxr-del" data-i="' + i + '" aria-label="削除">×</button></div>'; }).join('');
+            return h + '<div class="sp-row"><button type="button" class="sp-add" data-sp-act="fxr-add">＋ 決まりを足す</button></div>';
+        }
+        async function fxrCardAct(book, act, i) {
+            const list = fxrAll(book).slice(), put = () => { book.fx = Object.assign({}, book.fx || {}, { rules: list }); save(); renderSpeechSettings(); };
+            if (act === 'fxr-del') { if (!list[i] || !confirm('決まり「' + (list[i].name || '') + '」を削除しますか？（もう当ててある演出は、そのまま残ります）')) return; list.splice(i, 1); put(); }
+            else if (act === 'fxr-up') { if (i > 0 && list[i]) { list.splice(i - 1, 0, list.splice(i, 1)[0]); put(); } }
+            else { const r = await fxrEditDialog(book, act === 'fxr-edit' ? list[i] : null); if (!r) return; if (act === 'fxr-edit') list[i] = r; else list.push(r); put(); }
+        }
+        // 決まりを足す・直す窓 → 決まり（やめたら null）。下に、今の作品で何か所に当たるかを出す
+        function fxrEditDialog(book, rule) {
+            return new Promise(res => {
+                const E = escapeHtml, r = rule || { starts: [], end: 'line', ends: [], fx: 'win-blue' }, sty = fxStyles(book).filter(s => fxrKind(book, 'style:' + s.id));
+                const opt = (v, n) => '<option value="' + E(v) + '"' + (r.fx === v ? ' selected' : '') + '>' + E(n) + '</option>', kn = id => opt(id, FRAME_KINDS.find(x => x.id === id).name);
+                document.getElementById('fxr-ed')?.remove(); const m = document.createElement('div'); m.id = 'fxr-ed'; m.className = 'tm-ov'; m.style.zIndex = '100020';
+                m.innerHTML = '<div class="tm-cf fr-ed"><h4>' + (rule ? '決まりを直す' : '決まりを足す') + '</h4>'
+                    + '<label for="fxr-name" style="margin-top:0">名前</label><input type="text" id="fxr-name" value="' + E(r.name || '') + '" placeholder="クエストの枠">'
+                    + '<label for="fxr-st">始まりの言葉（1行に1つ）</label><textarea id="fxr-st" placeholder="[System&#10;[Quest">' + E((r.starts || []).join('\n')) + '</textarea><div class="n">行のはじめがこの言葉の行を、見つけます。全角と半角・大文字と小文字・すきまのちがいは、同じに見ます。</div>'
+                    + '<label for="fxr-end">どこまで入れるか</label><select id="fxr-end">' + FXR_ENDS.map(([v, n]) => '<option value="' + v + '"' + ((r.end || 'line') === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>'
+                    + '<div id="fxr-en-box"><label for="fxr-en">終わりの言葉（1行に1つ）</label><textarea id="fxr-en" placeholder="報酬&#10;ペナルティ">' + E((r.ends || []).join('\n')) + '</textarea><div class="n">「成功報酬：…」のように、項目の名前にこの言葉が入っている行まで入れます（間の空き行は、またぎます）。見つからないときは、空き行かせりふの手前までです。</div></div>'
+                    + '<label for="fxr-fx">当てる演出</label><select id="fxr-fx"><optgroup label="枠に入れる">' + FXR_FRAME.map(kn).join('') + '</optgroup><optgroup label="1行ずつの通知にする">' + FXR_LINE.map(kn).join('') + '</optgroup>' + (sty.length ? '<optgroup label="この作品の演出">' + sty.map(s => opt('style:' + s.id, s.name)).join('') + '</optgroup>' : '') + '</select>'
+                    + '<div class="n" id="fxr-try" style="margin-top:9px;font-weight:700;color:#23594e;min-height:1.5em"></div>'
+                    + '<div class="tm-f"><button type="button" class="tm-b" data-x="no">やめる</button><button type="button" class="tm-b p" data-x="go">決める</button></div></div>';
+                document.body.appendChild(m);
+                const $ = q => m.querySelector(q), lines = q => $(q).value.split('\n').map(x => x.trim()).filter(Boolean);
+                const read = () => { const st = lines('#fxr-st'); return { id: r.id || 'fr_' + Date.now().toString(36), name: $('#fxr-name').value.trim() || st[0] || '', starts: st, end: $('#fxr-end').value, ends: lines('#fxr-en'), fx: $('#fxr-fx').value }; };
+                let tm = 0; const tryIt = () => { const x = read(), el = $('#fxr-try'); if (!x.starts.some(w => fxrN(w))) { el.textContent = ''; return; } let ep = 0, pl = 0; getFlatChapters(book).forEach(c => { const n = fxrFind(c.chap.content, [x]).all.length; if (n) { ep++; pl += n; } }); el.textContent = pl ? '今の作品では、' + ep + '話の ' + pl + 'か所に当たります' : '今の作品では、当たるところがありません'; };
+                const upd = () => { $('#fxr-en-box').hidden = $('#fxr-end').value !== 'word'; clearTimeout(tm); tm = setTimeout(tryIt, 250); };
+                m.addEventListener('input', upd); m.addEventListener('change', upd); upd();
+                m.addEventListener('click', e => {
+                    const x = (e.target.closest('[data-x]') || {}).dataset?.x; if (x === 'no') { clearTimeout(tm); m.remove(); res(null); return; } if (x !== 'go') return;
+                    const v = read(); if (!v.starts.some(w => fxrN(w))) { toast('始まりの言葉を、1つは入れてください'); return; } if (v.end === 'word' && !v.ends.some(w => fxrN(w))) { toast('終わりの言葉を、1つは入れてください'); return; }
+                    if (v.end !== 'word') v.ends = []; clearTimeout(tm); m.remove(); res(v);
+                });
+            });
+        }
         // 目次で選んだ話：つなぐ場所を全部見せて選ぶ／前につないだ場所を選んで戻す（38.16）。どちらも、すぐあとは「元に戻す」が出る
         async function tocJoinAsk(ids, mode) {
             const book = state.books.find(b => b.id === state.currentBookId); if (!book) return;
@@ -8626,7 +8809,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const impMsg = r => [r.titled ? r.titled + '話の題を変えました' : '', r.filled ? r.filled + '話に、中身を入れました' : '', r.added ? r.added + '話を追加しました' : ''].filter(Boolean).join('・');
         function importPlanDialog(part, fileName, lines, fileTitle, opts = {}) {   // 取り込む前の確認の画面。戻り値：{ groups, titleToo } か、やめたら null
             return new Promise(resolve => {
-                let mode = 'auto', titleToo = true, groups = [], toWiki = true, joinC = false, joinN = 0, joinAll = 0, jinfo = new Map(); const ebook = part.formatType === 'ebook', joinOff = new Set();   // 38.15：joinAll＝つなげる場所の数・joinN＝選んである数・joinOff＝外した場所（しるし＝その場所の文＋同じ文の何番目か。形式を変えても変わらない）
+                let mode = 'auto', titleToo = true, groups = [], toWiki = true, joinC = false, joinN = 0, joinAll = 0, jinfo = new Map(), fxC = false, fxN = 0, fxAll = 0, finfo = new Map(); const ebook = part.formatType === 'ebook', joinOff = new Set(), ibook = state.books.find(b => (b.parts || []).includes(part)) || null, fxOff = new Set(), fxAdj = new Map();   // 38.15：joinAll＝つなげる場所の数・joinN＝選んである数・joinOff＝外した場所（しるし＝その場所の文＋同じ文の何番目か。形式を変えても変わらない）
                 const ov = document.createElement('div'); ov.id = 'import-plan'; ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:12px';
                 document.body.appendChild(ov);
                 const E = escapeHtml, close = v => { ov.remove(); resolve(v); };
@@ -8662,12 +8845,20 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         + '<div style="padding:0 16px 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>形式：</span><select id="ip-mode" style="padding:3px 6px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="auto"' + (mode === 'auto' ? ' selected' : '') + '>自動で判別（巻・章・話）</option><option value="flat"' + (mode === 'flat' ? ' selected' : '') + '>話だけ</option><option value="single"' + (mode === 'single' ? ' selected' : '') + '>' + (opts.files ? '1ファイルを1話にする' : '1つの話にまとめる') + '</option></select></div>'
                         + '<label style="padding:0 16px 6px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ip-title"' + (titleToo ? ' checked' : '') + '><span>題名も、' + (opts.src || 'ファイル') + 'の見出しに変える（空の話に入れるとき）</span></label>'
                         + (joinAll ? '<div id="ip-join-row" style="padding:0 16px 6px;display:flex;gap:8px;align-items:flex-start"><label style="display:flex;gap:8px;align-items:flex-start;flex:1;min-width:0"><input type="checkbox" id="ip-join"' + (joinC ? ' checked' : '') + ' style="margin-top:2px"><span>文の途中の改行をつなぐ（' + (joinC && joinN < joinAll ? joinAll + 'か所のうち' + joinN + 'か所' : joinAll + 'か所') + '）<span style="color:#9a8a72">　〈 〉の中</span></span></label><button type="button" id="ip-join-pick" class="tm-b m" style="flex:none">' + (joinC ? '場所を選び直す' : '場所を見る') + '</button></div>' : '')
+                        + (fxAll ? '<div id="ip-fxr-row" style="padding:0 16px 6px;display:flex;gap:8px;align-items:flex-start"><label style="display:flex;gap:8px;align-items:flex-start;flex:1;min-width:0"><input type="checkbox" id="ip-fxr"' + (fxC ? ' checked' : '') + ' style="margin-top:2px"><span>この作品の決まりで、演出を入れる（' + (fxC && fxN < fxAll ? fxAll + 'か所のうち' + fxN + 'か所' : fxAll + 'か所') + '）</span></label><button type="button" id="ip-fxr-pick" class="tm-b m" style="flex:none">' + (fxC ? '場所を選び直す' : '場所を見る') + '</button></div>' : '')
                         + (mg => mg ? '<div id="ip-mg" style="padding:0 16px 6px;color:#23594e">同じ番号の見出しは、1話にまとめました（' + mg + 'か所）</div>' : '')(groups.reduce((a, g) => a + (g.merged || 0), 0))
                         + '<div style="overflow:auto;padding:0 16px;flex:1">' + (body || '<div style="padding:12px 0;color:#7a6a52">取り込める話が、見つかりませんでした</div>') + '</div>'
                         + '<div style="padding:10px 16px 4px;color:#7a6a52">' + (ttlN ? '題を変える ' + ttlN + '話／' : '') + '中身を入れる ' + fillN + '話／新しく追加 ' + newN + '話</div>'
                         + '<div style="padding:8px 16px 14px;display:flex;gap:8px;justify-content:flex-end"><button type="button" id="ip-cancel" class="px-4 py-2 rounded-xl border border-woodBorder bg-white">やめる</button><button type="button" id="ip-go" class="px-4 py-2 rounded-xl text-white font-bold" style="background:#b8923f;opacity:' + (fillN + newN + ttlN || (toWiki && fwd().length) ? 1 : .45) + '"' + (fillN + newN + ttlN || (toWiki && fwd().length) ? '' : ' disabled') + '>' + (!(fillN + newN + ttlN) && toWiki && fwd().length ? 'Wiki の取り込みへ' : '取り込む') + '</button></div></div>';
                 };
-                const rebuild = () => { groups = opts.files ? impParseMany(impNames(opts.files.filter(f => f.body)), mode, ebook) : impMerge(impParse(lines, fileTitle, mode, ebook)); if (opts.fix) opts.fix(groups, mode); joinN = 0; joinAll = 0; jinfo = new Map(); const seen = new Map(); groups.forEach(g => g.chaps.forEach(c => { const r = impJoinLines(c.content); if (!r.all.length) return; const off = new Set(), sig = r.all.map(p => { const t = p.parts.join('\n'), k = seen.get(t) || 0; seen.set(t, k + 1); return k + '\u0001' + t; }); sig.forEach((s, j) => { if (joinOff.has(s)) off.add(j); }); jinfo.set(c, { all: r.all, off, sig }); joinAll += r.all.length; joinN += r.all.length - off.size; if (joinC) { const q = joinApply(c.content, off); c.content = q.text; if (q.recs.length) c.joinBak = q.recs; } })); if (joinC && !joinN) joinC = false; impBuildPlan(part, groups); paint(); (j => { if (j) j.checked = joinC; })(ov.querySelector('#ip-join')); };   // 38.15：チェックの状態は、描いたあとにも入れ直す（WebKit は、同じ文で描き直すと、前に押した状態が新しいチェックに残る）
+                // 38.17：決まりに当たる場所をさがす（外した場所・動かした終わりは、はじめの行の文＋同じ文の何番目かで覚える）。入れるほうなら、ここで枠にする（改行をつなぐより前）
+                const fxScan = () => { fxN = 0; fxAll = 0; finfo = new Map(); const rules = fxrLive(ibook); if (!rules.length) { fxC = false; return; } const seen = new Map();
+                    groups.forEach(g => g.chaps.forEach(c => { const f = fxrFind(c.content, rules); if (!f.all.length) return; const off = new Set(), adj = new Map(), sig = f.all.map(p => { const t = f.L[p.a], k = seen.get(t) || 0; seen.set(t, k + 1); return k + '\u0001' + t; });
+                        sig.forEach((s, j) => { if (fxOff.has(s)) off.add(j); if (fxAdj.has(s)) adj.set(j, Math.max(f.all[j].a, Math.min(f.all[j].max, f.all[j].a + fxAdj.get(s)))); }); finfo.set(c, { f, off, adj, sig, title: c.title }); fxAll += f.all.length; fxN += f.all.length - off.size;
+                        if (fxC) { const q = fxrAdd(c.content, ibook, off, adj); c.content = q.text; if (q.recs.length) c.fxBak = q.recs; } })); if (fxC && !fxN) fxC = false; };
+                const fxPick = async () => { const items = []; finfo.forEach(x => { const adj = new Map(x.adj); items.push({ x, title: x.title, adj, off: new Set(x.off), all: fxrPlaces(ibook, x.f, adj) }); }); if (!items.length) return;
+                    if (await fxrPickDialog(items, 'これで入れる', { note: '取り込むときに、選んだところだけ枠に入れます。あとから、目次の「演出を当てる／戻す」で戻せます。' })) { items.forEach(it => it.x.sig.forEach((s, j) => { if (it.off.has(j)) fxOff.add(s); else fxOff.delete(s); if (it.adj.has(j)) fxAdj.set(s, it.adj.get(j) - it.x.f.all[j].a); })); fxC = true; } rebuild(); };
+                const rebuild = () => { groups = opts.files ? impParseMany(impNames(opts.files.filter(f => f.body)), mode, ebook) : impMerge(impParse(lines, fileTitle, mode, ebook)); if (opts.fix) opts.fix(groups, mode); fxScan(); joinN = 0; joinAll = 0; jinfo = new Map(); const seen = new Map(); groups.forEach(g => g.chaps.forEach(c => { const r = impJoinLines(c.content); if (!r.all.length) return; const off = new Set(), sig = r.all.map(p => { const t = p.parts.join('\n'), k = seen.get(t) || 0; seen.set(t, k + 1); return k + '\u0001' + t; }); sig.forEach((s, j) => { if (joinOff.has(s)) off.add(j); }); jinfo.set(c, { all: r.all, off, sig }); joinAll += r.all.length; joinN += r.all.length - off.size; if (joinC) { const q = joinApply(c.content, off); c.content = q.text; if (q.recs.length) c.joinBak = q.recs; } })); if (joinC && !joinN) joinC = false; impBuildPlan(part, groups); paint(); (j => { if (j) j.checked = joinC; })(ov.querySelector('#ip-join')); (j => { if (j) j.checked = fxC; })(ov.querySelector('#ip-fxr')); };   // 38.15：チェックの状態は、描いたあとにも入れ直す（WebKit は、同じ文で描き直すと、前に押した状態が新しいチェックに残る）
                 // 38.15：つなぐ場所を全部見せて選ぶ。決めたら、つなぐほうにする。やめたら、前のまま
                 const joinPick = async () => { const items = []; groups.forEach(g => g.chaps.forEach(c => { const x = jinfo.get(c); if (x) items.push({ sig: x.sig, title: c.title, all: x.all, off: new Set(x.off) }); })); if (!items.length) return;
                     if (await joinPickDialog(items, 'これでつなぐ', '取り込むときに、選んだところだけつなぎます。')) { items.forEach(x => x.sig.forEach((s, j) => { if (x.off.has(j)) joinOff.add(s); else joinOff.delete(s); })); joinC = true; } rebuild(); };
@@ -8676,6 +8867,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (t.id === 'ip-mode') { mode = t.value; rebuild(); return; }
                     if (t.id === 'ip-title') { titleToo = t.checked; return; }
                     if (t.id === 'ip-join') { if (t.checked) joinPick(); else { joinC = false; rebuild(); } return; }
+                    if (t.id === 'ip-fxr') { if (t.checked) fxPick(); else { fxC = false; rebuild(); } return; }
                     if (t.id === 'ip-wiki') { toWiki = t.checked; paint(); return; }
                     if (t.dataset.rest !== undefined) { opts.files[Number(t.dataset.rest)].body = t.checked; rebuild(); return; }
                     if (t.dataset.vsel !== undefined) { groups[Number(t.dataset.vsel)].volSel = t.value; impBuildPlan(part, groups); paint(); return; }
@@ -8683,7 +8875,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (t.dataset.act !== undefined) { const [g, r] = t.dataset.act.split(',').map(Number), row = groups[g].rows[r]; row.act = t.value; row.chk = t.value !== 'skip'; paint(); return; }
                     if (t.dataset.chk !== undefined) { const [g, r] = t.dataset.chk.split(',').map(Number); groups[g].rows[r].chk = t.checked; paint(); }
                 });
-                ov.addEventListener('click', e => { if (e.target.id === 'ip-join-pick') { joinPick(); return; } if (e.target.id === 'ip-cancel' || e.target === ov) close(null); else if (e.target.id === 'ip-go') close({ groups, titleToo, rest: toWiki ? fwd() : [] }); });
+                ov.addEventListener('click', e => { if (e.target.id === 'ip-join-pick') { joinPick(); return; } if (e.target.id === 'ip-fxr-pick') { fxPick(); return; } if (e.target.id === 'ip-cancel' || e.target === ov) close(null); else if (e.target.id === 'ip-go') close({ groups, titleToo, rest: toWiki ? fwd() : [] }); });
                 rebuild();
             });
         }
@@ -13190,6 +13382,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '<div class="sp-h" style="margin-top:10px">この作品の演出（保存したもの' + sty.length + '件）</div><div class="sp-note">編集画面の🎬「演出を入れる」で作って、「この作品に保存」したものです。</div>';
                 h += sty.map((x, i) => '<div class="sp-row"><span style="flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(x.name) + '</span><button type="button" class="sp-add" data-sp-act="fx-style-rename" data-i="' + i + '">名前</button><button type="button" class="sp-del" data-sp-act="fx-style-del" data-i="' + i + '" aria-label="削除">×</button></div>').join('');
             }
+            if (book) h += fxrCardHtml(book);   // 38.17
             return h + '</div>';
         }
         function fxSettingsInit(body) {
@@ -13227,6 +13420,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 }
                 if (act === 'fx-style-del') { const list = [...fxStyles(book)]; if (!confirm('「' + (list[Number(b.dataset.i)] || {}).name + '」を削除しますか？')) return; list.splice(Number(b.dataset.i), 1); book.fx = Object.assign({}, book.fx || {}, { styles: list }); save(); renderSpeechSettings(); return; }
                 if (act === 'fx-style-rename') { const list = [...fxStyles(book)], cur = list[Number(b.dataset.i)]; const nm = (prompt('新しい名前', cur && cur.name) || '').trim(); if (!nm || !cur) return; list[Number(b.dataset.i)] = Object.assign({}, cur, { name: nm }); book.fx = Object.assign({}, book.fx || {}, { styles: list }); save(); renderSpeechSettings(); return; }
+                if (/^fxr-/.test(act)) { fxrCardAct(book, act, Number(b.dataset.i)); return; }
                 if (act === 'fx-ren-del') { const rows = [...((book.fx && book.fx.rename) || [])]; rows.splice(Number(b.dataset.i), 1); book.fx = Object.assign({}, book.fx || {}, { rename: rows }); save(); renderSpeechSettings(); }
             });
             document.getElementById('btn-reader-fx').addEventListener('click', fxHeaderAction);
@@ -21900,8 +22094,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.16';
-        const APP_BUILD = '20261223221418';
+        const APP_VERSION = '38.17';
+        const APP_BUILD = '20261224202651';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
