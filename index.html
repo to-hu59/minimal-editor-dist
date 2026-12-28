@@ -3153,11 +3153,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.19（2026-12-29）</b><br>本文の取り込みの直しです。1行目が「数・点・題」の形のファイルは、まわりの話の題が同じ形のとき、1行目のままを題にします（ほかの作品は、今までどおりです）。「この作品の決まりで、演出を入れる」は、当たるところがあると、はじめからチェックが入るようにしました。外すこともできます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.18（2026-12-25）</b><br>「当てはめる決まり」で、掲示板と SNS の投稿も拾えるようにしました。始まりの言葉ではなく、形で見つけます。掲示板は、書き込みと返信が2行以上続くところを見つけて、すぐ上の題と本文もいっしょに掲示板の枠にします。見た目（テーマ・ならべ方・出し方）を選べて、題や板の名前の言葉で、掲示板ごとに見た目を分けられます。SNS は、名前と ID の行から数の行までを、1つの投稿にします。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.17（2026-12-24）</b><br>作品ごとに「当てはめる決まり」を登録できるようにしました（作品の詳細設定の「特殊演出」）。始まりの言葉・どこまで入れるか・当てる演出を決めておくと、決まりに当たった行を、演出の枠に入れられます。ファイルを取り込む画面と、目次で話を選んだときの「演出を当てる／戻す」で使います。入れる前に場所を全部見て、外したり、枠の終わりを1行ずつ動かしたりできます。入れた演出は、あとから戻せます。演出の枠の中の行は、「改行をつなぐ」でつながなくなりました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.16（2026-12-23）</b><br>つないだ改行を、あとから戻せるようにしました。目次で話を選んだときのボタンが「改行をつなぐ／戻す」になり、前につないだ場所を選んで、つなぐ前の行に戻せます。つないだあとに、ほかのところを直していても戻せます。取り込みのときにつないだ場所も、同じように戻せます。この版より前につないだ場所は、戻せません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.15（2026-12-23）</b><br>「改行をつなぐ」で、つなぐ前に、つなぐ場所を全部見て、場所ごとに選べるようにしました。取り込みの確かめる画面では、チェックを入れるか「場所を見る」を押すと、場所のならんだ窓が出ます（はじめはオフのままです）。目次で選んだ話の「改行をつなぐ」でも、同じ窓が出ます。外したところは、そのまま残ります。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.14（2026-12-23）</b><br>「改行をつなぐ」でつなぐのを、〈 〉が閉じていない行だけにしました。「 」や（ ）などの中の改行は、もとの文がわざと入れていることがあるので、つなぎません。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -8439,7 +8439,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const L = c.content.split('\n'), i = L.findIndex(l => l.trim()), t = i < 0 ? '' : L[i].trim(); if (!t || t.length > 60 || !L.slice(i + 1).some(l => l.trim())) return;
             const dot = /^([0-9０-９]{1,4})\s*[.．](?![0-9０-９])\s*(\S[\s\S]*)$/.exec(t); if (!dot && (!PASTE_HEAD.test(t) || impProseLine(t))) return;   // 38.11：「05. 題」（数と点）
             const hd = t.replace(/^#{1,6}\s+/, ''), a = epKey(f.title), b = epKey(hd), nz = s => s.replace(/[\s　]/g, ''), drop = () => { c.keepT = false; c.cut = L.slice(0, i + 1).join('\n'); c.content = L.slice(i + 1).join('\n').replace(/^\s*\n+/, ''); };
-            if (dot) { const rest = dot[2].trim(); if (!a || a.n !== numInt(dot[1]) || /[。、]$/.test(t)) return; if (!a.rest) { c.title = String(f.title).trim() + '　' + rest; drop(); } else if (nz(a.rest).includes(nz(rest))) drop(); return; }   // 数が名前の話数と同じときだけ
+            if (dot) { const rest = dot[2].trim(); if (!a || a.n !== numInt(dot[1]) || /[。、]$/.test(t)) return; if (!a.rest) { c.title = String(f.title).trim() + '　' + rest; c.t0 = c.title; c.dotT = t; drop(); } else if (nz(a.rest).includes(nz(rest))) drop(); return; }   // 数が名前の話数と同じときだけ
             if (!a) { if (b && !b.rest && /[ぁ-んァ-ヶ一-龠]/.test(f.title)) c.title = hd + '　' + f.title; else c.title = hd; c.noNum = false; drop(); return; }
             if (!b || a.n !== b.n || !epSameUnit(a, b)) return;
             if (b.rest && !a.rest) { c.title = hd; drop(); } else if (!b.rest || nz(a.rest).includes(nz(b.rest))) drop();
@@ -8471,6 +8471,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         const impTitle = (ex, chap) => chap.noNum ? chap.title : epTitleOver(ex.title, chap.title);
         const impStyle = t => /^\s*第/.test(t) ? 1 : /^\s*[A-Za-z#]/.test(t) ? 2 : 0;   // 「第23話」か「23話」か「EP.23」か
+        // 38.19：まわりの話の題が「01. 題」の形か（題のある話のうち、数と点の形のほうが多いとき）。入れ先の話そのものは数えない
+        const IMP_DOT = /^[0-9０-９]{1,4}\s*[.．](?![0-9０-９])\s*\S/;
+        function impDotStyle(list, ex) { let d = 0, o = 0; for (const c of list || []) { if (c === ex) continue; const t = String(c.title || '').trim(), k = epKey(t); if (!k || !k.rest) continue; if (IMP_DOT.test(t)) d++; else o++; } return d > 0 && d > o; }
         function impBuildPlan(part, groups) {   // 入れる場所を決める：巻は、番号で合わせる／話は、番号か題名で合わせる。空の話は「中身を入れる」、中身がある話は、はじめは「触らない」
             const ebook = part.formatType === 'ebook', used = new Set(), seen = new Map(), bare = t => String(t || '').replace(/\s/g, '');
             groups.forEach(g => {
@@ -8480,12 +8483,14 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 g.vol = vol; if (vol) volGSync(vol);
                 const base = list, hd = ebook && volHeaded(vol), gs = hd ? sumGroups(vol).find(x => x.id === g.gsel) || null : null; if (!gs) g.gsel = '';
                 g.rows = g.chaps.map(chap => {
+                    if (chap.dotT) chap.title = chap.t0;   // 38.19：合わせるときは、今までの形で
                     if (hd) { const H = chap.head ? vhMatch(vol, chap.head) : gs; list = H ? sumGroupKids(vol, H) : chap.head ? [] : base; }   // 章の見出しがある巻は、その章の中で合わせる
                     const n = chap.noNum ? null : impNum(chap.title), k = chap.noNum ? null : epKey(chap.title); const hit = list.filter(c => !used.has(c) && ((n != null && impNum(c.title) === n) || String(c.title || '').trim() === String(chap.title || '').trim())); let ex = (hit.length > 1 && !impBlank(chap.content) && hit.find(c => bare(c.content) === bare(chap.content))) || hit[0] || null;
                     if (!ex && k && hd && list !== base && epRunOn(vol)) ex = base.find(c => { const e = !used.has(c) && epKey(c.title); return e && e.n === k.n && epSameUnit(e, k); }) || null;   // 番号が章をまたいで続く巻：ほかの章にある同じ番号の話
                     if (ex) used.add(ex);
                     if (chap.alts) { const w = ex || list.concat().reverse().find(c => epKey(c.title)) || base.concat().reverse().find(c => epKey(c.title)), [a, b] = chap.alts; chap.title = w ? (impStyle(a) !== impStyle(w.title) && impStyle(b) === impStyle(w.title) ? b : a) : a; if (impStyle(chap.title) === 2 && !(w && impStyle(w.title) === 2) && impStyle(b) !== 2) chap.title = b; }   // 34.25：前からの話の書き方（第23話・23話）にそろえる
-                    const again = !!(ex && chap.cut && !impEmpty(chap) && (e => e && !e.rest)(epKey(ex.title)) && bare(ex.content) === bare(chap.cut + chap.content));   // 38.11：前に入れた同じ話（題が番号だけで、本文の頭に題の行が残っている）
+                    if (chap.dotT && impDotStyle(base, ex)) chap.title = chap.dotT;   // 38.19：まわりが「01. 題」の形なら、1行目のままの題に
+                    const again = !!(ex && chap.cut && !impEmpty(chap) && (e => e && !e.rest)(epKey(ex.title)) && bare(ex.content) === bare(chap.cut + (chap.fxRaw != null ? chap.fxRaw : chap.content)));   // 38.11：前に入れた同じ話（題が番号だけで、本文の頭に題の行が残っている）
                     const act = !ex ? 'new' : impEmpty(chap) ? (impTitle(ex, chap) !== ex.title ? 'title' : 'skip') : impEmpty(ex) ? 'fill' : again ? 'overwrite' : 'skip', r = { chap, ex, act, chk: act !== 'skip', again };   // 38.1：見出しだけ（0字）のときは、題だけ
                     // 貼った文章の中に、同じ話が2回あるとき：中身も同じなら、2つめははじめから外しておく
                     const key = (vol ? vol.id : 'n' + g.volNum) + '|' + (chap.head || '') + '|' + (k ? k.n + k.u : chap.title), up = seen.get(key) || []; seen.set(key, up.concat(chap));
@@ -8878,7 +8883,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const impMsg = r => [r.titled ? r.titled + '話の題を変えました' : '', r.filled ? r.filled + '話に、中身を入れました' : '', r.added ? r.added + '話を追加しました' : ''].filter(Boolean).join('・');
         function importPlanDialog(part, fileName, lines, fileTitle, opts = {}) {   // 取り込む前の確認の画面。戻り値：{ groups, titleToo } か、やめたら null
             return new Promise(resolve => {
-                let mode = 'auto', titleToo = true, groups = [], toWiki = true, joinC = false, joinN = 0, joinAll = 0, jinfo = new Map(), fxC = false, fxN = 0, fxAll = 0, finfo = new Map(); const ebook = part.formatType === 'ebook', joinOff = new Set(), ibook = state.books.find(b => (b.parts || []).includes(part)) || null, fxOff = new Set(), fxAdj = new Map();   // 38.15：joinAll＝つなげる場所の数・joinN＝選んである数・joinOff＝外した場所（しるし＝その場所の文＋同じ文の何番目か。形式を変えても変わらない）
+                let mode = 'auto', titleToo = true, groups = [], toWiki = true, joinC = false, joinN = 0, joinAll = 0, jinfo = new Map(), fxC = false, fxWant = true, fxN = 0, fxAll = 0, finfo = new Map(); const ebook = part.formatType === 'ebook', joinOff = new Set(), ibook = state.books.find(b => (b.parts || []).includes(part)) || null, fxOff = new Set(), fxAdj = new Map();   // 38.15：joinAll＝つなげる場所の数・joinN＝選んである数・joinOff＝外した場所（しるし＝その場所の文＋同じ文の何番目か。形式を変えても変わらない）
                 const ov = document.createElement('div'); ov.id = 'import-plan'; ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:12px';
                 document.body.appendChild(ov);
                 const E = escapeHtml, close = v => { ov.remove(); resolve(v); };
@@ -8905,7 +8910,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                             if (r.act === 'new') st = r.dup === 'same' && !r.chk ? '→ 上の「' + E(r.chap.title) + '」と同じ話なので、入れません' : '→ 新しい話として追加' + E(impWhere(part, g, r)) + (r.dup ? '<br>上にも「' + E(r.chap.title) + '」があります' + (r.dup === 'same' ? '（中身も同じ）' : '（中身はちがいます）') : '');
                             else if (r.act === 'fill') st = '→ 今の「' + E(r.ex.title) + '」（空）に、中身を入れる';
                             else if (impEmpty(r.chap)) st = '→ 今の「' + E(r.ex.title) + '」' + (impTitle(r.ex, r.chap) === r.ex.title ? 'と同じ題です' : '') + '：<select data-act="' + gi + ',' + ri + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff">' + (impTitle(r.ex, r.chap) === r.ex.title ? '' : '<option value="title"' + (r.act === 'title' ? ' selected' : '') + '>題だけ変える（本文はそのまま）</option>') + '<option value="skip"' + (r.act === 'skip' ? ' selected' : '') + '>触らない</option><option value="append"' + (r.act === 'append' ? ' selected' : '') + '>別の話として追加</option></select>';
-                            else st = '→ 今の「' + E(r.ex.title) + '」には、中身があります' + (r.chap.content.replace(/\s/g, '') === String(r.ex.content).replace(/\s/g, '') ? '（同じ中身）' : '') + '：<select data-act="' + gi + ',' + ri + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="skip"' + (r.act === 'skip' ? ' selected' : '') + '>触らない</option><option value="overwrite"' + (r.act === 'overwrite' ? ' selected' : '') + '>上書きする</option><option value="append"' + (r.act === 'append' ? ' selected' : '') + '>別の話として追加</option></select>' + (r.again && r.act === 'overwrite' ? '<br><span class="ip-again" style="color:#23594e">前に入れた同じ話です。題を入れて、本文の1行目（題）を外します</span>' : '');
+                            else st = '→ 今の「' + E(r.ex.title) + '」には、中身があります' + (r.chap.content.replace(/\s/g, '') === String(r.ex.content).replace(/\s/g, '') || (r.chap.fxRaw != null && r.chap.fxRaw.replace(/\s/g, '') === String(r.ex.content).replace(/\s/g, '')) ? '（同じ中身）' : '') + '：<select data-act="' + gi + ',' + ri + '" style="padding:2px 4px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="skip"' + (r.act === 'skip' ? ' selected' : '') + '>触らない</option><option value="overwrite"' + (r.act === 'overwrite' ? ' selected' : '') + '>上書きする</option><option value="append"' + (r.act === 'append' ? ' selected' : '') + '>別の話として追加</option></select>' + (r.again && r.act === 'overwrite' ? '<br><span class="ip-again" style="color:#23594e">前に入れた同じ話です。題を入れて、本文の1行目（題）を外します</span>' : '');
                             body += '<label style="display:flex;gap:8px;align-items:flex-start;padding:7px 2px;border-bottom:1px solid #e3d9c4"><input type="checkbox" data-chk="' + gi + ',' + ri + '"' + (r.chk && r.act !== 'skip' ? ' checked' : '') + (r.act === 'skip' ? ' disabled' : '') + ' style="margin-top:3px"><span style="flex:1;min-width:0"><b>' + E(r.chap.title) + '</b><span style="color:#9a8a72;font-size:10px">（' + r.chap.content.length.toLocaleString() + '字' + (r.chap.file && r.chap.file.replace(/\.[^/.]+$/, '') !== r.chap.title ? '・' + E(r.chap.file) : '') + '）</span><br><span style="color:#7a6a52;font-size:11px">' + st + '</span></span></label>';
                         });
                         if (open) body += '</div>';
@@ -8921,12 +8926,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         + '<div style="padding:8px 16px 14px;display:flex;gap:8px;justify-content:flex-end"><button type="button" id="ip-cancel" class="px-4 py-2 rounded-xl border border-woodBorder bg-white">やめる</button><button type="button" id="ip-go" class="px-4 py-2 rounded-xl text-white font-bold" style="background:#b8923f;opacity:' + (fillN + newN + ttlN || (toWiki && fwd().length) ? 1 : .45) + '"' + (fillN + newN + ttlN || (toWiki && fwd().length) ? '' : ' disabled') + '>' + (!(fillN + newN + ttlN) && toWiki && fwd().length ? 'Wiki の取り込みへ' : '取り込む') + '</button></div></div>';
                 };
                 // 38.17：決まりに当たる場所をさがす（外した場所・動かした終わりは、はじめの行の文＋同じ文の何番目かで覚える）。入れるほうなら、ここで枠にする（改行をつなぐより前）
-                const fxScan = () => { fxN = 0; fxAll = 0; finfo = new Map(); const rules = fxrLive(ibook); if (!rules.length) { fxC = false; return; } const seen = new Map();
+                const fxScan = () => { fxC = fxWant; fxN = 0; fxAll = 0; finfo = new Map(); const rules = fxrLive(ibook); if (!rules.length) { fxC = false; return; } const seen = new Map();
                     groups.forEach(g => g.chaps.forEach(c => { const f = fxrFind(c.content, rules); if (!f.all.length) return; const off = new Set(), adj = new Map(), sig = f.all.map(p => { const t = f.L[p.a], k = seen.get(t) || 0; seen.set(t, k + 1); return k + '\u0001' + t; });
                         sig.forEach((s, j) => { if (fxOff.has(s)) off.add(j); if (fxAdj.has(s)) adj.set(j, Math.max(f.all[j].a, Math.min(f.all[j].max, f.all[j].a + fxAdj.get(s)))); }); finfo.set(c, { f, off, adj, sig, title: c.title }); fxAll += f.all.length; fxN += f.all.length - off.size;
-                        if (fxC) { const q = fxrAdd(c.content, ibook, off, adj); c.content = q.text; if (q.recs.length) c.fxBak = q.recs; } })); if (fxC && !fxN) fxC = false; };
+                        if (fxC) { c.fxRaw = c.content; const q = fxrAdd(c.content, ibook, off, adj); c.content = q.text; if (q.recs.length) c.fxBak = q.recs; } })); if (fxC && !fxN) fxC = false; };
                 const fxPick = async () => { const items = []; finfo.forEach(x => { const adj = new Map(x.adj); items.push({ x, title: x.title, adj, off: new Set(x.off), all: fxrPlaces(ibook, x.f, adj) }); }); if (!items.length) return;
-                    if (await fxrPickDialog(items, 'これで入れる', { note: '取り込むときに、選んだところだけ枠に入れます。あとから、目次の「演出を当てる／戻す」で戻せます。' })) { items.forEach(it => it.x.sig.forEach((s, j) => { if (it.off.has(j)) fxOff.add(s); else fxOff.delete(s); if (it.adj.has(j)) fxAdj.set(s, it.adj.get(j) - it.x.f.all[j].a); })); fxC = true; } rebuild(); };
+                    if (await fxrPickDialog(items, 'これで入れる', { note: '取り込むときに、選んだところだけ枠に入れます。あとから、目次の「演出を当てる／戻す」で戻せます。' })) { items.forEach(it => it.x.sig.forEach((s, j) => { if (it.off.has(j)) fxOff.add(s); else fxOff.delete(s); if (it.adj.has(j)) fxAdj.set(s, it.adj.get(j) - it.x.f.all[j].a); })); fxC = true; fxWant = true; } rebuild(); };
                 const rebuild = () => { groups = opts.files ? impParseMany(impNames(opts.files.filter(f => f.body)), mode, ebook) : impMerge(impParse(lines, fileTitle, mode, ebook)); if (opts.fix) opts.fix(groups, mode); fxScan(); joinN = 0; joinAll = 0; jinfo = new Map(); const seen = new Map(); groups.forEach(g => g.chaps.forEach(c => { const r = impJoinLines(c.content); if (!r.all.length) return; const off = new Set(), sig = r.all.map(p => { const t = p.parts.join('\n'), k = seen.get(t) || 0; seen.set(t, k + 1); return k + '\u0001' + t; }); sig.forEach((s, j) => { if (joinOff.has(s)) off.add(j); }); jinfo.set(c, { all: r.all, off, sig }); joinAll += r.all.length; joinN += r.all.length - off.size; if (joinC) { const q = joinApply(c.content, off); c.content = q.text; if (q.recs.length) c.joinBak = q.recs; } })); if (joinC && !joinN) joinC = false; impBuildPlan(part, groups); paint(); (j => { if (j) j.checked = joinC; })(ov.querySelector('#ip-join')); (j => { if (j) j.checked = fxC; })(ov.querySelector('#ip-fxr')); };   // 38.15：チェックの状態は、描いたあとにも入れ直す（WebKit は、同じ文で描き直すと、前に押した状態が新しいチェックに残る）
                 // 38.15：つなぐ場所を全部見せて選ぶ。決めたら、つなぐほうにする。やめたら、前のまま
                 const joinPick = async () => { const items = []; groups.forEach(g => g.chaps.forEach(c => { const x = jinfo.get(c); if (x) items.push({ sig: x.sig, title: c.title, all: x.all, off: new Set(x.off) }); })); if (!items.length) return;
@@ -8936,7 +8941,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (t.id === 'ip-mode') { mode = t.value; rebuild(); return; }
                     if (t.id === 'ip-title') { titleToo = t.checked; return; }
                     if (t.id === 'ip-join') { if (t.checked) joinPick(); else { joinC = false; rebuild(); } return; }
-                    if (t.id === 'ip-fxr') { if (t.checked) fxPick(); else { fxC = false; rebuild(); } return; }
+                    if (t.id === 'ip-fxr') { if (t.checked) fxPick(); else { fxC = false; fxWant = false; rebuild(); } return; }
                     if (t.id === 'ip-wiki') { toWiki = t.checked; paint(); return; }
                     if (t.dataset.rest !== undefined) { opts.files[Number(t.dataset.rest)].body = t.checked; rebuild(); return; }
                     if (t.dataset.vsel !== undefined) { groups[Number(t.dataset.vsel)].volSel = t.value; impBuildPlan(part, groups); paint(); return; }
@@ -22163,8 +22168,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.18';
-        const APP_BUILD = '20261225063616';
+        const APP_VERSION = '38.19';
+        const APP_BUILD = '20261229070330';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
