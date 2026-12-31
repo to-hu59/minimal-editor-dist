@@ -2050,8 +2050,40 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 <script src="fx/news-reader.js"></script>
 <script src="fx/pile.js"></script>
 <script src="fx/notice.js"></script>
+<style>
+/* 38.21：本文の段落の間と空行の高さ（Tailwind の mb-3・h-4 に頼らない） */
+.rd-p { margin-bottom: .75rem; }   /* 枠の中の段落：今までの mb-3 と同じ値。枠ごとの決まり（!important）が先に効く */
+.rd-gap { height: 1rem; }   /* 今までの h-4 と同じ値。枠ごとの決まりが先に効く */
+/* 下の2つは「行の送りの向き」に空ける。横書きでは上の margin-bottom・height を置きかえる。縦書きでは横に空き、上の2つ（行の下の 12px・見えない 16px）は今までどおり残る */
+p.rd-b { margin-block-end: calc(var(--rd-pg, 0) * var(--rd-lh, 2) * 1em); }   /* 本文の段落：1行の高さ × 設定（標準は 0＝改行だけの所はふつうの行間） */
+div.rd-gap { block-size: calc(var(--rd-bl, 1) * var(--rd-lh, 2) * 1em); }   /* 本文の空行：1行の高さ × 設定（標準は 1行） */
+.rdg-v { display: inline-block; min-width: 3.8em; text-align: center; }
+.rdg-pre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(205,191,159,.5); color: #7a6a52; }
+.rdg-pre button { padding: 3px 10px; border: 1px solid #cdbf9f; border-radius: 999px; background: #faf6ed; color: #6b5f55; font-weight: 700; }
+.rdg-pre button.on { background: #6f5a47; color: #fff; border-color: #6f5a47; }
+.rdg-hint { color: #7a6a52; font-size: 10px; line-height: 1.5; }
+/* 38.21：読み方の3つのボタン（Tailwind に頼らない） */
+.rdm-t { font-size: 11px; font-weight: 700; color: #7a6a52; margin-bottom: 8px; }
+.rdm-row { display: flex; gap: 8px; }
+.rdm-row button { flex: 1 1 0; min-width: 0; padding: 6px 2px; border: 1px solid #cdbf9f; border-radius: 12px; background: #faf6ed; color: #6b5f55; font-size: 12px; font-weight: 700; line-height: 1.45; }
+.rdm-row button small { display: block; font-size: 10px; font-weight: 400; }
+/* 38.21：縦書きの本文の英語と数字 */
+.rdv-up { -webkit-text-orientation: upright; text-orientation: upright; }
+.rdv-tcy { -webkit-text-combine: horizontal; text-combine-upright: all; }
+.rdv-side, .rdv-mid { -webkit-text-orientation: mixed; text-orientation: mixed; }
+.rdm-row button.on { background: #6f5a47; color: #fff; border-color: #6f5a47; }
+.rdv-h { margin: 14px 0 4px; }
+#rdv-list > .rdg-hint { margin-top: 10px; }
+.rdv-w { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(205,191,159,.5); font-size: 13px; color: #4a3d33; }
+.rdv-w b { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.rdv-w span { font-size: 12px; color: #7a6a52; }
+.rdv-w button { padding: 4px 12px; border: 1px solid #cdbf9f; border-radius: 999px; background: #faf6ed; color: #6b5f55; font-size: 11px; font-weight: 700; }
+#rdv-bar { position: fixed; left: 0; right: 0; margin: 0 auto; width: calc(100% - 24px); max-width: 420px; bottom: calc(58px + env(safe-area-inset-bottom, 0px)); z-index: 60; box-sizing: border-box; padding: 12px 14px; background: #faf6ed; border: 1px solid #cdbf9f; border-radius: 16px; box-shadow: 0 6px 22px rgba(60,40,20,.25); color: #4a3d33; -webkit-user-select: none; user-select: none; }
+#rdv-bar-t { font-size: 13px; font-weight: 700; margin-bottom: 9px; overflow-wrap: anywhere; }
+</style>
 </head>
 <body class="flex justify-center min-h-screen hide-reading-tools">
+<div id="rdv-bar" role="dialog" aria-label="英語の向き" style="display:none"><div id="rdv-bar-t"></div><div class="rdm-row"><button type="button" data-rdvdir="up">立てる</button><button type="button" data-rdvdir="side">横にする</button></div><div id="rdv-bar-n" class="rdg-hint" style="margin-top:8px"></div></div>
 
     <!-- Mobile Frame -->
     <div id="app" class="w-full max-w-md bg-kinari min-h-screen flex flex-col relative shadow-2xl overflow-hidden border-x border-woodBorder">
@@ -2437,6 +2469,25 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     </div>
 
                     <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs pb-28">
+                        <!-- 38.21：読み方（横書き・縦書き／スクロール・ページめくり）。見出しが label でないので、折りたたみにはならない -->
+                        <div class="bg-white border border-woodBorder rounded-2xl p-3.5 shadow-xs">
+                            <div class="rdm-t">読み方</div>
+                            <div class="rdm-row" role="group" aria-label="読み方">
+                                <button type="button" id="btn-mode-scroll">横書き<small>スクロール</small></button>
+                                <button type="button" id="btn-mode-pages">横書き<small>ページめくり</small></button>
+                                <button type="button" id="btn-mode-vertical">縦書き<small>ページめくり</small></button>
+                            </div>
+                        </div>
+
+                        <div id="rdv-card" class="bg-white border border-woodBorder rounded-2xl p-3.5 shadow-xs" style="display:none">
+                            <div class="rdm-t">この作品の英語の向き（縦書きのとき）</div>
+                            <div class="rdm-row" role="group" aria-label="この作品の英語の向き">
+                                <button type="button" data-rdven="up">立てる<small>1字ずつ縦にならべる</small></button>
+                                <button type="button" data-rdven="side">横にする<small>英語の文が多い作品に</small></button>
+                            </div>
+                            <div id="rdv-list"></div>
+                        </div>
+
                         <!-- 文字サイズ・行間 -->
                         <div class="bg-white border border-woodBorder rounded-2xl p-3.5 space-y-3 shadow-xs">
                             <div class="flex items-center justify-between">
@@ -2456,15 +2507,31 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                                     <button id="btn-lh-inc" class="w-7 h-7 rounded-full bg-kinariDark border border-woodBorder text-softMuted flex items-center justify-center font-bold active:scale-95">＋</button>
                                 </div>
                             </div>
+
+                            <div class="flex items-center justify-between pt-1 border-t border-woodBorder/50">
+                                <span class="text-softText font-bold">段落の間</span>
+                                <div class="flex items-center space-x-3">
+                                    <button id="btn-pg-dec" class="w-7 h-7 rounded-full bg-kinariDark border border-woodBorder text-softMuted flex items-center justify-center font-bold active:scale-95">−</button>
+                                    <span id="val-pg" class="rdg-v font-bold text-softText">0行</span>
+                                    <button id="btn-pg-inc" class="w-7 h-7 rounded-full bg-kinariDark border border-woodBorder text-softMuted flex items-center justify-center font-bold active:scale-95">＋</button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-1 border-t border-woodBorder/50">
+                                <span class="text-softText font-bold">空行の高さ</span>
+                                <div class="flex items-center space-x-3">
+                                    <button id="btn-bl-dec" class="w-7 h-7 rounded-full bg-kinariDark border border-woodBorder text-softMuted flex items-center justify-center font-bold active:scale-95">−</button>
+                                    <span id="val-bl" class="rdg-v font-bold text-softText">1行</span>
+                                    <button id="btn-bl-inc" class="w-7 h-7 rounded-full bg-kinariDark border border-woodBorder text-softMuted flex items-center justify-center font-bold active:scale-95">＋</button>
+                                </div>
+                            </div>
+                            <div class="rdg-pre"><span>そろえ方</span><button type="button" data-rdgap="0,1">本文どおり（標準）</button><button type="button" data-rdgap="0.375,0.5">ゆったり</button></div>
+                            <div class="rdg-hint">1行の高さの何倍ぶん空けるかです。「本文どおり」は、改行だけの所をふつうの行間で続けて、空行の所だけ1行ぶん空けます。「ゆったり」は、行ごとにも少しすきまを入れます。行が詰まって見えるときは、上の「行の間隔」を広げてください。</div>
                         </div>
 
                         <!-- 読み方（縦スクロール／ページめくり） -->
                         <div class="bg-white border border-woodBorder rounded-2xl p-3.5 space-y-2 shadow-xs">
-                            <label class="block text-[11px] font-bold text-softMuted">読み方</label>
-                            <div class="flex gap-2" role="group" aria-label="読み方">
-                                <button type="button" id="btn-mode-scroll" class="flex-1 py-2 rounded-xl border border-woodBorder text-xs font-bold">縦スクロール</button>
-                                <button type="button" id="btn-mode-pages" class="flex-1 py-2 rounded-xl border border-woodBorder text-xs font-bold">ページめくり</button>
-                            </div>
+                            <label class="block text-[11px] font-bold text-softMuted">読み方の細かい設定</label>
                             <button type="button" id="btn-flip-toggle" class="w-full py-2 rounded-xl border border-woodBorder text-xs font-bold">ページをめくる動き：入</button>
                             <button type="button" id="btn-locale-toggle" class="w-full py-2 rounded-xl border border-woodBorder text-xs font-bold">置換辞書（この作品）：切</button>
                             <button type="button" id="btn-locale-open" class="w-full py-2 rounded-xl border border-woodBorder text-xs font-bold text-woodAccentDark bg-kinariDark active:scale-95 transition">置換辞書のページを開く（人物・場所ごと）</button>
@@ -3153,11 +3220,11 @@ html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.21（2026-12-31）</b><br>本文を、改行と空行の形どおりに出すようにしました。改行だけの所はふつうの行間で続き、空行の所だけ1行ぶん空きます。ブラウザによって行の間が変わることがあったのも直しました。読書環境の手帖に「段落の間」「空行の高さ」を足しました。別々に変えられて、文字サイズや行の間隔といっしょに広がります。「ゆったり」を選ぶと、行ごとにも少しすきまが入ります（今までのパソコンに近い形）。設定は端末ごとです。行が詰まって見えるときは、同じ手帖の「行の間隔」を広げてください。読み方を、手帖のいちばん上の3つのボタン（横書き・スクロール／横書き・ページめくり／縦書き・ページめくり）で選べるようにしました。縦書きでも空行の所が空きます。縦書きでは、本文の半角の英字と数字を1字ずつ立てて出します（2けたの数字と「!?」は1マスに横ならび）。英語の向きは、手帖で作品ごとに、本文で英語を選んで「英語の向き」を押すと言葉ごとに変えられます。保存してある本文は変わりません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.20（2026-12-29）</b><br>「当てはめる決まり」を足す・直す窓で、「始まりの言葉」「終わりの言葉」の欄が、入れた行数に合わせてのびるようにしました。はじめは4行ぶんで、行が増えると全部見える高さまで広がります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.19（2026-12-29）</b><br>本文の取り込みの直しです。1行目が「数・点・題」の形のファイルは、まわりの話の題が同じ形のとき、1行目のままを題にします（ほかの作品は、今までどおりです）。「この作品の決まりで、演出を入れる」は、当たるところがあると、はじめからチェックが入るようにしました。外すこともできます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.18（2026-12-25）</b><br>「当てはめる決まり」で、掲示板と SNS の投稿も拾えるようにしました。始まりの言葉ではなく、形で見つけます。掲示板は、書き込みと返信が2行以上続くところを見つけて、すぐ上の題と本文もいっしょに掲示板の枠にします。見た目（テーマ・ならべ方・出し方）を選べて、題や板の名前の言葉で、掲示板ごとに見た目を分けられます。SNS は、名前と ID の行から数の行までを、1つの投稿にします。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.17（2026-12-24）</b><br>作品ごとに「当てはめる決まり」を登録できるようにしました（作品の詳細設定の「特殊演出」）。始まりの言葉・どこまで入れるか・当てる演出を決めておくと、決まりに当たった行を、演出の枠に入れられます。ファイルを取り込む画面と、目次で話を選んだときの「演出を当てる／戻す」で使います。入れる前に場所を全部見て、外したり、枠の終わりを1行ずつ動かしたりできます。入れた演出は、あとから戻せます。演出の枠の中の行は、「改行をつなぐ」でつながなくなりました。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.16（2026-12-23）</b><br>つないだ改行を、あとから戻せるようにしました。目次で話を選んだときのボタンが「改行をつなぐ／戻す」になり、前につないだ場所を選んで、つなぐ前の行に戻せます。つないだあとに、ほかのところを直していても戻せます。取り込みのときにつないだ場所も、同じように戻せます。この版より前につないだ場所は、戻せません。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -4149,6 +4216,8 @@ global.AzBoardEditor=api;
             readerSettings: {
                 lineHeight: 2.0,
                 fontSize: 16,
+                paraGap: 0,     // 38.21：段落の間（1行の高さの何倍か）。標準は 0＝本文どおり
+                blankGap: 1,    // 38.21：空行の高さ（1行の高さの何倍か）。標準は 1行
                 font: 'mincho',
                 theme: 'kinari',
                 ttsVoice: '',
@@ -12572,7 +12641,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     return rendered;
                 }
                 const fb = frameOf(li), isB = fb && fb.kind === 'bbs', isK = fb && fb.kind === 'kk', pre = fb && li === fb.from ? (isK ? kkOpen(fb) : isB ? bbsOpen(fb) : boxOpen(fb)) : '', post = fb && li === fb.to ? '</div>' : '';
-                if (!para.trim()) return pre + (isB || (fb && !isK && boxEdge(fb, li)) ? '' : '<div class="h-4"></div>') + post;
+                const rdP = fb ? 'mb-3 rd-p' : 'mb-3 rd-p rd-b', rdG = fb ? 'h-4' : 'h-4 rd-gap';   // 38.21：枠の外だけ、設定の「段落の間」「空行の高さ」に合わせる
+                if (!para.trim()) return pre + (isB || (fb && !isK && boxEdge(fb, li)) ? '' : '<div class="' + rdG + '"></div>') + post;
                 const tokens = fxMarkSplit(splitSentencesSafe(para));
                 let paraHtml = tokens.map(sent => {
                     const idx = globalSentenceIndex++;
@@ -12589,8 +12659,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const ef = fxe[li], efAttr = ef ? ' data-fxe="' + ef.k + '" data-fxs="' + ef.sec + '"' : '';
                 const te = txe[li];
                 if (te) {   // 1行ぜんぶ
-                    if (/[SL]/.test(te[0])) return pre + '<p class="mb-3">' + oriStair(paraHtml, te[0] === 'L') + '</p>' + post;
-                    return pre + `<p${oriAttrs(te[0], te[1], true).replace('class="tx', 'class="mb-3 tx')}${efAttr}>${paraHtml}</p>` + post;
+                    if (/[SL]/.test(te[0])) return pre + '<p class="' + rdP + '">' + oriStair(paraHtml, te[0] === 'L') + '</p>' + post;
+                    return pre + `<p${oriAttrs(te[0], te[1], true).replace('class="tx', 'class="' + rdP + ' tx')}${efAttr}>${paraHtml}</p>` + post;
                 }
                 const dtm = !fb && para.match(DRAMA_TITLE_RE);
                 if (dtm) {
@@ -12603,9 +12673,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     paraHtml = paraHtml.replace(/^(<span[^>]*>)\s*[\[［]/, '$1').replace(/[\]］]\s*(<\/span>)$/, '$1');
                     if (mus) paraHtml = paraHtml.replace(/[♩♪♫♬🎵🎶]/gu, '<i class="fx-note">$&</i>');
                     if (sfx) paraHtml = paraHtml.replace(/^(<span[^>]*>)\s*[―—─]+\s*/, '$1');
-                    return `<p class="mb-3 fx-drama${mus ? ' fx-music' : sfx ? ' fx-sfx' : ''}"${efAttr}>${paraHtml}</p>`;
+                    return `<p class="mb-3 rd-p fx-drama${mus ? ' fx-music' : sfx ? ' fx-sfx' : ''}"${efAttr}>${paraHtml}</p>`;
                 }
-                return pre + `<p class="mb-3"${efAttr}>${paraHtml}</p>` + post;
+                return pre + `<p class="${rdP}"${efAttr}>${paraHtml}</p>` + post;
             }
         }
 
@@ -22169,8 +22239,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.20';
-        const APP_BUILD = '20261229081533';
+        const APP_VERSION = '38.21';
+        const APP_BUILD = '20261231141754';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -23560,12 +23630,13 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (shown) {
                 try {
                     const rr = sel.getRangeAt(0).getBoundingClientRect(), cx = rr.left + rr.width / 2, cy = rr.top + rr.height / 2;
-                    const el = (rr.width || rr.height) && cx >= 0 && cy >= 0 && cx <= innerWidth && cy <= innerHeight ? document.elementsFromPoint(cx, cy).find(x => !x.closest('#reader-partial-chip, #reader-wiki-chip, #reader-fate-chip, #reader-sys-chip')) : null;
+                    const el = (rr.width || rr.height) && cx >= 0 && cy >= 0 && cx <= innerWidth && cy <= innerHeight ? document.elementsFromPoint(cx, cy).find(x => !x.closest('#reader-partial-chip, #reader-wiki-chip, #reader-fate-chip, #reader-sys-chip, #reader-rdv-chip')) : null;
                     shown = !!(el && box.contains(el));
                 } catch (e) { shown = false; }
             }
             chip.hidden = !shown; chip.style.display = shown ? 'inline-flex' : 'none';
             for (const id of ['reader-wiki-chip', 'reader-fate-chip', 'reader-sys-chip']) { const c2 = document.getElementById(id); if (c2) c2.style.display = shown ? 'inline-flex' : 'none'; }
+            rdvChipPaint(shown);
             clearTimeout(partialChipPaint._poll); if (shown || (sel && !sel.isCollapsed && sel.anchorNode && box && box.contains(sel.anchorNode))) partialChipPaint._poll = setTimeout(partialChipPaint, shown ? 500 : 900);   // 出ているあいだは、500ミリ秒ごとに見直す（画面を移ったのに残るのを防ぐ）
         }
         const partialChipSoon = () => { clearTimeout(partialChipPaint._t); partialChipPaint._t = setTimeout(partialChipPaint, 120); };
@@ -23743,6 +23814,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             fontDB.all().then(list => { userFonts = list.filter(r => !String(r.id).startsWith('b_')).map(r => ({ id: r.id, name: r.name })); renderFontList(); applyReaderSettings(); checkBuiltinFonts(); }).catch(() => { checkBuiltinFonts(); });
         }
 
+        // 38.21：段落の間・空行の高さ。値は「1行の高さの何倍か」。おかしな値・まだ無いときは、標準（0 と 1＝本文どおり）
+        function rdGap(k) { const c = k === 'paraGap' ? { def: 0, max: 1 } : { def: 1, max: 2 }, v = state.readerSettings[k]; return typeof v === 'number' && isFinite(v) && v >= 0 && v <= c.max ? v : c.def; }
+        function rdGapPut(p, b) { state.readerSettings.paraGap = p; state.readerSettings.blankGap = b; save(); applyReaderSettings(); if (typeof rebuildPagesIfChanged === 'function') rebuildPagesIfChanged(); }
+        function rdGapStep(k, d) { const para = k === 'paraGap', st = para ? 0.125 : 0.25, max = para ? 1 : 2, now = rdGap(k), v = Math.min(max, Math.max(0, Math.round((now + d * st) / st) * st)); if (v === now) return; rdGapPut(para ? v : rdGap('paraGap'), para ? rdGap('blankGap') : v); }
         function applyReaderSettings() {
             const s = state.readerSettings;
             const bodyWrap = document.getElementById('reader-body-wrap');
@@ -23755,6 +23830,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
 
             document.getElementById('val-lh').textContent = s.lineHeight.toFixed(1);
             document.getElementById('val-fs').textContent = `${s.fontSize}px`;
+            {   // 38.21：段落の間・空行の高さ（ページの切れ目を測る所にも効くように、いちばん上に置く）
+                const R = document.documentElement.style, pg = rdGap('paraGap'), bl = rdGap('blankGap'), tx = v => String(Math.round(v * 1000) / 1000) + '行';
+                R.setProperty('--rd-lh', String(Number(s.lineHeight) || 2)); R.setProperty('--rd-pg', String(pg)); R.setProperty('--rd-bl', String(bl));
+                const a = document.getElementById('val-pg'), b = document.getElementById('val-bl'); if (a) a.textContent = tx(pg); if (b) b.textContent = tx(bl);
+                document.querySelectorAll('[data-rdgap]').forEach(x => { const q = x.dataset.rdgap.split(',').map(Number); x.classList.toggle('on', q[0] === pg && q[1] === bl); });
+            }
 
             if (s.font === 'gothic') textContent.className = "whitespace-pre-wrap font-sans leading-loose";
             else if (s.font === 'maru') textContent.className = "whitespace-pre-wrap font-sans font-medium leading-loose";
@@ -23935,9 +24016,71 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
 
 /* Experimental measured pagination. Display fragments only; never changes source. */
+// 38.21：縦書きの英語と数字。半角の英字と数字は1字ずつ立てる。1マスに横ならびにするのは、2けたの数字・「!?」・字のすぐあとの記号（. , : ' ＝前の字と同じマスに入れる）。決めるのは rdvCells だけ
+const RDV_RUN=/[A-Za-z0-9%&#+]+[.,:]?(?:[ '’-]?[A-Za-z0-9%&#+]+[.,:]?)*|[!?]+/g,RDV_TOK=/([A-Za-z0-9%&#+]+)([.,:'’]?)|-| +/g;
+// 1つのかたまりを、[字, 'up' 立てる｜'tcy' 1マスに横ならび｜'mid' つなぎの「-」（縦の短い線のまま）] の列に分ける
+function rdvCells(run){if(/^[!?]+$/.test(run))return [[run,run.length===2||run.length===3?'tcy':'up']];const out=[];let m;RDV_TOK.lastIndex=0;while((m=RDV_TOK.exec(run))){const w=m[1],p=m[2]||'';if(!w){out.push([m[0],m[0]==='-'?'mid':'up']);continue;}if(/^\d\d$/.test(w)){out.push([w+p,'tcy']);continue;}if(/^\d\d%$/.test(w)){out.push([w.slice(0,2),'tcy']);out.push(['%'+p,p?'tcy':'up']);continue;}if(!p){out.push([w,'up']);continue;}if(w.length>1)out.push([w.slice(0,-1),'up']);out.push([w.slice(-1)+p,'tcy']);}return out;}
+// 英語の向き：作品ごと（book.tate = { en: 'side'＝ふだんは横, words: [{ w: 言葉, d: 'up'｜'side' }] }。無いときは「立てる」）。本文は書きかえない
+const rdvBook=()=>state.books.find(b=>b.id===state.currentBookId)||null;
+const rdvDef=b=>b&&b.tate&&b.tate.en==='side'?'side':'up';
+const rdvWords=b=>b&&b.tate&&Array.isArray(b.tate.words)?b.tate.words.filter(x=>x&&typeof x.w==='string'&&x.w&&(x.d==='up'||x.d==='side')):[];
+const rdvKey=t=>String(t||'').replace(/[.,:]+$/,'').replace(/ +/g,' ').trim();
+const rdvDir=(b,key)=>{const x=rdvWords(b).find(x=>x.w===key);return x?x.d:rdvDef(b);};
+const rdvSig=()=>{const b=rdvBook();return b?JSON.stringify([rdvDef(b),rdvWords(b).map(x=>[x.w,x.d])]):'';};
+const RDV_SKIP='rt,rp,script,style,iframe,textarea,.tx,.ym-line-view,.az-board-view,.az-board-provided,.ydiary,.letter-container,.report-container,.email-container,.rdv-up,.rdv-tcy,.rdv-side,[style*="writing-mode"]';
+function rdvWrap(root){
+ const inFrame=e=>{for(;e&&e!==root;e=e.parentElement){if(e.tagName==='DIV'&&/(^|\s)fx/.test(e.className||''))return true;if(e.matches&&e.matches(RDV_SKIP))return true;}return false;};
+ const w=document.createTreeWalker(root,4),list=[];let t;while((t=w.nextNode())){if(/[A-Za-z0-9!?]/.test(t.data)&&t.parentElement&&!inFrame(t.parentElement))list.push(t);}
+ const mk=(c,x)=>{const e=document.createElement('span');e.className=c;if(x)e.textContent=x;return e;},book=rdvBook();
+ for(const node of list){
+  const s=node.data,f=document.createDocumentFragment();let at=0,m,sideEnd=-1;RDV_RUN.lastIndex=0;
+  while((m=RDV_RUN.exec(s))){
+   if(m.index>at)f.append(s.slice(at,m.index));
+   const run=m[0],end=m.index+run.length,key=/[A-Za-z]/.test(run)?rdvKey(run):'';
+   // 横にした英語と、そのすぐあとの「!」「?」は、1つの span にそのまま入れる（ふつうの横倒し）
+   if(key?rdvDir(book,key)==='side':(sideEnd===m.index&&/^[!?]+$/.test(run))){const e=mk('rdv-side',run);if(key)e.dataset.rdv=key;f.append(e);sideEnd=end;at=end;continue;}
+   const cells=rdvCells(run);
+   if(cells.length===1&&cells[0][1]==='tcy')f.append(mk('rdv-tcy',run));
+   else{const o=mk('rdv-up');if(key)o.dataset.rdv=key;for(const [x,k] of cells)o.append(k==='up'?x:mk('rdv-'+k,x));f.append(o);}
+   at=end;
+  }
+  if(!at)continue;if(at<s.length)f.append(s.slice(at));node.replaceWith(f);
+ }
+}
+// 向きを変える（key が '' のときは、この作品のふだんの向き）。ふだんと同じ向きに戻した言葉は、一覧から外す
+function rdvSet(key,dir){const b=rdvBook();if(!b)return;let words=rdvWords(b).map(x=>({w:x.w,d:x.d})),en=rdvDef(b);if(key){words=words.filter(x=>x.w!==key);if(dir!==en&&dir!=='')words.push({w:key,d:dir});}else en=dir;if(en==='up'&&!words.length)delete b.tate;else b.tate=Object.assign({},b.tate||{},{en,words});save();rdvPaint();if(typeof rebuildPagesIfChanged==='function')rebuildPagesIfChanged();}
+// 手帖のカード（縦書きのときだけ出す）と、下のボタンの印
+let rdvBarKey='';
+function rdvPaint(){
+ const b=rdvBook(),card=document.getElementById('rdv-card'),en=rdvDef(b),tate=pageReader.mode==='pages'&&pageReader.vertical;
+ if(card){card.style.display=b&&tate?'':'none';card.querySelectorAll('[data-rdven]').forEach(x=>{const on=x.dataset.rdven===en;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});
+  const ls=document.getElementById('rdv-list'),ws=rdvWords(b);ls.replaceChildren();
+  if(!ws.length){const p=document.createElement('div');p.className='rdg-hint';p.textContent='1つの言葉だけ変えたいときは、縦書きの本文でその英語を選んで「英語の向き」を押します。';ls.append(p);}
+  else{const h=document.createElement('div');h.className='rdm-t rdv-h';h.textContent='言葉ごとに変えたもの';ls.append(h);
+   for(const x of ws){const r=document.createElement('div'),n=document.createElement('b'),d=document.createElement('span'),u=document.createElement('button');r.className='rdv-w';n.textContent=x.w;d.textContent=x.d==='side'?'横':'立てる';u.type='button';u.textContent='もどす';u.setAttribute('aria-label',x.w+' の向きをもどす');u.onclick=()=>rdvSet(x.w,'');r.append(n,d,u);ls.append(r);}}}
+ const bar=document.getElementById('rdv-bar');if(bar&&rdvBarKey){const d=rdvDir(b,rdvBarKey);bar.querySelectorAll('[data-rdvdir]').forEach(x=>{const on=x.dataset.rdvdir===d;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});}
+}
+// 開いているあいだは、画面の中の同じ言葉に色を付ける（色だけなので、切れ目は変わらない。描き直しても残るように CSS で当てる）
+function rdvPick(key){let e=document.getElementById('rdv-pick');if(!e){e=document.createElement('style');e.id='rdv-pick';document.head.append(e);}e.textContent=key?'#reader-content-text [data-rdv="'+CSS.escape(key)+'"]{background:rgba(74,140,220,.32)}':'';}
+function rdvBarHide(){rdvBarKey='';rdvPick('');const b=document.getElementById('rdv-bar');if(b)b.style.display='none';}
+function rdvBarShow(key){const bar=document.getElementById('rdv-bar');if(!bar)return;rdvBarKey=key;const s=key.length>28?key.slice(0,27)+'…':key;document.getElementById('rdv-bar-t').textContent='「'+s+'」の向き';document.getElementById('rdv-bar-n').textContent='この作品の「'+s+'」すべてに効きます。本文は変わりません。';bar.style.display='';rdvPick(key);rdvPaint();}
+// 選んだ文字にかかる英語（いちばん前の1つ）。英語が無いときは ''
+function rdvSelKey(){const sel=getSelection();if(!sel||!sel.rangeCount||sel.isCollapsed)return '';const T=document.getElementById('reader-content-text'),r=sel.getRangeAt(0);if(!T||!T.contains(r.commonAncestorContainer))return '';for(const e of T.querySelectorAll('[data-rdv]')){if(!r.intersectsNode(e))continue;const q=document.createRange();q.selectNodeContents(e);if(r.compareBoundaryPoints(Range.START_TO_END,q)>0&&r.compareBoundaryPoints(Range.END_TO_START,q)<0)return e.dataset.rdv;}return '';}
+// 本文を選んだときに出る丸いボタン（ここだけ直す・Wikiに登録…）の上に、「英語の向き」を足す。縦書きで、選んだ中に英語があるときだけ
+function rdvChipPaint(shown){let c=document.getElementById('reader-rdv-chip');const base=document.getElementById('reader-partial-chip');const key=shown&&pageReader.vertical&&pagingActive()&&base?rdvSelKey():'';if(!key){if(c)c.style.display='none';return;}if(!c){c=document.createElement('button');c.type='button';c.id='reader-rdv-chip';c.textContent='英語の向き';c.style.cssText=base.style.cssText.replace('translateX(calc(-100% - 5px))','translateX(-50%)').replace('84px','180px').replace(/background:[^;]+/,'background:#6f5a47');c.onpointerdown=e=>e.preventDefault();c.onmousedown=e=>e.preventDefault();const go=()=>{clearTimeout(c._t);const k=c.dataset.key;if(!k||c.style.display==='none')return;for(const id of ['reader-partial-chip','reader-wiki-chip','reader-fate-chip','reader-sys-chip','reader-rdv-chip']){const x=document.getElementById(id);if(x)x.style.display='none';}getSelection().removeAllRanges();rdvBarShow(k);};c.onclick=go;/* 指で押したのに click が来ないブラウザのための控え（0.35秒待っても来なければ開く） */c.onpointerup=e=>{if(e.pointerType==='mouse')return;clearTimeout(c._t);c._t=setTimeout(go,350);};c.onpointercancel=()=>clearTimeout(c._t);document.body.append(c);}c.dataset.key=key;c.style.display='inline-flex';}
+function setupRdv(){
+ const bar=document.getElementById('rdv-bar');
+ // 外を押したら閉じる（指でボタンを押すと、選んだ範囲は消えることがある。言葉は rdvBarKey がおぼえている）
+ document.addEventListener('pointerdown',e=>{if(rdvBarKey&&!(e.target.closest&&e.target.closest('#rdv-bar')))rdvBarHide();},true);
+ document.addEventListener('keydown',e=>{if(rdvBarKey&&/^(Escape|Arrow|Page)/.test(e.key)&&!e.shiftKey)rdvBarHide();},true);
+ window.addEventListener('popstate',rdvBarHide);
+ if(bar)bar.addEventListener('click',e=>{const x=e.target.closest('[data-rdvdir]');if(!x||!rdvBarKey)return;e.stopPropagation();const k=rdvBarKey,d=x.dataset.rdvdir;if(rdvDir(rdvBook(),k)!==d)rdvSet(k,d);});
+ document.querySelectorAll('[data-rdven]').forEach(x=>x.addEventListener('click',()=>{if(x.dataset.rdven!==rdvDef(rdvBook()))rdvSet('',x.dataset.rdven);}));
+ document.getElementById('btn-reader-settings-drawer')?.addEventListener('click',()=>{rdvBarHide();rdvPaint();});
+}
 class ReaderPaginator {
  constructor(html,measure,{vertical=false}={}) {
-  this.root=document.createElement('div');this.root.innerHTML=html;this.measure=measure;this.vertical=vertical;this.units=[];this.pages=[];this.cancelled=false;this.done=false;this._waiters=[];
+  this.root=document.createElement('div');this.root.innerHTML=html;if(vertical)rdvWrap(this.root);this.measure=measure;this.vertical=vertical;this.units=[];this.pages=[];this.cancelled=false;this.done=false;this._waiters=[];
   const segmenter=new Intl.Segmenter('ja',{granularity:'grapheme'});let offset=0;
   const visit=node=>{
    if(node.nodeType===3){for(const g of segmenter.segment(node.data)){this.units.push({node,start:g.index,end:g.index+g.segment.length,offset});offset+=g.segment.length;}return;}
@@ -24066,8 +24209,10 @@ class ReaderPaginator {
 }
 // edge: 'title' のとき、本文の代わりに今の話の扉を出している。null なら本文のページ
 const pageReader={mode:'scroll',vertical:false,model:null,index:0,offset:0,generation:0,source:'',key:'',resetNext:false,positions:{},last:{},edge:null,flip:true,spread:true};
-function paintReadingModeButtons(){[['scroll','btn-mode-scroll'],['pages','btn-mode-pages']].forEach(([m,id])=>{const b=document.getElementById(id);if(!b)return;const on=pageReader.mode===m;b.setAttribute('aria-pressed',on);b.style.background=on?'#6f5a47':'#faf6ed';b.style.color=on?'#fff':'#6b5f55'})}
+function paintReadingModeButtons(){rdvPaint();const cur=pageReader.mode!=='pages'?'scroll':pageReader.vertical?'vertical':'pages';[['scroll','btn-mode-scroll'],['pages','btn-mode-pages'],['vertical','btn-mode-vertical']].forEach(([m,id])=>{const b=document.getElementById(id);if(!b)return;const on=cur===m;b.setAttribute('aria-pressed',on);b.style.background=on?'#6f5a47':'#faf6ed';b.style.color=on?'#fff':'#6b5f55'})}
 function setReadingMode(m){rememberPage(true);pageReader.mode=m;savePagePreferences();rebuildPages();paintReadingModeButtons()}
+// 38.21：手帖の3つのボタン。'scroll'＝横書き・スクロール／'pages'＝横書き・ページめくり／'vertical'＝縦書き・ページめくり（読んでいた所は、今までの切りかえと同じ道で引きつぐ）
+function setReadingLayout(k){if(k==='scroll'){setReadingMode('scroll');return;}const v=k==='vertical';if(pageReader.mode==='pages'&&pageReader.vertical===v){paintReadingModeButtons();return;}rememberPage(true);pageReader.vertical=v;setReadingMode('pages');}
 const READER_PAGE_MAX_W=1100,READER_PAGE_BAR_TOP=0,READER_PAGE_BAR_BOTTOM=78,READER_SPREAD_MIN_W=1000,READER_SPREAD_PAGE_W=840,READER_SPREAD_GAP=48;
 function pagingActive(){return pageReader.mode==='pages'&&!document.getElementById('view-reader').classList.contains('editing');}
 function savePagePreferences(){try{KV.setItem('yomimono_pages_v1',JSON.stringify({mode:pageReader.mode,vertical:pageReader.vertical,flip:pageReader.flip,spread:pageReader.spread,positions:pageReader.positions,last:pageReader.last}));}catch{toast('読書位置を保存できませんでした。空き容量を確認してください');}}
@@ -24215,7 +24360,7 @@ function readerPageLayout(){
  const spreadOn=pageReader.spread&&wrap.clientWidth>=READER_SPREAD_MIN_W,pageW=spreadOn?Math.min(READER_SPREAD_PAGE_W,Math.floor((availableWidth-READER_SPREAD_GAP)/2)):0,width=spreadOn?pageW*2+READER_SPREAD_GAP:Math.min(availableWidth,pageReader.vertical?1e6:READER_PAGE_MAX_W),wide=matchMedia('(min-width:768px)').matches,height=availableHeight-(wide?READER_PAGE_BAR_TOP+READER_PAGE_BAR_BOTTOM:44);
  if(width<60||height<80)return null;
  const cs=getComputedStyle(text),spec=[cs.fontStyle,cs.fontWeight,cs.fontSize,cs.fontFamily].join(' ');
- const lay=JSON.stringify([wrap.clientWidth,wrap.clientHeight,availableWidth,availableHeight,spreadOn,pageW,width,height,wide,pageReader.vertical,readerIsSafari(),cs.fontFamily,cs.fontSize,cs.fontWeight,cs.fontStyle,cs.lineHeight,cs.letterSpacing,cs.whiteSpace,cs.overflowWrap]);
+ const lay=JSON.stringify([wrap.clientWidth,wrap.clientHeight,availableWidth,availableHeight,spreadOn,pageW,width,height,wide,pageReader.vertical,readerIsSafari(),cs.fontFamily,cs.fontSize,cs.fontWeight,cs.fontStyle,cs.lineHeight,cs.letterSpacing,cs.whiteSpace,cs.overflowWrap,document.documentElement.style.getPropertyValue('--rd-pg'),document.documentElement.style.getPropertyValue('--rd-bl'),pageReader.vertical?rdvSig():'']);
  return {spreadOn,pageW,width,height,wide,lay,spec};
 }
 // 全部のページ数。まだ分けている途中なら、ここまでの1ページの長さから見つもる
@@ -24277,7 +24422,7 @@ async function rebuildPages(){
  finally{measure.remove();if(pageReader.building===model)pageReader.building=null;if(pageReader.pendingTok===token){pageReader.pendingTok=null;pageReader.pendingKey='';}}
 }
 // 話の境目：最後のページ → 次の話の扉 → 本文。戻るときは 本文の1ページ目 → 扉 → 前の話の最後のページ
-function renderReaderTitle(entry){const bk0=state.books.find(b=>b.id===state.currentBookId),hd0=entry&&entry.volId?vhTitleOf(volById(bk0,entry.volId),entry.chap.id):'';document.getElementById('reader-content-text').innerHTML=`<div class="chapter-edge chapter-edge-title">${hd0?'<div class="ce-head" style="font-size:1.05em;opacity:.75;letter-spacing:.06em">'+wEsc(localizeText(hd0,bk0))+'</div>':''}<div class="ce-title">${wEsc(localizeText(entry?.chap.title||'',state.books.find(b=>b.id===state.currentBookId)))}</div></div>`;}
+function renderReaderTitle(entry){const bk0=state.books.find(b=>b.id===state.currentBookId),hd0=entry&&entry.volId?vhTitleOf(volById(bk0,entry.volId),entry.chap.id):'';document.getElementById('reader-content-text').innerHTML=`<div class="chapter-edge chapter-edge-title">${hd0?'<div class="ce-head" style="font-size:1.05em;opacity:.75;letter-spacing:.06em">'+wEsc(localizeText(hd0,bk0))+'</div>':''}<div class="ce-title">${wEsc(localizeText(entry?.chap.title||'',state.books.find(b=>b.id===state.currentBookId)))}</div></div>`;if(pageReader.vertical)rdvWrap(document.getElementById('reader-content-text'));}
 function renderReaderCurrent(){
  if(!pageReader.model)return;
  if(pageReader.edge==='title'){const {sequence,index}=readerSequenceIndex();renderReaderTitle(sequence[index]);}
@@ -24330,7 +24475,7 @@ function setupPaging(){
  document.getElementById('reader-reading-mode').onchange=e=>{rememberPage(true);pageReader.mode=e.target.value;savePagePreferences();rebuildPages();};
  document.getElementById('reader-page-direction').onchange=e=>{pageReader.vertical=e.target.value==='vertical';savePagePreferences();rebuildPages();};
  document.getElementById('btn-page-prev').onclick=()=>turnReaderPage(-1);document.getElementById('btn-page-next').onclick=()=>turnReaderPage(1);
- document.getElementById('reader-progress').oninput=e=>{dragReaderProgress(e.target);showProgressTip(e.target);};document.getElementById('reader-progress').onchange=e=>{seekReaderProgress(e.target.value);hideProgressTip();};['pointerdown','touchstart'].forEach(t=>document.getElementById('reader-progress').addEventListener(t,e=>{setTimeout(()=>showProgressTip(e.target),0);},{passive:true}));['pointerup','pointercancel','touchend','touchcancel','blur'].forEach(t=>document.getElementById('reader-progress').addEventListener(t,hideProgressTip,{passive:true}));const tcBtn=document.getElementById('btn-titlecard-toggle');tcBtn.onclick=()=>{setTtsCfg('readTitleCard',!readerTitleCardOn());paintTitleCardBtn();};paintTitleCardBtn();const spreadBtn=document.getElementById('btn-spread-toggle'),paintSpread=()=>{spreadBtn.textContent='PCでの見開き：'+(pageReader.spread?'入':'切');spreadBtn.setAttribute('aria-pressed',pageReader.spread);spreadBtn.style.background=pageReader.spread?'#6f5a47':'#faf6ed';spreadBtn.style.color=pageReader.spread?'#fff':'#6b5f55';};spreadBtn.onclick=()=>{rememberPage(true);pageReader.spread=!pageReader.spread;savePagePreferences();paintSpread();rebuildPages();};paintSpread();const flipBtn=document.getElementById('btn-flip-toggle'),paintFlip=()=>{flipBtn.textContent='ページをめくる動き：'+(pageReader.flip?'入':'切');flipBtn.setAttribute('aria-pressed',pageReader.flip);flipBtn.style.background=pageReader.flip?'#6f5a47':'#faf6ed';flipBtn.style.color=pageReader.flip?'#fff':'#6b5f55';};flipBtn.onclick=()=>{pageReader.flip=!pageReader.flip;savePagePreferences();paintFlip();};paintFlip();document.getElementById('reader-menu-access').onclick=toggleReaderControls;document.getElementById('btn-mode-scroll').onclick=()=>setReadingMode('scroll');document.getElementById('btn-mode-pages').onclick=()=>setReadingMode('pages');paintReadingModeButtons();protoAssistInit();
+ document.getElementById('reader-progress').oninput=e=>{dragReaderProgress(e.target);showProgressTip(e.target);};document.getElementById('reader-progress').onchange=e=>{seekReaderProgress(e.target.value);hideProgressTip();};['pointerdown','touchstart'].forEach(t=>document.getElementById('reader-progress').addEventListener(t,e=>{setTimeout(()=>showProgressTip(e.target),0);},{passive:true}));['pointerup','pointercancel','touchend','touchcancel','blur'].forEach(t=>document.getElementById('reader-progress').addEventListener(t,hideProgressTip,{passive:true}));const tcBtn=document.getElementById('btn-titlecard-toggle');tcBtn.onclick=()=>{setTtsCfg('readTitleCard',!readerTitleCardOn());paintTitleCardBtn();};paintTitleCardBtn();const spreadBtn=document.getElementById('btn-spread-toggle'),paintSpread=()=>{spreadBtn.textContent='PCでの見開き：'+(pageReader.spread?'入':'切');spreadBtn.setAttribute('aria-pressed',pageReader.spread);spreadBtn.style.background=pageReader.spread?'#6f5a47':'#faf6ed';spreadBtn.style.color=pageReader.spread?'#fff':'#6b5f55';};spreadBtn.onclick=()=>{rememberPage(true);pageReader.spread=!pageReader.spread;savePagePreferences();paintSpread();rebuildPages();};paintSpread();const flipBtn=document.getElementById('btn-flip-toggle'),paintFlip=()=>{flipBtn.textContent='ページをめくる動き：'+(pageReader.flip?'入':'切');flipBtn.setAttribute('aria-pressed',pageReader.flip);flipBtn.style.background=pageReader.flip?'#6f5a47':'#faf6ed';flipBtn.style.color=pageReader.flip?'#fff':'#6b5f55';};flipBtn.onclick=()=>{pageReader.flip=!pageReader.flip;savePagePreferences();paintFlip();};paintFlip();document.getElementById('reader-menu-access').onclick=toggleReaderControls;document.getElementById('btn-mode-scroll').onclick=()=>setReadingLayout('scroll');document.getElementById('btn-mode-pages').onclick=()=>setReadingLayout('pages');{const vb=document.getElementById('btn-mode-vertical');if(vb)vb.onclick=()=>setReadingLayout('vertical');}setupRdv();paintReadingModeButtons();protoAssistInit();
  const wrap=document.getElementById('reader-body-wrap');let down=null;
  // 枠（ニュース・掲示板など）の上：めくるのは端の10%だけ。まんなかは枠に任せる（メニューも出さない）
  const READER_CARD_SEL='.fxgn,.nr,.az-board-reader,.az-board-provided,.fxbbs,.fxkk,.fxnote,.blk,[data-fx]',readerEdge=t=>t&&t.closest&&t.closest(READER_CARD_SEL)?.1:.23;
@@ -26086,6 +26231,10 @@ function setupPaging(){
                     applyReaderSettings();
                 }
             });
+
+            // 38.21：段落の間・空行の高さ
+            [['btn-pg-dec', 'paraGap', -1], ['btn-pg-inc', 'paraGap', 1], ['btn-bl-dec', 'blankGap', -1], ['btn-bl-inc', 'blankGap', 1]].forEach(([id, k, d]) => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => rdGapStep(k, d)); });
+            document.querySelectorAll('[data-rdgap]').forEach(b => b.addEventListener('click', () => { const q = b.dataset.rdgap.split(',').map(Number); rdGapPut(q[0], q[1]); }));
 
             document.querySelectorAll('.font-item-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
