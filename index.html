@@ -3220,11 +3220,11 @@ div.rd-gap { block-size: calc(var(--rd-bl, 1) * var(--rd-lh, 2) * 1em); }   /* �
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.22（2027-01-01）</b><br>翻訳の ZIP を、まとめて入れられるようにしました。Drive からまとめて落とした ZIP（中に作品ごとの ZIP が入ったもの）を、展開しないでそのまま選べます。作品ごと（連載と単行本は別々）に確かめる画面が順に出て、最後にまとめが1回出ます。まとめを閉じるまでは、作品ごとに「元に戻す」が使えます。中身がある話は触りません。新しく入る話がない作品は、画面を出さずにまとめで知らせます。本棚にない作品は、「新しく作る」「今ある作品に入れる」「とばす」から選べます。読書支援の ZIP・作品名が分からない物・読めなかった物は、入れずに名前を出します。ZIP が1つでも、連載の作品に単行本（またはその逆）が入りそうなときは、先に入れ先を聞きます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.21（2026-12-31）</b><br>本文を、改行と空行の形どおりに出すようにしました。改行だけの所はふつうの行間で続き、空行の所だけ1行ぶん空きます。ブラウザによって行の間が変わることがあったのも直しました。読書環境の手帖に「段落の間」「空行の高さ」を足しました。別々に変えられて、文字サイズや行の間隔といっしょに広がります。「ゆったり」を選ぶと、行ごとにも少しすきまが入ります（今までのパソコンに近い形）。設定は端末ごとです。行が詰まって見えるときは、同じ手帖の「行の間隔」を広げてください。読み方を、手帖のいちばん上の3つのボタン（横書き・スクロール／横書き・ページめくり／縦書き・ページめくり）で選べるようにしました。縦書きでも空行の所が空きます。縦書きでは、本文の半角の英字と数字を1字ずつ立てて出します（2けたの数字と「!?」は1マスに横ならび）。英語の向きは、手帖で作品ごとに、本文で英語を選んで「英語の向き」を押すと言葉ごとに変えられます。保存してある本文は変わりません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.20（2026-12-29）</b><br>「当てはめる決まり」を足す・直す窓で、「始まりの言葉」「終わりの言葉」の欄が、入れた行数に合わせてのびるようにしました。はじめは4行ぶんで、行が増えると全部見える高さまで広がります。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.19（2026-12-29）</b><br>本文の取り込みの直しです。1行目が「数・点・題」の形のファイルは、まわりの話の題が同じ形のとき、1行目のままを題にします（ほかの作品は、今までどおりです）。「この作品の決まりで、演出を入れる」は、当たるところがあると、はじめからチェックが入るようにしました。外すこともできます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.18（2026-12-25）</b><br>「当てはめる決まり」で、掲示板と SNS の投稿も拾えるようにしました。始まりの言葉ではなく、形で見つけます。掲示板は、書き込みと返信が2行以上続くところを見つけて、すぐ上の題と本文もいっしょに掲示板の枠にします。見た目（テーマ・ならべ方・出し方）を選べて、題や板の名前の言葉で、掲示板ごとに見た目を分けられます。SNS は、名前と ID の行から数の行までを、1つの投稿にします。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.17（2026-12-24）</b><br>作品ごとに「当てはめる決まり」を登録できるようにしました（作品の詳細設定の「特殊演出」）。始まりの言葉・どこまで入れるか・当てる演出を決めておくと、決まりに当たった行を、演出の枠に入れられます。ファイルを取り込む画面と、目次で話を選んだときの「演出を当てる／戻す」で使います。入れる前に場所を全部見て、外したり、枠の終わりを1行ずつ動かしたりできます。入れた演出は、あとから戻せます。演出の枠の中の行は、「改行をつなぐ」でつながなくなりました。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -8957,7 +8957,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const ov = document.createElement('div'); ov.id = 'import-plan'; ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:12px';
                 document.body.appendChild(ov);
                 const E = escapeHtml, close = v => { ov.remove(); resolve(v); };
-                const KN = { wiki: 'Wiki', sum: 'あらすじ・まとめ', other: '' }, restOf = () => opts.files ? opts.files.filter(f => f.kind !== 'body') : [], fwd = () => restOf().filter(f => !f.body && (f.kind === 'wiki' || f.kind === 'sum')), small = L => L.slice(0, 4).map(E).join('、') + (L.length > 4 ? ' ほか' + (L.length - 4) + '個' : '');
+                const KN = { wiki: 'Wiki', sum: 'あらすじ・まとめ', other: '' }, restOf = () => opts.files ? opts.files.filter(f => f.kind !== 'body') : [], fwd = () => opts.noWiki ? [] : restOf().filter(f => !f.body && (f.kind === 'wiki' || f.kind === 'sum')), planIt = () => { impBuildPlan(part, groups); if (opts.soft) impSoft(groups); }, small = L => L.slice(0, 4).map(E).join('、') + (L.length > 4 ? ' ほか' + (L.length - 4) + '個' : '');
                 const manyHtml = () => {
                     if (!opts.files) return ''; const R = restOf(), w = fwd().length;
                     return (opts.bad.length ? '<div id="ip-bad" style="padding:0 16px 6px;color:#a33">読めなかったファイル：' + opts.bad.map(([n, m]) => E(n) + '（' + E(m) + '）').join('、') + '</div>' : '')
@@ -8985,7 +8985,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         });
                         if (open) body += '</div>';
                     });
-                    ov.innerHTML = '<div class="bg-kinari rounded-2xl border border-woodBorder text-xs" style="width:100%;max-width:460px;max-height:85vh;display:flex;flex-direction:column"><div style="padding:14px 16px 4px;font-weight:700;font-size:13px">取り込む話を選ぶ</div><div style="padding:0 16px 6px;color:#7a6a52;word-break:break-all">' + (opts.files ? (L => L.length ? '本文のファイル ' + L.length + '個：' + small(L) : '本文のファイルはありません')(impNames(opts.files.filter(f => f.body)).map(f => f.name)) : E(fileName)) + '</div>' + manyHtml()
+                    ov.innerHTML = '<div class="bg-kinari rounded-2xl border border-woodBorder text-xs" style="width:100%;max-width:460px;max-height:85vh;display:flex;flex-direction:column"><div style="padding:14px 16px 4px;font-weight:700;font-size:13px">取り込む話を選ぶ</div>' + (opts.head ? '<div id="ip-book" style="padding:0 16px 4px;overflow-wrap:anywhere"><b style="font-size:13px;color:#23594e">' + E(opts.head) + '</b><br><span style="color:#7a6a52">' + E(opts.to || '') + '</span></div>' : '') + '<div style="padding:0 16px 6px;color:#7a6a52;word-break:break-all">' + (opts.files ? (L => L.length ? '本文のファイル ' + L.length + '個：' + small(L) : '本文のファイルはありません')(impNames(opts.files.filter(f => f.body)).map(f => f.name)) : E(fileName)) + '</div>' + manyHtml()
                         + '<div style="padding:0 16px 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>形式：</span><select id="ip-mode" style="padding:3px 6px;border:1px solid #cdbf9f;border-radius:8px;background:#fff"><option value="auto"' + (mode === 'auto' ? ' selected' : '') + '>自動で判別（巻・章・話）</option><option value="flat"' + (mode === 'flat' ? ' selected' : '') + '>話だけ</option><option value="single"' + (mode === 'single' ? ' selected' : '') + '>' + (opts.files ? '1ファイルを1話にする' : '1つの話にまとめる') + '</option></select></div>'
                         + '<label style="padding:0 16px 6px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ip-title"' + (titleToo ? ' checked' : '') + '><span>題名も、' + (opts.src || 'ファイル') + 'の見出しに変える（空の話に入れるとき）</span></label>'
                         + (joinAll ? '<div id="ip-join-row" style="padding:0 16px 6px;display:flex;gap:8px;align-items:flex-start"><label style="display:flex;gap:8px;align-items:flex-start;flex:1;min-width:0"><input type="checkbox" id="ip-join"' + (joinC ? ' checked' : '') + ' style="margin-top:2px"><span>文の途中の改行をつなぐ（' + (joinC && joinN < joinAll ? joinAll + 'か所のうち' + joinN + 'か所' : joinAll + 'か所') + '）<span style="color:#9a8a72">　〈 〉の中</span></span></label><button type="button" id="ip-join-pick" class="tm-b m" style="flex:none">' + (joinC ? '場所を選び直す' : '場所を見る') + '</button></div>' : '')
@@ -9002,7 +9002,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                         if (fxC) { c.fxRaw = c.content; const q = fxrAdd(c.content, ibook, off, adj); c.content = q.text; if (q.recs.length) c.fxBak = q.recs; } })); if (fxC && !fxN) fxC = false; };
                 const fxPick = async () => { const items = []; finfo.forEach(x => { const adj = new Map(x.adj); items.push({ x, title: x.title, adj, off: new Set(x.off), all: fxrPlaces(ibook, x.f, adj) }); }); if (!items.length) return;
                     if (await fxrPickDialog(items, 'これで入れる', { note: '取り込むときに、選んだところだけ枠に入れます。あとから、目次の「演出を当てる／戻す」で戻せます。' })) { items.forEach(it => it.x.sig.forEach((s, j) => { if (it.off.has(j)) fxOff.add(s); else fxOff.delete(s); if (it.adj.has(j)) fxAdj.set(s, it.adj.get(j) - it.x.f.all[j].a); })); fxC = true; fxWant = true; } rebuild(); };
-                const rebuild = () => { groups = opts.files ? impParseMany(impNames(opts.files.filter(f => f.body)), mode, ebook) : impMerge(impParse(lines, fileTitle, mode, ebook)); if (opts.fix) opts.fix(groups, mode); fxScan(); joinN = 0; joinAll = 0; jinfo = new Map(); const seen = new Map(); groups.forEach(g => g.chaps.forEach(c => { const r = impJoinLines(c.content); if (!r.all.length) return; const off = new Set(), sig = r.all.map(p => { const t = p.parts.join('\n'), k = seen.get(t) || 0; seen.set(t, k + 1); return k + '\u0001' + t; }); sig.forEach((s, j) => { if (joinOff.has(s)) off.add(j); }); jinfo.set(c, { all: r.all, off, sig }); joinAll += r.all.length; joinN += r.all.length - off.size; if (joinC) { const q = joinApply(c.content, off); c.content = q.text; if (q.recs.length) c.joinBak = q.recs; } })); if (joinC && !joinN) joinC = false; impBuildPlan(part, groups); paint(); (j => { if (j) j.checked = joinC; })(ov.querySelector('#ip-join')); (j => { if (j) j.checked = fxC; })(ov.querySelector('#ip-fxr')); };   // 38.15：チェックの状態は、描いたあとにも入れ直す（WebKit は、同じ文で描き直すと、前に押した状態が新しいチェックに残る）
+                const rebuild = () => { groups = opts.files ? impParseMany(impNames(opts.files.filter(f => f.body)), mode, ebook) : impMerge(impParse(lines, fileTitle, mode, ebook)); if (opts.fix) opts.fix(groups, mode); fxScan(); joinN = 0; joinAll = 0; jinfo = new Map(); const seen = new Map(); groups.forEach(g => g.chaps.forEach(c => { const r = impJoinLines(c.content); if (!r.all.length) return; const off = new Set(), sig = r.all.map(p => { const t = p.parts.join('\n'), k = seen.get(t) || 0; seen.set(t, k + 1); return k + '\u0001' + t; }); sig.forEach((s, j) => { if (joinOff.has(s)) off.add(j); }); jinfo.set(c, { all: r.all, off, sig }); joinAll += r.all.length; joinN += r.all.length - off.size; if (joinC) { const q = joinApply(c.content, off); c.content = q.text; if (q.recs.length) c.joinBak = q.recs; } })); if (joinC && !joinN) joinC = false; planIt(); paint(); (j => { if (j) j.checked = joinC; })(ov.querySelector('#ip-join')); (j => { if (j) j.checked = fxC; })(ov.querySelector('#ip-fxr')); };   // 38.15：チェックの状態は、描いたあとにも入れ直す（WebKit は、同じ文で描き直すと、前に押した状態が新しいチェックに残る）
                 // 38.15：つなぐ場所を全部見せて選ぶ。決めたら、つなぐほうにする。やめたら、前のまま
                 const joinPick = async () => { const items = []; groups.forEach(g => g.chaps.forEach(c => { const x = jinfo.get(c); if (x) items.push({ sig: x.sig, title: c.title, all: x.all, off: new Set(x.off) }); })); if (!items.length) return;
                     if (await joinPickDialog(items, 'これでつなぐ', '取り込むときに、選んだところだけつなぎます。')) { items.forEach(x => x.sig.forEach((s, j) => { if (x.off.has(j)) joinOff.add(s); else joinOff.delete(s); })); joinC = true; } rebuild(); };
@@ -9014,8 +9014,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (t.id === 'ip-fxr') { if (t.checked) fxPick(); else { fxC = false; fxWant = false; rebuild(); } return; }
                     if (t.id === 'ip-wiki') { toWiki = t.checked; paint(); return; }
                     if (t.dataset.rest !== undefined) { opts.files[Number(t.dataset.rest)].body = t.checked; rebuild(); return; }
-                    if (t.dataset.vsel !== undefined) { groups[Number(t.dataset.vsel)].volSel = t.value; impBuildPlan(part, groups); paint(); return; }
-                    if (t.dataset.gsel !== undefined) { groups[Number(t.dataset.gsel)].gsel = t.value; impBuildPlan(part, groups); paint(); return; }
+                    if (t.dataset.vsel !== undefined) { groups[Number(t.dataset.vsel)].volSel = t.value; planIt(); paint(); return; }
+                    if (t.dataset.gsel !== undefined) { groups[Number(t.dataset.gsel)].gsel = t.value; planIt(); paint(); return; }
                     if (t.dataset.act !== undefined) { const [g, r] = t.dataset.act.split(',').map(Number), row = groups[g].rows[r]; row.act = t.value; row.chk = t.value !== 'skip'; paint(); return; }
                     if (t.dataset.chk !== undefined) { const [g, r] = t.dataset.chk.split(',').map(Number); groups[g].rows[r].chk = t.checked; paint(); }
                 });
@@ -9044,6 +9044,149 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             }
             return { added, filled, titled, over, toastTail };
         }
+        // 38.22：まとめて落とした ZIP（ZIP の中の ZIP）や、作品が混ざった ZIP を、作品と版ごとに分けて、1作品ずつ今の確かめの画面で入れる
+        //   ZIP の中の ZIP は1段だけ開く。中の ZIP は1つ80MBまで・全部で500個まで（こえた分は「読めなかった物」に名前を出す）
+        const IMPB_BYTES = 80 * 1024 * 1024, IMPB_MAX = 500;
+        const impKey = t => String(t || '').normalize('NFC').replace(/[\s　]+/g, ''), impKeyL = t => impKey(t).replace(/[_＿\/／\\＼:：*＊?？"”“<>＜＞|｜]/g, '');   // impKeyL：ファイルの名前に使えない字（「／」が「_」になる など）のちがいを見ない
+        const impPartFmt = (b, p) => p.formatType || (b.structureType === 'ebook' ? 'ebook' : 'simple'), impEdFmt = ed => /^(?:e?book|print)/.test(ed) ? 'ebook' : /^web/.test(ed) ? 'simple' : '';
+        // 「作品名__版__話__N本__日時__番号」→ { work, ed：版, strict：版と話の形まで合っているか }。作品名がなければ null
+        function impTag(base) {
+            const work = impWorkOf(base); if (!work) return null; const s = String(base).trim().split('__'), strict = /^[a-z][a-z0-9-]*$/i.test(s[1] || '') && /^(?:range-)?(?:vol|ch|ep)-?\d/i.test(s[2] || '');
+            return { work: work.normalize('NFC'), ed: strict ? s[1].toLowerCase() : '', strict };
+        }
+        const impTagKey = t => impKey(t.work) + '|' + t.ed, impBase = n => String(n).split('/').pop().replace(/\.[^.]+$/, '').trim();
+        // 選んだファイルを、作品と版ごとに分ける。まとめて入れる形でなければ null（今までの入れ方のまま）。force：形を見ないで分ける
+        async function impBundleOpen(files, force) {
+            const isZ = n => /\.zip$/i.test(n), TX = /\.(txt|md|markdown|docx?|html?)$/i, zips = files.filter(f => isZ(f.name)); if (!zips.length) return null;
+            const prog = impProgress(), Z = [], keys = new Set(); let nest = false, named = false, texts = files.some(f => !isZ(f.name) && !isImageFile(f));
+            try {
+                prog('ZIP を開いています');
+                for (const f of zips) {
+                    let es = null; try { const u8 = new Uint8Array(await f.arrayBuffer()); es = await WikiImport.unzipAll(u8, () => false);   // はじめは名前だけ。中の ZIP は16本に分けて開く（iPhone・iPad の Safari は1つずつだと遅い）
+                        const at = []; es.forEach((e, i) => { if (isZ(e.name)) at.push(i); }); const parts = await Promise.all(Array.from({ length: Math.min(16, at.length) }, async (_, w) => { let i = -1, k = -1; const mine = []; const r = await WikiImport.unzipAll(u8, n => { i++; if (!isZ(n) || ++k % 16 !== w) return false; mine.push(i); return true; }); return [mine, r.filter(e => e.data)]; }));
+                        for (const [mine, r] of parts) { let j = 0; for (const i of mine) if (r[j] && r[j].name === es[i].name) es[i].data = r[j++].data; } } catch (err) {}
+                    const ins = (es || []).filter(e => isZ(e.name)), tag = impTag(impBase(f.name)), tx = (es || []).filter(e => TX.test(e.name)); Z.push({ f, es, ins, tag, tx });
+                    if (ins.length) nest = true; else if (tag && tag.strict) keys.add(impTagKey(tag)); if (tx.length) texts = true;
+                    if (ins.some(e => { const t = impTag(impBase(e.name)); return t && t.strict; })) named = true;
+                }
+                if (!force && keys.size < 2 && !(nest && (named || !texts))) return null;
+                const by = new Map(), B = { groups: [], unknown: [], support: [], bad: [], other: 0 }, jobs = []; let n = 0;
+                const grp = t => { const k = impTagKey(t); if (!by.has(k)) { const g = { work: t.work, ed: t.ed, fmt: impEdFmt(t.ed), L: [], bad: [], skip: [] }; by.set(k, g); B.groups.push(g); } return by.get(k); }, bad = (t, name, why) => (t ? grp(t).bad : B.bad).push([name, why]);
+                const put = (file, tag, name) => jobs.push(async () => { const r = await impUnpack([file]); return () => {   // 読むのは16個ずつ、分けるのは選んだ順
+                    const L = r.L, tr = L.some(f => (impPlain(f.base) || {}).kind === 'translation'); impKinds(L);
+                    const unit = L.some(f => f.body && impUnitOf(f.base) && !/解説|explanation|progress|進[捗み]|notes?|ノート/i.test(f.base));
+                    if (!tr && !unit && L.some(f => f.kind === 'wiki' || f.kind === 'sum' || impPlain(f.base))) { B.support.push({ name, work: tag ? tag.work : '' }); return; }   // 読書支援の ZIP（Wiki・あらすじ・解説）：本文には入れない
+                    if (!L.length) { if (r.bad.length) r.bad.forEach(([x, w]) => bad(tag, x === name ? x : name + ' の ' + x, w)); else bad(tag, name, '本文のファイルがありません'); return; }
+                    if (!tag) { B.unknown.push(name); return; }
+                    const g = grp(tag); L.forEach(f => { f.tr = tr; }); g.L.push(...L); g.bad.push(...r.bad.map(([x, w]) => [name === x ? x : name + ' の ' + x, w])); g.skip.push(...r.skip.filter(x => !isZ(x)));
+                    r.skip.filter(x => isZ(x) && !tag.outer).forEach(x => g.bad.push([x, 'ZIP の中の ZIP の、さらに中にある ZIP は開きません']));
+                }; });
+                for (const f of files) {
+                    const z = Z.find(x => x.f === f);
+                    if (!z) { if (isImageFile(f)) { B.other++; continue; } const t = impTag(impBase(f.name)); if (t && t.strict) put(f, t, f.name); else B.unknown.push(f.name); continue; }
+                    if (!z.es) { bad(z.tag, f.name, 'ZIP を開けませんでした'); continue; }
+                    if (!z.ins.length && (z.tag || !z.tx.length)) { put(f, z.tag, f.name); continue; }
+                    if (z.tag && z.tx.length) put(f, Object.assign({ outer: true }, z.tag), f.name); else z.tx.forEach(e => B.unknown.push(e.name.split('/').pop()));
+                    B.other += z.es.length - z.ins.length - z.tx.length;
+                    for (const e of z.ins) {
+                        const name = e.name.split('/').pop(), tag = impTag(impBase(name)) || z.tag;
+                        if (++n > IMPB_MAX) bad(tag, name, '数が多すぎます（' + IMPB_MAX + '個まで）'); else if (!e.data || e.data.length > IMPB_BYTES) bad(tag, name, e.data ? '大きすぎます（80MBまで）' : 'ZIP を開けませんでした'); else put(new File([e.data], name), tag, name);
+                    }
+                }
+                for (let i = 0; i < jobs.length; i += 16) { prog('ZIP を開いています　' + i + ' / ' + jobs.length); for (const fn of await Promise.all(jobs.slice(i, i + 16).map(j => j()))) fn(); }
+                B.groups.forEach(g => { if (g.fmt) return; const u = g.L.map(f => impPlain(f.base)).filter(q => q && q.kind === 'translation'); if (u.length) g.fmt = u.every(q => /巻/.test(q.name)) ? 'ebook' : u.some(q => /巻/.test(q.name)) ? '' : 'simple'; });
+                B.groups.sort((a, b) => a.work.localeCompare(b.work, 'ja', { numeric: true }) || b.ed.localeCompare(a.ed)); return B;
+            } finally { prog(null); }
+        }
+        const impEdName = g => g.fmt === 'ebook' ? '単行本' : g.fmt === 'simple' ? '連載' : g.ed, impGName = g => '「' + g.work + '」' + (impEdName(g) ? '（' + impEdName(g) + '）' : '');
+        // 入れ先：同じ名前の作品の、形（話だけ・巻あり）が合う部。1つに決まらなければ hit は null
+        function impFindPart(g, cur) {
+            let same = state.books.filter(b => impKey(b.title) === impKey(g.work)); if (!same.length) { const k = impKeyL(g.work); same = k ? state.books.filter(b => impKeyL(b.title) === k) : []; }
+            const fits = (b, i) => !!b.parts[i] && (!g.fmt || impPartFmt(b, b.parts[i]) === g.fmt); if (cur && same.includes(cur.book) && fits(cur.book, cur.pi)) return { hit: { book: cur.book, pi: cur.pi }, same };
+            const c = same.map(b => { for (let i = (b.parts || []).length - 1; i >= 0; i--) if (fits(b, i)) return { book: b, pi: i }; return null; }).filter(Boolean); return { hit: c.length === 1 ? c[0] : null, same, n: c.length };
+        }
+        const impPartName = (b, i) => { const p = b.parts[i], nm = p.hidden ? '' : p.partName || '第' + (i + 1) + '部'; return [nm, impPartFmt(b, p) === 'ebook' ? '巻あり' : '話だけ'].filter(Boolean).join('・'); };
+        // 入れ先が決まらないとき：新しく作る／今ある作品を選ぶ／とばす → { make } ／ { book, pi } ／ null
+        function impDestDialog(g, fd, o) {
+            return new Promise(res => {
+                const E = escapeHtml, m = document.createElement('div'); m.id = 'imp-dest'; m.className = 'tm-ov'; m.style.zIndex = '100000';
+                const rest = state.books.filter(b => !fd.same.includes(b)).sort((a, b) => String(a.title).localeCompare(String(b.title), 'ja', { numeric: true })), op = b => (b.parts || []).map((p, i) => '<option value="' + E(b.id) + '|' + i + '"' + (!fd.same.length && o.cur && o.cur.book === b && o.cur.pi === i ? ' selected' : '') + '>' + E(b.title) + '（' + E(impPartName(b, i)) + '）</option>').join('');
+                const why = !fd.same.length ? '本棚に、この名前の作品がありません。' : fd.n > 1 ? '同じ名前の作品が' + fd.n + 'つあります。' : '「' + fd.same[0].title + '」はありますが、' + (g.fmt === 'ebook' ? '巻のある形' : '話だけの形') + 'の部がありません。';
+                m.innerHTML = '<div class="tm-cf"><h4>入れ先を選ぶ' + (o.of > 1 ? '<span style="font-weight:400;font-size:12px;color:#7a6a52">　' + o.no + ' / ' + o.of + '</span>' : '') + '</h4><div style="font-weight:700;overflow-wrap:anywhere">' + E(impGName(g)) + '</div><div class="tm-q">' + E(why) + '本文のファイルは' + g.L.length + '個です。</div>'
+                    + '<div class="tm-l">今ある作品に入れる</div><div style="display:flex;gap:8px"><select id="idd-sel" style="flex:1;min-width:0;border:1px solid #cdbf9f;border-radius:9px;background:#fff;padding:7px 8px;font-size:16px"><option value="">作品を選ぶ</option>' + fd.same.map(op).join('') + rest.map(op).join('') + '</select><button type="button" class="tm-b" data-x="use">入れる</button></div>'
+                    + '<div class="tm-f"><button type="button" class="tm-b" data-x="skip">とばす</button><button type="button" class="tm-b p" data-x="make">新しく作る</button></div></div>';
+                const sel = m.querySelector('#idd-sel'), use = m.querySelector('[data-x="use"]'), pt = () => { use.disabled = !sel.value; use.style.opacity = sel.value ? 1 : .45; }; sel.onchange = pt; pt(); document.body.appendChild(m);
+                m.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; let r = null; if (x === 'use') { const k = sel.value.lastIndexOf('|'), bk = state.books.find(y => y.id === sel.value.slice(0, k)); if (!bk) return; r = { book: bk, pi: Number(sel.value.slice(k + 1)) }; } else if (x === 'make') r = { make: true }; m.remove(); res(r); });
+            });
+        }
+        // 今ある話と、取り込む話の中身が同じか（空白と改行のちがいは見ない。決まりの演出・つないだ改行・題の行は、もとに戻してくらべる）
+        function impSameChap(ex, chap) {
+            const bare = t => String(t || '').replace(/\s/g, ''), raw = chap.fxRaw != null ? chap.fxRaw : chap.content, want = [bare(raw)].concat(chap.cut ? [bare(chap.cut + raw)] : []), hit = t => want.includes(bare(t)); if (hit(ex.content)) return true;
+            const fb = ex.fxBak || [], jb = ex.joinBak || [], all = a => new Set(a.map((_, i) => i)); if (!fb.length) return false;
+            return hit(fxrBack(ex.content, fb, all(fb)).text) || (jb.length > 0 && hit(fxrBack(joinBack(ex.content, jb, all(jb)).text, fb, all(fb)).text));
+        }
+        const impSoft = groups => groups.forEach(g => g.rows.forEach(r => { if (r.again) { r.act = 'skip'; r.chk = false; } }));   // まとめて入れるときは、中身のある話は、いつも「触らない」から
+        function impBundleCount(R, groups) { R.same = []; R.diff = []; R.off = []; groups.forEach(g => g.rows.forEach(r => { if (r.chk && r.act !== 'skip') return; const t = (r.ex || r.chap).title; if (r.ex) (impEmpty(r.chap) || impSameChap(r.ex, r.chap) ? R.same : R.diff).push(t); else if (r.dup !== 'same') R.off.push(t); })); }
+        // 1つの作品（版ごと）：入れ先を決めて、新しく入る話があるときだけ、確かめの画面を出す
+        async function impBundleOne(g, o) {
+            const R = { g, o, st: '', done: { added: [], filled: [], titled: [] }, same: [], diff: [], off: [], old: [], use: [], bad: g.bad, book: null, pi: 0, made: false, snap: null, sig: '' };
+            const q = impNewest(g.L.map(f => Object.assign(f, { dir: '' }))); R.old = q.old; R.use = q.use; impKinds(R.use); R.use.forEach(f => { if (f.tr && (impPlain(f.base) || {}).kind !== 'translation') { f.body = false; if (f.kind === 'body') f.kind = 'other'; } }); R.wiki = R.use.filter(f => !f.body && (f.kind === 'wiki' || f.kind === 'sum')).map(f => f.name);
+            if (!R.use.some(f => f.body)) { R.st = 'none'; return R; }
+            const fd = impFindPart(g, o.cur); let d = fd.hit; if (!d) { d = await impDestDialog(g, fd, o); if (!d) { R.st = 'skip'; return R; } }
+            if (d.make) { R.made = true; R.book = { id: 'book_' + Math.random().toString(36).substring(2, 9), title: g.work, author: '作者名', label: '', genre: '', tags: [], status: '読書中', year: new Date().getFullYear(), month: new Date().getMonth() + 1, rating: 5, cover: '', memo: '', review: '', structureType: 'mixed_parts', parts: [{ partName: '第1部', formatType: g.fmt || 'simple', chapters: [], volumes: [] }] }; }
+            else { R.book = d.book; R.pi = d.pi; }
+            await impBundlePlan(R, false); return R;
+        }
+        async function impBundlePlan(R, look) {   // look：まとめの「見る」から（新しい話がなくても出す）
+            for (;;) {
+                const fresh = R.made && !R.snap, book = fresh ? R.book : state.books.find(b => b.id === R.book.id), part = book && book.parts[R.pi]; if (!part) { R.st = R.snap ? R.st : 'lost'; return; } R.book = book;
+                const ebook = impPartFmt(book, part) === 'ebook', gs = impParseMany(impNames(R.use.filter(f => f.body)), 'auto', ebook); impBuildPlan(part, gs); impSoft(gs); impBundleCount(R, gs);
+                if (!look && !gs.some(g => g.rows.some(r => r.chk && r.act !== 'skip'))) { R.st = 'nonew'; return; }
+                const plan = await importPlanDialog(part, '', null, '', { files: R.use, bad: R.bad, old: R.old, skip: R.g.skip, soft: true, noWiki: true, head: impGName(R.g) + (R.o.of > 1 && !look ? '　' + R.o.no + ' / ' + R.o.of : ''), to: fresh ? '→ 新しい作品を作って入れる' : '→ 本棚の「' + book.title + '」（' + impPartName(book, R.pi) + '）に入れる' });
+                if (!plan) { if (!look) R.st = 'cancel'; return; }
+                if (!fresh && (state.books.find(b => b.id === book.id) || { parts: [] }).parts[R.pi] !== part) { toast('待っているあいだに、作品が同期で新しくなりました。もう一度確かめてください'); continue; }   // 古いほうに入れて、なくさないように
+                impBundleCount(R, plan.groups); const snap = JSON.stringify(part), on = plan.groups.flatMap(g => g.rows.filter(r => r.chk && r.act !== 'skip')), go = () => impApply(part, plan.groups, plan.titleToo);
+                try { if (ebook && !fresh) vhKeepMarks(book, go); else go(); } catch (err) { console.error(err); if (!fresh) book.parts[R.pi] = JSON.parse(snap); R.st = 'err'; return; }
+                on.forEach(r => (r.act === 'title' ? R.done.titled : r.act === 'fill' || r.act === 'overwrite' ? R.done.filled : R.done.added).push((r.it || r.chap).title));
+                if (R.snap == null) R.snap = snap; R.sig = strSig(JSON.stringify(part)); R.st = on.length || R.snap !== snap ? 'done' : 'nonew'; if (fresh) state.books.unshift(book); save(); return;
+            }
+        }
+        function impBundleUndo(R) {   // その作品（部）だけを、入れる前に戻す。新しく作った作品は、なくす
+            const b = state.books.find(x => x.id === R.book.id), p = b && b.parts[R.pi]; if (!p) { toast('作品が見つかりませんでした'); return; }
+            if (strSig(JSON.stringify(p)) !== R.sig && !confirm('このあとに入れた話や直したところも、入れる前に戻ります。戻しますか？')) return;
+            if (R.made) { state.books = state.books.filter(x => x.id !== b.id); purgeBookData([b.id]); } else { const back = () => { b.parts[R.pi] = JSON.parse(R.snap); }; if (impPartFmt(b, p) === 'ebook') vhKeepMarks(b, back); else back(); }
+            R.st = 'undone'; save(); savedToast('元に戻しました');
+        }
+        function impBundleSum(Rs, B) {   // 終わりのまとめ。閉じるまで、作品ごとに戻せる
+            return new Promise(res => {
+                const E = escapeHtml, m = document.createElement('div'); m.id = 'imp-sum'; m.className = 'tm-ov'; m.style.zIndex = '99995'; document.body.appendChild(m);
+                const list = L => L.slice(0, 4).map(E).join('、') + (L.length > 4 ? ' ほか' + (L.length - 4) + '話' : ''), row = (t, v, c) => '<div style="margin-top:3px;line-height:1.6;overflow-wrap:anywhere' + (c ? ';color:' + c : '') + '"><b>' + t + '</b>　' + v + '</div>', bads = L => L.map(([n, w]) => E(n) + '（' + E(w) + '）').join('、');
+                const ST = { none: '本文のファイルはありませんでした', skip: 'とばしました（入れていません）', cancel: 'やめました（入れていません）', nonew: '新しく入る話は、ありませんでした', undone: '入れる前に戻しました', lost: '作品が見つからず、入れていません', err: 'うまく入れられませんでした（作品は前のままです）' };
+                const paint = () => {
+                    const n = Rs.filter(R => R.st === 'done').reduce((a, R) => a + R.done.added.length + R.done.filled.length, 0), top = (m.querySelector('.tm-in') || {}).scrollTop || 0;
+                    m.innerHTML = '<div class="tm-bx"><div class="tm-hd"><span>取り込みのまとめ</span></div><div class="tm-in"><div style="font-weight:700;margin-bottom:6px">' + (n ? n + '話を入れました' : '新しく入れた話は、ありません') + '</div>'
+                        + Rs.map((R, i) => { const d = R.done, done = R.st === 'done', seen = R.st !== 'skip' && R.st !== 'undone' && R.st !== 'none'; return '<div class="imp-s" data-i="' + i + '" style="border:1px solid #e2d6bb;border-radius:10px;background:#fff;padding:8px 10px;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:flex-start"><b style="flex:1;min-width:0;overflow-wrap:anywhere;color:#23594e">' + E(impGName(R.g)) + '</b>' + (done ? '<button type="button" class="tm-b m" data-undo="' + i + '">元に戻す</button>' : '') + '</div>'
+                            + (ST[R.st] ? '<div style="margin-top:3px">' + ST[R.st] + '</div>' : '') + (done && d.added.length + d.filled.length ? row('入れた話 ' + (d.added.length + d.filled.length) + '話', list(d.added.concat(d.filled))) : '') + (done && d.titled.length ? row('題を変えた話 ' + d.titled.length + '話', list(d.titled)) : '')
+                            + (seen && R.same.length ? row('とばした話（同じ中身） ' + R.same.length + '話', '', '#7a6a52') : '') + (seen && R.diff.length ? row('中身がちがう話 ' + R.diff.length + '話', list(R.diff) + '　触っていません　<button type="button" class="tm-b m" data-look="' + i + '">見る</button>', '#7a5414') : '') + (seen && R.off.length && R.st !== 'cancel' ? row('入れなかった話 ' + R.off.length + '話', list(R.off), '#7a6a52') : '')
+                            + (R.old.length ? row('新しい版があるので外した古い版', R.old.length + '個', '#7a6a52') : '') + (R.bad.length ? row('読めなかった物', bads(R.bad), '#a33') : '') + ((R.wiki || []).length ? row('Wiki・あらすじ', R.wiki.map(E).join('、') + '　Wiki の取り込みから入れてください', '#7a5414') : '') + '</div>'; }).join('')
+                        + (B.support.length ? '<div id="imp-s-sup">' + row('読書支援の ZIP ' + B.support.length + '個', B.support.map(s => E(s.name)).join('、') + '<br>本文には入れていません。Wiki の取り込みから入れてください', '#7a5414') + '</div>' : '')
+                        + (B.unknown.length ? '<div id="imp-s-unk">' + row('作品名が分からない物 ' + B.unknown.length + '個', B.unknown.slice(0, 8).map(E).join('、') + (B.unknown.length > 8 ? ' ほか' + (B.unknown.length - 8) + '個' : '') + '<br>入れていません。作品の画面の「ファイルから」で入れてください', '#7a5414') + '</div>' : '')
+                        + (B.bad.length ? '<div id="imp-s-bad">' + row('読めなかった物', bads(B.bad), '#a33') + '</div>' : '') + (B.other ? row('使わないファイル（画像など）', B.other + '個', '#7a6a52') : '')
+                        + '</div><div class="tm-ft"><span>' + (Rs.some(R => R.st === 'done') ? '「元に戻す」は、閉じるまで使えます' : '') + '</span><button type="button" class="tm-b p" data-x="ok">閉じる</button></div></div>'; m.querySelector('.tm-in').scrollTop = top;
+                };
+                let busy = false; m.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b || busy) return; if (b.dataset.x === 'ok') { m.remove(); res(); return; } const R = Rs[Number(b.dataset.undo !== undefined ? b.dataset.undo : b.dataset.look)]; if (!R) return; busy = true; try { if (b.dataset.undo !== undefined) impBundleUndo(R); else await impBundlePlan(R, true); } finally { busy = false; } paint(); });
+                paint();
+            });
+        }
+        // 入口：まとめて入れる形なら true（最後まで済ませる）。ちがえば false（今までの入れ方へ）。cur：作品の画面から入れるときの、開いている作品と部
+        async function importBundle(files, cur, force) {
+            const B = await impBundleOpen(files, force); if (!B) return false; const Rs = [];
+            ['modal-global-settings', 'modal-new-book'].forEach(id => { const x = document.getElementById(id); if (x) x.classList.add('hidden'); });
+            for (let i = 0; i < B.groups.length; i++) Rs.push(await impBundleOne(B.groups[i], { cur, no: i + 1, of: B.groups.length }));
+            if (Rs.some(R => R.st === 'done')) savedToast('保存しました'); await impBundleSum(Rs, B);
+            const ids = [...new Set(Rs.filter(R => R.st === 'done').map(R => R.book.id))]; driveSoon(); renderYearOptions(); renderShelf();
+            if (cur && state.currentBookId === cur.book.id && state.books.some(b => b.id === cur.book.id)) { updateDetailStats(); renderDetailAccordion(); } else if (!cur && ids.length === 1) openDetail(ids[0]); return true;
+        }
         window.importFileForPart = function(partIdx) {
             const input = document.createElement('input');
             input.type = 'file'; input.multiple = true;
@@ -9051,6 +9194,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             input.onchange = async (e) => {
                 const files = [...e.target.files]; if (!files.length) return;
                 const book = state.books.find(b => b.id === state.currentBookId), part = book && book.parts[partIdx]; if (!part) return;
+                if (await importBundle(files, { book, pi: partIdx })) return;   // 38.22
                 const snap = bookShapeSnap(book), r = await importFilesIntoPart(book, part, files);
                 if (r.added || r.filled || r.titled) { save(); updateDetailStats(); renderDetailAccordion(); impDone(book, snap, r, r.over, part.formatType === 'ebook', r.rest && r.rest.length ? 90000 : 0); }
                 if (r.rest && r.rest.length) wikiOpenImport(r.rest);   // 38.3：.md の Wiki・あらすじは、続けて Wiki の取り込みへ
@@ -22239,8 +22383,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.21';
-        const APP_BUILD = '20261231141754';
+        const APP_VERSION = '38.22';
+        const APP_BUILD = '20270101120520';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
@@ -26801,9 +26945,11 @@ function setupPaging(){
         function impWorkOf(base) { base = String(base || '').trim(); const s = base.split('__'); return s.length > 1 && s[0].trim() && !impPlain(base) && !/^drive-download-\d/i.test(base) ? s[0].trim() : ''; }
         // 38.10：本文のファイルを、名前の作品に足す（いくつかの部がある作品は、最後の部）。同じ名前の作品がなければ、新しい作品を作る
         async function importFilesByName(files) {
+            if (await importBundle(files)) return;   // 38.22
             const key = t => String(t || '').replace(/[\s　]+/g, ''), names = [...new Set(files.filter(f => !isImageFile(f)).map(f => impWorkOf(f.name.replace(/\.[^/.]+$/, ''))))];
             const book = names.length === 1 && names[0] ? state.books.find(b => key(b.title) === key(names[0])) : null;
-            if (!book) { document.getElementById('new-book-title').value = ''; return newBookFromFiles(files); }
+            { const tg = files.map(f => impTag(impBase(f.name))), t = tg[0], fmt = t && t.strict && tg.every(x => x && x.strict && impTagKey(x) === impTagKey(t)) ? impEdFmt(t.ed) : '', q = book && book.parts[book.parts.length - 1]; if (fmt && (q ? impPartFmt(book, q) !== fmt : fmt === 'ebook') && await importBundle(files, null, true)) return; }   // 38.22：連載の作品に単行本（またはその逆）が混ざらないように
+            if (!book) { document.getElementById('new-book-title').value = ''; return newBookFromFiles(files, true); }
             openDetail(book.id); const pi = book.parts.length - 1, part = book.parts[pi]; if (!part) return;
             toast('「' + book.title + '」に足します' + (book.parts.length > 1 ? '（' + (part.partName || (pi + 1) + '部') + '）' : ''));
             const snap = bookShapeSnap(book), r = await importFilesIntoPart(book, part, files);
@@ -26816,7 +26962,7 @@ function setupPaging(){
             input.onchange = () => newBookFromFiles([...input.files]);
             input.click();
         }
-        async function newBookFromFiles(files) {
+        async function newBookFromFiles(files, plain) {
             {
                 if (!files.length) return;
                 const jf = files.find(f => /\.json$/i.test(f.name));
@@ -26824,6 +26970,7 @@ function setupPaging(){
                     try { const parsed = JSON.parse(await jf.text()); if (window.backupPlanOf(parsed)) { window.importBackupParsed(parsed); return; } } catch (e) {}
                     toast('このファイルは、バックアップではないようです'); return;
                 }
+                if (!plain && await importBundle(files)) return;   // 38.22
                 const ti = document.getElementById('new-book-title'); if (!ti.value.trim()) { const nm = files.filter(f => !isImageFile(f)).map(f => f.name.replace(/\.[^/.]+$/, '')), own = nm.filter(n => !impPlain(n.trim()) && !/^drive-download-\d/i.test(n)).map(n => impWorkOf(n) || n), uq = [...new Set(own)];   // 38.6：Drive の名前には作品名がない。38.10：「作品名__…」の名前は、作品名だけ
                     ti.value = (uq.length === 1 && own.length > 1 ? uq[0] : impCommon(own).replace(/[\s　_＿\-－・:：]+$/, '')) || (own.length < nm.length ? '新しい作品' : own[0] || files[0].name.replace(/\.[^/.]+$/, '')); }
                 const nb = handleCreateNewBook({ noOpen: true }); if (!nb) return;
