@@ -238,7 +238,7 @@
         .ai-bx .ai-task.on { background: #2c4a7c; color: #fff; border-color: #2c4a7c; } .ai-bx .ai-task.on small { color: #dbe5f6; }
         .ai-bx .ai-mini { border: 0; background: transparent; color: #2c4a7c; text-decoration: underline; font-size: 12px; min-height: 36px; padding: 4px 2px; }
         .ai-sep { margin: 12px 0 0; font-size: 11px; color: #7a6a52; display: flex; align-items: center; gap: 8px; } .ai-sep::before, .ai-sep::after { content: ''; flex: 1; height: 1px; background: #cdbf9f; }
-        #ai-box { position: fixed; inset: 0; z-index: 54; background: #0006; display: flex; align-items: flex-start; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px 14px; font: 13px/1.6 sans-serif; color: #2a2118; }
+        #ai-box { position: fixed; inset: 0; z-index: 92; background: #0006; display: flex; align-items: flex-start; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px 14px; font: 13px/1.6 sans-serif; color: #2a2118; }
         #ai-box .ai-sh { width: 100%; max-width: 560px; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 28px); display: flex; flex-direction: column; background: #fffdf8; border: 2px solid #8fa9d6; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px #0006; outline: none; }
         #ai-box.wide .ai-sh { max-width: 860px; }
         #ai-box .ai-tt { background: #2c4a7c; color: #fff; font-weight: 700; font-size: 14px; padding: 4px 6px 4px 14px; display: flex; align-items: center; justify-content: space-between; flex: none; }
@@ -267,6 +267,7 @@
         #ai-box .ai-rc { display: flex; flex-wrap: wrap; gap: 6px; } #ai-box .ai-rc button { border: 1px solid #8fa9d6; background: #fff; color: #2c4a7c; border-radius: 999px; min-height: 36px; padding: 4px 12px; font-size: 12px; text-align: left; }
         #ai-box .ai-to label { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 6px; padding: 5px 12px; border: 1px solid #cdbf9f; border-radius: 12px; background: #fff; font-weight: 700; } #ai-box .ai-to label:has(input:checked) { border-color: #2c4a7c; background: #e6edf8; } #ai-box .ai-to input { width: 18px; height: 18px; accent-color: #2c4a7c; flex: none; } #ai-box .ai-to small { display: block; font-weight: 400; font-size: 11.5px; color: #7a6a52; }
         #ai-box .ai-see .ai-pg { margin: 14px 0 6px -14px; padding: 5px 9px; border-radius: 7px; background: #e6edf8; color: #24406e; font: 700 13px/1.5 sans-serif; } #ai-box .ai-see .ai-pg:first-child { margin-top: 0; } #ai-box .ai-see .ai-pg b { margin-right: 7px; font-size: 11.5px; opacity: .8; }
+        .wiki-sheet .wk-pgask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 10px 0 4px; padding: 10px 12px; border: 1px solid #b8923f; border-left-width: 5px; border-radius: 10px; background: #fff8e6; color: #3b2f1e; } .wiki-sheet .wk-pgask > div { flex: 1 1 220px; min-width: 0; } .wiki-sheet .wk-pgask b, .wiki-sheet .wk-pgask small { display: block; } .wiki-sheet .wk-pgask b { font-size: 14.5px; } .wiki-sheet .wk-pgask small { font-size: 12px; line-height: 1.5; color: #6d5a3c; } .wiki-sheet .wk-pgask p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; } .wiki-sheet .wk-pgask button { min-height: 44px; padding: 8px 14px; font-size: 13.5px; } .wiki-sheet .wk-pgask button.go { background: #2c4a7c; border-color: #2c4a7c; color: #fff; font-weight: 700; }
         #ai-box .ai-sp { margin-top: 6px; } #ai-box .ai-sp button[aria-pressed=true] { background: #2c4a7c; color: #fff; border-color: #2c4a7c; } #ai-box .ai-h small { font-weight: 400; font-size: 11.5px; color: #7a6a52; }
         #ai-box .ai-lk { display: flex; align-items: center; gap: 8px; margin: 8px 0 10px; font-size: 12.5px; font-weight: 700; } #ai-box .ai-lk select { flex: 1; min-width: 0; min-height: 40px; border: 1px solid #8fa9d6; border-radius: 10px; background: #fff; padding: 4px 8px; font-size: 16px; color: inherit; }
         #ai-box .ai-tb { display: flex; margin: 0 0 8px; border: 1px solid #8fa9d6; border-radius: 10px; overflow: hidden; } #ai-box .ai-tb button { flex: 1; min-height: 40px; border: 0; background: #fff; color: #2c4a7c; font-size: 13px; font-weight: 700; } #ai-box .ai-tb button[aria-pressed=true] { background: #2c4a7c; color: #fff; }
@@ -3305,11 +3306,11 @@ div.rd-gap { block-size: calc(var(--rd-bl, 1) * var(--rd-lh, 2) * 1em); }   /* �
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.33（2027-01-01）</b><br>項目を統合して長くなったとき、そのページの上に「ページに分ける？」と出るようにしました。途中で閉じても、同じ場所から AI の返事を貼れます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.32（2027-01-01）</b><br>AI に頼む「文をととのえる」に、「ページに分ける」のボタンを足しました。長い項目を、1つの項目のままページに分けられます。なくなった見出しや文があれば、保存する前に知らせます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.31（2027-01-01）</b><br>画面の例や、メーカーの見本に出る名前を、ふつうの言葉と架空の名前にそろえました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.30（2027-01-01）</b><br>Wikiの行に、何話から何話までのまとめの印を付けられるようにしました。終わりの話まで読むと出ます。全角の数字で書いた話数も読めるようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.29（2027-01-01）</b><br>ギルドなどの人員の図表で、旧体制と新体制を切りかえられるようにしました。幹部はパーティーより上に出ます。上の欄の所在地の下に、ギルドマスターと副ギルドマスターが出ます。役職が「初代〜」「旧〜」の人は、元の人員に分けます。<br>項目を統合する窓で、名前をさがせるようにしました。「もしかして、同じ項目？」も先に出ます。<br>登場人物の表は、1人を1か所だけに出して、ほかのタグは名前の横に付けるようにしました。前の出し方にも切りかえられます。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.28（2027-01-01）</b><br>外で作ったWikiの取り込みに、「1つのページにそのまま入れる」を足しました。図や表も、そのままの並びで入ります。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -18367,6 +18368,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 h += '<div class="wk-pg-h" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + wikiIdHead(bookId, e, cur) + '<span class="wk-chip">' + wEsc(e.category || '') + '</span>' + (wikiWhenText(e) ? '<span class="wk-chip" style="background:#d9e6df">' + wEsc(wikiWhenText(e)) + '</span>' : '') + (e.groups || []).map(g => '<span class="wk-chip" style="background:#ecdcae">' + wEsc(g) + '</span>').join('') + '\uE077RT\uE078<button type="button" class="wk-mini" data-w="merge" data-id="' + wEsc(e.id) + '" title="重複している項目を、この項目と1つにまとめます" style="margin-left:auto">⇄ 統合</button></div>';
                 let profCur = !!(wikiState.panelsAll || {})[e.id] ? Infinity : (cur || Infinity), profG = wikiProfileAt(bookId, e, profCur), prof = profG ? profG.flatMap(g => g.rows) : null, profBox = profG && (e.category || '人物') === '人物' && !(e.sections || []).some(x => x.title === 'プロフィール') ? profG : null;
                 { const pp = wikiPartsOf(bookId, e, profCur === Infinity ? 0 : profCur); if (pp && pp.parts.length) h += '<div class="wk-parts">' + pp.parts.map(x => '<span class="wk-part' + (x.main ? ' main' : '') + '"' + (x.count ? ' title="' + x.count + '話に出てくる"' : '') + '>' + wEsc(x.chip) + '</span>').join('') + (pp.manual && !(prof || []).some(r => r.k === '登場') ? '<span class="wk-muted" style="font-size:12px">' + wEsc(pp.manual) + '</span>' : '') + '</div>'; }
+                h += wkPgAskHtml(bookId, e);
                 const PGi = wikiPgOf(bookId, e, cur), ifP = PGi && PGi.p && PGi.p.iff && !PGi.lock ? PGi.p : null;   // 37：IF のページ
                 if (ifP) { profG = wikiIfProf(bookId, e, ifP, profCur); prof = profG ? profG.flatMap(g => g.rows) : null; }
                 { const CK = ['呼び名', '肩書き', '称号', 'クラス', '職業'], cr = prof ? CK.map(k => prof.find(r => r.k === k)).filter(r => r && r.v) : [];
@@ -20026,6 +20028,26 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (merged.parent && (merged.parent === a.id || wikiDescendantIds(next, a.id).has(merged.parent))) { merged.parent = null; merged.parentNote = ''; merged.parentEp = null; }
             return { a, b, next, dup: body.dup, add: body.add, relMoved };
         }
+        // 38.33：統合して長くなった項目に「ページに分ける？」。数えるのは、読んだ所までの文だけ
+        const wkPgAsks = new Set();   // 「作品|項目」。アプリを閉じるまで覚える（Wiki を開き直しても残す）
+        function wkPgLong(bookId, e) {
+            const cur = wikiEpisode(bookId), s = String(e && e.basic || ''); if (!cur || s.length < 500 || wikiPgSplit(null, s)) return null;
+            const t = aiMask(bookId, s, cur).seen, n = t.replace(/\{\{[^{}]*\}\}|\s/g, '').length, hd = t.split('\n').filter(l => /^\s{0,3}#{1,2}(?!#)/.test(l)).length; return hd > 1 && (n >= 1000 || (n >= 500 && hd >= 8)) ? { n, hd } : null;
+        }
+        const wkPgJob = (bookId, id) => { const j = aiOn() && aiJob(); return j && j.k === 'wiki' && j.b === bookId && (j.sh || []).includes('page') && j.es.some(x => x.e === id && !x.done) ? j : null; };
+        function wkPgAskHtml(bookId, e) {
+            const B = (a, t, c) => '<button type="button" class="wk-mini' + (c || '') + '" data-w="pgask" data-v="' + a + '" data-id="' + wEsc(e.id) + '">' + t + '</button>';
+            if (wkPgJob(bookId, e.id)) return '<div class="wk-pgask"><div><b>ページの分け方を、AI に頼んでいます</b><small>AI の返事をコピーしたら、下のボタンを押してください</small></div><p>' + B('resume', '📥 返事を貼りつける', ' go') + B('drop', 'やめる') + '</p></div>';
+            const w = wkPgAsks.has(bookId + '|' + e.id) && wkPgLong(bookId, e); return w ? '<div class="wk-pgask"><div><b>長くなりました。ページに分ける？</b><small>' + w.n.toLocaleString() + '字・見出し' + w.hd + '個。1つの項目のまま、上のタブで切りかえられます</small></div><p>' + B('go', '📑 ページに分ける', ' go') + B('no', 'このままにする') + '</p></div>' : '';
+        }
+        function wkPgAskAct(bookId, v, id) {
+            const e = wikiEntries(bookId).find(x => x.id === id); if (!e) return;
+            if (v === 'no') { wkPgAsks.delete(bookId + '|' + id); wikiRender(); return; }
+            if (v === 'drop') { aiJobSet(null); wikiRender(); return; }
+            if (v === 'resume') { const j = wkPgJob(bookId, id); if (j) aiOpen({ v: 'paste', job: j }); return; }
+            if (!aiOn()) { if (!confirm('ページの分け方は、あなたの AI（Claude や ChatGPT など）に頼みます。\n文をコピーして貼る形です。アプリは外へ何も送りません。\n\n「AI に頼む」を使えるようにしますか？')) return; aiCfgSet({ on: true }); }
+            aiOpen({ v: 'copy', job: aiStart('wiki', { b: bookId, cur: wikiEpisode(bookId), es: [{ e: id, base: String(e.basic || '') }], q: '', sh: ['page'] }) });
+        }
         function wikiMergeApply(bookId, keepId, goneId) {
             const before = wikiEntries(bookId), pl = wikiMergePlan(bookId, keepId, goneId); if (!pl) return null;
             if (!wikiSetEntries(bookId, pl.next)) return null;
@@ -20138,8 +20160,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const keptId = keep === o ? o : id, goneId = keptId === id ? o : id;
                 const res = wikiMergeApply(bookId, keptId, goneId); if (!res) return;
                 ov.remove();
-                wikiState.view = 'page'; wikiState.pageId = keptId; wikiState.editId = null; wikiState.draft = null; wikiRender();
-                bulkUndoBar('「' + res.pl.b.name + '」を「' + res.pl.a.name + '」に統合しました', () => { wikiSetEntries(bookId, res.before); try { wikiSyncTextRels(bookId); } catch (x) {} if (wikiState.pageId === keptId) wikiState.view = 'list'; wikiRender(); toast('統合を元に戻しました'); });
+                wikiState.view = 'page'; wikiState.pageId = keptId; wikiState.editId = null; wikiState.draft = null; { const k = wikiEntries(bookId).find(x => x.id === keptId); if (k && wkPgLong(bookId, k)) wkPgAsks.add(bookId + '|' + keptId); } wikiRender();
+                bulkUndoBar('「' + res.pl.b.name + '」を「' + res.pl.a.name + '」に統合しました', () => { wikiSetEntries(bookId, res.before); try { wikiSyncTextRels(bookId); } catch (x) {} wkPgAsks.delete(bookId + '|' + keptId); if (wkPgJob(bookId, keptId)) aiJobSet(null); if (wikiState.pageId === keptId) wikiState.view = 'list'; wikiRender(); toast('統合を元に戻しました'); });
             });
         }
         // 一覧の長押し：統合する・消す
@@ -22310,6 +22332,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             if (act === 'rm-edit') { rmOpen(bookId, el.dataset.n || ''); return; } if (act === 'rm-face') { rmFace(bookId); return; }
             if (act === 'rt-lead') { wkRtLeadSet(bookId, el.dataset.id, el.dataset.v === '1'); return; }
             if (act === 'rt-edit') { wkRtOpen(bookId, el.dataset.id); return; }
+            if (act === 'pgask') { wkPgAskAct(bookId, el.dataset.v, el.dataset.id); return; }
             if (act === 'merge') { wikiMergeOpen(bookId, el.dataset.id, el.dataset.other || ''); return; }
             if (act === 'dup-ign') { const l = wikiDupIgnore(bookId); if (!l.includes(el.dataset.k)) wikiDupIgnoreSet(bookId, l.concat(el.dataset.k)); toast('確認済みにしました（もう知らせません）'); wikiRender(); return; }
             if (act === 'dup-unign') { wikiDupIgnoreSet(bookId, []); wikiRender(); return; }
@@ -22581,8 +22604,10 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
 
         // --- 窓 ---
         let aiUI = null;   // { v: 'pick'|'free'|'copy'|'paste'|'check'|'app'|'ask', job, … }
+        const aiWikiSh = () => { const s = document.getElementById('wiki-proto-sheet'); return !!s && s.classList.contains('open') && wikiState.view === 'page'; };
+        function aiWikiUp() { if (!aiWikiSh()) return false; wikiRender(); return true; }   // 38.33
         function aiClose() { const x = document.getElementById('ai-box'); if (x) x.remove(); aiUI = null; }
-        function aiQuit() { if (aiUI && (aiUI.v === 'check' || (aiUI.v === 'paste' && (document.getElementById('ai-in') || {}).value)) && !confirm('貼った返事を、保存しないで閉じますか？')) return; aiClose(); }
+        function aiQuit() { if (aiUI && (aiUI.v === 'check' || (aiUI.v === 'paste' && (document.getElementById('ai-in') || {}).value)) && !confirm('貼った返事を、保存しないで閉じますか？')) return; aiClose(); aiWikiUp(); }
         function aiOpen(ui) {
             aiUI = ui; assistOpen(false); let ov = document.getElementById('ai-box');
             if (!ov) { ov = document.createElement('div'); ov.id = 'ai-box'; ov.innerHTML = '<div class="ai-sh" role="dialog" aria-modal="true" aria-label="AI に頼む" tabindex="-1"></div>'; document.body.appendChild(ov);
@@ -22605,7 +22630,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 const shp = J.k !== 'wiki' ? '' : '<div class="ai-h" style="margin-top:0">形とたたみ方 <small>選ばなければ、文だけをととのえます</small></div><div class="ai-rc ai-sp">' + AI_SHAPE.map(x => { const on = (J.sh || []).includes(x[0]); return '<button type="button" data-ai="sh:' + x[0] + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + x[1] + '</button>'; }).join('') + '</div><label class="ai-lk">こういう風に（形の見本）<select id="ai-like"><option value="">選ばない</option>' + wikiEntries(J.b).filter(e => !J.es.some(x => x.e === e.id) && String(e.basic || '').trim() && !(wikiFirstEp(J.b, e) > J.cur)).map(e => '<option value="' + wEsc(e.id) + '"' + (J.like === e.id ? ' selected' : '') + '>' + wEsc(wikiDispName(J.b, e)) + '</option>').join('') + '</select></label>';
                 h = step(1) + shp + (J.k === 'free' ? '<div class="ai-tx" style="margin-bottom:10px">' + wEsc(J.q) + '</div>' : '<details class="ai-pv ai-wish"' + (J.q ? ' open' : '') + ' style="margin:0 0 10px"><summary>こうしてほしい、を書き足す</summary><textarea id="ai-wish" rows="3" placeholder="例：' + ({ wiki: '能力の説明は、いちばん下にたたんで', add: '人物だけでいい。服そうもくわしく', sum: 'セリフを1つ入れて', rev: '組織の分け方も見て', who: '主人公との関係を中心に' })[J.k] + '" aria-label="こうしてほしい">' + wEsc(J.q || '') + '</textarea></details>') + '<div class="ai-li">' + m.rows.map(r => '<div><span>' + wEsc(r[0]) + '</span><span>' + r[1].toLocaleString() + '字</span></div>').join('') + '<div class="no"><span>入れない：' + wEsc(m.no) + '</span></div></div><details class="ai-pv"><summary>なかみを全部見る</summary><div class="ai-pre">' + wEsc(m.text) + '</div></details>'
                     + (m.text.length > 20000 ? '<div class="ai-ck wa">長めの文です。AI によっては、1回で貼れないことがあります。</div>' : '') + B('copy', '📋 コピーする', 'ai-big') + '<div class="ai-h">コピーして、そのまま開く</div><div class="ai-apps">' + C.apps.map((a, i) => B('go:' + i, wEsc(a.n))).join('') + B('app-add', '＋ 足す', 'pl') + '</div><div class="ai-sm">リーダーは外へ何も送りません。あなたが貼ったときだけ、その AI に伝わります。</div>'; }
-            else if (U.v === 'paste') h = step(3) + '<textarea id="ai-in" rows="5" placeholder="AI の返事をコピーしたら、下のボタンを押してください（ここに長押しで貼ってもだいじょうぶです）" aria-label="AI の返事">' + wEsc(U.raw || '') + '</textarea>' + B('paste', '📥 返事を貼りつける', 'ai-big') + B('recopy', 'もう一度コピーする', 'ai-big gh') + '<div class="ai-sm">途中で閉じても大丈夫です。魚のボタンを押すと、ここから続けられます。</div>';
+            else if (U.v === 'paste') h = step(3) + '<textarea id="ai-in" rows="5" placeholder="AI の返事をコピーしたら、下のボタンを押してください（ここに長押しで貼ってもだいじょうぶです）" aria-label="AI の返事">' + wEsc(U.raw || '') + '</textarea>' + B('paste', '📥 返事を貼りつける', 'ai-big') + B('recopy', 'もう一度コピーする', 'ai-big gh') + '<div class="ai-sm">途中で閉じても大丈夫です。' + (aiWikiSh() ? 'この項目のページの上の「返事を貼りつける」か、読む画面の魚のボタンから' : '魚のボタンを押すと、ここから') + '続けられます。</div>';
             else if (U.v === 'check') {
                 h = step(4); const bs = ok => '<div class="ai-bs">' + B('quit', 'やめる') + B('again', '貼り直す') + (ok === null ? B('res-copy', 'コピー', 'ok') : '<button type="button" data-ai="save" class="ok"' + (ok ? '' : ' disabled') + '>これにする</button>') + '</div>', ck = (a, c, s) => a.length ? '<div class="ai-ck ' + c + '">' + a.map(x => s + ' ' + wEsc(x)).join('<br>') + '</div>' : '';
                 const cut = U.cut ? [] : ['返事に「【' + AI_TAG[J.k] + '】」の印がなかったので、全部を出しています。いらない所は消してください'];
@@ -22648,7 +22673,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         function aiNext() {   // まとめて：次の項目へ。終わったら閉じる
             const U = aiUI, J = U.job; J.es[U.i].done = 1; const n = J.es.findIndex(x => !x.done); if (n >= 0) { aiJobSet(J); U.i = n; U.edit = false; aiPaint(); return; }
-            aiJobSet(null); aiClose(); savedToast(U.saved ? U.saved + '件を保存しました' : '何も変えていません');
+            aiJobSet(null); aiClose(); if (aiWikiUp() && U.saved && (J.sh || []).includes('page')) { bulkUndoBar('AI の案を保存しました', () => { aiBack(); wikiRender(); }, 12000); return; } savedToast(U.saved ? U.saved + '件を保存しました' : '何も変えていません');
         }
         function aiSave() {
             const U = aiUI, J = U.job; let un = null;
@@ -23118,8 +23143,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.32';
-        const APP_BUILD = '20270101204652';
+        const APP_VERSION = '38.33';
+        const APP_BUILD = '20270101213133';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
