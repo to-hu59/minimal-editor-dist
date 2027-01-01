@@ -266,6 +266,7 @@
         .ai-bx .ai-3 { grid-template-columns: repeat(2, 1fr); } .ai-bx .ai-3 button { min-height: 44px; } .ai-bx .ai-3 i { display: inline; margin-right: 5px; }
         #ai-box .ai-rc { display: flex; flex-wrap: wrap; gap: 6px; } #ai-box .ai-rc button { border: 1px solid #8fa9d6; background: #fff; color: #2c4a7c; border-radius: 999px; min-height: 36px; padding: 4px 12px; font-size: 12px; text-align: left; }
         #ai-box .ai-to label { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 6px; padding: 5px 12px; border: 1px solid #cdbf9f; border-radius: 12px; background: #fff; font-weight: 700; } #ai-box .ai-to label:has(input:checked) { border-color: #2c4a7c; background: #e6edf8; } #ai-box .ai-to input { width: 18px; height: 18px; accent-color: #2c4a7c; flex: none; } #ai-box .ai-to small { display: block; font-weight: 400; font-size: 11.5px; color: #7a6a52; }
+        #ai-box .ai-see .ai-pg { margin: 14px 0 6px -14px; padding: 5px 9px; border-radius: 7px; background: #e6edf8; color: #24406e; font: 700 13px/1.5 sans-serif; } #ai-box .ai-see .ai-pg:first-child { margin-top: 0; } #ai-box .ai-see .ai-pg b { margin-right: 7px; font-size: 11.5px; opacity: .8; }
         #ai-box .ai-sp { margin-top: 6px; } #ai-box .ai-sp button[aria-pressed=true] { background: #2c4a7c; color: #fff; border-color: #2c4a7c; } #ai-box .ai-h small { font-weight: 400; font-size: 11.5px; color: #7a6a52; }
         #ai-box .ai-lk { display: flex; align-items: center; gap: 8px; margin: 8px 0 10px; font-size: 12.5px; font-weight: 700; } #ai-box .ai-lk select { flex: 1; min-width: 0; min-height: 40px; border: 1px solid #8fa9d6; border-radius: 10px; background: #fff; padding: 4px 8px; font-size: 16px; color: inherit; }
         #ai-box .ai-tb { display: flex; margin: 0 0 8px; border: 1px solid #8fa9d6; border-radius: 10px; overflow: hidden; } #ai-box .ai-tb button { flex: 1; min-height: 40px; border: 0; background: #fff; color: #2c4a7c; font-size: 13px; font-weight: 700; } #ai-box .ai-tb button[aria-pressed=true] { background: #2c4a7c; color: #fff; }
@@ -3304,11 +3305,11 @@ div.rd-gap { block-size: calc(var(--rd-bl, 1) * var(--rd-lh, 2) * 1em); }   /* �
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.32（2027-01-01）</b><br>AI に頼む「文をととのえる」に、「ページに分ける」のボタンを足しました。長い項目を、1つの項目のままページに分けられます。なくなった見出しや文があれば、保存する前に知らせます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.31（2027-01-01）</b><br>画面の例や、メーカーの見本に出る名前を、ふつうの言葉と架空の名前にそろえました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.30（2027-01-01）</b><br>Wikiの行に、何話から何話までのまとめの印を付けられるようにしました。終わりの話まで読むと出ます。全角の数字で書いた話数も読めるようにしました。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.29（2027-01-01）</b><br>ギルドなどの人員の図表で、旧体制と新体制を切りかえられるようにしました。幹部はパーティーより上に出ます。上の欄の所在地の下に、ギルドマスターと副ギルドマスターが出ます。役職が「初代〜」「旧〜」の人は、元の人員に分けます。<br>項目を統合する窓で、名前をさがせるようにしました。「もしかして、同じ項目？」も先に出ます。<br>登場人物の表は、1人を1か所だけに出して、ほかのタグは名前の横に付けるようにしました。前の出し方にも切りかえられます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.28（2027-01-01）</b><br>外で作ったWikiの取り込みに、「1つのページにそのまま入れる」を足しました。図や表も、そのままの並びで入ります。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.27（2027-01-01）</b><br>特殊演出に「記事の題」を足しました。記事の題が1行だけで出てくるとき、新聞の切り抜き・ネットの記事・題だけを大きく、の見た目で出します。その行を選んで押すと入り、形や色はあとから変えられます。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -22444,7 +22445,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         const AI_TAG = { add: 'Wiki', rev: '見直し', sum: 'まとめ', wiki: 'ととのえた文', who: '説明', free: '答え' };
         const AI_KEYS = ['wiki', 'add', 'rev', 'sum', 'who'], AI_MAX = 10, AI_NAME = { add: 'この話から Wiki に足す', rev: 'かさなり・種類の見直し', sum: 'この話のまとめ', wiki: '文をととのえる', who: '誰？を文で', free: '自由な頼み' };
         // 形とたたみ方：押して選ぶ（自分の言葉の希望と、いっしょに使える）
-        const AI_SHAPE = [['fold', '大事な所だけ開いて、ほかはたたむ', '「概要」と「プロフィール」の見出しは開いておき（## 見出し）、ほかの見出しは、はじめはたたんでおく（## ▸ 見出し）。'], ['part', '長い所を小分けにたたむ', '1つの見出しの中が長いときは、内容や時期ごとに「▸ 小見出し」で小分けにする。短い所は分けない。'], ['list', '箇条書きにする', '長く続く文は、1行に1つのことだけを書いた「- 」の箇条書きにする。'], ['merge', 'くり返しをまとめる', '同じことを何度も書いている所は、1つにまとめる。ちがう話数の印が付いた行どうしは、まとめない。'], ['order', '大事なことを上に', '何者かが分かることを上に、細かいことや昔のことを下に並べる。']];
+        const AI_SHAPE = [['fold', '大事な所だけ開いて、ほかはたたむ', '「概要」と「プロフィール」の見出しは開いておき（## 見出し）、ほかの見出しは、はじめはたたんでおく（## ▸ 見出し）。'], ['page', 'ページに分ける', '長いので、見やすいようにページに分けて、並べ直す。新しいページは「【2P】歴史」のような行だけを書いて始め、次は【3P】【4P】と続ける（多くても6ページ）。1ページ目は、何者かがぱっと分かる概要など短いものだけにし、【1P】の行は書かない。2ページ目からの分け方と名前は、中身に合わせて決める。同じ見出しは、2つのページに分けない。はじめからある「【2P】[[名前]]」や「【IF】」の行は消さない。内容は消さず、短くもしない。'], ['part', '長い所を小分けにたたむ', '1つの見出しの中が長いときは、内容や時期ごとに「▸ 小見出し」で小分けにする。短い所は分けない。'], ['list', '箇条書きにする', '長く続く文は、1行に1つのことだけを書いた「- 」の箇条書きにする。'], ['merge', 'くり返しをまとめる', '同じことを何度も書いている所は、1つにまとめる。ちがう話数の印が付いた行どうしは、まとめない。'], ['order', '大事なことを上に', '何者かが分かることを上に、細かいことや昔のことを下に並べる。']];
         function aiLike(job) { return job.k === 'wiki' && job.like && !job.es.some(x => x.e === job.like) ? wikiEntries(job.b).find(x => x.id === job.like) || null : null; }
         function aiWishAll(job) { const q = String(job.q || '').trim(); return job.k !== 'wiki' ? q : AI_SHAPE.filter(x => (job.sh || []).includes(x[0])).map(x => '・' + x[2]).concat(aiLike(job) ? ['・下の「形の見本」と同じ形（見出しの並び・たたみ方・書き方）にそろえる。見本の中身は写さない。'] : [], q ? [q] : []).join('\n'); }
         // この文から、アプリが読める関係とプロフィール。直したあとに、読めなくなるものがないかを見る
@@ -22506,16 +22507,28 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             const all = (t, re) => (t.match(re) || []).map(x => x.trim()), noL = t => t.replace(/!?\[\[[^\[\]\n]*\]\]/g, '');
             const LB = t => t.split('\n').map(l => l.match(/^\s*[-*・●]\s*((?:\*\*)?[^：:\n]{1,24}?)\s*[：:]/)).filter(Boolean).map(m => m[1]), HD = t => t.split('\n').filter(l => /^\s{0,3}#{1,4}|^\s*[▸▶►]/.test(l) || WIKI_PG_RE.test(l)).map(l => l.trim());
             const C = [['{{ }} の話数の印', t => fr ? cnt(all(t, /\{\{[^{}\n]*\}\}/g)) : all(t, /\{\{[^{}\n]*\}\}/g).join('\n')], ['[[ ]] のつながり', t => cnt(all(t, /!?\[\[[^\[\]\n]*\]\]/g))], ['見出しの行', t => HD(t).join('\n')], ['［ ］の印', t => all(t, /［[^］\n]*］/g).join('\n')], ['[ ] のステータス', t => cnt(all(noL(t), /\[[^\[\]\n]+\]/g))], ['「- 名前：」の行の頭の言葉', t => cnt(LB(t))], ['表の行の数', t => String(t.split('\n').filter(l => /^\s*\|/.test(l)).length)], ['ルビ', t => cnt(all(t, /《[^》\n]*》/g))]];
-            const keep = []; const chg = []; for (const [n, f] of C) { const a = f(src), b = f(String(text || '')); if (a !== b) { if (fr && n.indexOf('{{') < 0) chg.push(n); else bad.push(n + 'が、元と変わっています'); } else if (a && a !== '0') keep.push(n); }
+            const keep = []; const chg = []; for (const [n, f] of C) { const a = f(src), b = f(String(text || '')); if (a !== b) { if (fr && n.indexOf('{{') < 0) { if (n !== '見出しの行' || !(job.sh || []).includes('page')) chg.push(n); } else bad.push(n + 'が、元と変わっています'); } else if (a && a !== '0') keep.push(n); }
             if (chg.length) warn.push('変わった所：' + chg.join('・') + '。頼んだとおりか、見くらべてください');
             if (keep.length) good.push('そのまま：' + keep.join('・')); if (M.runs.length && !bad.length) good.push('先の話の文' + M.runs.length + 'か所は渡さず、元のまま残します');
             { const e = job.id && wikiEntries(job.b).find(x => x.id === job.id); if (e && !bad.length) { const a = aiReads(job, e, base), b = aiReads(job, e, out.join('\n')), lost = a.rel.filter(x => !b.rel.includes(x)).length; if (lost) warn.push('関係が' + lost + '件、読めなくなります（関係図と「関係」の欄から消えます）'); if (b.n < a.n) warn.push('プロフィールやステータスの欄が、' + a.n + '行から' + b.n + '行にへります'); if (!lost && b.n >= a.n && (a.rel.length || a.n)) good.push('関係とプロフィールは、今までどおり読めます'); } }
-            const num = t => cnt(all(aiHalf(t), /\d+/g)); if (num(src) !== num(String(text || ''))) warn.push('数字が変わっている所があります。見くらべてください');
+            const num = t => cnt(all(aiHalf(t.split('\n').map(l => { const m = l.match(WIKI_PG_RE); return m ? m[2] : l; }).join('\n')), /\d+/g)); if (num(src) !== num(String(text || ''))) warn.push('数字が変わっている所があります。見くらべてください');
+            if ((job.sh || []).includes('page')) aiPageCheck(job, src, String(text || ''), warn, good);
             const ln = t => t.replace(/\s/g, '').length; if (ln(src) > 60 && ln(String(text || '')) < ln(src) * 0.6) warn.push('元より、かなり短くなっています');
             const basic = out.join('\n').replace(/\s+$/, '') + (/\n$/.test(base) ? '\n' : ''); if (!String(text || '').replace(/〔[^〕]*〕/g, '').trim()) bad.push('文がありません');
             // 入れ直した形でもう一度分けて、残した行が、前とまったく同じに隠れるかを見る
             if (!bad.length) { const H = r => { const x = r.flat().filter(x => x.trim()); return JSON.stringify(fr ? x.sort() : x); }; if (H(aiMask(job.b, basic, job.cur).runs) !== H(M.runs)) bad.push(fr ? '先の話の文の場所が変わって、かくせなくなる所があります' : '先の話の文と、読んだ所の文がまざっています'); }
             return { bad, warn, good, basic, M };
+        }
+        // 38.32：「ページに分ける」の返事を見る。分かれたか・見出しや文がなくなっていないか
+        function aiPageCheck(job, src, text, warn, good) {
+            const P = wikiPgSplit(state.books.find(b => b.id === job.b), text), n = P ? P.length : 1, L = t => t.split('\n'), q = x => '「' + (x.length > 18 ? x.slice(0, 18) + '…' : x) + '」';
+            if (n < 2) warn.push('ページに分かれていません（「【2P】名前」の行がありません）'); else good.push('ページ：' + P.map(p => (p.iff ? 'IF ' : p.no + 'P ') + p.title).join('・'));
+            const hd = t => L(t).filter(l => /^\s{0,3}#{1,4}|^\s*[▸▶►]/.test(l) && !WIKI_PG_RE.test(l)).map(l => wkSecT(l).replace(/^#+/, '')).filter(Boolean), A = hd(src), B = hd(text), c = (X, x) => X.filter(y => y === x).length, lost = [...new Set(A)].filter(x => !B.includes(x)), twice = [...new Set(B)].filter(x => c(B, x) > Math.max(1, c(A, x)));
+            if (lost.length) warn.push('なくなった見出し：' + lost.slice(0, 5).map(q).join('') + (lost.length > 5 ? 'ほか' + (lost.length - 5) + 'つ' : '')); if (twice.length) warn.push('同じ見出しが2か所にあります：' + twice.slice(0, 5).map(q).join(''));
+            if (!String(job.q || '').trim() && !(job.sh || []).some(x => x === 'list' || x === 'merge')) {   // 文を直してほしいと頼んでいないとき
+                const s = l => l.replace(/^\s*(?:[-*・●]|#{1,4}|[▸▶►])\s*/, '').replace(/[\s　。、]/g, ''), all = L(text).map(s).join('\n'), gone = L(src).filter(l => !AI_KEEP_RE.test(l) && !WIKI_PG_RE.test(l) && !/^\s{0,3}#{1,4}|^\s*[▸▶►]/.test(l) && s(l).length > 3 && all.indexOf(s(l)) < 0);
+                if (gone.length) warn.push('元と同じ形では見つからない文が' + gone.length + '行あります。なくなったか、書きかえられています：' + gone.slice(0, 3).map(x => q(aiPlain(x).trim().replace(/^[-*・●]\s*/, ''))).join('')); else if (n > 1) good.push('元の文は、全部残っています');
+            }
         }
         // 返事から、はさんだ所だけを取り出す（前置き・あいさつ・コードブロックの印を外す）
         function aiPick(k, raw) {
@@ -22580,7 +22593,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             aiPaint();
         }
         // できあがり：Wiki のページと同じ描き方。先の話の所は、鍵の行だけを出す（中の文は入れない）
-        function aiLook(b, t) { const x = String(t || '').split('\n').map(l => AI_KEEP_RE.test(l) ? '🔒 先の話の文（渡していません・そのまま）' : l).join('\n'); try { return '<div class="wiki-sheet ai-see">' + wikiRich(b, x, 'ai-look', { toggles: true, relSlot: false }) + '</div>'; } catch (_) { return '<div class="ai-tx">' + wEsc(x) + '</div>'; } }
+        function aiLook(b, t) { const x = String(t || '').split('\n').map(l => AI_KEEP_RE.test(l) ? '🔒 先の話の文（渡していません・そのまま）' : l).join('\n'); const rich = (y, id) => wikiRich(b, y, id, { toggles: true, relSlot: false }); try { const P = wikiPgSplit(state.books.find(z => z.id === b), x); return '<div class="wiki-sheet ai-see">' + (P && P.length > 1 ? P.map((p, j) => '<div class="ai-pg"><b>' + (p.iff ? 'IF' : p.no + 'P') + '</b>' + wEsc(p.title) + '</div>' + rich(p.text, 'ai-look' + j)).join('') : rich(x, 'ai-look')) + '</div>'; } catch (_) { return '<div class="ai-tx">' + wEsc(x) + '</div>'; } }
         function aiPaint() {
             const ov = document.getElementById('ai-box'), U = aiUI; if (!ov || !U) return; const J = U.job, sh = ov.firstChild; ov.classList.toggle('wide', U.v === 'check' && J.k === 'wiki');
             const step = n => '<div class="ai-st">' + ['コピー', 'AIに貼る', '貼りもどす', '見くらべる'].map((x, i) => '<div class="' + (i + 1 === n ? 'on' : i + 1 < n ? 'dn' : '') + '">' + (i + 1 < n ? '✓ ' : (i + 1) + ' ') + (i === 3 && J && J.k !== 'sum' && J.k !== 'wiki' ? (J.k === 'add' ? '確かめる' : '読む') : x) + '</div>').join('') + '</div>';
@@ -23105,8 +23118,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.31';
-        const APP_BUILD = '20270101191917';
+        const APP_VERSION = '38.32';
+        const APP_BUILD = '20270101204652';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;
