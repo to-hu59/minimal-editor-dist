@@ -113,6 +113,7 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 const encA=a=>esc(JSON.stringify(a));
 const txt=s=>esc(s).replace(/湊/g,'<span class="nm">湊</span>').replace(/&gt;&gt;(\d+)/g,'<span class="anc">&gt;&gt;$1</span>');
 function inline(text){
+  if(window.FxFusen&&text.indexOf('［付箋')>=0){let o='',p=0;text.replace(FxFusen.oneRe(),(w,ps,b,i)=>{o+=inline(text.slice(p,i))+FxFusen.tab(FxFusen.attrs(ps),b);p=i+w.length;return w});if(p)return o+inline(text.slice(p))}
   let h='',last=0,m;TAGRE.lastIndex=0;
   while((m=TAGRE.exec(text))){
     h+=txt(text.slice(last,m.index));last=TAGRE.lastIndex;
@@ -131,7 +132,7 @@ const BR={
 };
 /* 書く人に見せる名前（中では今までどおりの名前で動く） */
 const TAGALIAS={'システム画面':'窓'},TAGSHOW={'窓':'システム画面'};
-const tagIn=src=>(window.FxNotice?FxNotice.norm(src):src).replace(/［(／?)システム画面(?=[\s　］])/g,'［$1窓');
+const tagIn=src=>(s=>window.FxNotice?FxNotice.norm(s):s)(window.FxFusen?FxFusen.norm(src):src).replace(/［(／?)システム画面(?=[\s　］])/g,'［$1窓');
 function renderPage(src){src=tagIn(src);
   const lines=src.split('\n');let h='';
   for(let i=0;i<lines.length;i++){
@@ -6850,6 +6851,20 @@ EDT['ゲーム通知']={text:1,presets:{'ゲーム通知':[
   sets:[['形','種類',[['','おまかせ（言葉から決まる）'],['アップデート','アップデート'],['更新中','更新中'],['お知らせ','運営からのお知らせ'],['メンテナンス','メンテナンス']]],['見た目','見た目',[['','システムの窓'],['スマホ','スマホゲーム']]],['色','色',[['','おまかせ'],['青','青'],['赤','赤'],['金','金'],['緑','緑'],['紫','紫'],['黒','黒'],['白','白']]],['題','いちばん上の題（空ならおまかせ）'],['版','版（例 1.0→2.0）'],['容量','容量（例 2.4GB）']],
   hint:'1行だけなら細い帯、何行もなら窓になります。「追加：」「変更：」「修正：」「削除：」は札に、「自動：00:10」「終わるまで：02:59:41」は減る時間に、「作業：」は更新中の段階に、「重要：日付｜題｜本文｜NEW」はお知らせの一覧に、「品：金貨×1000／回復薬×5」は受け取る品に、「ボタン：更新する／あとで」はボタンになります。「止まる：64」「失敗：…」で途中で止まり、「あとで：断れません」で断ったときの返事が出ます。'};
 EDT['ゲーム通知'].play=(pv,a,o)=>pvRun(pv,'ゲーム通知',a,o,'__none__');
+/* 付箋（fusen.js）：作中の書き置き・メモ。貼り方=横 は本文の横、貼り方=小 は文の中の小さい付箋（inline で出す） */
+BLOCKS.add('付箋');
+BR['付箋']=(a,L)=>window.FxFusen?FxFusen.html(a,L,{cls:'blk',w:inline,extra:' data-fx="付箋" data-a="'+encA(a)+'"'}):'<div class="blk">'+L.map(esc).join('<br>')+'</div>';
+D['付箋']={prep(el){el.style.visibility='hidden'},still(el){el.style.visibility=''},
+  async run(el,a,c){if(!window.FxFusen)return;const snd=k=>{if(S.pvMute||c.quiet)return;try{SFX[k]&&SFX[k](.15)}catch(e){}};keepBottom();await FxFusen.run(el,{still:RDM(),wait:ms=>c.wait(ms),stick:()=>snd('tick'),pen:()=>snd('pen')});if(!c.dead)await c.wait(400)}};
+TPL['付箋']={block:1,attrs:[['貼り方'],['色'],['ペン'],['傾き'],['動き'],['速さ']],parse:l=>[l],fmt:r=>r[0]};
+TPNAME['付箋']='付箋（書き置き・メモ）';
+EDT['付箋']={text:1,presets:{'付箋':[
+  ['冷蔵庫の書き置き',{色:'黄',ペン:'黒',傾き:'左'},'おかえり。\n夕飯は冷蔵庫です。'],
+  ['机のメモ（1文字ずつ書く）',{色:'水色',ペン:'青',傾き:'右',動き:'書く'},'3時に、屋上で。\nひとりで来て。'],
+  ['本文の横',{貼り方:'横',色:'ピンク',ペン:'赤',傾き:'右'},'ここ、\n読んで！']]},
+  sets:[['貼り方','貼り方',[['','文と文のあいだ'],['横','本文の横']]],['色','紙の色',[['黄','黄'],['ピンク','ピンク'],['水色','水色'],['黄緑','黄緑'],['白','白']]],['ペン','ペン',[['黒','黒'],['青','青'],['赤','赤'],['鉛筆','鉛筆']]],['傾き','傾き',[['左','左'],['なし','まっすぐ'],['右','右']]],['動き','動き',[['','ペタッと貼る'],['書く','1文字ずつ書く'],['なし','なし']]],['速さ','書く速さ',[['','ふつう'],['ゆっくり','ゆっくり'],['速い','速い']]]],
+  hint:'付箋に書いてある文字を、1行ずつ書きます。文の中に ［付箋 貼り方=小 色=ピンク］文字［／付箋］ と書くと、小さい付箋になって、押すと開きます（改行は「／」）。'};
+EDT['付箋'].play=(pv,a,o)=>pvRun(pv,'付箋',a,o,'__none__');
 /* 通知の山（pile.js）：たまった通知が積み上がって、未読の数がふくらむ */
 BLOCKS.add('通知の山');
 BR['通知の山']=(a,L)=>window.FxPile?FxPile.html(a,L,'blk pile',' data-fx="通知の山" data-a="'+encA(a)+'"'):'<div class="blk">'+L.map(esc).join('<br>')+'</div>';

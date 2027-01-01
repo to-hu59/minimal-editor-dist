@@ -1,0 +1,23 @@
+/* 付箋（fusen.js）：作中の書き置き・メモを、本文に貼った付箋の見た目で */
+.fxfsn { display: flex; justify-content: center; margin-block: .5em 1em; }
+.fsn { --c: #fff2a0; --k: #3a3a40; box-sizing: border-box; width: 13em; max-width: 78%; min-height: 6em; padding: 1.25em 1em 1em; writing-mode: horizontal-tb; text-align: left; text-indent: 0; letter-spacing: normal;
+  background: linear-gradient(175deg, color-mix(in srgb, var(--c) 88%, #000 7%) 0, var(--c) 1.4em, var(--c) 70%, color-mix(in srgb, var(--c) 78%, #fff)); color: var(--k);
+  font-family: 'Klee One', 'Zen Maru Gothic', cursive; font-size: .94em; font-weight: 400; line-height: 1.75; overflow-wrap: anywhere; word-break: normal;
+  border-radius: 1px 1px 14px 2px / 1px 1px 5px 2px; box-shadow: 0 1px 1px rgba(60, 40, 10, .16), 0 12px 14px -8px rgba(60, 40, 10, .42); transform: rotate(var(--r, -2deg)); }
+.fxfsn .fsn { --c: inherit; --k: inherit; }
+.fsn .fl { min-height: 1.75em; margin: 0; }
+.fsn .tts-sentence { color: inherit; }
+/* 本文の横：文が付箋をよけて並ぶ */
+.fxfsn.side { float: right; width: 9.2em; max-width: 46%; margin: .25em .5em .5em .9em; }
+.fxfsn.side .fsn { width: 100%; max-width: none; min-height: 0; padding: 1.1em .8em .85em; font-size: .84em; line-height: 1.6; }
+.fxfsn.side .fl { min-height: 1.6em; }
+#reader-content-text:has(.fxfsn.side) { display: flow-root; }
+.fxfsn.side ~ [class^="fx"], .fxfsn.side ~ .ydiary, .fxfsn.side ~ .ycall, .fxfsn.side ~ .in-dscene, .fxfsn.side ~ .ymdoc, .fxfsn.side ~ .ym-line-view, .fxfsn.side ~ .blk { clear: both; }
+/* 1文字ずつ書く動き */
+.fsc { font-style: normal; opacity: 0; } .fsc.on { opacity: 1; transition: opacity .18s; }
+/* 小さい付箋：言葉のうしろに貼る。押すと開く */
+button.fxfst { display: inline-block; box-sizing: border-box; inline-size: 1.5em; block-size: 1em; margin: 0; margin-inline: .2em; padding: 0; border: 0; border-inline-start: .48em solid var(--d); border-radius: 1px; background: var(--c); vertical-align: -.16em; box-shadow: 0 2px 3px rgba(60, 40, 10, .32); transform: rotate(-3deg); cursor: pointer; position: relative; font-size: 1em; }
+button.fxfst::after { content: ''; position: absolute; inset: -.7em -.45em; }
+button.fxfst:focus-visible { outline: 2px solid #2f5f90; outline-offset: 2px; }
+.fxfsp { position: fixed; inset: 0; z-index: 99999; font-size: 17px; }
+.fxfsp .fsn { position: absolute; max-width: calc(100vw - 20px); max-height: calc(100vh - 16px); overflow: auto; outline: none; box-shadow: 0 1px 2px rgba(60, 40, 10, .2), 0 16px 26px -6px rgba(40, 25, 5, .5); }
