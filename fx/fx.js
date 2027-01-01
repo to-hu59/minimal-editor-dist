@@ -132,7 +132,7 @@ const BR={
 };
 /* 書く人に見せる名前（中では今までどおりの名前で動く） */
 const TAGALIAS={'システム画面':'窓'},TAGSHOW={'窓':'システム画面'};
-const tagIn=src=>(s=>window.FxNotice?FxNotice.norm(s):s)(window.FxFusen?FxFusen.norm(src):src).replace(/［(／?)システム画面(?=[\s　］])/g,'［$1窓');
+const tagIn=src=>(s=>window.FxNotice?FxNotice.norm(s):s)(window.FxFusen?FxFusen.norm(window.FxAd?FxAd.norm(src):src):src).replace(/［(／?)システム画面(?=[\s　］])/g,'［$1窓');
 function renderPage(src){src=tagIn(src);
   const lines=src.split('\n');let h='';
   for(let i=0;i<lines.length;i++){
@@ -6851,6 +6851,20 @@ EDT['ゲーム通知']={text:1,presets:{'ゲーム通知':[
   sets:[['形','種類',[['','おまかせ（言葉から決まる）'],['アップデート','アップデート'],['更新中','更新中'],['お知らせ','運営からのお知らせ'],['メンテナンス','メンテナンス']]],['見た目','見た目',[['','システムの窓'],['スマホ','スマホゲーム']]],['色','色',[['','おまかせ'],['青','青'],['赤','赤'],['金','金'],['緑','緑'],['紫','紫'],['黒','黒'],['白','白']]],['題','いちばん上の題（空ならおまかせ）'],['版','版（例 1.0→2.0）'],['容量','容量（例 2.4GB）']],
   hint:'1行だけなら細い帯、何行もなら窓になります。「追加：」「変更：」「修正：」「削除：」は札に、「自動：00:10」「終わるまで：02:59:41」は減る時間に、「作業：」は更新中の段階に、「重要：日付｜題｜本文｜NEW」はお知らせの一覧に、「品：金貨×1000／回復薬×5」は受け取る品に、「ボタン：更新する／あとで」はボタンになります。「止まる：64」「失敗：…」で途中で止まり、「あとで：断れません」で断ったときの返事が出ます。'};
 EDT['ゲーム通知'].play=(pv,a,o)=>pvRun(pv,'ゲーム通知',a,o,'__none__');
+/* 広告（fxad.js）：作中の広告・募集・公告。形=貼り紙／画面／公告 */
+BLOCKS.add('広告枠');
+BR['広告枠']=(a,L)=>window.FxAd?FxAd.html(a,L,{cls:'blk',w:inline,extra:' data-fx="広告枠" data-a="'+encA(a)+'"'}):'<div class="blk">'+L.map(esc).join('<br>')+'</div>';
+D['広告枠']={prep(el){el.style.visibility='hidden'},still(el){el.style.visibility=''},
+  async run(el,a,c){if(!window.FxAd)return;keepBottom();await FxAd.run(el,{still:RDM(),wait:ms=>c.wait(ms),stick:()=>{if(S.pvMute||c.quiet)return;try{SFX.tick&&SFX.tick(.15)}catch(e){}}});if(!c.dead)await c.wait(500)}};
+TPL['広告枠']={block:1,attrs:[['形'],['色'],['出した所'],['札'],['動き']],parse:l=>[l],fmt:r=>r[0]};
+TPNAME['広告枠']='広告（貼り紙・画面・公告）';
+EDT['広告枠']={text:1,presets:{'広告':[
+  ['貼り紙',{形:'貼り紙'},'朝凪商会 見習い募集のお知らせ\nいっしょに働く仲間を探しています。\n正式な会員になる道もあります。'],
+  ['画面の広告',{形:'画面'},'朝凪商会 見習い募集のお知らせ\nいっしょに働く仲間を探しています。\n正式な会員になる道もあります。'],
+  ['公式の公告',{形:'公告'},'朝凪商会 見習い募集のお知らせ\nいっしょに働く仲間を探しています。\n正式な会員になる道もあります。']]},
+  sets:[['形','形',[['貼り紙','貼り紙'],['画面','画面の広告'],['公告','公式の公告']]],['色','色',[['','ふつう'],['白','白'],['古い紙','古い紙（貼り紙）'],['赤','赤（画面）'],['緑','緑（画面）'],['黒','黒（画面）'],['新聞','新聞（公告）']]],['札','「広告」の札',[['','出す'],['なし','出さない']]],['動き','動き',[['','つける'],['なし','なし']]]],
+  hint:'はじめの行が題になります。2行めから、広告の文を1行ずつ書きます。［ ］で囲まれた行は、見た目では［ ］を出しません。'};
+EDT['広告枠'].play=(pv,a,o)=>pvRun(pv,'広告枠',a,o,'__none__');
 /* 付箋（fusen.js）：作中の書き置き・メモ。貼り方=横 は本文の横、貼り方=小 は文の中の小さい付箋（inline で出す） */
 BLOCKS.add('付箋');
 BR['付箋']=(a,L)=>window.FxFusen?FxFusen.html(a,L,{cls:'blk',w:inline,extra:' data-fx="付箋" data-a="'+encA(a)+'"'}):'<div class="blk">'+L.map(esc).join('<br>')+'</div>';

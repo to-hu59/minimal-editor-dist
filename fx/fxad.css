@@ -1,0 +1,30 @@
+/* 広告（fxad.js）：作中の広告・募集・公告。貼り紙／画面の広告／公式の公告 */
+.fxadk { display: flex; justify-content: center; margin-block: .9em 1.2em; }
+.adk { position: relative; box-sizing: border-box; width: min(23em, calc(100vw - 3.2em)); writing-mode: horizontal-tb; text-align: start; text-indent: 0; letter-spacing: normal; line-height: 1.85; font-size: .94em; font-weight: 400; color: var(--k); overflow-wrap: anywhere; word-break: normal; line-break: strict; }
+.adk .tts-sentence { color: inherit; }
+.adk .aby, .adk .ah, .adk .ap { margin: 0; }
+.adk .ah { font-size: 1.42em; font-weight: 700; line-height: 1.45; text-wrap: balance; }
+.adk .ah.long { font-size: 1.16em; }
+.adk .aby { font-size: .84em; line-height: 1.6; }
+.adk .ag { height: .9em; }
+/* 貼り紙 */
+.adk.paper { padding: 1.9em 1.5em 1.6em; background: var(--b); text-align: center; font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; transform: rotate(-.8deg); box-shadow: 0 1px 1px rgba(60, 40, 10, .18), 0 10px 16px -6px rgba(60, 40, 10, .36); }
+.adk.paper::before { content: ''; position: absolute; inset: .55em; border: 3px double var(--d); pointer-events: none; }
+.adk.paper::after { content: ''; position: absolute; top: -.32em; left: .85em; right: .85em; height: .85em; pointer-events: none; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, .32)); background: radial-gradient(circle at .4em .38em, #f0a198 0, #b5362b .16em, #8f231a .3em, #6d1811 .36em, transparent .39em) left top / .8em .8em no-repeat, radial-gradient(circle at .4em .38em, #f0a198 0, #b5362b .16em, #8f231a .3em, #6d1811 .36em, transparent .39em) right top / .8em .8em no-repeat; }
+.adk.paper .ap .tts-sentence { display: inline-block; max-width: 100%; }   /* まん中寄せなので、できるだけ文の切れ目で折る */
+.adk.paper .aby { letter-spacing: .08em; color: var(--d); filter: brightness(.82); }
+.adk.paper .ahd + .abd::before { content: ''; display: block; width: 58%; height: 1px; margin: .8em auto; background: var(--d); }
+/* 画面の広告 */
+.adk.net { background: #fff; border: 1px solid #d5d9de; border-radius: 14px; overflow: hidden; font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Yu Gothic', 'Noto Sans JP', sans-serif; box-shadow: 0 4px 14px rgba(27, 42, 58, .16); }
+.adk.net .ahd { background: var(--b); color: #fff; padding: 1.15em 1.15em 1.05em; }
+.adk.net.tagged .ahd { padding-top: 1.75em; }
+.adk.net.tagged::after { content: '広告'; position: absolute; top: .7em; right: .9em; padding: 0 .5em; border: 1px solid rgba(255, 255, 255, .65); border-radius: 3px; font-size: .68em; line-height: 1.6; color: #fff; }
+.adk.net .aby { color: var(--d); }
+.adk.net .abd { padding: .95em 1.15em 1.1em; }
+.adk.net.tagged:not(:has(.ahd))::after { color: #5b6670; border-color: #b9c1c8; }
+.adk.net.tagged:not(:has(.ahd)) .abd { padding-top: 2em; }
+/* 公式の公告 */
+.adk.pub { padding: 1.15em 1.2em 1.25em; background: var(--b); border-top: 5px solid var(--d); border-bottom: 1px solid var(--d); font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; }
+.adk.pub .ahd { text-align: center; }
+.adk.pub .aby { font-size: 1.12em; font-weight: 700; }
+.adk.pub .ahd + .abd { margin-top: .85em; padding-top: .8em; border-top: 1px solid color-mix(in srgb, var(--d) 35%, transparent); }
