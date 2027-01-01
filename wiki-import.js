@@ -123,7 +123,7 @@
       .trim();
   }
   function stripLinks(s) { return String(s || '').replace(/\[\[|\]\]/g, '').trim(); }
-  // 「マリエンヌ・ドレイク｜마리엔느 드레이크」→ 名前と、別の呼び方
+  // 「リリア・ノース｜릴리아 노스」→ 名前と、別の呼び方
   function splitName(raw) {
     const ps = stripLinks(raw).split(/\s*[｜|]\s*/).map(x => x.trim()).filter(Boolean);
     return { name: ps[0] || '', aliases: ps.slice(1) };
@@ -719,7 +719,7 @@
         }
         if (lv >= 3 && kind === 'progress') { out.progress.push('**' + t + '**'); continue; }
         if (lv >= 3 && (kind === 'foreshadow' || kind === 'highlights' || kind === 'skip')) continue;
-        if (lv >= 3 && kind === 'memo' && memoTop) { title = memoTop + '・' + t; block = null; continue; }   // 「感情変化・グロリア」のように、上の見出しを付ける
+        if (lv >= 3 && kind === 'memo' && memoTop) { title = memoTop + '・' + t; block = null; continue; }   // 「感情変化・ユズハ」のように、上の見出しを付ける
         setKind('memo', t); kindLv = lv; if (lv <= 2) memoTop = t; continue;
       }
       if (kind === 'pre' || kind === 'skip') continue;
@@ -774,7 +774,7 @@
       if (kind === 'none' && i < 3 && detectTimepoint(line)) continue;   // 1行目などの「第1巻 第1章」は時点の印
       memoPush(title, item);
     }
-    // 名だけの項目（「マリエンヌ」）は、その名で始まる項目（「マリエンヌ・ドレイク」）が1つだけあれば、そこに合わせる
+    // 名だけの項目（「リリア」）は、その名で始まる項目（「リリア・ノース」）が1つだけあれば、そこに合わせる
     for (const it of out.items.slice()) {
       const full = out.items.filter(y => y !== it && y.name !== it.name && (String(y.name).startsWith(it.name + '・') || String(y.name).split(/[・･\s]/)[0] === it.name));
       if (full.length !== 1) continue;
@@ -1937,9 +1937,9 @@
     L.splice(ins, 0, ...(ep > 0 ? [markOf(ep)] : []), ...fresh); entry.basic = L.join('\n'); return true;
   }
 
-  // 名だけの呼び方（「マリエンヌ」）を、「マリエンヌ・ドレイク」のような項目に合わせる
+  // 名だけの呼び方（「リリア」）を、「リリア・ノース」のような項目に合わせる
   // 「▸ 人間関係」の下の行を、つながりとして読む
-  //   「恋人：[[イ・ギヨン]]（ひとこと）」→ 関係の名前つき。「[[イ・サンヒ]]：指示を受ける。」「ギヨン：長い説明」→ 相手が項目なら「関連」（説明は、ひとこと）。相手が項目でない行は、文のまま
+  //   「恋人：[[名前]]（ひとこと）」→ 関係の名前つき。「[[シオン]]：指示を受ける。」「カイ：長い説明」→ 相手が項目なら「関連」（説明は、ひとこと）。相手が項目でない行は、文のまま
   const REL_SEC = /^(人間|人物|対人|交友)?関係(性)?$|^相関$/;
   function relOfLine(line, selfName, find) {
     const marks = (String(line).match(/\{\{[^}]*\}\}/g) || []).join(' '), t = noBullet(stripMarks(line));
@@ -2388,7 +2388,7 @@
       entries.push(e); created.push(e); cats.add(e.category); return e;
     };
     let resolve = makeResolver(entries);
-    // 関係の相手：今ある項目と、この取り込みで作る項目。「ギヨン」のような名だけでも、1人に決まればその人
+    // 関係の相手：今ある項目と、この取り込みで作る項目。「カイ」のような名だけでも、1人に決まればその人
     const relFind = (() => {
       const all = entries.concat((parsed.items || []).filter(it => !(ov[it.name] || {}).skip && !resolve(it.name)).map(it => ({ name: it.name, aliases: it.aliases || [] }))), rs = makeResolver(all);
       return name => { const k = String(name || '').trim(); if (!k) return null; const x = rs(k); if (x) return x.name; const hits = all.filter(e => String(e.name || '').split(/[・･\s]/).slice(1).includes(k)); return hits.length === 1 ? hits[0].name : null; };
@@ -2735,7 +2735,7 @@
   // 図の名前が、配置図・地図らしいか（取り込みの画面で、最初からチェックを入れる）
   const MAP_NAME = /配置図|間取り|見取り?図|平面図|フロア|地図|マップ|\bmap\b|floor\s*plan/i;
   function isMapName(name) { return MAP_NAME.test(String(name || '')); }
-  // 「3巻CHAPTER1_パランギルドハウス」→「パランギルドハウス」（前が時点のときだけ外す）
+  // 「3巻CHAPTER1_青波ギルドハウス」→「青波ギルドハウス」（前が時点のときだけ外す）
   function figTitle(name) {
     const n = String(name || '').trim(), m = n.match(/^(.{1,24}?)[_＿]\s*(.+)$/);
     return m && /巻|話|章|chapter|ch\.?\s*\d|vol/i.test(m[1]) && /\d|[０-９一二三四五六七八九十]/.test(m[1]) ? m[2].trim() : n;

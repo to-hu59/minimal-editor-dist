@@ -85,10 +85,10 @@ const TYPES = [['', 'ふつう'], ['ファン', 'ファン 💙'], ['アンチ',
 // ---------- 中身（両方の画面の分を持つ。切り替えても消えない） ----------
 const S = {
   kind: '炎上', extra: {}, extraRows: { 炎上: [], ニュース: [] },
-  trend: { タグ: '#ユ・スルホ', 件数: '125K', 開始: '8', 順位: '1',
-    trends: [{ tag: '#君と私の空間', count: '48.2K posts' }, { tag: '#制作発表会', count: '21.0K posts' }],
+  trend: { タグ: '#ミナト', 件数: '125K', 開始: '8', 順位: '1',
+    trends: [{ tag: '#灯台の見える町', count: '48.2K posts' }, { tag: '#制作発表会', count: '21.0K posts' }],
     posts: [
-      { id: '@star_news', name: '', text: 'ユ・スルホ俳優「どうすれば悪口をあまり言われないか悩んだ」ネポベイビー論争に初めて心境を明かす……。', like: '32.1K', rp: '15.8K', type: 'ニュース', tr: '', del: false },
+      { id: '@star_news', name: '', text: 'ミナト俳優「どうすれば悪口をあまり言われないか悩んだ」ネポベイビー論争に初めて心境を明かす……。', like: '32.1K', rp: '15.8K', type: 'ニュース', tr: '', del: false },
       { id: '@drama_fan', name: '', text: '制作発表会の映像見た？', like: '8,204', rp: '1,120', type: '', tr: '', del: false }] },
   news: { 媒体: 'STAR NEWS', 分類: 'ENTERTAINMENT', 印: '速報', 見出し: '見出しを入れます', 副題: '', 日時: '2026.11.09 18:00', 記者: '芸能担当記者', 閲覧: '342,118',
     photos: [{ name: '枠', cap: '制作発表会の会場' }], body: '本文を1行ずつ入れます。',
@@ -250,7 +250,7 @@ function render() {
     h += `<div class="card"><h2>コメント</h2>` + v.vc.map((c, i) => `<div class="item">${itemHead('コメント ' + (i + 1), 'vc', i, v.vc.length)}<div class="row2">${fld('名前', 'vc.' + i + '.id', c.id, { ph: '@user' })}${fld('高評価（なくてもよい）', 'vc.' + i + '.like', c.like, { ph: '2.1K' })}</div>${fld('本文', 'vc.' + i + '.text', c.text, { area: 1 })}` + c.replies.map((r, j) => `<div class="item" style="margin-left:14px;background:#f5f9ff">${itemHead('└ 返信 ' + (j + 1), 'vr.' + i, j, c.replies.length)}${fld('名前', 'vr.' + i + '.' + j + '.id', r.id, { ph: '@user' })}${fld('本文', 'vr.' + i + '.' + j + '.text', r.text, { area: 1 })}</div>`).join('') + `<button type="button" class="add" data-add="vr.${i}" style="margin-top:4px">＋ 返信を足す</button></div>`).join('') + `<button type="button" class="add" data-add="vc">＋ コメントを足す</button></div>`;
   } else if (S.kind === '炎上') {
     const t = S.trend;
-    h += `<div class="card"><h2>トレンド</h2>${fld('タグ（いちばん上に大きく出る）', 'trend.タグ', t.タグ, { ph: '#ユ・スルホ' })}<div class="row3">${fld('件数', 'trend.件数', t.件数, { ph: '125K' })}${fld('はじめの順位', 'trend.開始', t.開始, { ph: '8', num: 1 })}${fld('最後の順位', 'trend.順位', t.順位, { ph: '1', num: 1 })}</div><p class="note">順位は「はじめ」から「最後」へ、数字が動きます。同じにすると動きません。</p>`;
+    h += `<div class="card"><h2>トレンド</h2>${fld('タグ（いちばん上に大きく出る）', 'trend.タグ', t.タグ, { ph: '#ミナト' })}<div class="row3">${fld('件数', 'trend.件数', t.件数, { ph: '125K' })}${fld('はじめの順位', 'trend.開始', t.開始, { ph: '8', num: 1 })}${fld('最後の順位', 'trend.順位', t.順位, { ph: '1', num: 1 })}</div><p class="note">順位は「はじめ」から「最後」へ、数字が動きます。同じにすると動きません。</p>`;
     h += t.trends.map((x, i) => `<div class="item">${itemHead('ほかのトレンド ' + (i + 2) + '位', 'trends', i, t.trends.length)}<div class="row2">${fld('タグ', 'trends.' + i + '.tag', x.tag)}${fld('件数', 'trends.' + i + '.count', x.count, { ph: '48.2K posts' })}</div></div>`).join('');
     h += `<button type="button" class="add" data-add="trends">＋ ほかのトレンドを足す</button></div>`;
     h += `<div class="card"><h2>投稿</h2>` + t.posts.map((p, i) => `<div class="item">${itemHead('投稿 ' + (i + 1), 'posts', i, t.posts.length)}<label class="chk"><input type="checkbox" data-p="posts.${i}.del"${p.del ? ' checked' : ''}> 削除された投稿にする</label>${p.del ? fld('消された投稿の文（スクショで出回っている文）', 'posts.' + i + '.text', p.text, { area: 1 }) : `<div class="row2">${fld('ID', 'posts.' + i + '.id', p.id, { ph: '@star_news' })}${fld('表示名（なければIDのまま）', 'posts.' + i + '.name', p.name)}</div>${fld('本文', 'posts.' + i + '.text', p.text, { area: 1 })}<div class="row3">${fld('いいね', 'posts.' + i + '.like', p.like, { ph: '32.1K' })}${fld('RP', 'posts.' + i + '.rp', p.rp, { ph: '15.8K' })}${fld('種類', 'posts.' + i + '.type', p.type, { sel: TYPES })}</div>${p.type === '海外' || p.tr ? fld('翻訳（「翻訳」を押すと出る）', 'posts.' + i + '.tr', p.tr) : ''}`}</div>`).join('') + `<button type="button" class="add" data-add="posts">＋ 投稿を足す</button></div>`;
