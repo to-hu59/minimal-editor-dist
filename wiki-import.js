@@ -905,6 +905,103 @@
     return p;
   }
 
+  // ---- 38.28：図入りのまとめなどを、1つのページにそのまま入れるための読み方。見出し・文・箇条書き・表・図を、元の順番のまま「まとめの文」にする
+  const DOC_BLOCK = /^(address|article|aside|blockquote|dd|details|div|dl|dt|fieldset|figcaption|figure|footer|h[1-6]|header|hr|li|main|ol|p|pre|section|summary|table|ul)$/, DOC_SKIP = /^(script|style|noscript|template|button|nav|input|select|textarea|progress|iframe|object|canvas|link|meta|title|head)$/;
+  const docSp = s => String(s || '').replace(/([^\x00-\xff])[ \t]*\r?\n[ \t]*(?=[^\x00-\xff])/g, '$1').replace(/[ \t\r\n\u00a0]+/g, ' ');   // 日本語の文の途中の改行（HTML の書き方の都合）は、空白にしない
+  // 見出しの深さをそろえる（いちばん上の見出しを ## に）。はじめの # は、ページの名前に使う
+  const docEsc = l => /^(#{1,6}\s|[-*+]\s|\d+[.)]\s|\||>|`{3}|-{3,}$|\\)/.test(l) ? '\\' + l : l;   // ふつうの文が、見出しや表の印に見えないように
+  function docFinish(lines, title, images, lost) {
+    let code = false; const isH = l => { if (/^```/.test(l)) code = !code; return !code && /^#{1,6}\s+\S/.test(l); };
+    let L = lines.slice(); const i1 = L.findIndex(l => /^#\s+\S/.test(l)), i0 = L.findIndex(l => l.trim());
+    if (i1 >= 0 && i1 === i0) { title = L[i1].replace(/^#\s+/, '').replace(/\*\*|<br>/g, ' ').replace(/\s+/g, ' ').trim(); L.splice(i1, 1); }
+    let min = 9, nh = 0, nt = 0; for (const l of L) if (isH(l)) { nh++; min = Math.min(min, l.match(/^#+/)[0].length); }
+    code = false; if (min < 9 && min !== 2) L = L.map(l => isH(l) ? '#'.repeat(Math.max(2, Math.min(5, l.match(/^#+/)[0].length - min + 2))) + l.replace(/^#+/, '') : l);
+    for (const l of L) if (/^\|(\s*:?-{2,}:?\s*\|)+\s*$/.test(l.trim())) nt++;
+    return { title: docSp(title).trim(), text: L.join('\n').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim(), images, heads: nh, tables: nt, lost: lost || 0 };
+  }
+  function htmlToDoc(html) {
+    const doc = new DOMParser().parseFromString(String(html || ''), 'text/html'), images = [], out = []; let lost = 0;
+    const styleText = [...doc.querySelectorAll('style')].map(s => s.textContent).join('\n'), put = (...l) => out.push(...l), gap = () => { if (out.length && out[out.length - 1] !== '') out.push(''); };
+    const nameOf = n => { const f = n.closest('figure'), c = f && f.querySelector('figcaption'); return docSp(n.getAttribute('alt') || n.getAttribute('aria-label') || (c ? c.textContent : '')).trim(); };
+    const mark = im => { const k = images.length + 1; images.push(Object.assign({ k }, im)); return ' @@IMG' + k + ' '; };
+    const svgMark = n => {
+      const vb = (n.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number); if (vb.length === 4 && vb[2] < 60 && vb[3] < 60) return '';
+      const c = n.cloneNode(true); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); if (!c.getAttribute('width') && vb.length === 4) { c.setAttribute('width', String(vb[2])); c.setAttribute('height', String(vb[3])); }
+      const st = doc.createElementNS('http://www.w3.org/2000/svg', 'style'), vm = styleText.match(/(?:body|:root)\s*\{([^{}]*--[a-zA-Z][^{}]*)\}/), vars = vm ? vm[1].split(';').filter(x => /^\s*--/.test(x)).join(';') : '';
+      st.textContent = styleText + '\nsvg{' + vars + ';font-family:"Noto Sans JP","Yu Gothic",sans-serif;background:#fff}'; c.insertBefore(st, c.firstChild);
+      return mark({ blob: new Blob([new XMLSerializer().serializeToString(c)], { type: 'image/svg+xml' }), alt: nameOf(n) });
+    };
+    // 文の中：太字・改行・図だけを残す
+    const inl = n => {
+      if (n.nodeType === 3) return docSp(n.textContent); if (n.nodeType !== 1) return ''; const t = n.tagName.toLowerCase();
+      if (t === 'br') return '<br>'; if (t === 'svg') return svgMark(n); if (DOC_SKIP.test(t) || n.hidden) return '';
+      if (t === 'img') { const src = n.getAttribute('src') || ''; if (/^data:image\//i.test(src)) return mark({ src, alt: nameOf(n) }); lost++; return nameOf(n) ? '（図：' + nameOf(n) + '）' : ''; }
+      const s = [...n.childNodes].map(inl).join('');
+      if (/^(b|strong)$/.test(t) && s.trim() && !/\*\*|@@IMG|<br>/.test(s)) return s.replace(/^(\s*)([\s\S]*?)(\s*)$/, '$1**$2**$3');
+      return DOC_BLOCK.test(t) && s.trim() ? s + '<br>' : s;
+    };
+    const tidy = s => docSp(s).replace(/\s*<br>\s*/g, '<br>').replace(/^(<br>|\s)+|(<br>|\s)+$/g, '');
+    const para = (s, pre, next) => {   // 図は、自分の行に
+      const ps = tidy(s).split(/\s*(@@IMG\d+)\s*/).map(x => tidy(x)).filter(Boolean); let first = true;
+      for (const x of ps) { if (/^@@IMG\d+$/.test(x)) { gap(); put(x); continue; } const L = pre ? [x] : x.split('<br>'); for (const l of L) { put(pre ? (first ? pre : next) + l : docEsc(l)); first = false; } }
+    };
+    const isB = n => n.nodeType === 1 && (DOC_BLOCK.test(n.tagName.toLowerCase())), hasB = n => [...n.children].some(c => isB(c) || (!DOC_SKIP.test(c.tagName.toLowerCase()) && hasB(c)));
+    const table = tb => {
+      const own = [...tb.rows].filter(r => r.closest('table') === tb), G = [], W = []; 
+      own.forEach((r, y) => { G[y] = G[y] || []; let x = 0; for (const c of r.cells) { while (G[y][x] !== undefined) x++; const v = tidy(inl(c)).replace(/\|/g, '｜'), cs = Math.min(40, c.colSpan || 1), rs = Math.min(own.length - y, c.rowSpan || 1); for (let b = 0; b < rs; b++) for (let a = 0; a < cs; a++) { G[y + b] = G[y + b] || []; G[y + b][x + a] = a || b ? '' : v; } x += cs; } W.push(x); });
+      const rows = G.filter(r => r.some(v => v)), w = Math.max(0, ...rows.map(r => r.length)); if (!w) return;
+      const cap = tb.caption ? tidy(inl(tb.caption)) : ''; gap(); if (cap) { put('**' + cap.replace(/\*\*/g, '') + '**'); put(''); }
+      const hd = own[0] && (own[0].closest('thead') || [...own[0].cells].every(c => c.tagName === 'TH')), line = r => '| ' + Array.from({ length: w }, (_, i) => r[i] || '').join(' | ') + ' |';
+      put(hd ? line(rows[0]) : line([])); put('|' + ' --- |'.repeat(w)); rows.slice(hd ? 1 : 0).forEach(r => put(line(r))); put('');
+    };
+    const walk = (n, dep) => {
+      let buf = ''; const flush = () => { if (tidy(buf)) { para(buf); gap(); } buf = ''; };
+      for (const c of [...n.childNodes]) {
+        const t = c.nodeType === 1 ? c.tagName.toLowerCase() : ''; if (t && (DOC_SKIP.test(t) || c.hidden || c.id === 'TOC')) continue;
+        if (!t || (!isB(c) && !hasB(c))) { buf += inl(c); continue; }
+        flush();
+        if (/^h[1-6]$/.test(t)) { const v = tidy(inl(c)), s = v.replace(/@@IMG\d+/g, '').replace(/\*\*/g, '').replace(/<br>/g, '　').trim(), im = v.match(/@@IMG\d+/g) || []; gap(); if (s) put('#'.repeat(Number(t[1])) + ' ' + s); put(...im); continue; }
+        if (t === 'summary') { gap(); const s = tidy(inl(c)).replace(/\*\*|<br>/g, ' ').trim(); if (s) put('**' + s + '**'); gap(); continue; }
+        if (t === 'hr') { gap(); put('---'); gap(); continue; }
+        if (t === 'pre') { gap(); put('```'); put(...String(c.textContent || '').replace(/\n$/, '').split('\n')); put('```'); gap(); continue; }
+        if (t === 'table') { table(c); continue; }
+        if (t === 'figcaption') { const s = tidy(inl(c)).replace(/<br>/g, ' '); if (s) { while (out.length && out[out.length - 1] === '') out.pop(); put(docEsc(s)); gap(); } continue; }
+        if (t === 'ul' || t === 'ol') { if (!dep) gap(); list(c, dep || 0); if (!dep) gap(); continue; }
+        if (t === 'blockquote') { gap(); const a = out.length; walk(c, 0); for (let i = a; i < out.length; i++) out[i] = /^@@IMG/.test(out[i]) ? out[i] : ('> ' + out[i]).trimEnd(); while (out.length > a && out[out.length - 1] === '>') out.pop(); gap(); continue; }
+        if (t === 'dt') { para('**' + tidy(inl(c)).replace(/\*\*|<br>/g, ' ') + '**'); continue; }
+        if (hasB(c)) { walk(c, 0); gap(); } else { para(inl(c)); gap(); }
+      }
+      flush();
+    };
+    const list = (ul, dep) => { let no = Number(ul.getAttribute('start')) || 1; for (const li of ul.children) { if (li.tagName !== 'LI') { if (/^(UL|OL)$/.test(li.tagName)) list(li, dep + 1); continue; }
+      const sub = []; let s = ''; for (const c of [...li.childNodes]) { if (c.nodeType === 1 && /^(UL|OL|TABLE|FIGURE|PRE)$/.test(c.tagName)) sub.push(c); else s += inl(c); }
+      const pad = '  '.repeat(dep), b = ul.tagName === 'OL' ? (no++) + '. ' : '- '; if (tidy(s)) para(s, pad + b, pad + '  '); for (const c of sub) { if (/^(UL|OL)$/.test(c.tagName)) list(c, dep + 1); else { const w = doc.createElement('div'); w.appendChild(c); walk(w, 0); } } } };
+    walk(doc.body, 0);
+    return docFinish(out, doc.title || '', images, lost);
+  }
+  function textToDoc(text) {
+    const images = []; let lost = 0; const L = String(text || '').replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').replace(/^---\n[\s\S]*?\n---\n/, '').replace(/!\[([^\]\n]*)\]\((data:image\/[^)\s]+)[^)]*\)/g, (m, a, src) => { const k = images.length + 1; images.push({ k, src, alt: docSp(a).trim() }); return '\n@@IMG' + k + '\n'; }).replace(/!\[([^\]\n]*)\]\(([^)\n]+)\)/g, (m, a) => { lost++; return a ? '（図：' + a + '）' : ''; }).replace(/\[([^\[\]\n]+)\]\((?:https?:|#|mailto:)[^)\n]*\)/g, '$1').split('\n');
+    return docFinish(L, '', images, lost);
+  }
+  async function docxToDoc(buf) {
+    const r = await docxRead(buf), by = new Map(), bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf), xml = new TextDecoder('utf-8').decode(await unzipOne(bytes, 'word/document.xml')), d = new DOMParser().parseFromString(xml, 'application/xml'), out = [], rels = {}, heads = {}; let lost = 0;
+    for (const im of r.images) by.set(im.path, im.k);
+    const get = async p => { try { const b = await unzipOne(bytes, p); return b ? new DOMParser().parseFromString(new TextDecoder('utf-8').decode(b), 'application/xml') : null; } catch (e) { return null; } }, A = (n, k) => n && (n.getAttribute('w:' + k) || n.getAttribute(k)) || '', kids = (n, t) => n ? [...n.children].filter(x => x.localName === t) : [], K = (n, t) => kids(n, t)[0];
+    { const q = await get('word/_rels/document.xml.rels'); if (q) for (const x of q.getElementsByTagName('Relationship')) rels[x.getAttribute('Id')] = 'word/' + String(x.getAttribute('Target') || '').replace(/^\.?\//, '').replace(/^word\//, ''); }
+    { const q = await get('word/styles.xml'); if (q) for (const s of q.getElementsByTagName('*')) if (s.localName === 'style') { const nm = A(K(s, 'name'), 'val'), m = nm.match(/^(?:heading|見出し)\s*([1-6])$/i), ol = A(K(K(s, 'pPr'), 'outlineLvl'), 'val'); if (m) heads[A(s, 'styleId')] = Number(m[1]) + 1; else if (/^(title|表題)$/i.test(nm)) heads[A(s, 'styleId')] = 1; else if (ol !== '' && Number(ol) < 6) heads[A(s, 'styleId')] = Number(ol) + 2; } }
+    const text = (n, cell) => { let s = ''; for (const x of n.children) { const t = x.localName; if (t === 'r') { let v = ''; for (const y of x.children) { const u = y.localName; if (u === 't') v += y.textContent; else if (u === 'tab') v += '　'; else if (u === 'br') v += '<br>'; else if (u === 'drawing' || u === 'pict' || u === 'AlternateContent') { for (const z of y.getElementsByTagName('*')) { const id = z.getAttribute('r:embed') || (z.localName === 'imagedata' && z.getAttribute('r:id')); if (!id) continue; const k = by.get(rels[id]); if (k) { if (!v.includes('@@IMG' + k + ' ')) v += ' @@IMG' + k + ' '; } else lost++; } } }
+          const rp = K(x, 'rPr'), b = K(rp, 'b'); s += b && !/^(0|false)$/.test(A(b, 'val')) && v.trim() && !/@@IMG|<br>/.test(v) ? '**' + v + '**' : v; } else if (/^(hyperlink|ins|smartTag|sdt|sdtContent)$/.test(t)) s += text(x, cell); } return s.replace(/\*\*\*\*/g, ''); };
+    const para = p => { const pp = K(p, 'pPr'), lv = heads[A(K(pp, 'pStyle'), 'val')] || 0, num = K(pp, 'numPr'), s = text(p), ps = s.split(/\s*(@@IMG\d+)\s*/).filter(x => x.trim());
+      if (!ps.length) { out.push(''); return; } for (const x of ps) { if (/^@@IMG/.test(x)) { out.push('', x, ''); continue; } if (lv) out.push('', '#'.repeat(lv) + ' ' + x.replace(/\*\*/g, '').replace(/<br>/g, '　').trim(), ''); else if (num) out.push('  '.repeat(Number(A(K(num, 'ilvl'), 'val')) || 0) + '- ' + x.trim()); else out.push(...x.split('<br>')); } };
+    const walk = n => { for (const x of n.children) { if (x.localName === 'p') para(x); else if (x.localName === 'tbl') { const R = kids(x, 'tr').map(tr => kids(tr, 'tc').flatMap(tc => { const v = [...tc.children].filter(c => c.localName === 'p').map(p => text(p, 1).trim()).filter(Boolean).join('<br>').replace(/\|/g, '｜'); return [v].concat(Array(Math.max(0, (Number(A(K(K(tc, 'tcPr'), 'gridSpan'), 'val')) || 1) - 1)).fill('')); })), w = Math.max(0, ...R.map(r => r.length)); if (!w) continue; const ln = r => '| ' + Array.from({ length: w }, (_, i) => r[i] || '').join(' | ') + ' |'; out.push('', ln(R[0]), '|' + ' --- |'.repeat(w), ...R.slice(1).map(ln), ''); } else if (/^(body|sdt|sdtContent|document)$/.test(x.localName)) walk(x); } };
+    walk(d); return docFinish(out, '', r.images, lost);
+  }
+  async function docOf(file, text) {
+    const nm = file ? String(file.name || '').toLowerCase() : ''; if (file && /\.(zip|json)$/.test(nm)) return null;
+    const r = !file ? textToDoc(text) : /\.docx$/.test(nm) ? await docxToDoc(await file.arrayBuffer()) : /\.html?$/.test(nm) ? htmlToDoc(await file.text()) : await (async () => { const t = await file.text(); return /^\s*(<!doctype html|<html)/i.test(t) ? htmlToDoc(t) : textToDoc(t); })();
+    if (!r.title && file) r.title = String(file.name).replace(/\.[^.]+$/, ''); return r;
+  }
+
   // JSON：{ "entries": [{ "name", "category", "text", "aliases" }], "relations": [{ "from", "to", "label", "back", "note" }], "memo": "…", "at": "第1巻 第1章" }
   function parseJson(obj) {
     const out = emptyParsed();
@@ -2854,5 +2951,5 @@
     return parseText(t);
   }
 
-  global.WikiImport = { mergeParsed, inlineMarks, tidyHeads, nobleRank, weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, boxToBody, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne, docFinal, docUnit, docWhy, isExplName, explText };
+  global.WikiImport = { docOf, htmlToDoc, textToDoc, docxToDoc, mergeParsed, inlineMarks, tidyHeads, nobleRank, weakName, guessTo, nearName, renameItems, namesForAi, wholeFor, wholeMemo, sameSecs, sameSecsFor, sameSecsMemo, parsePinDoc, pinFigOf, docPins, svgLayout, svgPins, figPlace, figTitle, isMapName, figResolver, relOfLine, pickRelLines, pickPostLines, splitDigest, pickStatSec, dropTitleStray, memoToItem, pickPersonTables, addPersonTable, unzipAll, zipBundle, readZip, pickStatBr, addStatBr, dropNoteLines, docxRead, htmlToLines, statsIn, addStats, statKeysOf, addNote, parseText, parseHtml, parseJson, parseRelation, splitLabel, detectTimepoint, guessCategory, docxToText, applyPlan, previewItems, memoTitles, updateIntro, addRelLine, addImported, importedSec, writeImported, boxToBody, isAbilityLine, addSectionLines, IMP_HEAD, readFile, readText, REL_REVERSE, _unzipOne: unzipOne, docFinal, docUnit, docWhy, isExplName, explText };
 })(typeof window !== 'undefined' ? window : globalThis);
