@@ -3275,11 +3275,11 @@ div.rd-gap { block-size: calc(var(--rd-bl, 1) * var(--rd-lh, 2) * 1em); }   /* �
                     <div class="pt-3 border-t border-woodBorder">
                         <span class="font-bold text-softMuted block mb-1">更新履歴</span>
                         <div id="changelog" class="text-[11px] text-softMuted leading-relaxed">
+<div class="mb-1.5"><b class="text-softText">Version 38.27（2027-01-01）</b><br>特殊演出に「記事の題」を足しました。記事の題が1行だけで出てくるとき、新聞の切り抜き・ネットの記事・題だけを大きく、の見た目で出します。その行を選んで押すと入り、形や色はあとから変えられます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.26（2027-01-01）</b><br>特殊演出に「広告」を足しました。作中の広告・募集・公告を、貼り紙・画面の広告・公式の公告の見た目で出します。文を選んで「広告」から押すと入り、形や色はあとから変えられます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.25（2027-01-01）</b><br>「第05巻_CHAPTER05__r0001」のような名前のファイルを取り込んだとき、題に版の番号（__r0001）が入らないようにしました。同じ番号の章の箱があれば、今の題のまま本文だけが入ります。箱がないときは、まわりの章と同じ書き方の題になります。<br>1つの ZIP に同じ章の古い版と新しい版があるときは、いちばん新しい版だけを入れます。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.24（2027-01-01）</b><br>アシスタント（魚のボタン）から、AI に頼めるようにしました。頼む文をコピーして、いつもの AI（どれでも）に貼り、返事を貼りもどして使います。はじめは切です。設定の「AI に頼むボタンを出す」で入れます。できること：Wiki の文をととのえる（形・たたみ方・見本にする項目を選べる・まとめて10件まで）、この話から Wiki に足す、かさなり・種類の見直し、この話のまとめ、誰？を文で、自由な頼み。読んだ所より先と分かる文は渡しません。見くらべて「これにする」を押したときだけ保存し、1つ前に戻せます。リーダーから外へは何も送りません。</div>
 <div class="mb-1.5"><b class="text-softText">Version 38.23（2027-01-01）</b><br>特殊演出に「付箋」を足しました。作中で付箋に書いた文字を、本物の付箋の見た目で出します。貼り方は、文と文のあいだ・本文の横・小さい付箋（押すと開く）の3つです。紙の色・ペン・傾き・動きも選べます。</div>
-<div class="mb-1.5"><b class="text-softText">Version 38.22（2027-01-01）</b><br>翻訳の ZIP を、まとめて入れられるようにしました。Drive からまとめて落とした ZIP（中に作品ごとの ZIP が入ったもの）を、展開しないでそのまま選べます。作品ごと（連載と単行本は別々）に確かめる画面が順に出て、最後にまとめが1回出ます。まとめを閉じるまでは、作品ごとに「元に戻す」が使えます。中身がある話は触りません。新しく入る話がない作品は、画面を出さずにまとめで知らせます。本棚にない作品は、「新しく作る」「今ある作品に入れる」「とばす」から選べます。読書支援の ZIP・作品名が分からない物・読めなかった物は、入れずに名前を出します。ZIP が1つでも、連載の作品に単行本（またはその逆）が入りそうなときは、先に入れ先を聞きます。</div>
                         </div>
                     </div>
                     <div class="pt-3 border-t border-woodBorder space-y-2">
@@ -12867,7 +12867,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     return FxNotice.html(providedFrame.gn.a,providedFrame.gn.rows,{small:smallAll,w:t=>!t.trim()?escapeHtml(t):splitSentencesSafe(t).map(x=>{const ix=gi++;return '<span class="tts-sentence" data-sent-idx="'+ix+'" onclick="jumpTtsToSentence('+ix+')">'+(wkR?wikiMark(parseNovelRuby(x),wkR):parseNovelRuby(x))+'</span>';}).join('')});}
                 if(providedFrame?.kind==='ad') {   // 38.26
                     let gi=globalSentenceIndex;if(para.trim())globalSentenceIndex+=splitSentencesSafe(para).length;if(li!==providedFrame.from)return '';
-                    return FxAd.html(providedFrame.ad.a,providedFrame.ad.rows,{w:t=>splitSentencesSafe(t).map(x=>{const ix=gi++;return '<span class="tts-sentence" data-sent-idx="'+ix+'" onclick="jumpTtsToSentence('+ix+')">'+(wkR?wikiMark(parseNovelRuby(x),wkR):parseNovelRuby(x))+'</span>';}).join('')});}
+                    return providedFrame.ad.X.html(providedFrame.ad.a,providedFrame.ad.rows,{w:t=>splitSentencesSafe(t).map(x=>{const ix=gi++;return '<span class="tts-sentence" data-sent-idx="'+ix+'" onclick="jumpTtsToSentence('+ix+')">'+(wkR?wikiMark(parseNovelRuby(x),wkR):parseNovelRuby(x))+'</span>';}).join('')});}
                 if(providedFrame?.kind==='fusen') {   // 38.23：字は、ふつうの文と同じ span で包む
                     let gi=globalSentenceIndex;if(para.trim())globalSentenceIndex+=splitSentencesSafe(para).length;if(li!==providedFrame.from)return '';
                     return FxFusen.html(providedFrame.fusen.a,providedFrame.fusen.rows,{w:t=>splitSentencesSafe(t).map(x=>{const ix=gi++;return '<span class="tts-sentence" data-sent-idx="'+ix+'" onclick="jumpTtsToSentence('+ix+')">'+(wkR?wikiMark(parseNovelRuby(x),wkR):parseNovelRuby(x))+'</span>';}).join('')});}
@@ -13304,8 +13304,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
 
         // ---- 特殊演出：fxdemo の演出エンジンを「演出ビュー」（fx/viewer.html）として同梱。本文の［ ］の印を、演出つきで読む ----
         // 演出の名前の一覧は fx/effects.json（tools/sync-fx.mjs で作る）。ここの FX_NAMES / FX_BLOCKS / FX_INLINE も、同じ中身に合わせる
-        const FX_NAMES = new Set(["広告枠","付箋","ゲーム通知","通知の山","待つ","環境音","どくん","心電図","電光掲示板","PC","画面","近づく","掲示板","手紙","狂","塗る","再読","名前","改変","改変開始","ノイズ","狂う","頭痛","配信","コメント","投げ銭","コイン","時計","秒針","巻き戻し","変な世界","涙","血","予兆","真っ赤","手形","足跡","足音","扉","がちゃがちゃ","どんどん","ガラス","割れる","暗転","スリープ","笑い","終わり","バッドエンド","もう一度","めくれない","次へ","自動","めくり","背景","人影","招待状","転移","ステータス","システム","レベルアップ","星座","シナリオ","案内板","照れ","叫ぶ","ときめき","花びら","光","トーク","メモ","夏","試合","寄せ書き","写真","疾走","花火","涙目","赤警告","通知","開演","ペンライト","銀テープ","チェキ","コール","ソロ","メール","ファンサイト","SNS","炎上","対立","週刊誌","タレコミ","ランキング","ピラミッド","センター","脱落","投票","回帰","静まる","事件ファイル","赤丸","監視カメラ","アリバイ","ひらめき","裏返る","真相","ボード","脅迫状","予告状","キープアウト","捜査本部","書類","画像ボード","窓","チャット欄","検索","ホムマ","アイドルSNS","報道","流れるコメント","日記","関係","LINE通知","カルテ","目次","説明","システム画面"]);
-        const FX_BLOCKS = new Set(["広告枠","付箋","ゲーム通知","通知の山","PC","掲示板","電光掲示板","手紙","カルテ","招待状","ステータス","目次","説明","案内板","トーク","メモ","寄せ書き","メール","ファンサイト","SNS","対立","タレコミ","ランキング","ピラミッド","脱落","投票","事件ファイル","アリバイ","ボード","脅迫状","捜査本部","書類","画像ボード","窓","チャット欄","検索","ホムマ","アイドルSNS","報道","流れるコメント","日記","関係","LINE通知"]);
+        const FX_NAMES = new Set(["記事の題","広告枠","付箋","ゲーム通知","通知の山","待つ","環境音","どくん","心電図","電光掲示板","PC","画面","近づく","掲示板","手紙","狂","塗る","再読","名前","改変","改変開始","ノイズ","狂う","頭痛","配信","コメント","投げ銭","コイン","時計","秒針","巻き戻し","変な世界","涙","血","予兆","真っ赤","手形","足跡","足音","扉","がちゃがちゃ","どんどん","ガラス","割れる","暗転","スリープ","笑い","終わり","バッドエンド","もう一度","めくれない","次へ","自動","めくり","背景","人影","招待状","転移","ステータス","システム","レベルアップ","星座","シナリオ","案内板","照れ","叫ぶ","ときめき","花びら","光","トーク","メモ","夏","試合","寄せ書き","写真","疾走","花火","涙目","赤警告","通知","開演","ペンライト","銀テープ","チェキ","コール","ソロ","メール","ファンサイト","SNS","炎上","対立","週刊誌","タレコミ","ランキング","ピラミッド","センター","脱落","投票","回帰","静まる","事件ファイル","赤丸","監視カメラ","アリバイ","ひらめき","裏返る","真相","ボード","脅迫状","予告状","キープアウト","捜査本部","書類","画像ボード","窓","チャット欄","検索","ホムマ","アイドルSNS","報道","流れるコメント","日記","関係","LINE通知","カルテ","目次","説明","システム画面"]);
+        const FX_BLOCKS = new Set(["記事の題","広告枠","付箋","ゲーム通知","通知の山","PC","掲示板","電光掲示板","手紙","カルテ","招待状","ステータス","目次","説明","案内板","トーク","メモ","寄せ書き","メール","ファンサイト","SNS","対立","タレコミ","ランキング","ピラミッド","脱落","投票","事件ファイル","アリバイ","ボード","脅迫状","捜査本部","書類","画像ボード","窓","チャット欄","検索","ホムマ","アイドルSNS","報道","流れるコメント","日記","関係","LINE通知"]);
         const FX_INLINE = new Set(["狂","再読","塗る","改変","照れ","叫ぶ","赤丸","裏返る"]);
         const FX_POS_KEY = 'yomimono_fxpos_v1';
         // 文字の向き（止まった見た目）：V縦書き S右下がりのななめ L左下がりのななめ F左右反転 G上下反転 O回転（角度は数字の欄）
@@ -13376,7 +13376,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             while ((m = re.exec(text))) if (!m[1] && FX_NAMES.has(m[2]) && m[2] !== '掲示板' && !(m[2] === '報道' && /(?:^|[\s　])形=(?:炎上|ニュース|動画|コラム|タイムライン|見出し|おすすめ|YouTube|報告書|新聞)(?:[\s　]|$)/.test(m[3] || '')) && !(m[2]==='トーク'&&/(?:^|[\s　])チャットJSON=/.test(m[3]||'')) && !(['手紙','書類'].includes(m[2]) && /(?:^|[\s　])見た目=提供版(?:[\s　]|$)/.test(m[3]||'')) && !(m[2] === 'システム' && /文=/.test(m[3] || '')) && !(m[2] === '招待状' && /(見た目=カカオ|[\s　]カカオ[\s　])/.test(m[3] || ''))) return true;
             return false;
         }
-        function fxHasInReader(chap) { if(/^［報道[ \t][^］\n]*形=(?:炎上|ニュース|動画|コラム|タイムライン|見出し|おすすめ|YouTube|報告書|新聞)(?:[ \t]|］)/m.test(String(chap?.content||'')))return true; if(/^[ \t　]*［トーク[^］\n]*[\s　]チャットJSON=/m.test(String(chap?.content||'')))return true; if(/^［(?:手紙|書類|メール)[^］\n]*[\s　]見た目=提供版(?:[\s　］])/m.test(String(chap?.content||'')))return true;return /［掲示板[\s　］]|［付箋[\s　］]|［広告枠[\s　］]|［ゲーム通知[\s　］]|［招待状[^］\n]*カカオ|［システム[\s　][^］]*文=|［(着信|バイブ|怒鳴り|どなる|ノイズ|ジジッ?|頭痛|どくん|心臓|タイピング音|タイピング|カタカタ|チャイム|ピンポーン|ツーツー|日記)[\s　］]/.test(String((chap && chap.content) || '')); }
+        function fxHasInReader(chap) { if(/^［報道[ \t][^］\n]*形=(?:炎上|ニュース|動画|コラム|タイムライン|見出し|おすすめ|YouTube|報告書|新聞)(?:[ \t]|］)/m.test(String(chap?.content||'')))return true; if(/^[ \t　]*［トーク[^］\n]*[\s　]チャットJSON=/m.test(String(chap?.content||'')))return true; if(/^［(?:手紙|書類|メール)[^］\n]*[\s　]見た目=提供版(?:[\s　］])/m.test(String(chap?.content||'')))return true;return /［掲示板[\s　］]|［付箋[\s　］]|［(?:広告枠|記事の題)[\s　］]|［ゲーム通知[\s　］]|［招待状[^］\n]*カカオ|［システム[\s　][^］]*文=|［(着信|バイブ|怒鳴り|どなる|ノイズ|ジジッ?|頭痛|どくん|心臓|タイピング音|タイピング|カタカタ|チャイム|ピンポーン|ツーツー|日記)[\s　］]/.test(String((chap && chap.content) || '')); }
         // ふつうの本文では、演出の印を目立たなくする：印だけの行は消す。画面系のはじまりは「〔名前〕」。文中の印は消す
         // frames に配列を渡すと、枠の位置（表示する行の番号）が入る。印の行は、表示からは消える（朗読の行とも同じにそろう）
         // ［着信］［バイブ］は切り替え：同じ印（または［／着信］）までの文がゆれる。2つは別々に動く。
@@ -13472,7 +13472,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             });
             if (/［(／?(着信|バイブ)|ツーツー|チャイム|ピンポーン|ピッ|インターホン)/.test(t)) t = fxToggleRuns(t);
             if (window.FxFusen) t = FxFusen.norm(t);   // 38.23
-            if (window.FxAd) t = FxAd.norm(t);   // 38.26
+            for (const X of window.FxAdKits || []) t = X.norm(t);   // 38.26・38.27
             if (window.FxNotice) t = FxNotice.norm(t);   // 34.4：1行で書いたゲーム通知を、3行の形にそろえる
             const out = []; let open = null; const L = t.split('\n'); let pendingFx = null, pendingTx = null;
             const hasCloser = i => { for (let j = i + 1; j < L.length; j++) { const tj = L[j].trim(); if (/^［／(窓|システム画面|ステータス|LINE通知|トーク|招待状)］$/.test(tj)) return true; if (/^［(窓|システム画面|ステータス|LINE通知|トーク|招待状)[^］\n]*］$/.test(tj)) return false; } return false; };
@@ -13493,11 +13493,11 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     if (rows.length) { out.push(...FxNotice.plain(a, rows)); if (frames) frames.push({ from, to: out.length - 1, kind: 'gn', gn: { a, rows } }); }
                     li = Math.min(closed ? end : end - 1, L.length - 1); continue; } }
                 // 38.26：広告。閉じる印がないときは、空行まで
-                { const am0 = window.FxAd && line.trim().match(FxAd.OPEN_RE);
-                  if (am0) { let end = li + 1, closed = false; for (let j = li + 1; j < L.length; j++) if (L[j].trim() === FxAd.CLOSE) { end = j; closed = true; break; } else if (FxAd.OPEN_RE.test(L[j].trim())) break;
+                { const X = (window.FxAdKits || []).find(x => x.OPEN_RE.test(line.trim())), am0 = X && line.trim().match(X.OPEN_RE);
+                  if (am0) { let end = li + 1, closed = false; for (let j = li + 1; j < L.length; j++) if (L[j].trim() === X.CLOSE) { end = j; closed = true; break; } else if (X.OPEN_RE.test(L[j].trim())) break;
                     if (!closed) { end = li + 1; while (end < L.length && L[end].trim()) end++; }
-                    const a = FxAd.attrs(am0[1]), rows = L.slice(li + 1, end), from = out.length, on = FxAd.rows(a, rows).map(r => r.t).filter(Boolean);
-                    out.push(...(on.length ? on : [' '])); if (frames) frames.push({ from, to: out.length - 1, kind: 'ad', ad: { a, rows } });
+                    const a = X.attrs(am0[1]), rows = L.slice(li + 1, end), from = out.length, on = X.rows(a, rows).map(r => r.t).filter(Boolean);
+                    out.push(...(on.length ? on : [' '])); if (frames) frames.push({ from, to: out.length - 1, kind: 'ad', ad: { X, a, rows } });
                     li = Math.min(closed ? end : end - 1, L.length - 1); continue; } }
                 // 38.23：付箋。閉じる印がないときは、空行まで
                 { const sm0 = window.FxFusen && line.trim().match(FxFusen.OPEN_RE);
@@ -13993,6 +13993,9 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             { id: 'ad-paper', ad: '貼り紙', name: '広告（貼り紙）', note: '掲示板やギルドの壁に貼ってある紙。はじめの行が題になる。ペタッと貼られる', block: '［広告枠 形=貼り紙］', close: '［／広告枠］', tmpl: '' },
             { id: 'ad-net', ad: '画面', name: '広告（画面）', note: 'スマホやネットで見た広告。右上に「広告」の札が付く', block: '［広告枠 形=画面］', close: '［／広告枠］', tmpl: '' },
             { id: 'ad-pub', ad: '公告', name: '広告（公式の公告）', note: '新聞や会社の正式な知らせ', block: '［広告枠 形=公告］', close: '［／広告枠］', tmpl: '' },
+            { id: 'hd-clip', ad: '切り抜き', adT: '記事の題', name: '記事の題（新聞の切り抜き）', note: '破った新聞の切れはしに、大きな題が載る。1行だけでよい', block: '［記事の題 形=切り抜き］', close: '［／記事の題］', tmpl: '' },
+            { id: 'hd-net', ad: 'ネット', adT: '記事の題', name: '記事の題（ネットの記事）', note: 'スマホで見る記事の、題と小さな絵の形', block: '［記事の題 形=ネット］', close: '［／記事の題］', tmpl: '' },
+            { id: 'hd-big', ad: '題だけ', adT: '記事の題', name: '記事の題（題だけを大きく）', note: '上下の線のあいだに、題を大きく出す', block: '［記事の題 形=題だけ］', close: '［／記事の題］', tmpl: '' },
             { id: 'pile', name: '通知の山（たまったメッセージ）', note: 'スマホの画面に、たまった通知が次々と積み上がって、未読の数がふくらむ。「名前：本文」の行で書く', block: '［通知の山 アプリ=カカオ 件数=999 時刻=23:41］', close: '［／通知の山］', tmpl: 'ミナ：ねえ\nミナ：見た？\nジウ：やばくない？\nマネージャー：至急連絡ください\nミナ：電話出て' },
             { id: 'fx-pi', name: 'ピッ（インターホンに出る）', note: 'インターホンの「出る」を押したときの、短い電子音', tag: '［ピッ］', solo: true },
             { id: 'fx-pcdiary', name: 'PC日記（画面にカタカタ打つ）', note: 'パソコンの画面に、1文字ずつ打っていく日記。演出ビュー（🎬）で動く', block: '［PC 題=diary.txt 見た目=白 速さ=ふつう］', close: '［／PC］', tmpl: '10月30日' },
@@ -14042,6 +14045,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             { g: '文字の向き', note: '縦書き・ななめ・反転・回転（この部分だけ。止まった見た目）', ids: ['ori-v', 'ori-sr', 'ori-sl', 'ori-f', 'ori-g', 'ori-r90', 'ori-r180'] },
             { g: '音・振動', note: '着信・切る・ツーツー・チャイム・ピッ・バイブ・怒鳴り・ジジッ・頭痛・心臓・タイピング音', ids: ['fx-ring', 'fx-vib', 'fx-both', 'fx-cut', 'fx-ign', 'fx-busy', 'fx-chime', 'fx-pi', 'fx-shout', 'fx-noise', 'fx-head', 'fx-heart', 'fx-type'] },
             { g: '日記', note: '手書きの日記・PC日記（選んだ文を囲みます）', ids: ['fx-diary', 'fx-pcdiary'] },
+            { g: '記事の題', note: '題が1行だけで出てくるとき（選んだ行を囲みます）', ids: ['hd-clip', 'hd-net', 'hd-big'] },
             { g: '広告', note: '作中の広告・募集・公告（選んだ文を囲みます）', ids: ['ad-paper', 'ad-net', 'ad-pub'] },
             { g: '付箋', note: '作中の書き置き・メモ', ids: ['fs-mid', 'fs-write', 'fs-side', 'fs-tab'] },
             { g: '流れる文字・案内板', note: '電光掲示板・駅の発車案内・空港の出発案内（🎬で動く）', ids: ['led', 'led-wrap', 'board-sta', 'board-air'] },
@@ -14176,25 +14180,21 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
             while ((m = re.exec(src))) if (sel.start <= m.index + m[0].length && sel.end >= m.index) return { start: m.index, end: m.index + m[0].length, text: m[0] };
             return null;
         }
-        // 38.26：広告。もう入れてあるところなら、形・色・札・動きを、あとから変えられる（字はそのまま）
+        // 38.26・38.27：広告・記事の題。もう入れてあるところなら、形・色・動きなどを、あとから変えられる（字はそのまま）
         function adAt(sel) {
-            const src = draftSource(), re = /［広告枠([\s　][^］\n]*)?］((?:(?!［広告枠[\s　］])[\s\S])*?)［／広告枠］/g; let m;
-            while ((m = re.exec(src))) if (sel.start <= m.index + m[0].length && sel.end >= m.index) return { start: m.index, end: m.index + m[0].length, a: FxAd.attrs(m[1]), body: m[2].replace(/^\n|\n$/g, '') };
+            const src = draftSource(); let m;
+            for (const X of window.FxAdKits || []) { const re = new RegExp('［' + X.TAG + '([\\s　][^］\\n]*)?］((?:(?!［' + X.TAG + '[\\s　］])[\\s\\S])*?)［／' + X.TAG + '］', 'g'); while ((m = re.exec(src))) if (sel.start <= m.index + m[0].length && sel.end >= m.index) return { X, start: m.index, end: m.index + m[0].length, a: X.attrs(m[1]), body: m[2].replace(/^\n|\n$/g, '') }; }
             return null;
         }
         function adPickHtml(sel) {
-            const b = window.FxAd && adAt(sel); if (!b) return ''; const f = FxAd.form(b.a), no = k => /^なし/.test(b.a[k] || '') ? 'なし' : '';
-            const R = [['形', '形', [['貼り紙', '貼り紙'], ['画面', '画面の広告'], ['公告', '公式の公告']], f], ['色', '色', Object.keys(FxAd.FORMS[f]).map(x => [x, x]), FxAd.color(b.a)]].concat(f === '画面' ? [['札', '「広告」の札', [['', '出す'], ['なし', '出さない']], no('札')]] : [], [['動き', '動き', [['', 'つける'], ['なし', 'なし']], no('動き')]]);
-            return '<details class="fg gn ad" open><summary>ここの広告を変える<span class="fgn">書いた字は、そのままです</span></summary>' + R.map(([k, n, o, now]) => '<div class="gn-row"><b>' + n + '</b>' + o.map(([v, l]) => '<button type="button" data-adc="' + k + '" data-v="' + v + '"' + (now === v ? ' class="on" aria-pressed="true"' : '') + '>' + l + '</button>').join('') + '</div>').join('') + '<div class="gn-row"><b>やめる</b><button type="button" data-adc="外す" data-v="">印を外して、ふつうの文にもどす</button></div></details>';
+            const b = adAt(sel); if (!b) return '';
+            return '<details class="fg gn ad" open><summary>ここの' + b.X.NAME + 'を変える<span class="fgn">書いた字は、そのままです</span></summary>' + b.X.opts(b.a).map(([k, n, o, now]) => '<div class="gn-row"><b>' + n + '</b>' + o.map(([v, l]) => '<button type="button" data-adc="' + k + '" data-v="' + v + '"' + (now === v ? ' class="on" aria-pressed="true"' : '') + '>' + l + '</button>').join('') + '</div>').join('') + '<div class="gn-row"><b>やめる</b><button type="button" data-adc="外す" data-v="">印を外して、ふつうの文にもどす</button></div></details>';
         }
-        function adChange(sel, key, val) {
-            const b = adAt(sel); if (!b) return; const src = draftSource(), bf = src.slice(0, b.start), af = src.slice(b.end), a = Object.assign({}, b.a); let t = b.body;
-            if (key !== '外す') {
-                if (val) a[key] = val; else delete a[key]; const f = FxAd.form(a); if (!FxAd.FORMS[f][a.色]) delete a.色; if (f !== '画面') delete a.札;
-                t = '［広告枠' + ['形', '色', '出した所', '札', '動き'].concat(Object.keys(a).filter(k => !['形', '色', '出した所', '札', '動き'].includes(k))).filter(k => a[k]).map(k => ' ' + k + '=' + a[k]).join('') + '］\n' + b.body + '\n［／広告枠］';
-            }
-            const next = bf + t + af; visualDraft.source = next; storeDraftSource(next); renderVisualSource(next); setVisualSelection(bf.length + t.length - (key === '外す' ? 0 : 6)); syncVisualDraft(true);
-            toast(key === '外す' ? 'ふつうの文にもどしました' : '広告を変えました（「元に戻す」で戻せます）');
+        function adChange(sel, key, val, tag) {   // tag：広告 ⇔ 記事の題 に変えるとき
+            const b = adAt(sel); if (!b) return; const X = FxAdKits.find(x => x.TAG === tag) || b.X, src = draftSource(), bf = src.slice(0, b.start), af = src.slice(b.end), K = ['形', '色', '出した所', '札', '写真', '動き']; let a = Object.assign({}, b.a), t = b.body;
+            if (key !== '外す') { if (val) a[key] = val; else delete a[key]; a = X.clean(a); t = '［' + X.TAG + K.concat(Object.keys(a).filter(k => !K.includes(k))).filter(k => a[k]).map(k => ' ' + k + '=' + a[k]).join('') + '］\n' + b.body + '\n' + X.CLOSE; }
+            const next = bf + t + af; visualDraft.source = next; storeDraftSource(next); renderVisualSource(next); setVisualSelection(bf.length + t.length - (key === '外す' ? 0 : X.CLOSE.length)); syncVisualDraft(true);
+            toast(key === '外す' ? 'ふつうの文にもどしました' : X.NAME + 'を変えました（「元に戻す」で戻せます）');
         }
         // 38.23：付箋。もう入れてあるところなら、貼り方・色・ペン・傾き・動きを、あとから変えられる（字はそのまま）
         const FS_OPTS = [['貼り方', '貼り方', [['', '文のあいだ'], ['横', '本文の横'], ['小', '小さく（押すと開く）']]], ['色', '紙の色', [['黄', '黄'], ['ピンク', 'ピンク'], ['水色', '水色'], ['黄緑', '黄緑'], ['白', '白']]], ['ペン', 'ペン', [['黒', '黒'], ['青', '青'], ['赤', '赤'], ['鉛筆', '鉛筆']]], ['傾き', '傾き', [['左', '左'], ['なし', 'まっすぐ'], ['右', '右']]], ['動き', '動き', [['', 'ペタッと貼る'], ['書く', '1文字ずつ書く'], ['なし', 'なし']]]], FS_DEF = { 貼り方: '', 色: '黄', ペン: '黒', 傾き: '左', 動き: '' };
@@ -14350,12 +14350,12 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 visualDraft.source = next2; storeDraftSource(next2); renderVisualSource(next2); setVisualSelection(caret2); syncVisualDraft(true); toast('「' + k.name + '」を入れました'); return;
             }
             if (k.ad) {   // 38.26：選んだ文が広告の中身になる（はじめの行が題）。もう広告なら、形だけ変える
-                if (adAt(ctx)) { adChange(ctx, '形', k.ad); return; }
+                if (adAt(ctx)) { adChange(ctx, '形', k.ad, k.adT || '広告枠'); return; }
                 let bf = before, af = after, inner = picked; if (inner.trim()) { if (/[［\[]$/.test(bf)) { inner = bf.slice(-1) + inner; bf = bf.slice(0, -1); } if (/^[］\]]/.test(af)) { inner += af[0]; af = af.slice(1); } }   // かっこの内側だけを選んだとき：かっこもいっしょに
                 inner = inner.replace(/^\n+|\n+$/g, ''); if (inner) { bf = bf.replace(/[ 　]+$/, ''); af = af.replace(/^[ 　]+/, ''); }
                 const pr = bf && !bf.endsWith('\n') ? '\n' : '', po = af && !af.startsWith('\n') ? '\n' : '', hd = k.block + '\n', nx = bf + pr + hd + inner + '\n' + k.close + po + af;
                 visualDraft.source = nx; storeDraftSource(nx); renderVisualSource(nx); setVisualSelection(bf.length + pr.length + hd.length + inner.length); syncVisualDraft(true);
-                toast(inner ? '選んだ文を、広告にしました' : '広告を入れました。はじめの行が題になります。そのまま書きこめます'); return;
+                const nm = k.adT || '広告'; toast(inner ? '選んだ文を、' + nm + 'にしました' : nm + 'を入れました。はじめの行が題になります。そのまま書きこめます'); return;
             }
             if (k.fs) {   // 38.23：選んだ文が、付箋に書いた文字になる。もう付箋なら、印だけ取りかえる
                 const inner = picked.replace(/［／?付箋[^］\n]*］\n?/g, '').replace(/^\n+|\n+$/g, ''), tb = k.id === 'fs-tab', PH = 'ここに書く', bd = tb ? inner.split(/\n+/).map(x => x.trim()).filter(Boolean).join('／') || PH : inner;
@@ -14397,7 +14397,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                 while ((n = walker.nextNode())) { nodes.push({ node: n, start: flat.length }); flat += n.data; }
                 if (flat.indexOf('［') < 0 && flat.indexOf('[') < 0) return;
                 const locate = off => { for (let i = nodes.length - 1; i >= 0; i--) if (off >= nodes[i].start) return [nodes[i].node, Math.min(nodes[i].node.length, off - nodes[i].start)]; return null; };
-                const lr = layer.getBoundingClientRect(), rr = root.getBoundingClientRect(), re = /［(窓|システム画面|ステータス|LINE通知|トーク|招待状|掲示板|ゲーム通知|付箋|広告枠)([^］\n]*)］/g; let m;
+                const lr = layer.getBoundingClientRect(), rr = root.getBoundingClientRect(), re = /［(窓|システム画面|ステータス|LINE通知|トーク|招待状|掲示板|ゲーム通知|付箋|広告枠|記事の題)([^］\n]*)］/g; let m;
                 const spans = [];
                 // ドラマ：場面（［ドラマ］〜［／ドラマ］）はうすい紫の背景、セリフ・効果音・音楽の行は左に紫の線、タイトルの行は紫の枠（読む画面と同じ決まりで見つける）
                 try {
@@ -14419,7 +14419,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     }
                 } catch (e) {}
                 while ((m = re.exec(flat))) {
-                    const after = m.index + m[0].length, nextOpen = (() => { const r2 = /［(窓|システム画面|ステータス|LINE通知|トーク|招待状|掲示板|ゲーム通知|付箋|広告枠)[^］\n]*］/g; r2.lastIndex = after; const x = r2.exec(flat); return x ? x.index : -1; })();
+                    const after = m.index + m[0].length, nextOpen = (() => { const r2 = /［(窓|システム画面|ステータス|LINE通知|トーク|招待状|掲示板|ゲーム通知|付箋|広告枠|記事の題)[^］\n]*］/g; r2.lastIndex = after; const x = r2.exec(flat); return x ? x.index : -1; })();
                     const cl = flat.indexOf('［／' + m[1] + '］', after);
                     let end;
                     if (cl >= 0 && (nextOpen < 0 || cl < nextOpen)) end = cl + ('［／' + m[1] + '］').length;
@@ -14433,7 +14433,7 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
                     const rg = document.createRange(); try { rg.setStart(a[0], a[1]); rg.setEnd(b[0], b[1]); } catch (e) { continue; }
                     const rects = [...rg.getClientRects()].filter(r => r.width > 0 || r.height > 0); if (!rects.length) continue;
                     const top = Math.min(...rects.map(r => r.top)), bottom = Math.max(...rects.map(r => r.bottom)), wr = rects.filter(r => r.width > 0), left = Math.max(rr.left, Math.min(...(wr.length ? wr : rects).map(r => r.left)) - 4), right = Math.min(rr.right, Math.max(...(wr.length ? wr : rects).map(r => r.right)) + 4);
-                    const cm = m[2].match(/色=([^\s　］]+)/), sysWarn = sp.sys && /種類=警告/.test(m[2]), chatCol = /^(LINE通知|トーク|招待状)$/.test(m[1]) ? (/(アプリ|見た目)=カカオ/.test(m[2]) ? '金' : '緑') : '', defCol = (() => { try { return fxSettingsFor(state.books.find(b => b.id === state.currentBookId)).frameColor || ''; } catch (e) { return ''; } })(), col = m[1] === '広告枠' ? FxAd.EDGE[FxAd.form(FxAd.attrs(m[2]))] : m[1] === '付箋' ? (c => [c[1], c[0] + '66'])(FxFusen.COLORS[cm && cm[1]] || FxFusen.COLORS['黄']) : FRAME_COLORS[cm ? cm[1] : (sysWarn ? '赤' : m[1] === '掲示板' ? '紫' : (chatCol || defCol || '青'))] || FRAME_COLORS['青'];
+                    const cm = m[2].match(/色=([^\s　］]+)/), sysWarn = sp.sys && /種類=警告/.test(m[2]), chatCol = /^(LINE通知|トーク|招待状)$/.test(m[1]) ? (/(アプリ|見た目)=カカオ/.test(m[2]) ? '金' : '緑') : '', defCol = (() => { try { return fxSettingsFor(state.books.find(b => b.id === state.currentBookId)).frameColor || ''; } catch (e) { return ''; } })(), adX = FxAdKits.find(x => x.TAG === m[1]), col = adX ? adX.EDGE[adX.form(adX.attrs(m[2]))] : m[1] === '付箋' ? (c => [c[1], c[0] + '66'])(FxFusen.COLORS[cm && cm[1]] || FxFusen.COLORS['黄']) : FRAME_COLORS[cm ? cm[1] : (sysWarn ? '赤' : m[1] === '掲示板' ? '紫' : (chatCol || defCol || '青'))] || FRAME_COLORS['青'];
                     const d = document.createElement('div'); d.className = 've-fx-box';
                     d.style.cssText = 'left:' + (left - lr.left - 8) + 'px;top:' + (top - lr.top - 4) + 'px;width:' + (right - left + 16) + 'px;height:' + (bottom - top + 8) + 'px;--fxc:' + col[0] + ';--fxb:' + col[1];
                     layer.appendChild(d);
@@ -22866,8 +22866,8 @@ let DRIVE_CLIENT_ID = DRIVE_CLIENT_ID_FIXED; try { if (!DRIVE_CLIENT_ID) DRIVE_C
         }
         // ===== 更新の確認：新しい版があれば、魚に青い点とメニュー（版の番号は version.json。公開のたびに、番号が変わる。番号が入っていない開発中は、確かめない） =====
         // 表示用の版。更新の検出は引き続き APP_BUILD の日時番号を使う。
-        const APP_VERSION = '38.26';
-        const APP_BUILD = '20270101152618';
+        const APP_VERSION = '38.27';
+        const APP_BUILD = '20270101161110';
         let updateCheckAt = 0;
         function paintBuild() {
             const el = document.getElementById('app-build-info'); if (!el) return;

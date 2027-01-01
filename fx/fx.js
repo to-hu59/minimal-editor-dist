@@ -132,7 +132,7 @@ const BR={
 };
 /* 書く人に見せる名前（中では今までどおりの名前で動く） */
 const TAGALIAS={'システム画面':'窓'},TAGSHOW={'窓':'システム画面'};
-const tagIn=src=>(s=>window.FxNotice?FxNotice.norm(s):s)(window.FxFusen?FxFusen.norm(window.FxAd?FxAd.norm(src):src):src).replace(/［(／?)システム画面(?=[\s　］])/g,'［$1窓');
+const tagIn=src=>(s=>window.FxNotice?FxNotice.norm(s):s)(window.FxFusen?FxFusen.norm((window.FxAdKits||[]).reduce((t,x)=>x.norm(t),src)):src).replace(/［(／?)システム画面(?=[\s　］])/g,'［$1窓');
 function renderPage(src){src=tagIn(src);
   const lines=src.split('\n');let h='';
   for(let i=0;i<lines.length;i++){
@@ -6865,6 +6865,16 @@ EDT['広告枠']={text:1,presets:{'広告':[
   sets:[['形','形',[['貼り紙','貼り紙'],['画面','画面の広告'],['公告','公式の公告']]],['色','色',[['','ふつう'],['白','白'],['古い紙','古い紙（貼り紙）'],['赤','赤（画面）'],['緑','緑（画面）'],['黒','黒（画面）'],['新聞','新聞（公告）']]],['札','「広告」の札',[['','出す'],['なし','出さない']]],['動き','動き',[['','つける'],['なし','なし']]]],
   hint:'はじめの行が題になります。2行めから、広告の文を1行ずつ書きます。［ ］で囲まれた行は、見た目では［ ］を出しません。'};
 EDT['広告枠'].play=(pv,a,o)=>pvRun(pv,'広告枠',a,o,'__none__');
+/* 記事の題（fxad.js の FxHead）：題が1行だけで出てくる場面。形=切り抜き／ネット／題だけ */
+BLOCKS.add('記事の題');
+BR['記事の題']=(a,L)=>window.FxHead?FxHead.html(a,L,{cls:'blk',w:inline,extra:' data-fx="記事の題" data-a="'+encA(a)+'"'}):'<div class="blk">'+L.map(esc).join('<br>')+'</div>';
+D['記事の題']=D['広告枠'];
+TPL['記事の題']={block:1,attrs:[['形'],['色'],['出した所'],['写真'],['動き']],parse:l=>[l],fmt:r=>r[0]};
+TPNAME['記事の題']='記事の題（1行だけの見出し）';
+EDT['記事の題']={text:1,presets:{'記事の題':[['新聞の切り抜き',{形:'切り抜き'},'なぜ朝凪商会は違うのか？'],['ネットの記事',{形:'ネット'},'なぜ朝凪商会は違うのか？'],['題だけを大きく',{形:'題だけ'},'なぜ朝凪商会は違うのか？']]},
+  sets:[['形','形',[['切り抜き','新聞の切り抜き'],['ネット','ネットの記事'],['題だけ','題だけを大きく']]],['色','色',[['','ふつう'],['白','白（切り抜き）'],['古い紙','古い紙（切り抜き）'],['赤','赤（ネット）'],['緑','緑（ネット）'],['灰','灰（ネット）']]],['写真','右の絵（ネット）',[['','出す'],['なし','出さない']]],['動き','動き',[['','つける'],['なし','なし']]]],
+  hint:'記事の題を1行で書きます。2行めを書くと、題の下に小さく出ます。［ ］で囲まれた行は、見た目では［ ］を出しません。'};
+EDT['記事の題'].play=(pv,a,o)=>pvRun(pv,'記事の題',a,o,'__none__');
 /* 付箋（fusen.js）：作中の書き置き・メモ。貼り方=横 は本文の横、貼り方=小 は文の中の小さい付箋（inline で出す） */
 BLOCKS.add('付箋');
 BR['付箋']=(a,L)=>window.FxFusen?FxFusen.html(a,L,{cls:'blk',w:inline,extra:' data-fx="付箋" data-a="'+encA(a)+'"'}):'<div class="blk">'+L.map(esc).join('<br>')+'</div>';

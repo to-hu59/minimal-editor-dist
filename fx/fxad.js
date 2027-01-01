@@ -5,6 +5,10 @@
    ［／広告枠］
    題と文が ［ ］ で囲まれた行なら、見た目では ［ ］ を出さない（元の文はそのまま）
    「広告」だけだと、本文に本当に出てくる ［広告］ の行とまざるので、印の名前は「広告枠」
+   記事の題（38.27）：記事の題が、1行だけで出てくる場面
+   ［記事の題 形=切り抜き／ネット／題だけ 色= 出した所= 写真=なし 動き=なし］
+   ［なぜ朝凪商会は違うのか？］
+   ［／記事の題］
    読む画面（index.html）と、演出ビュー（fx.js）の両方で使う */
 (function (global) {
   'use strict';
@@ -17,17 +21,19 @@
     '公告': { '白': ['#fffdf8', '#22242b', '#2c2f38'], '新聞': ['#e7e3d8', '#26241f', '#3b3831'] }
   };
   const EDGE = { '貼り紙': ['#b98a4a', '#f4e7c666'], '画面': ['#4b7fae', '#cfe2f266'], '公告': ['#5b5f6b', '#e4e4e866'] };
-  function attrs(s) {
+  function attrsOf(FORMS, s) {
     const a = {}; String(s || '').split(/[\s　]+/).filter(Boolean).forEach(x => { const j = x.search(/[=＝]/); if (j > 0) a[x.slice(0, j)] = x.slice(j + 1); else if (FORMS[x]) a.形 = x; });
     return a;
   }
+  const attrs = s => attrsOf(FORMS, s);
   const form = a => { const f = (a && a.形) || ''; return /画面|ネット|スマホ/.test(f) ? '画面' : /公告|公式|新聞/.test(f) ? '公告' : '貼り紙'; };
   const color = a => { const C = FORMS[form(a)]; return C[a && a.色] ? a.色 : Object.keys(C)[0]; };
   /* 1行ぜんぶが広告 → 3行の形（改行は「／」） */
-  function norm(text) {
-    const t = String(text == null ? '' : text); if (t.indexOf('［広告枠') < 0) return t;
-    return t.split('\n').map(l => { const m = l.trim().match(/^［広告枠([\s　][^］\n]*)?］((?:(?!［／?広告枠)[^\n])+)［／広告枠］$/); return m ? '［広告枠' + (m[1] || '') + '］\n' + m[2].split('／').join('\n') + '\n' + CLOSE : l; }).join('\n');
-  }
+  const normOf = (tag, re) => text => {
+    const t = String(text == null ? '' : text); if (t.indexOf('［' + tag) < 0) return t;
+    return t.split('\n').map(l => { const m = l.trim().match(re); return m ? '［' + tag + (m[1] || '') + '］\n' + m[2].split('／').join('\n') + '\n［／' + tag + '］' : l; }).join('\n');
+  };
+  const norm = normOf('広告枠', /^［広告枠([\s　][^］\n]*)?］((?:(?!［／?広告枠)[^\n])+)［／広告枠］$/);
   /* ［ ］ で囲まれた行（何行かにまたがってもよい）から、かっこだけを外す。文の中の演出の印は、さわらない */
   function bare(L) {
     L = L.slice(); const O = '［[', C = '］]';
@@ -64,5 +70,32 @@
     try { p.animate(K[0], { duration: K[1], easing: 'ease-out' }); } catch (e) {}
     if (!await o.wait(mv === 'paper' ? 290 : K[1])) return; if (mv === 'paper' && o.stick) o.stick();
   }
-  global.FxAd = { OPEN_RE, CLOSE, FORMS, EDGE, attrs, form, color, norm, rows, html, run };
+  const no = (a, k) => /^なし/.test((a && a[k]) || '') ? 'なし' : '', drop = (a, ...ks) => { ks.forEach(k => delete a[k]); return a; };
+  /* clean：合わない設定を外す／opts：編集画面に並べる選び方 [[印の名前, 見せる名前, [[値, 名前]…], 今の値]…] */
+  const clean = a => { const f = form(a); if (!FORMS[f][a.色]) delete a.色; if (f !== '画面') delete a.札; return drop(a, '写真'); };
+  const mvRow = a => ['動き', '動き', [['', 'つける'], ['なし', 'なし']], no(a, '動き')];
+  const opts = a => { const f = form(a); return [['形', '形', [['貼り紙', '貼り紙'], ['画面', '画面の広告'], ['公告', '公式の公告']], f], ['色', '色', Object.keys(FORMS[f]).map(x => [x, x]), color(a)]].concat(f === '画面' ? [['札', '「広告」の札', [['', '出す'], ['なし', '出さない']], no(a, '札')]] : [], [mvRow(a)]); };
+  global.FxAd = { TAG: '広告枠', NAME: '広告', OPEN_RE, CLOSE, FORMS, EDGE, attrs, form, color, norm, rows, html, run, clean, opts };
+
+  /* ---------- 記事の題（38.27） ---------- */
+  const HF = {
+    '切り抜き': { '新聞': ['#ebe7dc', '#1f1d19', '#8d887c'], '白': ['#fbfaf6', '#1c1c1e', '#9a9a9c'], '古い紙': ['#dccba4', '#33240f', '#8b7549'] },
+    'ネット': { '青': ['#5d7c97', '#17222d', '#3d5a73'], '赤': ['#a8605c', '#2a1c1c', '#7c3b3a'], '緑': ['#68917c', '#1a2922', '#426a56'], '灰': ['#8b8f96', '#1f2126', '#5f636b'] },
+    '題だけ': { 'ふつう': ['transparent', 'inherit', 'currentColor'] }
+  };
+  const HE = { '切り抜き': ['#8d8675', '#ebe7dc88'], 'ネット': ['#5d7c97', '#d6e2ec66'], '題だけ': ['#5b5f6b', '#e4e4e866'] }, HC = { '切り抜き': 'clip', 'ネット': 'web', '題だけ': 'big' };
+  const hform = a => { const f = (a && a.形) || ''; return /ネット|画面|スマホ/.test(f) ? 'ネット' : /題だけ|大き/.test(f) ? '題だけ' : '切り抜き'; }, hcolor = a => { const C = HF[hform(a)]; return C[a && a.色] ? a.色 : Object.keys(C)[0]; };
+  /* はじめの行が題。2行めからは、題の下の小さい字（副題） */
+  function hrows(a, src) { const L = bare((src || []).map(x => String(x).trim())).filter(Boolean), by = String((a && a.出した所) || '').trim(); return (by ? [{ k: 'by', t: by }] : []).concat(L.map((t, i) => ({ k: i ? 'p' : 'h', t }))); }
+  function hhtml(a, src, o) {
+    a = a || {}; o = o || {}; const f = hform(a), c = HF[f][hcolor(a)], w = o.w || esc, cls = HC[f];
+    const one = r => '<div class="a' + r.k + (r.k === 'h' && r.t.length > 24 ? ' long' : '') + '">' + w(r.t) + '</div>', R = hrows(a, src).map(one).join('');
+    /* 飾りは、中身のない div（ページを分けるときに、1つの単位として残る） */
+    const deco = '<div class="adc" aria-hidden="true"></div>', body = f === 'ネット' ? '<div class="awt">' + R + deco + '</div>' + (no(a, '写真') ? '' : '<div class="awi" aria-hidden="true"></div>') : f === '切り抜き' ? '<div class="acp">' + R + deco + '</div>' : R;
+    return '<div class="fxadk' + (o.cls ? ' ' + o.cls : '') + '" data-mv="' + (no(a, '動き') ? 'none' : { clip: 'paper', web: 'net', big: 'pub' }[cls]) + '" style="--b:' + c[0] + ';--k:' + c[1] + ';--d:' + c[2] + '"' + (o.extra || '') + '><div class="adk ' + cls + '">' + body + '</div></div>';
+  }
+  const hopts = a => { const f = hform(a), C = Object.keys(HF[f]); return [['形', '形', [['切り抜き', '新聞の切り抜き'], ['ネット', 'ネットの記事'], ['題だけ', '題だけを大きく']], f]].concat(C.length > 1 ? [['色', '色', C.map(x => [x, x]), hcolor(a)]] : [], f === 'ネット' ? [['写真', '右の絵', [['', '出す'], ['なし', '出さない']], no(a, '写真')]] : [], [mvRow(a)]); };
+  const hclean = a => { const f = hform(a); if (!HF[f][a.色] || a.色 === 'ふつう') delete a.色; if (f !== 'ネット') delete a.写真; return drop(a, '札'); };
+  global.FxHead = { TAG: '記事の題', NAME: '記事の題', OPEN_RE: /^［記事の題([\s　][^］\n]*)?］$/, CLOSE: '［／記事の題］', FORMS: HF, EDGE: HE, attrs: s => attrsOf(HF, s), form: hform, color: hcolor, norm: normOf('記事の題', /^［記事の題([\s　][^］\n]*)?］((?:(?!［／?記事の題)[^\n])+)［／記事の題］$/), rows: hrows, html: hhtml, run, clean: hclean, opts: hopts };
+  global.FxAdKits = [global.FxAd, global.FxHead];
 })(typeof window !== 'undefined' ? window : globalThis);

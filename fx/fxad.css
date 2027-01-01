@@ -28,3 +28,25 @@
 .adk.pub .ahd { text-align: center; }
 .adk.pub .aby { font-size: 1.12em; font-weight: 700; }
 .adk.pub .ahd + .abd { margin-top: .85em; padding-top: .8em; border-top: 1px solid color-mix(in srgb, var(--d) 35%, transparent); }
+/* ---- 記事の題（38.27） ---- */
+/* 新聞の切り抜き */
+.adk.clip { filter: drop-shadow(0 7px 6px rgba(74, 58, 32, .26)); transform: rotate(-.8deg); font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; }
+.adk.clip .acp { background: var(--b); padding: 1.6em 1.4em 1.5em; clip-path: polygon(0 3%, 6% 0, 14% 2.5%, 25% .5%, 37% 3%, 49% .8%, 61% 2.6%, 74% .4%, 86% 2.8%, 95% .6%, 100% 3%, 99% 22%, 100% 41%, 98.8% 63%, 100% 82%, 99% 98%, 90% 100%, 79% 97.4%, 66% 99.6%, 53% 97.2%, 41% 99.8%, 28% 97.4%, 15% 100%, 5% 97.6%, 0 99%, 1% 78%, 0 57%, 1.1% 36%); }
+.adk.clip .ah { font-size: 1.72em; font-weight: 800; line-height: 1.38; }
+.adk.clip .ah.long { font-size: 1.34em; }
+.adk.clip .ap { margin-top: .35em; font-weight: 600; }
+.adk.clip .adc { box-sizing: content-box; height: 2.9em; margin-top: .75em; padding-top: .8em; border-top: 2px solid var(--k); background: linear-gradient(to right, transparent 31%, var(--b) 31% 34.5%, transparent 34.5% 65.5%, var(--b) 65.5% 69%, transparent 69%), repeating-linear-gradient(color-mix(in srgb, var(--d) 42%, transparent) 0 2px, transparent 2px 7px); background-origin: content-box; background-clip: content-box; }
+/* ネットの記事 */
+.adk.web { display: flex; background: #fff; border: 1px solid #d9dde2; border-radius: 14px; overflow: hidden; font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Yu Gothic', 'Noto Sans JP', sans-serif; box-shadow: 0 4px 14px rgba(27, 42, 58, .14); }
+.adk.web .awt { flex: 1; min-width: 0; padding: 1.05em 1em 1.1em 1.1em; }
+.adk.web .ah { font-size: 1.2em; line-height: 1.5; }
+.adk.web .ah.long { font-size: 1.06em; }
+.adk.web .aby { color: var(--d); }
+.adk.web .ap { font-size: .88em; line-height: 1.6; margin-top: .3em; opacity: .85; }
+.adk.web .adc { height: 1.35em; margin-top: .8em; background: linear-gradient(#dfe4e9, #dfe4e9) 0 0 / 88% .42em no-repeat, linear-gradient(#dfe4e9, #dfe4e9) 0 100% / 58% .42em no-repeat; }
+.adk.web .awi { flex: 0 0 25%; min-height: 5.6em; background: linear-gradient(to top right, var(--d) 49.5%, transparent 50%) 0 100% / 100% 46% no-repeat, linear-gradient(to top left, color-mix(in srgb, var(--d) 78%, #fff) 49.5%, transparent 50%) 0 100% / 100% 40% no-repeat, linear-gradient(160deg, color-mix(in srgb, var(--b) 55%, #fff), var(--b)); }
+/* 題だけを大きく：地の色と字の色は、読む画面のまま */
+.adk.big { text-align: center; padding: 1.05em .3em; border-top: 4px double currentColor; border-bottom: 4px double currentColor; font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif; }
+.adk.big .ah { font-size: 1.58em; font-weight: 800; }
+.adk.big .ah.long { font-size: 1.26em; }
+.adk.big .ap { margin-top: .25em; }
